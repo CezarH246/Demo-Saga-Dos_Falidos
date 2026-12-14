@@ -202,6 +202,24 @@ func _construir_painel() -> void:
 	nova.custom_minimum_size = Vector2(220, 52)
 	nova.pressed.connect(_ao_clicar_nova_batalha)
 	caixa.add_child(nova)
+	var ao_menu := Button.new()
+	ao_menu.text = "Menu principal"
+	ao_menu.custom_minimum_size = Vector2(220, 44)
+	ao_menu.pressed.connect(_ao_clicar_menu)
+	caixa.add_child(ao_menu)
+
+	# Botao pequeno no canto para sair da luta a qualquer momento.
+	var canto := Button.new()
+	canto.text = "Menu"
+	canto.focus_mode = Control.FOCUS_NONE
+	canto.anchor_left = 1.0
+	canto.anchor_right = 1.0
+	canto.offset_left = -84.0
+	canto.offset_right = -10.0
+	canto.offset_top = 10.0
+	canto.offset_bottom = 42.0
+	canto.pressed.connect(_ao_clicar_menu)
+	add_child(canto)
 
 
 func _montar_fundo() -> void:
@@ -314,7 +332,12 @@ func _nova_batalha(herois_novos: bool) -> void:
 	_log.clear()
 	_overlay.visible = false
 	_montar_atores()
-	_rotulo_dica.text = "Atalhos: 1 a 6. Esc cancela a escolha do alvo."
+	# Musica do momento: chefe (inimigo sozinho) ou batalha comum.
+	if inimigos.size() == 1:
+		AudioManager.tocar_musica_boss()
+	else:
+		AudioManager.tocar_musica_batalha()
+	_rotulo_dica.text = "Atalhos: 1 a 6. Esc cancela a escolha do alvo. M liga/desliga a música."
 
 
 func _ocupado() -> bool:
@@ -369,6 +392,12 @@ func _ao_fim(vitoria: bool) -> void:
 	# Vitoria: o grupo (com XP e niveis novos) fica no PartyState.
 	# Derrota: o PartyState zera e a proxima luta comeca com herois novos.
 	PartyState.registrar_resultado(vitoria)
+	# A musica de fim de luta so toca quando a tela de VITORIA/DERROTA aparece
+	# (em _ao_drenar), depois das ultimas animacoes.
+
+
+func _ao_clicar_menu() -> void:
+	get_tree().change_scene_to_file(GameSettings.CENA_MENU)
 
 
 func _ao_clicar_nova_batalha() -> void:
@@ -397,6 +426,10 @@ func _ao_drenar() -> void:
 		_overlay_texto.text = "VITÓRIA!" if vitoria else "DERROTA"
 		_overlay_texto.modulate = Color(0.5, 1.0, 0.55) if vitoria else Color(1.0, 0.4, 0.4)
 		_overlay.visible = true
+		if vitoria:
+			AudioManager.tocar_musica_vitoria()
+		else:
+			AudioManager.tocar_musica_derrota()
 		_rotulo_dica.text = "Clique em Nova batalha para continuar."
 	elif batalha.heroi_ativo != null:
 		_rotulo_dica.text = "Escolha uma ação."

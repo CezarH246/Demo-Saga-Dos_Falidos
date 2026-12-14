@@ -14,6 +14,9 @@ var herois: Array[Hero] = []
 ## Pergaminhos achados em baus (no Python so existe o nome, sem efeito).
 var pergaminhos: Array[String] = []
 var batalhas_vencidas: int = 0
+## Se true, salva sozinho a cada vitoria. O menu liga isto ao iniciar/continuar
+## uma partida (nos testes fica desligado para nao gravar saves).
+var autosave: bool = false
 
 
 func tem_grupo() -> bool:
@@ -47,6 +50,8 @@ func registrar_resultado(vitoria: bool) -> void:
 	if vitoria:
 		batalhas_vencidas += 1
 		grupo_mudou.emit()
+		if autosave:
+			salvar()
 	else:
 		resetar()
 
