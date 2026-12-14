@@ -80,6 +80,20 @@ func configurar(p_dados: Combatant, altura_corpo: float, frames: SpriteFrames, a
 		pa_visual = (p_dados as Hero).pa
 		nivel_visual = (p_dados as Hero).nivel
 
+	_criar_visual(frames, altura_arte, cor)
+	_construir_hud()
+	if not eh_heroi:
+		botao_alvo = Button.new()
+		botao_alvo.flat = true
+		botao_alvo.focus_mode = Control.FOCUS_NONE
+		botao_alvo.size = Vector2(150.0, altura + 10.0)
+		botao_alvo.position = Vector2(-75.0, -altura / 2.0 - 5.0)
+		botao_alvo.disabled = true
+		add_child(botao_alvo)
+
+
+## Cria o corpo visual. A versao 3D (BattleActor3D) troca so esta parte.
+func _criar_visual(frames: SpriteFrames, altura_arte: float, cor: Color) -> void:
 	if frames != null and frames.has_animation(&"idle") and altura_arte > 0.0:
 		escala_sprite = altura / altura_arte
 		sprite = AnimatedSprite2D.new()
@@ -95,15 +109,21 @@ func configurar(p_dados: Combatant, altura_corpo: float, frames: SpriteFrames, a
 		_placeholder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_placeholder)
 
-	_construir_hud()
-	if not eh_heroi:
-		botao_alvo = Button.new()
-		botao_alvo.flat = true
-		botao_alvo.focus_mode = Control.FOCUS_NONE
-		botao_alvo.size = Vector2(150.0, altura + 10.0)
-		botao_alvo.position = Vector2(-75.0, -altura / 2.0 - 5.0)
-		botao_alvo.disabled = true
-		add_child(botao_alvo)
+
+## Posicao no campo de batalha, em pixels do campo 1280x720 (centro do corpo).
+## A cena so fala nesta posicao; quem desenha decide onde isso cai na tela.
+var pos: Vector2 = Vector2.ZERO:
+	set(valor):
+		pos = valor
+		_aplicar_pos()
+
+
+func _aplicar_pos() -> void:
+	position = pos
+
+
+func _esta_tocando() -> bool:
+	return sprite != null and sprite.is_playing()
 
 
 func _construir_hud() -> void:
@@ -120,9 +140,9 @@ func _construir_hud() -> void:
 		_extra = _nova_etiqueta(Vector2(x, topo + 38.0), 10)
 
 
-func _nova_barra(pos: Vector2, tamanho: Vector2, cor: Color) -> Barra:
+func _nova_barra(posicao: Vector2, tamanho: Vector2, cor: Color) -> Barra:
 	var barra := Barra.new()
-	barra.position = pos
+	barra.position = posicao
 	barra.size = tamanho
 	barra.cor = cor
 	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -130,9 +150,9 @@ func _nova_barra(pos: Vector2, tamanho: Vector2, cor: Color) -> Barra:
 	return barra
 
 
-func _nova_etiqueta(pos: Vector2, tamanho_fonte: int) -> Label:
+func _nova_etiqueta(posicao: Vector2, tamanho_fonte: int) -> Label:
 	var rotulo := Label.new()
-	rotulo.position = pos
+	rotulo.position = posicao
 	rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rotulo.add_theme_font_size_override("font_size", tamanho_fonte)
 	rotulo.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -196,7 +216,7 @@ func idle(velocidade: float = 1.0) -> void:
 	var anim := &"idle"
 	if eh_heroi and (dados as Hero).ultimate_disponivel() and tem_anim(&"ultimate_pronta"):
 		anim = &"ultimate_pronta"
-	if _anim_atual != anim or (sprite != null and not sprite.is_playing()):
+	if _anim_atual != anim or not _esta_tocando():
 		tocar(anim, velocidade)
 
 

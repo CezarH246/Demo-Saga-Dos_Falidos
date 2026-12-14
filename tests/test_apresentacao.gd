@@ -45,6 +45,16 @@ func test_inimigos_tem_idle_e_efeito_de_ataque() -> void:
 		assert_true(efeitos.has_animation(e.efeito_ataque), "%s: efeito de ataque existe" % id)
 
 
+func test_mapa_do_campo_2d_para_o_chao_3d() -> void:
+	# O centro do campo cai na origem; esquerda do campo = X negativo; mais abaixo = mais perto da camera.
+	var centro := BattleActor3D.ponto_no_chao(Vector2(640.0, 330.0))
+	assert_true(centro.is_zero_approx(), "centro do campo = origem do chao")
+	assert_true(BattleActor3D.ponto_no_chao(Vector2(135.0, 420.0)).x < 0.0, "herois ficam a esquerda")
+	assert_true(BattleActor3D.ponto_no_chao(Vector2(1170.0, 430.0)).x > 0.0, "inimigos ficam a direita")
+	assert_true(BattleActor3D.ponto_no_chao(Vector2(810.0, 430.0)).z > BattleActor3D.ponto_no_chao(Vector2(990.0, 225.0)).z, "y maior = mais perto da camera")
+	assert_eq(BattleActor3D.ponto_no_chao(Vector2(500.0, 400.0)).y, 0.0)
+
+
 func test_duracoes_das_animacoes_batem_com_o_prototipo() -> void:
 	var cezar := load("res://data/sprites/cezar.tres") as SpriteFrames
 	var guilherme := load("res://data/sprites/guilherme.tres") as SpriteFrames

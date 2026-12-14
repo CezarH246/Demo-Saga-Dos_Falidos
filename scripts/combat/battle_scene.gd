@@ -1,5 +1,10 @@
+class_name BattleScene
 extends Control
 ## Etapa 4: cena de batalha com sprites, animacoes e efeitos.
+## Esta e a versao 2D e tambem a CLASSE BASE da versao 3D (battle_scene_3d.gd):
+## a logica, o menu e a fila de apresentacao ficam aqui; a versao 3D so troca
+## os metodos de "palco" (_construir_cenario, _novo_ator, _adicionar_ator,
+## _efeito, _projetil, _numero, _ajustar_campo, _atualizar_atores).
 ## Toda a regra de combate fica no BattleManager, que resolve cada acao na hora.
 ## Aqui cada acao vira um EVENTO numa fila e e apresentada com calma: animacao
 ## do heroi, efeito, e so no momento do golpe a barra de HP desce e o numero
@@ -48,8 +53,8 @@ var acao_pendente: int = -1
 var _campo: Node2D
 var _camada_fundo: Node2D
 var _camada_atores: Node2D
-var _camada_fx: Node2D
-var _camada_numeros: Node2D
+var _camada_fx: Node
+var _camada_numeros: Node
 var _efeitos: SpriteFrames
 var _rotulo_turno: Label
 var _rotulo_dica: Label
@@ -95,7 +100,12 @@ func _process(delta: float) -> void:
 
 func _construir_interface() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_construir_cenario()
+	_construir_painel()
 
+
+## O "palco": onde os combatentes, efeitos e numeros aparecem (2D aqui).
+func _construir_cenario() -> void:
 	var moldura := ColorRect.new()
 	moldura.color = Color.BLACK
 	moldura.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -115,6 +125,9 @@ func _construir_interface() -> void:
 
 	_montar_fundo()
 
+
+## Menu de acoes, log e tela de fim de luta (iguais nas versoes 2D e 3D).
+func _construir_painel() -> void:
 	# Painel de baixo: menu de acoes (esquerda) e log (direita).
 	var painel := PanelContainer.new()
 	painel.anchor_left = 0.0
@@ -235,14 +248,24 @@ func _montar_atores() -> void:
 
 
 func _criar_ator(c: Combatant, pos: Vector2, escala: float, frames: SpriteFrames, altura_arte: float, desl_pes: float, cor: Color) -> void:
-	var ator := BattleActor.new()
+	var ator := _novo_ator()
 	ator.configurar(c, regras.altura_corpo_base * escala, frames, altura_arte, desl_pes, cor)
-	ator.position = pos
+	ator.pos = pos
 	ator.pos_base = pos
-	_camada_atores.add_child(ator)
+	_adicionar_ator(ator)
 	atores.append(ator)
 	if ator.botao_alvo != null:
 		ator.botao_alvo.pressed.connect(_ao_clicar_alvo.bind(c))
+
+
+## Gancho do palco: que tipo de ator criar (a versao 3D devolve um BattleActor3D).
+func _novo_ator() -> BattleActor:
+	return BattleActor.new()
+
+
+## Gancho do palco: coloca o ator na cena.
+func _adicionar_ator(ator: BattleActor) -> void:
+	_camada_atores.add_child(ator)
 
 
 func _ator_de(combatente: Combatant) -> BattleActor:
@@ -356,7 +379,7 @@ func _ao_clicar_nova_batalha() -> void:
 func _ao_drenar() -> void:
 	for a in atores:
 		a.ocupado = false
-		a.position = a.pos_base
+		a.pos = a.pos_base
 		a.hp_visual = a.dados.hp
 		if a.eh_heroi:
 			a.pa_visual = (a.dados as Hero).pa
@@ -415,7 +438,7 @@ func _apresentar(ev: Evento, geracao: int) -> void:
 		if geracao != _geracao:
 			return
 		ator.ocupado = false
-		ator.position = ator.pos_base
+		ator.pos = ator.pos_base
 	ev.consumido = true
 	for m in ev.msgs_depois:
 		_log_linha(m)
@@ -439,13 +462,13 @@ func _apresentar_heroi(ev: Evento, ator: BattleActor, alvo: BattleActor, geracao
 	ator.pa_visual = ev.pa_ator_depois
 	var heroi := ev.ator as Hero
 	if ev.acao == "pocao":
-		_numero(ator.position, "+%d PA" % regras.recuperacao_pocao_pa, Color(0.5, 1.0, 1.0))
+		_numero(ator.pos, "+%d PA" % regras.recuperacao_pocao_pa, Color(0.5, 1.0, 1.0))
 		ator.piscar()
 		await _esperar(0.7)
 		ator.idle(velocidade_animacao)
 		return
 	if ev.acao == "defender":
-		_numero(ator.position, "DEF +%d" % regras.bonus_defesa_ao_defender, Color(0.75, 0.85, 0.95))
+		_numero(ator.pos, "DEF +%d" % regras.bonus_defesa_ao_defender, Color(0.75, 0.85, 0.95))
 		await _esperar(0.6)
 		ator.idle(velocidade_animacao)
 		return
@@ -458,11 +481,11 @@ func _apresentar_heroi(ev: Evento, ator: BattleActor, alvo: BattleActor, geracao
 
 	# 1) Corrida ate o alvo (so habilidades com dash).
 	if hab != null and hab.usa_dash and alvo != null and ator.tem_anim(&"dash"):
-		var lado := signf(alvo.position.x - ator.position.x)
-		var destino := alvo.position + Vector2(-lado * (alvo.altura * 0.45 + 50.0), 0.0)
+		var lado := signf(alvo.pos.x - ator.pos.x)
+		var destino := alvo.pos + Vector2(-lado * (alvo.altura * 0.45 + 50.0), 0.0)
 		ator.tocar(&"dash", velocidade_animacao)
 		var ida := create_tween()
-		ida.tween_property(ator, "position", destino, _t(regras.tempo_dash)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		ida.tween_property(ator, "pos", destino, _t(regras.tempo_dash)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		await ida.finished
 		if geracao != _geracao:
 			return
@@ -471,7 +494,7 @@ func _apresentar_heroi(ev: Evento, ator: BattleActor, alvo: BattleActor, geracao
 	if not ator.tocar(animacao, velocidade_animacao):
 		ator.piscar()
 	if hab != null and hab.efeito_origem != &"":
-		_efeito(hab.efeito_origem, ator.position)
+		_efeito(hab.efeito_origem, ator.pos)
 
 	# 3) Ate o momento do golpe.
 	var momento := hab.momento_impacto if hab != null else 0.5
@@ -483,7 +506,7 @@ func _apresentar_heroi(ev: Evento, ator: BattleActor, alvo: BattleActor, geracao
 	var voo := 0.0
 	if hab != null and hab.projetil != &"" and alvo != null:
 		voo = hab.tempo_projetil
-		_projetil(hab.projetil, ator.position, alvo.position, voo)
+		_projetil(hab.projetil, ator.pos, alvo.pos, voo)
 		await _esperar(voo)
 		if geracao != _geracao:
 			return
@@ -491,7 +514,7 @@ func _apresentar_heroi(ev: Evento, ator: BattleActor, alvo: BattleActor, geracao
 	# 5) Impacto: efeito no alvo, e o dano aparece no ponto escolhido do efeito.
 	var dur_efeito := 0.0
 	if hab != null and hab.efeito_alvo != &"" and alvo != null:
-		dur_efeito = _efeito(hab.efeito_alvo, alvo.position)
+		dur_efeito = _efeito(hab.efeito_alvo, alvo.pos)
 	var antes_dano := dur_efeito * (hab.momento_dano_no_efeito if hab != null else 0.0)
 	await _esperar(antes_dano)
 	if geracao != _geracao:
@@ -506,11 +529,11 @@ func _apresentar_heroi(ev: Evento, ator: BattleActor, alvo: BattleActor, geracao
 		return
 
 	# 7) Volta para a posicao.
-	if ator.position.distance_to(ator.pos_base) > 1.0:
+	if ator.pos.distance_to(ator.pos_base) > 1.0:
 		if ator.tem_anim(&"dash"):
 			ator.tocar(&"dash", velocidade_animacao)
 		var volta := create_tween()
-		volta.tween_property(ator, "position", ator.pos_base, _t(regras.tempo_volta)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		volta.tween_property(ator, "pos", ator.pos_base, _t(regras.tempo_volta)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 		await volta.finished
 		if geracao != _geracao:
 			return
@@ -521,13 +544,13 @@ func _apresentar_inimigo(ev: Evento, ator: BattleActor, alvo: BattleActor, gerac
 	if alvo == null:
 		return
 	var efeito: StringName = (ev.ator as Enemy).dados.efeito_ataque
-	var lado := signf(alvo.position.x - ator.position.x)
+	var lado := signf(alvo.pos.x - ator.pos.x)
 	var investida := create_tween()
-	investida.tween_property(ator, "position", ator.pos_base + Vector2(lado * 60.0, 0.0), _t(0.18)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	investida.tween_property(ator, "pos", ator.pos_base + Vector2(lado * 60.0, 0.0), _t(0.18)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await investida.finished
 	if geracao != _geracao:
 		return
-	var dur_efeito := _efeito(efeito, alvo.position)
+	var dur_efeito := _efeito(efeito, alvo.pos)
 	var antes_dano := dur_efeito * 0.3
 	await _esperar(antes_dano)
 	if geracao != _geracao:
@@ -537,7 +560,7 @@ func _apresentar_inimigo(ev: Evento, ator: BattleActor, alvo: BattleActor, gerac
 	if geracao != _geracao:
 		return
 	var volta := create_tween()
-	volta.tween_property(ator, "position", ator.pos_base, _t(0.2)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	volta.tween_property(ator, "pos", ator.pos_base, _t(0.2)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	await volta.finished
 
 
@@ -547,7 +570,7 @@ func _aplicar_dano(ev: Evento, alvo: BattleActor) -> void:
 		return
 	alvo.hp_visual = ev.hp_alvo_depois
 	var cor := Color(1.0, 0.4, 0.35) if alvo.eh_heroi else Color(1.0, 0.95, 0.5)
-	_numero(alvo.position, str(ev.dano), cor)
+	_numero(alvo.pos, str(ev.dano), cor)
 	alvo.piscar()
 	if ev.alvo_morreu:
 		alvo.morrer()
