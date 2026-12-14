@@ -1,0 +1,73 @@
+{
+  "source": "assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_000.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_001.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_002.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_003.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_004.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_005.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_006.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_007.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_008.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_009.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_010.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_011.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_012.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_013.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_014.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_015.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/rotations/Cezar_Sprite_Combate/frame_016.png",
+      "duration_ms": 200
+    }
+  ]
+}

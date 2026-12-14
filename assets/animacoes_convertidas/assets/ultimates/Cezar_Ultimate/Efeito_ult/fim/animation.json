@@ -1,0 +1,41 @@
+{
+  "source": "assets/ultimates/Cezar_Ultimate/Efeito_ult/fim.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/fim/frame_000.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/fim/frame_001.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/fim/frame_002.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/fim/frame_003.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/fim/frame_004.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/fim/frame_005.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/fim/frame_006.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/fim/frame_007.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/fim/frame_008.png",
+      "duration_ms": 130
+    }
+  ]
+}

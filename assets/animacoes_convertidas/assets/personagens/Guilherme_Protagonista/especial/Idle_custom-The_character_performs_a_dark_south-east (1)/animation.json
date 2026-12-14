@@ -1,0 +1,73 @@
+{
+  "source": "assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1).gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_000.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_001.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_002.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_003.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_004.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_005.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_006.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_007.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_008.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_009.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_010.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_011.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_012.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_013.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_014.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_015.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Guilherme_Protagonista/especial/Idle_custom-The_character_performs_a_dark_south-east (1)/frame_016.png",
+      "duration_ms": 200
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "source": "assets/personagens/Cezar_Protagonista/Idle/animations/Cezar_Projetil/gif_Projetil_Cezar.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/animations/Cezar_Projetil/gif_Projetil_Cezar/frame_000.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/animations/Cezar_Projetil/gif_Projetil_Cezar/frame_001.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/animations/Cezar_Projetil/gif_Projetil_Cezar/frame_002.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/animations/Cezar_Projetil/gif_Projetil_Cezar/frame_003.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/animations/Cezar_Projetil/gif_Projetil_Cezar/frame_004.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/animations/Cezar_Projetil/gif_Projetil_Cezar/frame_005.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/animations/Cezar_Projetil/gif_Projetil_Cezar/frame_006.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/animations/Cezar_Projetil/gif_Projetil_Cezar/frame_007.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Cezar_Protagonista/Idle/animations/Cezar_Projetil/gif_Projetil_Cezar/frame_008.png",
+      "duration_ms": 130
+    }
+  ]
+}

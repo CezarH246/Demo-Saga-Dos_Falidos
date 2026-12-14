@@ -1,0 +1,41 @@
+{
+  "source": "assets/efeitos/Entidade_Cosmica/entidade_cosmica.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Entidade_Cosmica/entidade_cosmica/frame_000.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Entidade_Cosmica/entidade_cosmica/frame_001.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Entidade_Cosmica/entidade_cosmica/frame_002.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Entidade_Cosmica/entidade_cosmica/frame_003.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Entidade_Cosmica/entidade_cosmica/frame_004.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Entidade_Cosmica/entidade_cosmica/frame_005.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Entidade_Cosmica/entidade_cosmica/frame_006.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Entidade_Cosmica/entidade_cosmica/frame_007.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Entidade_Cosmica/entidade_cosmica/frame_008.png",
+      "duration_ms": 200
+    }
+  ]
+}

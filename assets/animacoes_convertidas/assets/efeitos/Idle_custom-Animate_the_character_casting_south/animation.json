@@ -1,0 +1,41 @@
+{
+  "source": "assets/efeitos/Idle_custom-Animate_the_character_casting_south.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_casting_south/frame_000.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_casting_south/frame_001.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_casting_south/frame_002.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_casting_south/frame_003.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_casting_south/frame_004.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_casting_south/frame_005.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_casting_south/frame_006.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_casting_south/frame_007.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_casting_south/frame_008.png",
+      "duration_ms": 200
+    }
+  ]
+}

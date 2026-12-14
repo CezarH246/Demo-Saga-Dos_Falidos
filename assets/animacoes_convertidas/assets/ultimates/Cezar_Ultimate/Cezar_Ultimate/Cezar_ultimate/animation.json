@@ -1,0 +1,329 @@
+{
+  "source": "assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_000.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_001.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_002.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_003.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_004.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_005.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_006.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_007.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_008.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_009.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_010.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_011.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_012.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_013.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_014.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_015.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_016.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_017.png",
+      "duration_ms": 160
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_018.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_019.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_020.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_021.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_022.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_023.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_024.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_025.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_026.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_027.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_028.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_029.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_030.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_031.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_032.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_033.png",
+      "duration_ms": 160
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_034.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_035.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_036.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_037.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_038.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_039.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_040.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_041.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_042.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_043.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_044.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_045.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_046.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_047.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_048.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_049.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_050.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_051.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_052.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_053.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_054.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_055.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_056.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_057.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_058.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_059.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_060.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_061.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_062.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_063.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_064.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_065.png",
+      "duration_ms": 160
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_066.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_067.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_068.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_069.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_070.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_071.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_072.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_073.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_074.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_075.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_076.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_077.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_078.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_079.png",
+      "duration_ms": 80
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Cezar_Ultimate/Cezar_ultimate/frame_080.png",
+      "duration_ms": 80
+    }
+  ]
+}

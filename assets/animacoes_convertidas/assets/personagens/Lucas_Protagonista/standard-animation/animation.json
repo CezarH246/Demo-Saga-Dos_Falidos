@@ -1,0 +1,137 @@
+{
+  "source": "assets/personagens/Lucas_Protagonista/standard-animation.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_000.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_001.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_002.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_003.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_004.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_005.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_006.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_007.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_008.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_009.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_010.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_011.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_012.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_013.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_014.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_015.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_016.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_017.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_018.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_019.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_020.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_021.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_022.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_023.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_024.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_025.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_026.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_027.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_028.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_029.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_030.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_031.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/standard-animation/frame_032.png",
+      "duration_ms": 200
+    }
+  ]
+}

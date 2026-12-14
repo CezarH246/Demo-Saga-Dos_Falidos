@@ -1,0 +1,41 @@
+{
+  "source": "assets/inimigos/Rei_Tritao/rei_tritao_idle.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/inimigos/Rei_Tritao/rei_tritao_idle/frame_000.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/inimigos/Rei_Tritao/rei_tritao_idle/frame_001.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/inimigos/Rei_Tritao/rei_tritao_idle/frame_002.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/inimigos/Rei_Tritao/rei_tritao_idle/frame_003.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/inimigos/Rei_Tritao/rei_tritao_idle/frame_004.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/inimigos/Rei_Tritao/rei_tritao_idle/frame_005.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/inimigos/Rei_Tritao/rei_tritao_idle/frame_006.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/inimigos/Rei_Tritao/rei_tritao_idle/frame_007.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/inimigos/Rei_Tritao/rei_tritao_idle/frame_008.png",
+      "duration_ms": 200
+    }
+  ]
+}

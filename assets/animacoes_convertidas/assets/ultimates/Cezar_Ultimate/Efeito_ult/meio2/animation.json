@@ -1,0 +1,41 @@
+{
+  "source": "assets/ultimates/Cezar_Ultimate/Efeito_ult/meio2.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/meio2/frame_000.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/meio2/frame_001.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/meio2/frame_002.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/meio2/frame_003.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/meio2/frame_004.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/meio2/frame_005.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/meio2/frame_006.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/meio2/frame_007.png",
+      "duration_ms": 130
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/ultimates/Cezar_Ultimate/Efeito_ult/meio2/frame_008.png",
+      "duration_ms": 130
+    }
+  ]
+}

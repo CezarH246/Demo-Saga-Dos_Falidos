@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://canvvw88ex0dp"
+path="res://.godot/imported/Tema Derrota.mp3-8964da8b2d35e6f6debfd1728a06c5bf.mp3str"
+
+[deps]
+
+source_file="res://Trilha Sonora/Tema Derrota.mp3"
+dest_files=["res://.godot/imported/Tema Derrota.mp3-8964da8b2d35e6f6debfd1728a06c5bf.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

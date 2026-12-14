@@ -1,0 +1,29 @@
+{
+  "source": "assets/personagens/Lucas_Protagonista/caminhadas/Idle_walk_east.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/caminhadas/Idle_walk_east/frame_000.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/caminhadas/Idle_walk_east/frame_001.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/caminhadas/Idle_walk_east/frame_002.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/caminhadas/Idle_walk_east/frame_003.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/caminhadas/Idle_walk_east/frame_004.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/caminhadas/Idle_walk_east/frame_005.png",
+      "duration_ms": 200
+    }
+  ]
+}

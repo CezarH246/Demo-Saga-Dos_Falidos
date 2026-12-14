@@ -1,0 +1,69 @@
+{
+  "source": "assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_000.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_001.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_002.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_003.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_004.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_005.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_006.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_007.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_008.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_009.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_010.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_011.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_012.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_013.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_014.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/efeitos/Idle_custom-Animate_the_character_performing_a_magical_firebal_south/frame_015.png",
+      "duration_ms": 200
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "source": "assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east.gif",
+  "frames": [
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_000.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_001.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_002.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_003.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_004.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_005.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_006.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_007.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_008.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_009.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_010.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_011.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_012.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_013.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_014.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_015.png",
+      "duration_ms": 200
+    },
+    {
+      "path": "assets/animacoes_convertidas/assets/personagens/Lucas_Protagonista/Idle_custom-Idle_animation._Keep_the_same_south-east/frame_016.png",
+      "duration_ms": 200
+    }
+  ]
+}
