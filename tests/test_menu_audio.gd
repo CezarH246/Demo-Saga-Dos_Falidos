@@ -1,10 +1,11 @@
 @tool
 extends McpTestSuite
-## Etapa 7: opcoes, AudioManager (equivale ao Musicas.py) e menu inicial.
+## Etapa 7: opções, AudioManager (equivale ao Musicas.py) e menu inicial.
 
 const REGRAS := "res://data/combat_rules.tres"
 const PARTY_STATE := "res://scripts/progression/party_state.gd"
 const AUDIO_MANAGER := "res://scripts/audio/audio_manager.gd"
+const CENA_MENU := "res://scenes/menu/menu_principal.tscn"
 const SAVE_TESTE := "user://teste_menu_grupo.json"
 const OPCOES_TESTE := "user://teste_opcoes.cfg"
 
@@ -55,8 +56,9 @@ func _liberar_audio(am: Node) -> void:
 	am.free()
 
 
-func _menu(ps: Node, am: Node) -> MainMenu:
-	var m := MainMenu.new()
+## Menu montado a partir da cena, fora da árvore (sem rodar _ready).
+func _menu(ps: Node, am: Node) -> MenuPrincipal:
+	var m := (load(CENA_MENU) as PackedScene).instantiate() as MenuPrincipal
 	m.party = ps
 	m.audio = am
 	m.construir()
@@ -75,8 +77,7 @@ func test_opcoes_padrao_sem_arquivo() -> void:
 	assert_true(GameSettings.musica_ligada())
 	assert_true(absf(GameSettings.volume_musica() - 0.8) < 0.001)
 	assert_false(GameSettings.tela_cheia())
-	assert_true(GameSettings.batalha_3d())
-	assert_eq(GameSettings.cena_batalha(), GameSettings.CENA_BATALHA_3D)
+	assert_eq(GameSettings.cena_batalha(), GameSettings.CENA_BATALHA)
 	_restaurar()
 
 
@@ -85,12 +86,9 @@ func test_opcoes_sao_gravadas_e_lidas_de_volta() -> void:
 	GameSettings.definir_musica_ligada(false)
 	GameSettings.definir_volume_musica(0.35)
 	GameSettings.definir_tela_cheia(true)
-	GameSettings.definir_batalha_3d(false)
 	assert_false(GameSettings.musica_ligada())
 	assert_true(absf(GameSettings.volume_musica() - 0.35) < 0.001)
 	assert_true(GameSettings.tela_cheia())
-	assert_false(GameSettings.batalha_3d())
-	assert_eq(GameSettings.cena_batalha(), GameSettings.CENA_BATALHA_2D)
 	_restaurar()
 
 
@@ -105,8 +103,9 @@ func test_volume_fica_entre_0_e_1() -> void:
 
 func test_cenas_do_jogo_existem() -> void:
 	assert_true(ResourceLoader.exists(GameSettings.CENA_MENU))
-	assert_true(ResourceLoader.exists(GameSettings.CENA_BATALHA_2D))
-	assert_true(ResourceLoader.exists(GameSettings.CENA_BATALHA_3D))
+	assert_true(ResourceLoader.exists(GameSettings.CENA_BATALHA))
+	assert_true(ResourceLoader.exists(GameSettings.CENA_EXPLORACAO))
+	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), GameSettings.CENA_MENU)
 
 
 # --- AudioManager -------------------------------------------------------------
@@ -196,12 +195,13 @@ func test_tecla_m_esta_configurada() -> void:
 
 # --- Menu ---------------------------------------------------------------------
 
-func test_menu_principal_tem_os_cinco_botoes() -> void:
+func test_menu_principal_tem_os_seis_botoes() -> void:
 	_isolar()
 	var ps := _party()
 	var am := _audio()
 	var m := _menu(ps, am)
-	assert_eq(m.textos_dos_botoes(), ["NOVO JOGO", "CONTINUAR", "OPÇÕES", "CRÉDITOS", "SAIR"])
+	assert_eq(m.textos_dos_botoes(), ["NOVO JOGO", "CONTINUAR", "EXPLORAR", "OPÇÕES", "CRÉDITOS", "SAIR"])
+	assert_false(m.botao_por_texto("EXPLORAR").disabled, "explorar sempre liberado")
 	m.free()
 	ps.free()
 	_liberar_audio(am)
@@ -279,22 +279,19 @@ func test_continuar_sem_save_avisa_e_nao_faz_nada() -> void:
 	_restaurar()
 
 
-func test_opcoes_alternam_musica_e_visual() -> void:
+func test_opcoes_alternam_a_musica() -> void:
 	_isolar()
 	var ps := _party()
 	var am := _audio()
 	var m := _menu(ps, am)
 	m.mostrar("opcoes")
 	assert_eq(m.tela_atual, "opcoes")
+	assert_false(m.tela("principal").visible, "só uma tela aparece por vez")
 	assert_true(m.textos_dos_botoes().has("VOLTAR"))
 
 	m.botao_por_texto("Música: Ligada").pressed.emit()
 	assert_false(am.musica_ligada())
 	assert_true(m.botao_por_texto("Música: Desligada") != null, "o texto do botao acompanha")
-
-	m.botao_por_texto("Visual da batalha: HD-2D").pressed.emit()
-	assert_false(GameSettings.batalha_3d())
-	assert_true(m.botao_por_texto("Visual da batalha: 2D") != null)
 
 	m.botao_por_texto("VOLTAR").pressed.emit()
 	assert_eq(m.tela_atual, "principal")
@@ -312,7 +309,7 @@ func test_creditos_mostram_a_equipe() -> void:
 	m.mostrar("creditos")
 	assert_eq(m.tela_atual, "creditos")
 	var achou := false
-	for filho in m._caixa.get_children():
+	for filho in m.tela("creditos").get_children():
 		if filho is Label and (filho as Label).text == "Guilherme Machado":
 			achou = true
 	assert_true(achou)

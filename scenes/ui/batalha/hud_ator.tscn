@@ -1,0 +1,118 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_ator.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_contorno"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.9, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fundo"]
+bg_color = Color(0.05, 0.05, 0.07, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp"]
+bg_color = Color(0.82, 0.2, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_atb"]
+bg_color = Color(0.95, 0.8, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pa"]
+bg_color = Color(0.25, 0.5, 0.95, 1)
+
+[node name="HudAtor" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="Contorno" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -60.0
+offset_top = -66.5
+offset_right = 60.0
+offset_bottom = 66.5
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_contorno")
+
+[node name="BotaoAlvo" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -75.0
+offset_top = -67.5
+offset_right = 75.0
+offset_bottom = 67.5
+focus_mode = 0
+disabled = true
+flat = true
+
+[node name="Info" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -56.0
+offset_top = -130.0
+offset_right = 56.0
+offset_bottom = -66.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Nome" type="Label" parent="Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "Nome Lv.5"
+
+[node name="BarraHP" type="ProgressBar" parent="Info"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 11)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_fundo")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
+value = 70.0
+show_percentage = false
+
+[node name="TextoHP" type="Label" parent="Info/BarraHP"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 3.0
+offset_top = -3.0
+offset_right = 109.0
+offset_bottom = 14.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 10
+text = "70/100"
+
+[node name="BarraATB" type="ProgressBar" parent="Info"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 6)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_fundo")
+theme_override_styles/fill = SubResource("StyleBoxFlat_atb")
+value = 40.0
+show_percentage = false
+
+[node name="BarraPA" type="ProgressBar" parent="Info"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 6)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_fundo")
+theme_override_styles/fill = SubResource("StyleBoxFlat_pa")
+value = 60.0
+show_percentage = false
+
+[node name="Extra" type="Label" parent="Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 10
+text = "PA 60   Poções 3"

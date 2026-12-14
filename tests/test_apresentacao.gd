@@ -1,7 +1,7 @@
 @tool
 extends McpTestSuite
-## Etapa 4: confere se todo nome de animacao/efeito escrito nos dados existe
-## de verdade nos SpriteFrames (um erro de digitacao viraria uma acao muda).
+## Apresentação da batalha: animações/efeitos citados nos dados existem,
+## cada personagem tem sua cena e a arena tem as posições certas.
 
 const HEROIS := ["cezar", "guilherme", "lucas"]
 const INIMIGOS := [
@@ -45,21 +45,55 @@ func test_inimigos_tem_idle_e_efeito_de_ataque() -> void:
 		assert_true(efeitos.has_animation(e.efeito_ataque), "%s: efeito de ataque existe" % id)
 
 
-func test_mapa_do_campo_2d_para_o_chao_3d() -> void:
-	# O centro do campo cai na origem; esquerda do campo = X negativo; mais abaixo = mais perto da camera.
-	var centro := BattleActor3D.ponto_no_chao(Vector2(640.0, 330.0))
-	assert_true(centro.is_zero_approx(), "centro do campo = origem do chao")
-	assert_true(BattleActor3D.ponto_no_chao(Vector2(135.0, 420.0)).x < 0.0, "herois ficam a esquerda")
-	assert_true(BattleActor3D.ponto_no_chao(Vector2(1170.0, 430.0)).x > 0.0, "inimigos ficam a direita")
-	assert_true(BattleActor3D.ponto_no_chao(Vector2(810.0, 430.0)).z > BattleActor3D.ponto_no_chao(Vector2(990.0, 225.0)).z, "y maior = mais perto da camera")
-	assert_eq(BattleActor3D.ponto_no_chao(Vector2(500.0, 400.0)).y, 0.0)
+func test_cada_heroi_tem_sua_cena_com_a_ficha_certa() -> void:
+	for id in HEROIS:
+		var caminho := "res://scenes/personagens/herois/%s.tscn" % id
+		assert_true(ResourceLoader.exists(caminho), caminho)
+		var ator := (load(caminho) as PackedScene).instantiate() as AtorHeroi
+		assert_true(ator != null, "%s é um AtorHeroi" % id)
+		assert_eq(ator.ficha.resource_path, "res://data/heroes/%s.tres" % id)
+		assert_true(ator.has_node("Corpo") and ator.has_node("Sombra"), "%s tem Corpo e Sombra" % id)
+		ator.free()
+
+
+func test_cada_inimigo_tem_sua_cena_com_a_ficha_certa() -> void:
+	for id in INIMIGOS:
+		var caminho := "res://scenes/personagens/inimigos/%s.tscn" % id
+		assert_true(ResourceLoader.exists(caminho), caminho)
+		var ator := (load(caminho) as PackedScene).instantiate() as AtorInimigo
+		assert_true(ator != null, "%s é um AtorInimigo" % id)
+		assert_eq(ator.ficha.resource_path, "res://data/enemies/%s.tres" % id)
+		ator.free()
+
+
+func test_arena_tem_posicoes_de_herois_e_inimigos() -> void:
+	var arena := (load("res://scenes/mapas/batalha/arena_docas.tscn") as PackedScene).instantiate()
+	for nome in ["Guilherme", "Cezar", "Lucas"]:
+		var m := arena.get_node_or_null("Posicoes/Herois/" + nome) as Marker3D
+		assert_true(m != null, "marcador do herói " + nome)
+		assert_true(m.position.x < 0.0, "heróis ficam à esquerda")
+	for nome in ["Inimigo1", "Inimigo2", "Inimigo3", "Chefe"]:
+		var m := arena.get_node_or_null("Posicoes/Inimigos/" + nome) as Marker3D
+		assert_true(m != null, "marcador " + nome)
+		assert_true(m.position.x > 0.0, "inimigos ficam à direita")
+	assert_true(arena.get_node("Camera") is Camera3D)
+	arena.free()
 
 
 func test_duracoes_das_animacoes_batem_com_o_prototipo() -> void:
 	var cezar := load("res://data/sprites/cezar.tres") as SpriteFrames
 	var guilherme := load("res://data/sprites/guilherme.tres") as SpriteFrames
 	# 10 quadros a 12,5 fps = 0,8 s; 98 quadros a 30 fps = 3,27 s; 81 quadros a 16,67 fps = 4,86 s.
-	assert_true(absf(BattleActor.duracao_anim(cezar, &"ataque") - 0.8) < 0.05, "ataque do Cezar ~0,8 s")
-	assert_true(absf(BattleActor.duracao_anim(cezar, &"ultimate_px") - 4.86) < 0.1, "ultimate do Cezar ~4,86 s")
-	assert_true(absf(BattleActor.duracao_anim(guilherme, &"ultimate") - 3.27) < 0.1, "ultimate do Guilherme ~3,27 s")
-	assert_eq(BattleActor.duracao_anim(cezar, &"nao_existe"), 0.0)
+	assert_true(absf(AtorBatalha.duracao_anim(cezar, &"ataque") - 0.8) < 0.05, "ataque do Cezar ~0,8 s")
+	assert_true(absf(AtorBatalha.duracao_anim(cezar, &"ultimate_px") - 4.86) < 0.1, "ultimate do Cezar ~4,86 s")
+	assert_true(absf(AtorBatalha.duracao_anim(guilherme, &"ultimate") - 3.27) < 0.1, "ultimate do Guilherme ~3,27 s")
+	assert_eq(AtorBatalha.duracao_anim(cezar, &"nao_existe"), 0.0)
+
+
+func test_direcoes_da_exploracao() -> void:
+	assert_eq(PersonagemExploracao.direcao_de(Vector2.RIGHT), "leste")
+	assert_eq(PersonagemExploracao.direcao_de(Vector2.DOWN), "sul")
+	assert_eq(PersonagemExploracao.direcao_de(Vector2.LEFT), "oeste")
+	assert_eq(PersonagemExploracao.direcao_de(Vector2.UP), "norte")
+	assert_eq(PersonagemExploracao.direcao_de(Vector2(1, -1)), "nordeste")
+	assert_eq(PersonagemExploracao.direcao_de(Vector2(-1, 1)), "sudoeste")

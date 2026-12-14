@@ -52,9 +52,12 @@ static func sortear_categoria(regras: CombatRules, rng: CombatRng) -> CombatRule
 
 
 ## Encontro aleatorio: categorias 70/20/10 como no Python.
-static func criar_cenario(nivel: int, regras: CombatRules, rng: CombatRng) -> Array[Enemy]:
+## quantidade < 1 usa regras.inimigos_por_encontro (o prototipo usa 3).
+static func criar_cenario(nivel: int, regras: CombatRules, rng: CombatRng, quantidade: int = -1) -> Array[Enemy]:
+	if quantidade < 1:
+		quantidade = regras.inimigos_por_encontro
 	var categorias: Array[CombatRules.Categoria] = []
-	for i in regras.inimigos_por_encontro:
+	for i in quantidade:
 		categorias.append(sortear_categoria(regras, rng))
 	var inimigos: Array[Enemy] = []
 	for categoria in categorias:

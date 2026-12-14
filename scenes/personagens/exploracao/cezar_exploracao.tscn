@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/personagens/personagem_exploracao.gd" id="1_personagem"]
+[ext_resource type="SpriteFrames" path="res://data/sprites/exploracao/cezar_exploracao.tres" id="2_sprites"]
+[ext_resource type="PackedScene" path="res://scenes/efeitos/sombra.tscn" id="3_sombra"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_corpo"]
+height = 1.2
+radius = 0.25
+
+[node name="Cezar" type="CharacterBody3D"]
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("1_personagem")
+
+[node name="Sprite" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+cast_shadow = 0
+pixel_size = 0.026
+billboard = 2
+double_sided = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("2_sprites")
+animation = &"parado_sul"
+
+[node name="Sombra" parent="." instance=ExtResource("3_sombra")]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, 0, 0.02, 0)
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("CylinderShape3D_corpo")

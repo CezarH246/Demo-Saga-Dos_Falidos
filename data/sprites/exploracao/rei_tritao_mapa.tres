@@ -1,0 +1,46 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://dpqk5j5nc7vg5"]
+
+[ext_resource type="Texture2D" uid="uid://dx04cb7xhsckr" path="res://assets/battle/fx/rei_tritao_idle/000.png" id="1_34fmw"]
+[ext_resource type="Texture2D" uid="uid://dge7sctdfid2a" path="res://assets/battle/fx/rei_tritao_idle/001.png" id="2_rnpm4"]
+[ext_resource type="Texture2D" uid="uid://b3v7ejtsxkoq2" path="res://assets/battle/fx/rei_tritao_idle/002.png" id="3_u4vvn"]
+[ext_resource type="Texture2D" uid="uid://c7phec0a62gsf" path="res://assets/battle/fx/rei_tritao_idle/003.png" id="4_l4qw3"]
+[ext_resource type="Texture2D" uid="uid://c52fa66pj0evn" path="res://assets/battle/fx/rei_tritao_idle/004.png" id="5_m3btx"]
+[ext_resource type="Texture2D" uid="uid://bvrkp7c3qpb2d" path="res://assets/battle/fx/rei_tritao_idle/005.png" id="6_s71qk"]
+[ext_resource type="Texture2D" uid="uid://cpiu23e0dsxrx" path="res://assets/battle/fx/rei_tritao_idle/006.png" id="7_fa844"]
+[ext_resource type="Texture2D" uid="uid://ymh2d7drnlpp" path="res://assets/battle/fx/rei_tritao_idle/007.png" id="8_6kmrv"]
+[ext_resource type="Texture2D" uid="uid://lgkrqsxgwn1t" path="res://assets/battle/fx/rei_tritao_idle/008.png" id="9_hcs2n"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_34fmw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_rnpm4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_u4vvn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_l4qw3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_m3btx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_s71qk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_fa844")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_6kmrv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_hcs2n")
+}],
+"loop": 1,
+"name": &"parado_oeste",
+"speed": 5.0
+}]

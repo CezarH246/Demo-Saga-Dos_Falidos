@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Saga dos Falidos Demo"
-run/main_scene="res://scenes/menu/main_menu.tscn"
+run/main_scene="res://scenes/menu/menu_principal.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 PartyState="*res://scripts/progression/party_state.gd"
 AudioManager="*res://scripts/audio/audio_manager.gd"
+Encontro="*res://scripts/mapas/encontro.gd"
 
 [display]
 

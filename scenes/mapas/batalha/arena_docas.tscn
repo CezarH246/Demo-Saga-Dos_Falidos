@@ -1,0 +1,150 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/mapas/arena_batalha.gd" id="1_arena"]
+[ext_resource type="Shader" path="res://assets/shaders/chao_grama.gdshader" id="2_chao"]
+[ext_resource type="Texture2D" path="res://assets/battle/fundo/docas_batalha.jpg" id="3_fundo"]
+[ext_resource type="Script" path="res://scripts/mapas/pano_de_fundo.gd" id="4_pano"]
+[ext_resource type="Shader" path="res://assets/shaders/vinheta.gdshader" id="5_vinheta"]
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 1
+background_color = Color(0.55, 0.72, 0.92, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.74, 0.8, 0.96, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.1
+glow_blend_mode = 1
+fog_enabled = true
+fog_light_color = Color(0.68, 0.8, 0.92, 1)
+fog_density = 0.004
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.18
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_arena"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 17.0
+dof_blur_far_transition = 10.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 8.5
+dof_blur_near_transition = 4.0
+dof_blur_amount = 0.06
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_chao"]
+size = Vector2(80, 50)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_chao"]
+shader = ExtResource("2_chao")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_poeira"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.95, 0.7, 0.55)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_poeira"]
+material = SubResource("StandardMaterial3D_poeira")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vinheta"]
+shader = ExtResource("5_vinheta")
+shader_parameter/forca = 0.6
+shader_parameter/cor = Color(0.02, 0.03, 0.08, 1)
+
+[node name="ArenaDocas" type="Node3D"]
+script = ExtResource("1_arena")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.848, 0.3938, -0.3546, 0, 0.6691, 0.7431, 0.5299, -0.6302, 0.5674, 0, 6, 0)
+light_color = Color(1, 0.92, 0.78, 1)
+light_energy = 1.1
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.953, 0.3029, 0, -0.3029, 0.953, 0, 4.3, 11.8)
+attributes = SubResource("CameraAttributesPractical_arena")
+current = true
+fov = 32.0
+near = 0.1
+far = 120.0
+
+[node name="Chao" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_chao")
+surface_material_override/0 = SubResource("ShaderMaterial_chao")
+
+[node name="PanoDeFundo" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
+cast_shadow = 0
+pixel_size = 0.024
+texture_filter = 3
+texture = ExtResource("3_fundo")
+script = ExtResource("4_pano")
+
+[node name="Poeira" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+cast_shadow = 0
+amount = 50
+lifetime = 9.0
+preprocess = 9.0
+mesh = SubResource("QuadMesh_poeira")
+emission_shape = 3
+emission_box_extents = Vector3(8, 1.6, 5)
+direction = Vector3(1, 0.3, 0)
+spread = 60.0
+gravity = Vector3(0, 0.03, 0)
+initial_velocity_min = 0.1
+initial_velocity_max = 0.35
+
+[node name="Vinheta" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Efeito" type="ColorRect" parent="Vinheta"]
+material = SubResource("ShaderMaterial_vinheta")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Posicoes" type="Node3D" parent="."]
+
+[node name="Herois" type="Node3D" parent="Posicoes"]
+
+[node name="Guilherme" type="Marker3D" parent="Posicoes/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.141, 0, 1.26)
+gizmo_extents = 0.5
+
+[node name="Cezar" type="Marker3D" parent="Posicoes/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.378, 0, -0.14)
+gizmo_extents = 0.5
+
+[node name="Lucas" type="Marker3D" parent="Posicoes/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.615, 0, 1.05)
+gizmo_extents = 0.5
+
+[node name="Inimigos" type="Node3D" parent="Posicoes"]
+
+[node name="Inimigo1" type="Marker3D" parent="Posicoes/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.394, 0, 1.4)
+gizmo_extents = 0.5
+
+[node name="Inimigo2" type="Marker3D" parent="Posicoes/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.87, 0, -1.47)
+gizmo_extents = 0.5
+
+[node name="Inimigo3" type="Marker3D" parent="Posicoes/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.346, 0, 1.4)
+gizmo_extents = 0.5
+
+[node name="Chefe" type="Marker3D" parent="Posicoes/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.378, 0, 0)
+gizmo_extents = 0.5
