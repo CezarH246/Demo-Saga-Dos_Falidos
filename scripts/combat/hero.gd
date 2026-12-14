@@ -191,3 +191,4 @@ func ganhar_xp(quantidade: int) -> void:
 func restaurar_apos_vitoria() -> void:
 	hp = hp_max
 	pa = pa_max
+	defesa_bonus = 0

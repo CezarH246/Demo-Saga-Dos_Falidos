@@ -51,6 +51,14 @@ func _init(p_herois: Array[Hero], p_inimigos: Array[Enemy], p_regras: CombatRule
 		combatente.mensagem.connect(_repassar_mensagem)
 
 
+## Solta os heroes e inimigos desta luta (use antes de descartar o manager,
+## principalmente quando os herois continuam na proxima luta).
+func encerrar() -> void:
+	for combatente in todos():
+		if combatente.mensagem.is_connected(_repassar_mensagem):
+			combatente.mensagem.disconnect(_repassar_mensagem)
+
+
 func todos() -> Array[Combatant]:
 	var lista: Array[Combatant] = []
 	for heroi in herois:
@@ -214,6 +222,7 @@ func _aplicar_recompensas() -> void:
 		_verificar_drop_pocao(inimigo)
 
 
+@warning_ignore("integer_division")  # divisao inteira de proposito, como o // do Python
 func _dar_xp(inimigo: Enemy) -> void:
 	var vivos := herois_vivos()
 	if vivos.is_empty():

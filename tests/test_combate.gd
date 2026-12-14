@@ -166,6 +166,15 @@ func test_defesa_termina_no_proximo_turno() -> void:
 	assert_eq(heroi.receber_dano(20), 20)
 
 
+func test_defesa_some_quando_a_luta_termina() -> void:
+	var regras := _regras(true)
+	var rng := CombatRng.new(1)
+	var heroi := Hero.new(load("res://data/heroes/cezar.tres") as HeroData, regras, rng)
+	heroi.defender()
+	heroi.restaurar_apos_vitoria()
+	assert_eq(heroi.defesa_total(), 0)
+
+
 func test_defesa_dura_ate_o_proximo_turno_na_batalha() -> void:
 	var dados := _heroi_e_inimigo()
 	var herois: Array[Hero] = dados[0]
