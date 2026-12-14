@@ -18,6 +18,11 @@ var pa_gasto_ultimate: int = 0
 var dano_recebido_ultimate: int = 0
 var acoes_realizadas: int = 0
 
+# Inventario e slots (equivale a personagem de Inventarios_Equipamentos.py).
+var inventario: Array[EquipmentData] = []
+var arma: EquipmentData = null
+var anel: EquipmentData = null
+
 
 func _init(p_dados: HeroData, p_regras: CombatRules, p_rng: CombatRng) -> void:
 	dados = p_dados
@@ -35,11 +40,111 @@ func _init(p_dados: HeroData, p_regras: CombatRules, p_rng: CombatRng) -> void:
 	calcular_atributos_por_nivel()
 
 
+## Recalcula tudo pelo nivel (e cura, como no Python). Os equipamentos
+## continuam valendo: o bonus e somado de novo a cada recalculo.
 func calcular_atributos_por_nivel() -> void:
 	hp_max = dados.vida_max(nivel)
+	hp = hp_max
+	_recalcular_ataque_e_velocidade()
+
+
+## Ataque e velocidade = valor do nivel + bonus dos equipamentos. Nao mexe no HP.
+func _recalcular_ataque_e_velocidade() -> void:
 	ataque = dados.ataque(nivel)
 	velocidade = float(dados.velocidade(nivel))
-	hp = hp_max
+	for item in equipados():
+		ataque += item.dano
+		velocidade += float(item.agilidade)
+
+
+func equipados() -> Array[EquipmentData]:
+	var lista: Array[EquipmentData] = []
+	if arma != null:
+		lista.append(arma)
+	if anel != null:
+		lista.append(anel)
+	return lista
+
+
+func adicionar_item(item: EquipmentData) -> void:
+	inventario.append(item)
+	_dizer("🎒 %s foi adicionado ao inventário de %s." % [item.nome, nome])
+
+
+## So equipa o que esta no inventario. Trocar de arma/anel devolve o antigo ao
+## inventario (ele nunca saiu de la). Equivale a personagem.equipar do Python.
+func equipar(item: EquipmentData) -> bool:
+	if item == null or not inventario.has(item):
+		_dizer("%s não está disponível." % (item.nome if item != null else "Item"))
+		return false
+	match item.tipo:
+		EquipmentData.Tipo.ARMA:
+			if arma != null:
+				_dizer("%s desequipou %s." % [nome, arma.nome])
+			arma = item
+		EquipmentData.Tipo.ANEL:
+			if anel != null:
+				_dizer("%s desequipou %s." % [nome, anel.nome])
+			anel = item
+		_:
+			_dizer("%s não pode ser equipado." % item.nome)
+			return false
+	_recalcular_ataque_e_velocidade()
+	_dizer("⚔ %s equipou %s (ATQ %d, VEL %d)." % [nome, item.nome, ataque, int(velocidade)])
+	return true
+
+
+func desequipar(tipo: EquipmentData.Tipo) -> bool:
+	var item := arma if tipo == EquipmentData.Tipo.ARMA else anel
+	if item == null:
+		return false
+	if tipo == EquipmentData.Tipo.ARMA:
+		arma = null
+	else:
+		anel = null
+	_recalcular_ataque_e_velocidade()
+	_dizer("%s desequipou %s." % [nome, item.nome])
+	return true
+
+
+## Estado que precisa sobreviver entre batalhas e entre sessoes (para o save).
+func exportar() -> Dictionary:
+	var caminhos: Array[String] = []
+	for item in inventario:
+		caminhos.append(item.resource_path)
+	return {
+		"nome": nome,
+		"nivel": nivel,
+		"xp": xp,
+		"xp_max": xp_max,
+		"pocoes": pocoes,
+		"inventario": caminhos,
+		"arma": arma.resource_path if arma != null else "",
+		"anel": anel.resource_path if anel != null else "",
+	}
+
+
+func importar(estado: Dictionary) -> void:
+	nivel = clampi(int(estado.get("nivel", nivel)), 1, regras.nivel_maximo)
+	xp = int(estado.get("xp", xp))
+	xp_max = int(estado.get("xp_max", xp_max))
+	pocoes = int(estado.get("pocoes", pocoes))
+	inventario.clear()
+	for caminho in estado.get("inventario", []):
+		if ResourceLoader.exists(caminho):
+			inventario.append(load(caminho) as EquipmentData)
+	arma = _item_salvo(estado.get("arma", ""))
+	anel = _item_salvo(estado.get("anel", ""))
+	calcular_atributos_por_nivel()
+	pa = pa_max
+
+
+## Procura no inventario o item com esse caminho (mantem a mesma instancia).
+func _item_salvo(caminho: String) -> EquipmentData:
+	for item in inventario:
+		if caminho != "" and item.resource_path == caminho:
+			return item
+	return null
 
 
 ## Alem do dano normal, soma o HP realmente perdido para a ultimate do Berserk.

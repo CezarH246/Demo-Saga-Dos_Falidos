@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equipment_data.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+nome = "Espada de Ferro"
+tipo = 0
+dano = 5
+agilidade = 0
+valor = 100
+descricao = "Uma espada simples, mas confiável."

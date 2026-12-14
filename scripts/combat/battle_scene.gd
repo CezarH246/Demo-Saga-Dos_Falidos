@@ -79,7 +79,8 @@ func _ready() -> void:
 	_construir_interface()
 	resized.connect(_ajustar_campo)
 	_ajustar_campo()
-	_nova_batalha(true)
+	# O grupo vem do PartyState: se ja existe (vindo de outra cena), continua.
+	_nova_batalha(false)
 
 
 func _process(delta: float) -> void:
@@ -296,11 +297,9 @@ func _nova_batalha(herois_novos: bool) -> void:
 	for n in _camada_numeros.get_children():
 		n.queue_free()
 	var rng := CombatRng.new()
-	if herois_novos or herois.is_empty():
-		herois = BattleFactory.criar_herois(regras, rng)
-	else:
-		for h in herois:
-			h.rng = rng
+	if herois_novos:
+		PartyState.resetar()
+	herois = PartyState.obter_grupo(regras, rng)
 	var nivel := 1
 	for h in herois:
 		nivel = maxi(nivel, h.nivel)
@@ -367,11 +366,15 @@ func _ao_acao_executada(ator: Combatant, acao: String, alvo: Combatant, dano: in
 
 func _ao_fim(vitoria: bool) -> void:
 	_fim_pendente = 1 if vitoria else 0
+	# Vitoria: o grupo (com XP e niveis novos) fica no PartyState.
+	# Derrota: o PartyState zera e a proxima luta comeca com herois novos.
+	PartyState.registrar_resultado(vitoria)
 
 
 func _ao_clicar_nova_batalha() -> void:
-	# Depois de uma vitoria o grupo segue com os mesmos herois (e niveis).
-	_nova_batalha(batalha.estado != BattleManager.Estado.VITORIA)
+	# Depois de uma vitoria o grupo segue com os mesmos herois (e niveis);
+	# depois de uma derrota o PartyState ja zerou e cria herois novos.
+	_nova_batalha(false)
 
 
 ## Chamado quando a fila de apresentacao esvazia: a tela passa a mostrar
