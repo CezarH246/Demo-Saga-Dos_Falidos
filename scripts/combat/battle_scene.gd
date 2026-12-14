@@ -1,65 +1,56 @@
 extends Control
-## Etapa 3: cena de batalha minima. Retangulos coloridos no lugar da arte,
-## barras de HP/ATB/PA, menu de acoes, numeros de dano e log.
-## Toda a regra de combate fica no BattleManager; aqui so desenhamos e
-## repassamos os cliques do jogador.
+## Etapa 4: cena de batalha com sprites, animacoes e efeitos.
+## Toda a regra de combate fica no BattleManager, que resolve cada acao na hora.
+## Aqui cada acao vira um EVENTO numa fila e e apresentada com calma: animacao
+## do heroi, efeito, e so no momento do golpe a barra de HP desce e o numero
+## de dano aparece. Enquanto a fila roda, o tempo do ATB e o menu ficam parados.
 
 const Acao = BattleManager.Acao
 
 ## Multiplica o tempo da barra ATB (2.0 = luta duas vezes mais rapida).
 @export var velocidade_jogo: float = 1.0
+## Multiplica a velocidade de todas as animacoes (2.0 = metade do tempo).
+@export var velocidade_animacao: float = 1.0
 
+const CAMPO := Vector2(1280.0, 720.0)
+const CAMINHO_FUNDO := "res://assets/battle/fundo/docas_batalha.jpg"
+const CAMINHO_EFEITOS := "res://data/sprites/efeitos.tres"
 const COR_FUNDO := Color(0.09, 0.10, 0.14)
-const CARTA_LARGURA := 330.0
-const CARTA_ALTURA := 100.0
-const COR_SELECAO_HEROI := Color(1.0, 0.9, 0.3)
-const COR_SELECAO_ALVO := Color(1.0, 0.35, 0.25)
+## Posicoes (centro do corpo) herdadas do prototipo.
+const POS_HEROIS := {"Guilherme": Vector2(135, 420), "Cezar": Vector2(350, 320), "Lucas": Vector2(565, 405)}
+const POS_HEROIS_ORDEM := [Vector2(135, 420), Vector2(350, 320), Vector2(565, 405)]
+const POS_INIMIGOS := [Vector2(810, 430), Vector2(990, 225), Vector2(1170, 430)]
+const POS_CHEFE := Vector2(930, 330)
 
 
-## Barra simples (fundo escuro + preenchimento), com tamanho exato.
-class Barra:
-	extends Control
-	var cor: Color = Color.WHITE
-	var max_value: float = 1.0:
-		set(valor):
-			max_value = valor
-			queue_redraw()
-	var value: float = 0.0:
-		set(valor):
-			value = valor
-			queue_redraw()
-
-	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.05, 0.07))
-		var proporcao := clampf(value / max_value, 0.0, 1.0) if max_value > 0.0 else 0.0
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * proporcao, size.y)), cor)
-
-
-## Tudo que a cena precisa de um combatente na tela.
-class VistaCombatente:
+## Uma acao ja resolvida pela logica, esperando a vez de ser mostrada.
+class Evento:
 	extends RefCounted
-	var dados: Combatant
-	var raiz: Control
-	var selecao: ColorRect
-	var retangulo: ColorRect
-	var nome: Label
-	var hp_barra: Barra
-	var hp_texto: Label
-	var atb_barra: Barra
-	var pa_barra: Barra
-	var extra: Label
-	var botao_alvo: Button
+	var ator: Combatant
+	var acao: String = ""
+	var alvo: Combatant
+	var dano: int = 0
+	var hp_alvo_depois: int = 0
+	var alvo_morreu: bool = false
+	var pa_ator_depois: int = 0
+	var msgs_antes: Array[String] = []
+	var msgs_depois: Array[String] = []
+	var consumido: bool = false
 
 
 var regras: CombatRules
 var herois: Array[Hero] = []
 var batalha: BattleManager
-var vistas: Array[VistaCombatente] = []
+var atores: Array[BattleActor] = []
 ## Acao escolhida que ainda espera o jogador clicar no alvo (-1 = nenhuma).
 var acao_pendente: int = -1
 
-var _camada_cartas: Control
-var _camada_numeros: Control
+var _campo: Node2D
+var _camada_fundo: Node2D
+var _camada_atores: Node2D
+var _camada_fx: Node2D
+var _camada_numeros: Node2D
+var _efeitos: SpriteFrames
 var _rotulo_turno: Label
 var _rotulo_dica: Label
 var _log: RichTextLabel
@@ -67,18 +58,35 @@ var _botoes: Dictionary = {}
 var _overlay: Control
 var _overlay_texto: Label
 
+var _fila: Array[Evento] = []
+var _apresentando: bool = false
+var _geracao: int = 0
+var _fase_pre: bool = false
+var _buffer_pre: Array[String] = []
+var _ultimo_evento: Evento
+var _fim_pendente: int = -1  # -1 nada, 0 derrota, 1 vitoria
+
 
 func _ready() -> void:
 	regras = BattleFactory.carregar_regras()
+	if ResourceLoader.exists(CAMINHO_EFEITOS):
+		_efeitos = load(CAMINHO_EFEITOS) as SpriteFrames
 	_construir_interface()
+	resized.connect(_ajustar_campo)
+	_ajustar_campo()
 	_nova_batalha(true)
 
 
 func _process(delta: float) -> void:
 	if batalha == null:
 		return
-	batalha.avancar(delta * velocidade_jogo)
-	_atualizar_vistas()
+	if not _apresentando:
+		if not _fila.is_empty():
+			_processar_fila()
+		elif batalha.estado == BattleManager.Estado.EM_ANDAMENTO and _fim_pendente < 0:
+			batalha.avancar(delta * velocidade_jogo)
+	_atualizar_atores()
+	_atualizar_menu()
 
 
 # ----------------------------------------------------------------------------
@@ -88,21 +96,24 @@ func _process(delta: float) -> void:
 func _construir_interface() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	var fundo := ColorRect.new()
-	fundo.color = COR_FUNDO
-	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fundo)
+	var moldura := ColorRect.new()
+	moldura.color = Color.BLACK
+	moldura.set_anchors_preset(Control.PRESET_FULL_RECT)
+	moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(moldura)
 
-	_camada_cartas = Control.new()
-	_camada_cartas.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_camada_cartas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_camada_cartas)
+	_campo = Node2D.new()
+	add_child(_campo)
+	_camada_fundo = Node2D.new()
+	_campo.add_child(_camada_fundo)
+	_camada_atores = Node2D.new()
+	_campo.add_child(_camada_atores)
+	_camada_fx = Node2D.new()
+	_campo.add_child(_camada_fx)
+	_camada_numeros = Node2D.new()
+	_campo.add_child(_camada_numeros)
 
-	_camada_numeros = Control.new()
-	_camada_numeros.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_camada_numeros.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_camada_numeros)
+	_montar_fundo()
 
 	# Painel de baixo: menu de acoes (esquerda) e log (direita).
 	var painel := PanelContainer.new()
@@ -112,8 +123,13 @@ func _construir_interface() -> void:
 	painel.anchor_bottom = 1.0
 	painel.offset_left = 10.0
 	painel.offset_right = -10.0
-	painel.offset_top = -200.0
-	painel.offset_bottom = -10.0
+	painel.offset_top = -168.0
+	painel.offset_bottom = -8.0
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color(0.04, 0.05, 0.09, 0.86)
+	estilo.set_corner_radius_all(6)
+	estilo.set_content_margin_all(8.0)
+	painel.add_theme_stylebox_override("panel", estilo)
 	add_child(painel)
 
 	var linha := HBoxContainer.new()
@@ -125,7 +141,7 @@ func _construir_interface() -> void:
 	linha.add_child(menu)
 
 	_rotulo_turno = Label.new()
-	_rotulo_turno.add_theme_font_size_override("font_size", 18)
+	_rotulo_turno.add_theme_font_size_override("font_size", 16)
 	menu.add_child(_rotulo_turno)
 
 	var grade := GridContainer.new()
@@ -135,20 +151,20 @@ func _construir_interface() -> void:
 	menu.add_child(grade)
 	for acao in [Acao.ATACAR, Acao.HABILIDADE_ESPECIAL, Acao.SEGUNDA_HABILIDADE, Acao.ULTIMATE, Acao.POCAO, Acao.DEFENDER]:
 		var botao := Button.new()
-		botao.custom_minimum_size = Vector2(140, 48)
+		botao.custom_minimum_size = Vector2(140, 42)
 		botao.pressed.connect(_ao_clicar_acao.bind(acao))
 		grade.add_child(botao)
 		_botoes[acao] = botao
 
 	_rotulo_dica = Label.new()
-	_rotulo_dica.add_theme_font_size_override("font_size", 13)
+	_rotulo_dica.add_theme_font_size_override("font_size", 12)
 	_rotulo_dica.modulate = Color(1, 1, 1, 0.7)
 	menu.add_child(_rotulo_dica)
 
 	_log = RichTextLabel.new()
 	_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_log.scroll_following = true
-	_log.add_theme_font_size_override("normal_font_size", 14)
+	_log.add_theme_font_size_override("normal_font_size", 13)
 	linha.add_child(_log)
 
 	# Tela de fim de luta.
@@ -174,76 +190,68 @@ func _construir_interface() -> void:
 	caixa.add_child(nova)
 
 
-func _nova_barra(raiz: Control, pos: Vector2, tamanho: Vector2, cor: Color) -> Barra:
-	var barra := Barra.new()
-	barra.position = pos
-	barra.size = tamanho
-	barra.cor = cor
-	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	raiz.add_child(barra)
-	return barra
+func _montar_fundo() -> void:
+	if ResourceLoader.exists(CAMINHO_FUNDO):
+		var textura := load(CAMINHO_FUNDO) as Texture2D
+		if textura != null:
+			var fundo := Sprite2D.new()
+			fundo.texture = textura
+			fundo.position = CAMPO / 2.0
+			var escala := maxf(CAMPO.x / textura.get_width(), CAMPO.y / textura.get_height())
+			fundo.scale = Vector2(escala, escala)
+			_camada_fundo.add_child(fundo)
+			return
+	var cor := ColorRect.new()
+	cor.color = COR_FUNDO
+	cor.size = CAMPO
+	_camada_fundo.add_child(cor)
 
 
-func _nova_etiqueta(raiz: Control, pos: Vector2, tamanho_fonte: int) -> Label:
-	var rotulo := Label.new()
-	rotulo.position = pos
-	rotulo.add_theme_font_size_override("font_size", tamanho_fonte)
-	raiz.add_child(rotulo)
-	return rotulo
+## O campo de batalha e desenhado em 1280x720 e escalado para caber na janela.
+func _ajustar_campo() -> void:
+	if _campo == null:
+		return
+	var s := minf(size.x / CAMPO.x, size.y / CAMPO.y)
+	_campo.scale = Vector2(s, s)
+	_campo.position = (size - CAMPO * s) / 2.0
 
 
-func _criar_vista(combatente: Combatant, pos: Vector2, cor: Color) -> VistaCombatente:
-	var v := VistaCombatente.new()
-	v.dados = combatente
-	var eh_heroi := combatente is Hero
-
-	v.raiz = Control.new()
-	v.raiz.position = pos
-	v.raiz.size = Vector2(CARTA_LARGURA, CARTA_ALTURA)
-	_camada_cartas.add_child(v.raiz)
-
-	v.selecao = ColorRect.new()
-	v.selecao.position = Vector2(-4, -4)
-	v.selecao.size = Vector2(80, 80)
-	v.selecao.visible = false
-	v.raiz.add_child(v.selecao)
-
-	v.retangulo = ColorRect.new()
-	v.retangulo.size = Vector2(72, 72)
-	v.retangulo.color = cor
-	v.raiz.add_child(v.retangulo)
-
-	v.nome = _nova_etiqueta(v.raiz, Vector2(82, -4), 16)
-	v.hp_barra = _nova_barra(v.raiz, Vector2(82, 22), Vector2(180, 18), Color(0.8, 0.2, 0.2))
-	v.hp_texto = _nova_etiqueta(v.raiz, Vector2(88, 21), 12)
-	v.atb_barra = _nova_barra(v.raiz, Vector2(82, 46), Vector2(180, 10), Color(0.95, 0.8, 0.2))
-	if eh_heroi:
-		v.pa_barra = _nova_barra(v.raiz, Vector2(82, 62), Vector2(180, 10), Color(0.25, 0.5, 0.95))
-		v.extra = _nova_etiqueta(v.raiz, Vector2(82, 76), 12)
-	else:
-		v.extra = _nova_etiqueta(v.raiz, Vector2(82, 62), 12)
-
-	if not eh_heroi:
-		v.botao_alvo = Button.new()
-		v.botao_alvo.flat = true
-		v.botao_alvo.size = Vector2(CARTA_LARGURA, CARTA_ALTURA)
-		v.botao_alvo.disabled = true
-		v.botao_alvo.pressed.connect(_ao_clicar_alvo.bind(combatente))
-		v.raiz.add_child(v.botao_alvo)
-	return v
-
-
-func _montar_vistas() -> void:
-	for v in vistas:
-		v.raiz.queue_free()
-	vistas.clear()
-	var tela := get_viewport_rect().size
+func _montar_atores() -> void:
+	for a in atores:
+		a.queue_free()
+	atores.clear()
+	var inimigos := batalha.inimigos
 	for i in herois.size():
 		var h := herois[i]
-		vistas.append(_criar_vista(h, Vector2(60, 50 + i * 120), h.dados.cor_placeholder))
-	for i in batalha.inimigos.size():
-		var e := batalha.inimigos[i]
-		vistas.append(_criar_vista(e, Vector2(tela.x - CARTA_LARGURA - 40, 50 + i * 120), e.dados.cor_placeholder))
+		var pos: Vector2 = POS_HEROIS_ORDEM[mini(i, POS_HEROIS_ORDEM.size() - 1)]
+		for nome in POS_HEROIS:
+			if h.nome.begins_with(nome):
+				pos = POS_HEROIS[nome]
+		_criar_ator(h, pos, h.dados.escala, h.dados.sprite_frames, h.dados.altura_corpo_sprite, h.dados.deslocamento_pes, h.dados.cor_placeholder)
+	for i in inimigos.size():
+		var e := inimigos[i]
+		var pos: Vector2 = POS_CHEFE if inimigos.size() == 1 else POS_INIMIGOS[mini(i, POS_INIMIGOS.size() - 1)]
+		_criar_ator(e, pos, e.dados.escala, e.dados.sprite_frames, e.dados.altura_corpo_sprite, e.dados.deslocamento_pes, e.dados.cor_placeholder)
+
+
+func _criar_ator(c: Combatant, pos: Vector2, escala: float, frames: SpriteFrames, altura_arte: float, desl_pes: float, cor: Color) -> void:
+	var ator := BattleActor.new()
+	ator.configurar(c, regras.altura_corpo_base * escala, frames, altura_arte, desl_pes, cor)
+	ator.position = pos
+	ator.pos_base = pos
+	_camada_atores.add_child(ator)
+	atores.append(ator)
+	if ator.botao_alvo != null:
+		ator.botao_alvo.pressed.connect(_ao_clicar_alvo.bind(c))
+
+
+func _ator_de(combatente: Combatant) -> BattleActor:
+	if combatente == null:
+		return null
+	for a in atores:
+		if a.dados == combatente:
+			return a
+	return null
 
 
 # ----------------------------------------------------------------------------
@@ -251,8 +259,19 @@ func _montar_vistas() -> void:
 # ----------------------------------------------------------------------------
 
 func _nova_batalha(herois_novos: bool) -> void:
+	_geracao += 1
 	if batalha != null:
 		batalha.encerrar()
+	_fila.clear()
+	_apresentando = false
+	_fase_pre = false
+	_buffer_pre.clear()
+	_ultimo_evento = null
+	_fim_pendente = -1
+	for n in _camada_fx.get_children():
+		n.queue_free()
+	for n in _camada_numeros.get_children():
+		n.queue_free()
 	var rng := CombatRng.new()
 	if herois_novos or herois.is_empty():
 		herois = BattleFactory.criar_herois(regras, rng)
@@ -266,46 +285,65 @@ func _nova_batalha(herois_novos: bool) -> void:
 	batalha = BattleFactory.criar_batalha(herois, inimigos, regras, rng)
 	batalha.mensagem.connect(_ao_mensagem)
 	batalha.turno_heroi_iniciado.connect(_ao_turno_heroi)
+	batalha.acao_iniciando.connect(_ao_acao_iniciando)
 	batalha.acao_executada.connect(_ao_acao_executada)
 	batalha.batalha_encerrada.connect(_ao_fim)
 	acao_pendente = -1
 	_log.clear()
 	_overlay.visible = false
-	_montar_vistas()
+	_montar_atores()
 	_rotulo_dica.text = "Atalhos: 1 a 6. Esc cancela a escolha do alvo."
-	_atualizar_menu()
+
+
+func _ocupado() -> bool:
+	return _apresentando or not _fila.is_empty()
+
+
+func _log_linha(texto: String) -> void:
+	_log.append_text(texto + "\n")
 
 
 func _ao_mensagem(texto: String) -> void:
-	_log.append_text(texto + "\n")
+	if _fase_pre:
+		_buffer_pre.append(texto)
+	elif _ultimo_evento != null and not _ultimo_evento.consumido:
+		_ultimo_evento.msgs_depois.append(texto)
+	else:
+		_log_linha(texto)
+
+
+func _ao_acao_iniciando(_ator: Combatant) -> void:
+	_fase_pre = true
 
 
 func _ao_turno_heroi(_heroi: Hero) -> void:
 	acao_pendente = -1
 	_rotulo_dica.text = "Escolha uma ação."
-	_atualizar_menu()
 
 
 func _ao_acao_executada(ator: Combatant, acao: String, alvo: Combatant, dano: int) -> void:
+	var ev := Evento.new()
+	ev.ator = ator
+	ev.acao = acao
+	ev.alvo = alvo
+	ev.dano = dano
 	if alvo != null:
-		var cor := Color(1.0, 0.4, 0.35) if alvo is Hero else Color(1.0, 0.95, 0.5)
-		_numero(alvo, str(dano), cor)
-		_piscar(alvo)
-	elif acao == "pocao":
-		_numero(ator, "+%d PA" % regras.recuperacao_pocao_pa, Color(0.5, 0.75, 1.0))
-	elif acao == "defender":
-		_numero(ator, "DEF +%d" % regras.bonus_defesa_ao_defender, Color(0.75, 0.85, 0.95))
+		ev.hp_alvo_depois = alvo.hp
+		ev.alvo_morreu = not alvo.esta_vivo()
+	if ator is Hero:
+		ev.pa_ator_depois = (ator as Hero).pa
+		_rotulo_dica.text = ""
+	ev.msgs_antes = _buffer_pre.duplicate()
+	_buffer_pre.clear()
+	_fase_pre = false
+	_ultimo_evento = ev
+	_fila.append(ev)
 	if ator is Hero:
 		acao_pendente = -1
-	_atualizar_menu()
 
 
 func _ao_fim(vitoria: bool) -> void:
-	_overlay_texto.text = "VITÓRIA!" if vitoria else "DERROTA"
-	_overlay_texto.modulate = Color(0.5, 1.0, 0.55) if vitoria else Color(1.0, 0.4, 0.4)
-	_overlay.visible = true
-	_rotulo_dica.text = "Clique em Nova batalha para continuar."
-	_atualizar_menu()
+	_fim_pendente = 1 if vitoria else 0
 
 
 func _ao_clicar_nova_batalha() -> void:
@@ -313,12 +351,263 @@ func _ao_clicar_nova_batalha() -> void:
 	_nova_batalha(batalha.estado != BattleManager.Estado.VITORIA)
 
 
+## Chamado quando a fila de apresentacao esvazia: a tela passa a mostrar
+## os valores reais e o jogo segue (menu, proxima barra ATB ou tela final).
+func _ao_drenar() -> void:
+	for a in atores:
+		a.ocupado = false
+		a.position = a.pos_base
+		a.hp_visual = a.dados.hp
+		if a.eh_heroi:
+			a.pa_visual = (a.dados as Hero).pa
+			a.nivel_visual = (a.dados as Hero).nivel
+		if a.dados.esta_vivo():
+			if not a.vivo_visual:
+				a.reviver()
+		elif a.vivo_visual:
+			a.morrer(true)
+	if _fim_pendente >= 0:
+		var vitoria := _fim_pendente == 1
+		_overlay_texto.text = "VITÓRIA!" if vitoria else "DERROTA"
+		_overlay_texto.modulate = Color(0.5, 1.0, 0.55) if vitoria else Color(1.0, 0.4, 0.4)
+		_overlay.visible = true
+		_rotulo_dica.text = "Clique em Nova batalha para continuar."
+	elif batalha.heroi_ativo != null:
+		_rotulo_dica.text = "Escolha uma ação."
+
+
+# ----------------------------------------------------------------------------
+# Apresentacao das acoes
+# ----------------------------------------------------------------------------
+
+func _t(segundos: float) -> float:
+	return segundos / maxf(velocidade_animacao, 0.01)
+
+
+func _esperar(segundos: float) -> void:
+	if segundos > 0.0:
+		await get_tree().create_timer(_t(segundos)).timeout
+
+
+func _processar_fila() -> void:
+	_apresentando = true
+	var geracao := _geracao
+	while not _fila.is_empty():
+		var ev: Evento = _fila.pop_front()
+		await _apresentar(ev, geracao)
+		if geracao != _geracao:
+			return
+	_apresentando = false
+	_ao_drenar()
+
+
+func _apresentar(ev: Evento, geracao: int) -> void:
+	for m in ev.msgs_antes:
+		_log_linha(m)
+	var ator := _ator_de(ev.ator)
+	var alvo := _ator_de(ev.alvo)
+	if ator != null:
+		ator.ocupado = true
+		if ator.eh_heroi:
+			await _apresentar_heroi(ev, ator, alvo, geracao)
+		else:
+			await _apresentar_inimigo(ev, ator, alvo, geracao)
+		if geracao != _geracao:
+			return
+		ator.ocupado = false
+		ator.position = ator.pos_base
+	ev.consumido = true
+	for m in ev.msgs_depois:
+		_log_linha(m)
+	await _esperar(regras.pausa_entre_acoes)
+
+
+func _habilidade(heroi: Hero, acao: String) -> SkillData:
+	match acao:
+		"atacar":
+			return heroi.dados.ataque_basico
+		"especial":
+			return heroi.dados.habilidade_especial
+		"segunda":
+			return heroi.dados.segunda_habilidade
+		"ultimate":
+			return heroi.dados.ultimate
+	return null
+
+
+func _apresentar_heroi(ev: Evento, ator: BattleActor, alvo: BattleActor, geracao: int) -> void:
+	ator.pa_visual = ev.pa_ator_depois
+	var heroi := ev.ator as Hero
+	if ev.acao == "pocao":
+		_numero(ator.position, "+%d PA" % regras.recuperacao_pocao_pa, Color(0.5, 1.0, 1.0))
+		ator.piscar()
+		await _esperar(0.7)
+		ator.idle(velocidade_animacao)
+		return
+	if ev.acao == "defender":
+		_numero(ator.position, "DEF +%d" % regras.bonus_defesa_ao_defender, Color(0.75, 0.85, 0.95))
+		await _esperar(0.6)
+		ator.idle(velocidade_animacao)
+		return
+
+	var hab := _habilidade(heroi, ev.acao)
+	var animacao: StringName = hab.animacao if hab != null else &"ataque"
+	var dur := ator.duracao(animacao)
+	if dur <= 0.0:
+		dur = 0.5
+
+	# 1) Corrida ate o alvo (so habilidades com dash).
+	if hab != null and hab.usa_dash and alvo != null and ator.tem_anim(&"dash"):
+		var lado := signf(alvo.position.x - ator.position.x)
+		var destino := alvo.position + Vector2(-lado * (alvo.altura * 0.45 + 50.0), 0.0)
+		ator.tocar(&"dash", velocidade_animacao)
+		var ida := create_tween()
+		ida.tween_property(ator, "position", destino, _t(regras.tempo_dash)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await ida.finished
+		if geracao != _geracao:
+			return
+
+	# 2) Animacao do heroi (e efeito na origem, se houver).
+	if not ator.tocar(animacao, velocidade_animacao):
+		ator.piscar()
+	if hab != null and hab.efeito_origem != &"":
+		_efeito(hab.efeito_origem, ator.position)
+
+	# 3) Ate o momento do golpe.
+	var momento := hab.momento_impacto if hab != null else 0.5
+	await _esperar(dur * momento)
+	if geracao != _geracao:
+		return
+
+	# 4) Projetil voando ate o alvo.
+	var voo := 0.0
+	if hab != null and hab.projetil != &"" and alvo != null:
+		voo = hab.tempo_projetil
+		_projetil(hab.projetil, ator.position, alvo.position, voo)
+		await _esperar(voo)
+		if geracao != _geracao:
+			return
+
+	# 5) Impacto: efeito no alvo, e o dano aparece no ponto escolhido do efeito.
+	var dur_efeito := 0.0
+	if hab != null and hab.efeito_alvo != &"" and alvo != null:
+		dur_efeito = _efeito(hab.efeito_alvo, alvo.position)
+	var antes_dano := dur_efeito * (hab.momento_dano_no_efeito if hab != null else 0.0)
+	await _esperar(antes_dano)
+	if geracao != _geracao:
+		return
+	_aplicar_dano(ev, alvo)
+
+	# 6) Espera o que falta do efeito e da animacao do heroi.
+	var falta_efeito := dur_efeito - antes_dano
+	var falta_heroi := maxf(0.0, dur - dur * momento - voo - antes_dano)
+	await _esperar(maxf(falta_efeito, falta_heroi))
+	if geracao != _geracao:
+		return
+
+	# 7) Volta para a posicao.
+	if ator.position.distance_to(ator.pos_base) > 1.0:
+		if ator.tem_anim(&"dash"):
+			ator.tocar(&"dash", velocidade_animacao)
+		var volta := create_tween()
+		volta.tween_property(ator, "position", ator.pos_base, _t(regras.tempo_volta)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		await volta.finished
+		if geracao != _geracao:
+			return
+	ator.idle(velocidade_animacao)
+
+
+func _apresentar_inimigo(ev: Evento, ator: BattleActor, alvo: BattleActor, geracao: int) -> void:
+	if alvo == null:
+		return
+	var efeito: StringName = (ev.ator as Enemy).dados.efeito_ataque
+	var lado := signf(alvo.position.x - ator.position.x)
+	var investida := create_tween()
+	investida.tween_property(ator, "position", ator.pos_base + Vector2(lado * 60.0, 0.0), _t(0.18)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await investida.finished
+	if geracao != _geracao:
+		return
+	var dur_efeito := _efeito(efeito, alvo.position)
+	var antes_dano := dur_efeito * 0.3
+	await _esperar(antes_dano)
+	if geracao != _geracao:
+		return
+	_aplicar_dano(ev, alvo)
+	await _esperar(maxf(dur_efeito - antes_dano, 0.2))
+	if geracao != _geracao:
+		return
+	var volta := create_tween()
+	volta.tween_property(ator, "position", ator.pos_base, _t(0.2)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	await volta.finished
+
+
+## O golpe acertou: so agora o HP desce e o numero de dano aparece.
+func _aplicar_dano(ev: Evento, alvo: BattleActor) -> void:
+	if alvo == null:
+		return
+	alvo.hp_visual = ev.hp_alvo_depois
+	var cor := Color(1.0, 0.4, 0.35) if alvo.eh_heroi else Color(1.0, 0.95, 0.5)
+	_numero(alvo.position, str(ev.dano), cor)
+	alvo.piscar()
+	if ev.alvo_morreu:
+		alvo.morrer()
+
+
+## Toca um efeito de data/sprites/efeitos.tres e devolve a duracao (sem acelerar).
+func _efeito(nome: StringName, pos: Vector2) -> float:
+	if _efeitos == null or not _efeitos.has_animation(nome):
+		return 0.0
+	var fx := AnimatedSprite2D.new()
+	fx.sprite_frames = _efeitos
+	fx.position = pos
+	fx.speed_scale = velocidade_animacao
+	_camada_fx.add_child(fx)
+	fx.play(nome)
+	var dur := BattleActor.duracao_anim(_efeitos, nome)
+	if _efeitos.get_animation_loop(nome):
+		get_tree().create_timer(_t(dur)).timeout.connect(fx.queue_free)
+	else:
+		fx.animation_finished.connect(fx.queue_free)
+	return dur
+
+
+## Efeito que voa de um ponto a outro e some ao chegar.
+func _projetil(nome: StringName, de: Vector2, para: Vector2, tempo: float) -> void:
+	if _efeitos == null or not _efeitos.has_animation(nome):
+		return
+	var fx := AnimatedSprite2D.new()
+	fx.sprite_frames = _efeitos
+	fx.position = de
+	fx.speed_scale = velocidade_animacao
+	_camada_fx.add_child(fx)
+	fx.play(nome)
+	var voo := create_tween()
+	voo.tween_property(fx, "position", para, _t(tempo))
+	voo.finished.connect(fx.queue_free)
+
+
+func _numero(pos: Vector2, texto: String, cor: Color) -> void:
+	var rotulo := Label.new()
+	rotulo.text = texto
+	rotulo.add_theme_font_size_override("font_size", 34)
+	rotulo.add_theme_color_override("font_color", cor)
+	rotulo.add_theme_color_override("font_outline_color", Color.BLACK)
+	rotulo.add_theme_constant_override("outline_size", 7)
+	rotulo.position = pos + Vector2(-20.0, -70.0)
+	_camada_numeros.add_child(rotulo)
+	var tween := rotulo.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(rotulo, "position:y", rotulo.position.y - 54.0, 1.0)
+	tween.tween_property(rotulo, "modulate:a", 0.0, 0.5).set_delay(0.6)
+	tween.finished.connect(rotulo.queue_free)
+
+
 # ----------------------------------------------------------------------------
 # Entrada do jogador
 # ----------------------------------------------------------------------------
 
 func _ao_clicar_acao(acao: int) -> void:
-	if batalha == null or batalha.heroi_ativo == null:
+	if batalha == null or batalha.heroi_ativo == null or _ocupado():
 		return
 	var precisa_alvo := acao in [Acao.ATACAR, Acao.HABILIDADE_ESPECIAL, Acao.SEGUNDA_HABILIDADE, Acao.ULTIMATE]
 	if not precisa_alvo:
@@ -330,11 +619,10 @@ func _ao_clicar_acao(acao: int) -> void:
 		return
 	acao_pendente = acao
 	_rotulo_dica.text = "Clique no inimigo que será o alvo (Esc cancela)."
-	_atualizar_menu()
 
 
 func _ao_clicar_alvo(alvo: Combatant) -> void:
-	if acao_pendente < 0 or not alvo.esta_vivo():
+	if acao_pendente < 0 or not alvo.esta_vivo() or _ocupado():
 		return
 	var acao := acao_pendente
 	acao_pendente = -1
@@ -343,9 +631,12 @@ func _ao_clicar_alvo(alvo: Combatant) -> void:
 
 func _executar(acao: int, alvo: Combatant) -> void:
 	if not batalha.executar_acao(acao as Acao, alvo):
+		_fase_pre = false
+		for m in _buffer_pre:
+			_log_linha(m)
+		_buffer_pre.clear()
 		_rotulo_dica.text = "Essa ação não pode ser usada agora."
 	acao_pendente = -1
-	_atualizar_menu()
 
 
 func _unhandled_key_input(evento: InputEvent) -> void:
@@ -355,7 +646,6 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 	if tecla.keycode == KEY_ESCAPE:
 		acao_pendente = -1
 		_rotulo_dica.text = "Escolha uma ação."
-		_atualizar_menu()
 		return
 	var acoes := [Acao.ATACAR, Acao.HABILIDADE_ESPECIAL, Acao.SEGUNDA_HABILIDADE, Acao.ULTIMATE, Acao.POCAO, Acao.DEFENDER]
 	var indice: int = tecla.keycode - KEY_1
@@ -371,11 +661,13 @@ func _unhandled_key_input(evento: InputEvent) -> void:
 
 func _atualizar_menu() -> void:
 	var heroi: Hero = batalha.heroi_ativo if batalha != null else null
-	var ativo := heroi != null and batalha.estado == BattleManager.Estado.EM_ANDAMENTO
+	var ativo := heroi != null and batalha.estado == BattleManager.Estado.EM_ANDAMENTO and not _ocupado() and _fim_pendente < 0
 	if ativo:
 		_rotulo_turno.text = "Turno de %s" % heroi.nome
-	elif batalha != null and batalha.estado != BattleManager.Estado.EM_ANDAMENTO:
+	elif _fim_pendente >= 0 or (batalha != null and batalha.estado != BattleManager.Estado.EM_ANDAMENTO):
 		_rotulo_turno.text = "Luta encerrada"
+	elif _ocupado():
+		_rotulo_turno.text = "..."
 	else:
 		_rotulo_turno.text = "Aguardando a barra de ação..."
 
@@ -391,7 +683,7 @@ func _atualizar_menu() -> void:
 		Acao.ATACAR: true, Acao.HABILIDADE_ESPECIAL: true, Acao.SEGUNDA_HABILIDADE: true,
 		Acao.ULTIMATE: true, Acao.POCAO: true, Acao.DEFENDER: true,
 	}
-	if ativo:
+	if heroi != null:
 		var d := heroi.dados
 		textos[Acao.HABILIDADE_ESPECIAL] = "2 %s\n%d PA" % [d.habilidade_especial.nome, d.habilidade_especial.custo_pa]
 		textos[Acao.SEGUNDA_HABILIDADE] = "3 %s\n%d PA" % [d.segunda_habilidade.nome, d.segunda_habilidade.custo_pa]
@@ -407,66 +699,15 @@ func _atualizar_menu() -> void:
 		botao.disabled = not (ativo and acao_pendente < 0 and liberado[acao])
 
 
-func _atualizar_vistas() -> void:
-	for v in vistas:
-		var c := v.dados
-		v.hp_barra.max_value = c.hp_max
-		v.hp_barra.value = c.hp
-		v.hp_texto.text = "HP %d/%d" % [c.hp, c.hp_max]
-		v.atb_barra.max_value = c.atb_max
-		v.atb_barra.value = c.atb
-		var nome := c.nome
-		var vivo := c.esta_vivo()
-		if c is Hero:
-			var h := c as Hero
-			nome = "%s Lv.%d" % [h.nome, h.nivel]
-			v.pa_barra.max_value = h.pa_max
-			v.pa_barra.value = h.pa
-			v.extra.text = "PA %d/%d   Poções %d" % [h.pa, h.pa_max, h.pocoes]
-		else:
-			v.extra.text = "ATQ %d  DEF %d" % [c.ataque, c.defesa_total()]
-		if c.defesa_bonus > 0:
-			nome += " [DEF]"
-		v.nome.text = nome
-		v.raiz.modulate = Color(1, 1, 1, 1) if vivo else Color(1, 1, 1, 0.3)
-		var ativo := batalha.heroi_ativo == c
-		var alvo_possivel := acao_pendente >= 0 and c is Enemy and vivo
-		v.selecao.visible = ativo or alvo_possivel
-		v.selecao.color = COR_SELECAO_HEROI if ativo else COR_SELECAO_ALVO
-		if v.botao_alvo != null:
-			v.botao_alvo.disabled = not alvo_possivel
-
-
-func _vista_de(combatente: Combatant) -> VistaCombatente:
-	for v in vistas:
-		if v.dados == combatente:
-			return v
-	return null
-
-
-func _numero(combatente: Combatant, texto: String, cor: Color) -> void:
-	var v := _vista_de(combatente)
-	if v == null:
-		return
-	var rotulo := Label.new()
-	rotulo.text = texto
-	rotulo.add_theme_font_size_override("font_size", 30)
-	rotulo.add_theme_color_override("font_color", cor)
-	rotulo.add_theme_color_override("font_outline_color", Color.BLACK)
-	rotulo.add_theme_constant_override("outline_size", 6)
-	rotulo.position = v.raiz.global_position + Vector2(14, -6)
-	_camada_numeros.add_child(rotulo)
-	var tween := rotulo.create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(rotulo, "position:y", rotulo.position.y - 54.0, 0.9)
-	tween.tween_property(rotulo, "modulate:a", 0.0, 0.5).set_delay(0.4)
-	tween.finished.connect(rotulo.queue_free)
-
-
-func _piscar(combatente: Combatant) -> void:
-	var v := _vista_de(combatente)
-	if v == null:
-		return
-	v.retangulo.modulate = Color(3, 3, 3)
-	var tween := v.retangulo.create_tween()
-	tween.tween_property(v.retangulo, "modulate", Color(1, 1, 1), 0.3)
+func _atualizar_atores() -> void:
+	var parado := not _ocupado()
+	for a in atores:
+		a.atualizar_hud()
+		var ativo: bool = parado and batalha.heroi_ativo == a.dados and _fim_pendente < 0
+		var alvo_possivel: bool = parado and acao_pendente >= 0 and not a.eh_heroi and a.dados.esta_vivo()
+		a.selecionado = ativo or alvo_possivel
+		a.cor_selecao = BattleActor.COR_SELECAO_HEROI if ativo else BattleActor.COR_SELECAO_ALVO
+		if a.botao_alvo != null:
+			a.botao_alvo.disabled = not alvo_possivel
+		if not a.ocupado and a.vivo_visual:
+			a.idle(velocidade_animacao)

@@ -51,6 +51,15 @@ enum Categoria { NORMAL, ELITE, BOSS }
 @export var peso_elite: int = 20
 @export var peso_boss: int = 10
 
+@export_group("Apresentação")
+## Altura de um combatente de escala 1.0 na tela de batalha (pixels de um campo 1280x720).
+@export var altura_corpo_base: float = 125.0
+## Tempo do dash até o alvo e da volta (segundos).
+@export var tempo_dash: float = 0.28
+@export var tempo_volta: float = 0.22
+## Pausa depois de cada ação, antes da próxima (segundos).
+@export var pausa_entre_acoes: float = 0.35
+
 @export_group("Testes")
 ## Quando ligado, a ultimate fica liberada sem cumprir requisitos (igual ao Python hoje).
 @export var ultimates_sem_restricao: bool = true

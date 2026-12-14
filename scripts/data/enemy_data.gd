@@ -27,6 +27,16 @@ enum TipoInimigo { XAMA, SOLDADO, BATEDOR }
 @export var mult_velocidade_extra: float = 1.0
 @export var mult_xp_extra: float = 1.0
 
+@export_group("Sprites de batalha")
+## Animações do inimigo (por enquanto só "idle").
+@export var sprite_frames: SpriteFrames
+## Altura do corpo parado, em pixels da arte.
+@export var altura_corpo_sprite: float = 60.0
+## Distância dos pés até o centro do quadro, em pixels da arte.
+@export var deslocamento_pes: float = 30.0
+## Efeito que toca sobre o herói quando este inimigo ataca (data/sprites/efeitos.tres).
+@export var efeito_ataque: StringName = &"inimigo_ataque_px"
+
 @export_group("Visual")
 @export_dir var pasta_sprites_batalha: String = ""
 @export var cor_placeholder: Color = Color(0.8, 0.2, 0.2)

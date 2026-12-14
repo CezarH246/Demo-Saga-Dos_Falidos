@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://dju5icg8fffue"]
 
-[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://c6olucrc88she" path="res://scripts/data/skill_data.gd" id="1_skill"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -9,13 +9,12 @@ tipo = 2
 descricao = "Segunda habilidade do Mago (nível 5): ataque + sorteio de 25 a 40."
 custo_pa = 40
 nivel_minimo = 5
-implementada = true
-multiplicador_ataque = 1.0
 dano_aleatorio_min = 25
 dano_aleatorio_max = 40
-contador_bonus = 0
-fator_contador = 1.0
-contador_requisito = 0
-valor_requisito = 0
-zera_pa = false
-zera_contadores = false
+animacao = &"especial"
+efeito_origem = &"guilherme_especial_magia_px"
+projetil = &"guilherme_especial_bola_px"
+tempo_projetil = 0.5
+efeito_alvo = &"guilherme_especial_impacto_px"
+momento_impacto = 0.7
+momento_dano_no_efeito = 0.3

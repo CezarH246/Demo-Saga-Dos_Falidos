@@ -8,6 +8,9 @@ extends RefCounted
 signal mensagem(texto: String)
 ## Um heroi esta com a barra cheia e espera uma acao do jogador.
 signal turno_heroi_iniciado(heroi: Hero)
+## Uma acao vai comecar (heroi ou inimigo). Serve para a cena separar as linhas de
+## log que vem antes e depois de cada acao.
+signal acao_iniciando(ator: Combatant)
 ## Qualquer acao concluida (heroi ou inimigo). acao e o nome curto, ex.: "atacar".
 signal acao_executada(ator: Combatant, acao: String, alvo: Combatant, dano: int)
 signal combatente_derrotado(combatente: Combatant)
@@ -125,6 +128,7 @@ func _processar_prontos() -> void:
 
 
 func _turno_inimigo(inimigo: Enemy) -> void:
+	acao_iniciando.emit(inimigo)
 	inimigo.iniciar_turno()
 	var vivos := herois_vivos()
 	var alvo: Hero = vivos[rng.escolher_indice(vivos.size())]
@@ -149,6 +153,7 @@ func executar_acao(acao: Acao, alvo: Combatant = null) -> bool:
 	if estado != Estado.EM_ANDAMENTO or heroi_ativo == null:
 		return false
 	var heroi := heroi_ativo
+	acao_iniciando.emit(heroi)
 	var alvo_vivo_antes := alvo != null and alvo.esta_vivo()
 	var ok := false
 	match acao:
@@ -227,6 +232,7 @@ func _dar_xp(inimigo: Enemy) -> void:
 	var vivos := herois_vivos()
 	if vivos.is_empty():
 		return
+	@warning_ignore("integer_division")
 	var xp_por_heroi: int = inimigo.xp_drop / vivos.size()
 	mensagem.emit("⭐ O grupo derrotou um %s! XP total: %d" % [inimigo.categoria_nome(), inimigo.xp_drop])
 	for heroi in vivos:

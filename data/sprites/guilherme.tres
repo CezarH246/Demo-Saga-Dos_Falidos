@@ -1,0 +1,831 @@
+[gd_resource type="SpriteFrames" load_steps=200 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_000.png" id="1_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_001.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_002.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_003.png" id="4_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_004.png" id="5_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_005.png" id="6_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_006.png" id="7_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_007.png" id="8_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_008.png" id="9_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_009.png" id="10_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_010.png" id="11_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_011.png" id="12_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_012.png" id="13_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_013.png" id="14_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_014.png" id="15_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_015.png" id="16_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Guilherme_Batalha/south-east/frame_016.png" id="17_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/000.png" id="18_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/001.png" id="19_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/002.png" id="20_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/003.png" id="21_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/004.png" id="22_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/005.png" id="23_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/006.png" id="24_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/007.png" id="25_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/008.png" id="26_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/009.png" id="27_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/010.png" id="28_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/011.png" id="29_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/012.png" id="30_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/013.png" id="31_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/014.png" id="32_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/015.png" id="33_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_ultimate_pronta/016.png" id="34_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Ataque_Basico/frame_00.png" id="35_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Ataque_Basico/frame_01.png" id="36_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Ataque_Basico/frame_02.png" id="37_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Ataque_Basico/frame_03.png" id="38_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Ataque_Basico/frame_04.png" id="39_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Ataque_Basico/frame_05.png" id="40_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Ataque_Basico/frame_06.png" id="41_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Ataque_Basico/frame_07.png" id="42_t"]
+[ext_resource type="Texture2D" path="res://assets/personagens/Guilherme_Protagonista/Idle/animations/Ataque_Basico/frame_08.png" id="43_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/000.png" id="44_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/001.png" id="45_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/002.png" id="46_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/003.png" id="47_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/004.png" id="48_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/005.png" id="49_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/006.png" id="50_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/007.png" id="51_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/008.png" id="52_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/009.png" id="53_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/010.png" id="54_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/011.png" id="55_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/012.png" id="56_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/013.png" id="57_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/014.png" id="58_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/015.png" id="59_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/016.png" id="60_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/017.png" id="61_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/018.png" id="62_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/019.png" id="63_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/020.png" id="64_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/021.png" id="65_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/022.png" id="66_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/023.png" id="67_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/024.png" id="68_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/025.png" id="69_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/026.png" id="70_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/027.png" id="71_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/028.png" id="72_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/029.png" id="73_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/030.png" id="74_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/031.png" id="75_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/032.png" id="76_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/033.png" id="77_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/034.png" id="78_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/035.png" id="79_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/036.png" id="80_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/037.png" id="81_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/038.png" id="82_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/039.png" id="83_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_habilidade/040.png" id="84_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/000.png" id="85_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/001.png" id="86_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/002.png" id="87_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/003.png" id="88_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/004.png" id="89_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/005.png" id="90_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/006.png" id="91_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/007.png" id="92_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/008.png" id="93_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/009.png" id="94_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/010.png" id="95_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/011.png" id="96_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/012.png" id="97_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/013.png" id="98_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/014.png" id="99_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/015.png" id="100_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/guilherme_especial/016.png" id="101_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_000.png" id="102_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_001.png" id="103_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_002.png" id="104_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_003.png" id="105_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_004.png" id="106_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_005.png" id="107_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_006.png" id="108_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_007.png" id="109_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_008.png" id="110_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_009.png" id="111_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_010.png" id="112_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_011.png" id="113_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_012.png" id="114_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_013.png" id="115_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_014.png" id="116_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_015.png" id="117_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_016.png" id="118_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_017.png" id="119_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_018.png" id="120_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_019.png" id="121_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_020.png" id="122_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_021.png" id="123_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_022.png" id="124_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_023.png" id="125_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_024.png" id="126_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_025.png" id="127_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_026.png" id="128_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_027.png" id="129_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_028.png" id="130_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_029.png" id="131_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_030.png" id="132_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_031.png" id="133_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_032.png" id="134_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_033.png" id="135_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_034.png" id="136_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_035.png" id="137_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_036.png" id="138_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_037.png" id="139_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_038.png" id="140_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_039.png" id="141_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_040.png" id="142_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_041.png" id="143_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_042.png" id="144_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_043.png" id="145_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_044.png" id="146_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_045.png" id="147_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_046.png" id="148_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_047.png" id="149_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_048.png" id="150_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_049.png" id="151_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_050.png" id="152_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_051.png" id="153_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_052.png" id="154_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_053.png" id="155_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_054.png" id="156_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_055.png" id="157_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_056.png" id="158_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_057.png" id="159_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_058.png" id="160_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_059.png" id="161_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_060.png" id="162_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_061.png" id="163_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_062.png" id="164_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_063.png" id="165_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_064.png" id="166_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_065.png" id="167_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_066.png" id="168_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_067.png" id="169_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_068.png" id="170_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_069.png" id="171_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_070.png" id="172_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_071.png" id="173_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_072.png" id="174_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_073.png" id="175_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_074.png" id="176_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_075.png" id="177_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_076.png" id="178_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_077.png" id="179_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_078.png" id="180_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_079.png" id="181_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_080.png" id="182_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_081.png" id="183_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_082.png" id="184_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_083.png" id="185_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_084.png" id="186_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_085.png" id="187_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_086.png" id="188_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_087.png" id="189_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_088.png" id="190_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_089.png" id="191_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_090.png" id="192_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_091.png" id="193_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_092.png" id="194_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_093.png" id="195_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_094.png" id="196_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_095.png" id="197_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_096.png" id="198_t"]
+[ext_resource type="Texture2D" path="res://assets/ultimates/Guilherme_Ultimate/pixellab-O-mago--que-inicialmente-mant--1788880617530/frame_097.png" id="199_t"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_t")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("18_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_t")
+}],
+"loop": true,
+"name": &"ultimate_pronta",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("35_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("40_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43_t")
+}],
+"loop": false,
+"name": &"ataque",
+"speed": 12.5
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("44_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("45_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("46_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("47_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("48_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("49_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("50_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("51_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("52_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("53_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("54_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("55_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("56_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("57_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("58_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("59_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("60_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("61_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("62_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("63_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("64_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("65_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("66_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("67_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("68_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("69_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("70_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("71_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("72_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("73_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("74_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("75_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("76_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("77_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("78_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("79_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("80_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("81_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("82_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("83_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("84_t")
+}],
+"loop": false,
+"name": &"habilidade",
+"speed": 25.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("85_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("86_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("87_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("88_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("89_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("90_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("91_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("92_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("93_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("94_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("95_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("96_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("97_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("98_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("99_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("100_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("101_t")
+}],
+"loop": false,
+"name": &"especial",
+"speed": 14.29
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("102_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("103_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("104_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("105_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("106_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("107_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("108_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("109_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("110_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("111_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("112_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("113_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("114_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("115_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("116_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("117_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("118_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("119_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("120_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("121_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("122_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("123_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("124_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("125_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("126_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("127_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("128_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("129_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("130_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("131_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("132_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("133_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("134_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("135_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("136_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("137_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("138_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("139_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("140_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("141_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("142_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("143_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("144_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("145_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("146_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("147_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("148_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("149_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("150_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("151_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("152_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("153_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("154_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("155_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("156_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("157_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("158_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("159_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("160_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("161_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("162_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("163_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("164_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("165_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("166_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("167_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("168_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("169_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("170_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("171_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("172_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("173_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("174_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("175_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("176_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("177_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("178_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("179_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("180_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("181_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("182_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("183_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("184_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("185_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("186_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("187_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("188_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("189_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("190_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("191_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("192_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("193_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("194_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("195_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("196_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("197_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("198_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("199_t")
+}],
+"loop": false,
+"name": &"ultimate",
+"speed": 30.0
+}]

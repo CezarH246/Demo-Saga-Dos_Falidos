@@ -1,19 +1,16 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://cxa7xh1k2d8cd"]
 
-[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" uid="uid://cagijtns6xol5" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="SpriteFrames" path="res://data/sprites/mergulhadora_da_caverna.tres" id="2_rguqn"]
 
 [resource]
 script = ExtResource("1_enemy")
 nome = "Mergulhadora da Caverna tritã"
 tipo_inimigo = 2
-escala = 1.0
 mult_vida_tipo = 0.85
 mult_ataque_tipo = 0.9
 mult_velocidade_tipo = 4.0
-mult_vida_extra = 1.0
-mult_ataque_extra = 1.0
-mult_defesa_extra = 1.0
-mult_velocidade_extra = 1.0
-mult_xp_extra = 1.0
+sprite_frames = ExtResource("2_rguqn")
+altura_corpo_sprite = 61.0
+deslocamento_pes = 31.0
 pasta_sprites_batalha = "res://assets/inimigos/Mergulhadora_da_Caverna_inimigo/Idle/animations/battle_position/south-west"
-cor_placeholder = Color(0.8, 0.2, 0.2, 1)

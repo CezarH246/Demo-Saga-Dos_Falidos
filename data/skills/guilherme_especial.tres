@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://bmear1mnmh3jp"]
 
-[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://c6olucrc88she" path="res://scripts/data/skill_data.gd" id="1_skill"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -8,14 +8,9 @@ nome = "Explosão Arcana"
 tipo = 1
 descricao = "Habilidade especial do Mago: ataque + sorteio de 15 a 25."
 custo_pa = 20
-nivel_minimo = 1
-implementada = true
-multiplicador_ataque = 1.0
 dano_aleatorio_min = 15
 dano_aleatorio_max = 25
-contador_bonus = 0
-fator_contador = 1.0
-contador_requisito = 0
-valor_requisito = 0
-zera_pa = false
-zera_contadores = false
+animacao = &"habilidade"
+projetil = &"guilherme_bola_px"
+tempo_projetil = 0.5
+momento_impacto = 0.6

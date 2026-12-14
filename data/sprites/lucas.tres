@@ -1,0 +1,1060 @@
+[gd_resource type="SpriteFrames" load_steps=256 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/000.png" id="1_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/001.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/002.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/003.png" id="4_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/004.png" id="5_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/005.png" id="6_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/006.png" id="7_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/007.png" id="8_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/008.png" id="9_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/009.png" id="10_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/010.png" id="11_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/011.png" id="12_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/012.png" id="13_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/013.png" id="14_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/014.png" id="15_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/015.png" id="16_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/016.png" id="17_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/017.png" id="18_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/018.png" id="19_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/019.png" id="20_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/020.png" id="21_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/021.png" id="22_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/022.png" id="23_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/023.png" id="24_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/024.png" id="25_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/025.png" id="26_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/026.png" id="27_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/027.png" id="28_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/028.png" id="29_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/029.png" id="30_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/030.png" id="31_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/031.png" id="32_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_idle/032.png" id="33_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/000.png" id="34_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/001.png" id="35_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/002.png" id="36_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/003.png" id="37_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/004.png" id="38_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/005.png" id="39_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/006.png" id="40_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/007.png" id="41_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/008.png" id="42_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/009.png" id="43_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/010.png" id="44_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/011.png" id="45_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/012.png" id="46_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/013.png" id="47_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/014.png" id="48_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/015.png" id="49_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate_pronta/016.png" id="50_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/000.png" id="51_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/001.png" id="52_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/002.png" id="53_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/003.png" id="54_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/004.png" id="55_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/005.png" id="56_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/006.png" id="57_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/007.png" id="58_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/008.png" id="59_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/009.png" id="60_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/010.png" id="61_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/011.png" id="62_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/012.png" id="63_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/013.png" id="64_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/014.png" id="65_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/015.png" id="66_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/016.png" id="67_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/017.png" id="68_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/018.png" id="69_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/019.png" id="70_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/020.png" id="71_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/021.png" id="72_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/022.png" id="73_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/023.png" id="74_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/024.png" id="75_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/025.png" id="76_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/026.png" id="77_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/027.png" id="78_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/028.png" id="79_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/029.png" id="80_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/030.png" id="81_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/031.png" id="82_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/032.png" id="83_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/033.png" id="84_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/034.png" id="85_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/035.png" id="86_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/036.png" id="87_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/037.png" id="88_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/038.png" id="89_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/039.png" id="90_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ataque/040.png" id="91_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/000.png" id="92_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/001.png" id="93_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/002.png" id="94_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/003.png" id="95_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/004.png" id="96_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/005.png" id="97_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/006.png" id="98_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/007.png" id="99_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/008.png" id="100_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/009.png" id="101_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/010.png" id="102_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/011.png" id="103_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/012.png" id="104_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/013.png" id="105_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/014.png" id="106_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/015.png" id="107_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/016.png" id="108_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/017.png" id="109_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/018.png" id="110_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/019.png" id="111_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/020.png" id="112_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/021.png" id="113_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/022.png" id="114_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/023.png" id="115_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/024.png" id="116_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/025.png" id="117_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/026.png" id="118_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/027.png" id="119_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/028.png" id="120_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/029.png" id="121_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/030.png" id="122_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/031.png" id="123_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/032.png" id="124_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/033.png" id="125_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/034.png" id="126_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/035.png" id="127_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/036.png" id="128_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/037.png" id="129_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/038.png" id="130_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/039.png" id="131_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_dash/040.png" id="132_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/000.png" id="133_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/001.png" id="134_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/002.png" id="135_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/003.png" id="136_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/004.png" id="137_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/005.png" id="138_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/006.png" id="139_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/007.png" id="140_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/008.png" id="141_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/009.png" id="142_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/010.png" id="143_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/011.png" id="144_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/012.png" id="145_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/013.png" id="146_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/014.png" id="147_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/015.png" id="148_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/016.png" id="149_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/017.png" id="150_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/018.png" id="151_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/019.png" id="152_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/020.png" id="153_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/021.png" id="154_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/022.png" id="155_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/023.png" id="156_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/024.png" id="157_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/025.png" id="158_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/026.png" id="159_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/027.png" id="160_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/028.png" id="161_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/029.png" id="162_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/030.png" id="163_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/031.png" id="164_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/032.png" id="165_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/033.png" id="166_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/034.png" id="167_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/035.png" id="168_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/036.png" id="169_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/037.png" id="170_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/038.png" id="171_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/039.png" id="172_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_habilidade/040.png" id="173_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/000.png" id="174_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/001.png" id="175_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/002.png" id="176_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/003.png" id="177_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/004.png" id="178_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/005.png" id="179_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/006.png" id="180_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/007.png" id="181_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/008.png" id="182_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/009.png" id="183_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/010.png" id="184_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/011.png" id="185_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/012.png" id="186_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/013.png" id="187_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/014.png" id="188_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/015.png" id="189_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/016.png" id="190_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/017.png" id="191_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/018.png" id="192_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/019.png" id="193_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/020.png" id="194_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/021.png" id="195_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/022.png" id="196_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/023.png" id="197_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/024.png" id="198_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/025.png" id="199_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/026.png" id="200_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/027.png" id="201_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/028.png" id="202_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/029.png" id="203_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/030.png" id="204_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/031.png" id="205_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/032.png" id="206_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/033.png" id="207_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/034.png" id="208_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/035.png" id="209_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/036.png" id="210_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/037.png" id="211_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/038.png" id="212_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/039.png" id="213_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_especial/040.png" id="214_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/000.png" id="215_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/001.png" id="216_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/002.png" id="217_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/003.png" id="218_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/004.png" id="219_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/005.png" id="220_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/006.png" id="221_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/007.png" id="222_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/008.png" id="223_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/009.png" id="224_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/010.png" id="225_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/011.png" id="226_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/012.png" id="227_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/013.png" id="228_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/014.png" id="229_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/015.png" id="230_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/016.png" id="231_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/017.png" id="232_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/018.png" id="233_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/019.png" id="234_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/020.png" id="235_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/021.png" id="236_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/022.png" id="237_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/023.png" id="238_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/024.png" id="239_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/025.png" id="240_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/026.png" id="241_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/027.png" id="242_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/028.png" id="243_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/029.png" id="244_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/030.png" id="245_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/031.png" id="246_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/032.png" id="247_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/033.png" id="248_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/034.png" id="249_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/035.png" id="250_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/036.png" id="251_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/037.png" id="252_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/038.png" id="253_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/039.png" id="254_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/lucas_ultimate/040.png" id="255_t"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_t")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("34_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("40_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("44_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("45_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("46_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("47_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("48_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("49_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("50_t")
+}],
+"loop": true,
+"name": &"ultimate_pronta",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("51_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("52_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("53_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("54_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("55_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("56_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("57_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("58_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("59_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("60_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("61_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("62_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("63_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("64_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("65_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("66_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("67_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("68_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("69_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("70_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("71_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("72_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("73_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("74_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("75_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("76_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("77_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("78_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("79_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("80_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("81_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("82_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("83_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("84_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("85_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("86_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("87_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("88_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("89_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("90_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("91_t")
+}],
+"loop": false,
+"name": &"ataque",
+"speed": 25.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("92_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("93_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("94_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("95_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("96_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("97_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("98_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("99_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("100_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("101_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("102_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("103_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("104_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("105_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("106_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("107_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("108_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("109_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("110_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("111_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("112_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("113_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("114_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("115_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("116_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("117_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("118_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("119_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("120_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("121_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("122_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("123_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("124_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("125_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("126_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("127_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("128_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("129_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("130_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("131_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("132_t")
+}],
+"loop": true,
+"name": &"dash",
+"speed": 16.67
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("133_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("134_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("135_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("136_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("137_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("138_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("139_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("140_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("141_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("142_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("143_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("144_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("145_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("146_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("147_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("148_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("149_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("150_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("151_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("152_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("153_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("154_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("155_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("156_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("157_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("158_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("159_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("160_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("161_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("162_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("163_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("164_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("165_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("166_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("167_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("168_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("169_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("170_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("171_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("172_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("173_t")
+}],
+"loop": false,
+"name": &"habilidade",
+"speed": 16.67
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("174_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("175_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("176_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("177_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("178_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("179_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("180_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("181_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("182_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("183_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("184_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("185_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("186_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("187_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("188_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("189_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("190_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("191_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("192_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("193_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("194_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("195_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("196_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("197_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("198_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("199_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("200_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("201_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("202_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("203_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("204_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("205_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("206_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("207_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("208_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("209_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("210_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("211_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("212_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("213_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("214_t")
+}],
+"loop": false,
+"name": &"especial",
+"speed": 16.67
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("215_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("216_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("217_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("218_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("219_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("220_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("221_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("222_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("223_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("224_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("225_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("226_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("227_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("228_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("229_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("230_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("231_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("232_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("233_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("234_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("235_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("236_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("237_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("238_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("239_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("240_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("241_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("242_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("243_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("244_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("245_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("246_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("247_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("248_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("249_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("250_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("251_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("252_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("253_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("254_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("255_t")
+}],
+"loop": false,
+"name": &"ultimate",
+"speed": 8.33
+}]

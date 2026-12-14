@@ -1,19 +1,16 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://wnt8nyi57fpj"]
 
-[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" uid="uid://cagijtns6xol5" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="SpriteFrames" path="res://data/sprites/nicanzil.tres" id="2_3wqdk"]
 
 [resource]
 script = ExtResource("1_enemy")
 nome = "Nicanzil, Condutora da Corrente"
 tipo_inimigo = 2
-escala = 1.0
 mult_vida_tipo = 0.85
 mult_ataque_tipo = 0.9
 mult_velocidade_tipo = 4.0
-mult_vida_extra = 1.0
-mult_ataque_extra = 1.0
-mult_defesa_extra = 1.0
-mult_velocidade_extra = 1.0
-mult_xp_extra = 1.0
+sprite_frames = ExtResource("2_3wqdk")
+altura_corpo_sprite = 57.0
+deslocamento_pes = 29.0
 pasta_sprites_batalha = "res://assets/inimigos/Nicanzil_inimigo/Idle/animations/battle_position/south-west"
-cor_placeholder = Color(0.8, 0.2, 0.2, 1)

@@ -32,6 +32,14 @@ enum Classe { BERSERK, MAGO, ARQUEIRO, LADINO, PALADINO }
 @export var segunda_habilidade: SkillData
 @export var ultimate: SkillData
 
+@export_group("Sprites de batalha")
+## Animações do herói: idle, ultimate_pronta, ataque, dash, etc.
+@export var sprite_frames: SpriteFrames
+## Altura do corpo parado, em pixels da arte (usada para ajustar o tamanho na tela).
+@export var altura_corpo_sprite: float = 60.0
+## Distância dos pés até o centro do quadro, em pixels da arte.
+@export var deslocamento_pes: float = 31.0
+
 @export_group("Visual")
 @export_dir var pasta_sprites_exploracao: String = ""
 @export_dir var pasta_sprites_combate: String = ""
