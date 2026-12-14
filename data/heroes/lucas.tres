@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HeroData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
+[ext_resource type="Resource" path="res://data/skills/lucas_ataque_basico.tres" id="2_atk"]
+[ext_resource type="Resource" path="res://data/skills/lucas_especial.tres" id="3_esp"]
+[ext_resource type="Resource" path="res://data/skills/lucas_segunda.tres" id="4_seg"]
+[ext_resource type="Resource" path="res://data/skills/lucas_ultimate.tres" id="5_ult"]
+
+[resource]
+script = ExtResource("1_hero")
+nome = "Lucas"
+classe = 0
+nivel_inicial = 5
+escala = 1.1
+vida_base = 80
+vida_por_nivel = 20
+ataque_base = 6
+ataque_por_nivel = 4
+velocidade_base = 4
+velocidade_por_nivel = 3
+defesa_base = 0
+pa_maximo = 100
+pocoes_iniciais = 3
+xp_necessario_inicial = 100
+ataque_basico = ExtResource("2_atk")
+habilidade_especial = ExtResource("3_esp")
+segunda_habilidade = ExtResource("4_seg")
+ultimate = ExtResource("5_ult")
+pasta_sprites_exploracao = "res://personagens/Lucas_O_Barbaro/Idle"
+pasta_sprites_combate = ""
+cor_placeholder = Color(0.85, 0.25, 0.2, 1)

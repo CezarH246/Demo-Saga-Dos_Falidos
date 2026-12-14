@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+nome = "Adaga Venenosa"
+tipo = 2
+descricao = "Segunda habilidade do Ladino (nível 5): ataque + sorteio de 25 a 40."
+custo_pa = 40
+nivel_minimo = 5
+implementada = true
+multiplicador_ataque = 1.0
+dano_aleatorio_min = 25
+dano_aleatorio_max = 40
+contador_bonus = 0
+fator_contador = 1.0
+contador_requisito = 0
+valor_requisito = 0
+zera_pa = false
+zera_contadores = false

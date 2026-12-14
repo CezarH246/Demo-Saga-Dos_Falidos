@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+nome = "Rei Tritão"
+tipo_inimigo = 1
+escala = 1.95
+mostrar_nivel_no_nome = false
+mult_vida_tipo = 1.0
+mult_ataque_tipo = 1.0
+mult_velocidade_tipo = 2.0
+mult_vida_extra = 2.1
+mult_ataque_extra = 1.6
+mult_defesa_extra = 1.45
+mult_velocidade_extra = 1.1
+mult_xp_extra = 2.0
+pasta_sprites_batalha = ""
+cor_placeholder = Color(0.55, 0.1, 0.6, 1)

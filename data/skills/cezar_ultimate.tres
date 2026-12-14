@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+nome = "O Veneno que Corroe"
+tipo = 3
+descricao = "Ultimate do Cezar: ataque x4 + ações realizadas x10 + sorteio de 20 a 40. Sem requisito (o Cezar é exceção no Python; outro Ladino precisaria de 5 ações)."
+custo_pa = 0
+nivel_minimo = 1
+implementada = true
+multiplicador_ataque = 4.0
+dano_aleatorio_min = 20
+dano_aleatorio_max = 40
+contador_bonus = 3
+fator_contador = 10.0
+contador_requisito = 0
+valor_requisito = 0
+zera_pa = true
+zera_contadores = true

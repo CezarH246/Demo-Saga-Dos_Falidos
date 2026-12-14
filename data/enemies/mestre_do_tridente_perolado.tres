@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+nome = "Mestre do Tridente Perolado"
+tipo_inimigo = 1
+escala = 1.0
+mult_vida_tipo = 1.0
+mult_ataque_tipo = 1.0
+mult_velocidade_tipo = 2.0
+mult_vida_extra = 1.0
+mult_ataque_extra = 1.0
+mult_defesa_extra = 1.0
+mult_velocidade_extra = 1.0
+mult_xp_extra = 1.0
+pasta_sprites_batalha = "res://assets/inimigos/Mestre_do_Tridente_Perolado_inimigo/Idle/animations/battle_position/south-west"
+cor_placeholder = Color(0.8, 0.2, 0.2, 1)

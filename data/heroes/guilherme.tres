@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HeroData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
+[ext_resource type="Resource" path="res://data/skills/guilherme_ataque_basico.tres" id="2_atk"]
+[ext_resource type="Resource" path="res://data/skills/guilherme_especial.tres" id="3_esp"]
+[ext_resource type="Resource" path="res://data/skills/guilherme_segunda.tres" id="4_seg"]
+[ext_resource type="Resource" path="res://data/skills/guilherme_ultimate.tres" id="5_ult"]
+
+[resource]
+script = ExtResource("1_hero")
+nome = "Guilherme"
+classe = 1
+nivel_inicial = 5
+escala = 1.0
+vida_base = 50
+vida_por_nivel = 10
+ataque_base = 7
+ataque_por_nivel = 5
+velocidade_base = 5
+velocidade_por_nivel = 4
+defesa_base = 0
+pa_maximo = 100
+pocoes_iniciais = 3
+xp_necessario_inicial = 100
+ataque_basico = ExtResource("2_atk")
+habilidade_especial = ExtResource("3_esp")
+segunda_habilidade = ExtResource("4_seg")
+ultimate = ExtResource("5_ult")
+pasta_sprites_exploracao = "res://personagens/Guilherme_O_Mago/Idle"
+pasta_sprites_combate = ""
+cor_placeholder = Color(0.25, 0.45, 0.9, 1)
