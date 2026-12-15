@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://bnxeagubuqrhs"]
+
+[ext_resource type="Script" uid="uid://c6olucrc88she" path="res://scripts/data/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+nome = "Fúria Desenfreada"
+tipo = 1
+descricao = "Habilidade especial do Berserk: ataque + sorteio de 10 a 20."
+custo_pa = 20
+dano_aleatorio_min = 10
+dano_aleatorio_max = 20
+animacao = &"habilidade"
+usa_dash = true

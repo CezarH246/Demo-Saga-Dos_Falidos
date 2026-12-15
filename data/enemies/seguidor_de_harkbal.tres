@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dfr5pbie0enx5"]
+
+[ext_resource type="Script" uid="uid://cagijtns6xol5" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="SpriteFrames" path="res://data/sprites/seguidor_de_harkbal.tres" id="2_fl4kh"]
+
+[resource]
+script = ExtResource("1_enemy")
+nome = "Seguidor de Harkbal"
+sprite_frames = ExtResource("2_fl4kh")
+altura_corpo_sprite = 58.0
+deslocamento_pes = 29.0
+pasta_sprites_batalha = "res://assets/inimigos/Hakbal_inimigo/Idle/animations/battle_position/west"

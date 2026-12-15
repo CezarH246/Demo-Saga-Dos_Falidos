@@ -1,0 +1,46 @@
+[gd_resource type="SpriteFrames" load_steps=10 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/battle/fx/rei_tritao_idle/000.png" id="1_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/rei_tritao_idle/001.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/rei_tritao_idle/002.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/rei_tritao_idle/003.png" id="4_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/rei_tritao_idle/004.png" id="5_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/rei_tritao_idle/005.png" id="6_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/rei_tritao_idle/006.png" id="7_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/rei_tritao_idle/007.png" id="8_t"]
+[ext_resource type="Texture2D" path="res://assets/battle/fx/rei_tritao_idle/008.png" id="9_t"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_t")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]

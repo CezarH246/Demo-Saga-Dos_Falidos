@@ -1,0 +1,245 @@
+[gd_scene format=3 uid="uid://bo6x3e1g3lgq1"]
+
+[ext_resource type="Script" uid="uid://b6ul0px2cc6q5" path="res://scripts/menu/menu_principal.gd" id="1_menu"]
+[ext_resource type="Theme" path="res://assets/temas/tema_menu.tres" id="2_tema"]
+[ext_resource type="Texture2D" uid="uid://den7x274733i4" path="res://assets/menu/fundo_menu.jpg" id="3_fundo"]
+
+[node name="MenuPrincipal" type="Control" unique_id=1661268205]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_tema")
+script = ExtResource("1_menu")
+
+[node name="Fundo" type="TextureRect" parent="." unique_id=1780297937]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_fundo")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Sombra" type="ColorRect" parent="." unique_id=369982895]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Centro" type="CenterContainer" parent="." unique_id=26596925]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Coluna" type="VBoxContainer" parent="Centro" unique_id=1070293591]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Titulo" type="Label" parent="Centro/Coluna" unique_id=1115826379]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.67, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 64
+text = "A Saga dos Falidos"
+horizontal_alignment = 1
+
+[node name="Subtitulo" type="Label" parent="Centro/Coluna" unique_id=847584954]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.73, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Crônicas de Eldoria"
+horizontal_alignment = 1
+
+[node name="Espaco" type="Control" parent="Centro/Coluna" unique_id=1094832656]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TelaPrincipal" type="VBoxContainer" parent="Centro/Coluna" unique_id=1080194012]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BotaoNovoJogo" type="Button" parent="Centro/Coluna/TelaPrincipal" unique_id=1933032074]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "NOVO JOGO"
+
+[node name="BotaoContinuar" type="Button" parent="Centro/Coluna/TelaPrincipal" unique_id=1827027286]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "CONTINUAR"
+
+[node name="BotaoExplorar" type="Button" parent="Centro/Coluna/TelaPrincipal" unique_id=1804055453]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "EXPLORAR"
+
+[node name="BotaoOpcoes" type="Button" parent="Centro/Coluna/TelaPrincipal" unique_id=1896705327]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "OPÇÕES"
+
+[node name="BotaoCreditos" type="Button" parent="Centro/Coluna/TelaPrincipal" unique_id=603233703]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "CRÉDITOS"
+
+[node name="BotaoSair" type="Button" parent="Centro/Coluna/TelaPrincipal" unique_id=895799171]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "SAIR"
+
+[node name="TelaOpcoes" type="VBoxContainer" parent="Centro/Coluna" unique_id=118978261]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BotaoMusica" type="Button" parent="Centro/Coluna/TelaOpcoes" unique_id=1784272758]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "Música: Ligada"
+
+[node name="LinhaVolume" type="HBoxContainer" parent="Centro/Coluna/TelaOpcoes" unique_id=477138824]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RotuloVolume" type="Label" parent="Centro/Coluna/TelaOpcoes/LinhaVolume" unique_id=2107641529]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.89, 0.81, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
+text = "Volume"
+
+[node name="SliderVolume" type="HSlider" parent="Centro/Coluna/TelaOpcoes/LinhaVolume" unique_id=180891054]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 28)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="BotaoTelaCheia" type="Button" parent="Centro/Coluna/TelaOpcoes" unique_id=1887586724]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "Tela cheia: Não"
+
+[node name="BotaoVoltarOpcoes" type="Button" parent="Centro/Coluna/TelaOpcoes" unique_id=762726606]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "VOLTAR"
+
+[node name="TelaCreditos" type="VBoxContainer" parent="Centro/Coluna" unique_id=1387296942]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TituloEquipe" type="Label" parent="Centro/Coluna/TelaCreditos" unique_id=356111216]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.73, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 22
+text = "Equipe"
+horizontal_alignment = 1
+
+[node name="AntonioCezar" type="Label" parent="Centro/Coluna/TelaCreditos" unique_id=343699824]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.89, 0.81, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
+text = "Antonio Cezar"
+horizontal_alignment = 1
+
+[node name="GuilhermeMachado" type="Label" parent="Centro/Coluna/TelaCreditos" unique_id=418898465]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.89, 0.81, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
+text = "Guilherme Machado"
+horizontal_alignment = 1
+
+[node name="Diego" type="Label" parent="Centro/Coluna/TelaCreditos" unique_id=2139402160]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.89, 0.81, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
+text = "Diego"
+horizontal_alignment = 1
+
+[node name="LucasSoares" type="Label" parent="Centro/Coluna/TelaCreditos" unique_id=266275827]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.89, 0.81, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
+text = "Lucas Soares"
+horizontal_alignment = 1
+
+[node name="TituloProjeto" type="Label" parent="Centro/Coluna/TelaCreditos" unique_id=729525265]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.73, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 22
+text = "Projeto"
+horizontal_alignment = 1
+
+[node name="Projeto" type="Label" parent="Centro/Coluna/TelaCreditos" unique_id=962622217]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.89, 0.81, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
+text = "Projeto de Extensão — APS 2"
+horizontal_alignment = 1
+
+[node name="BotaoVoltarCreditos" type="Button" parent="Centro/Coluna/TelaCreditos" unique_id=1668716521]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 52)
+layout_mode = 2
+text = "VOLTAR"
+
+[node name="Mensagem" type="Label" parent="Centro/Coluna" unique_id=580973783]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.05, 0.02, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1

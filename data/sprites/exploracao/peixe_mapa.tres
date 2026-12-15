@@ -1,0 +1,157 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://dvvbdbtl32s5o"]
+
+[ext_resource type="Texture2D" uid="uid://bxjsjs7sidr74" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/east/frame_000.png" id="1_k720u"]
+[ext_resource type="Texture2D" uid="uid://bknjmmukehx55" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/east/frame_001.png" id="2_n3jfw"]
+[ext_resource type="Texture2D" uid="uid://c7nx4h201empp" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/east/frame_002.png" id="3_xxrcb"]
+[ext_resource type="Texture2D" uid="uid://q7ox4s2u4kq1" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/east/frame_003.png" id="4_c1gl8"]
+[ext_resource type="Texture2D" uid="uid://6kbaveeyx8ef" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/east/frame_004.png" id="5_qqvnd"]
+[ext_resource type="Texture2D" uid="uid://dwtjb510jic7s" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/east/frame_005.png" id="6_v7mg4"]
+[ext_resource type="Texture2D" uid="uid://b0ukyb116tek" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/north/frame_000.png" id="7_a2ndw"]
+[ext_resource type="Texture2D" uid="uid://v26wl4uwpnl3" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/north/frame_001.png" id="8_cxb2i"]
+[ext_resource type="Texture2D" uid="uid://ci6xw71n3gss3" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/north/frame_002.png" id="9_dh6uc"]
+[ext_resource type="Texture2D" uid="uid://domjgdsrmyph5" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/north/frame_003.png" id="10_ylgjr"]
+[ext_resource type="Texture2D" uid="uid://1by23ptf3sho" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/north/frame_004.png" id="11_i7vr7"]
+[ext_resource type="Texture2D" uid="uid://ccsnukm08g3fe" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/north/frame_005.png" id="12_iaqcy"]
+[ext_resource type="Texture2D" uid="uid://d1eetjfot3n66" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/west/frame_000.png" id="13_ih5np"]
+[ext_resource type="Texture2D" uid="uid://hhblra3w3p0j" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/west/frame_001.png" id="14_yd4y8"]
+[ext_resource type="Texture2D" uid="uid://cnp0yjw801dcv" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/west/frame_002.png" id="15_d501t"]
+[ext_resource type="Texture2D" uid="uid://cdrp8r0jr0xn7" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/west/frame_003.png" id="16_2vdps"]
+[ext_resource type="Texture2D" uid="uid://cau8hp7sjmi5v" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/west/frame_004.png" id="17_rt3va"]
+[ext_resource type="Texture2D" uid="uid://cyiiqtfjcghr3" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/west/frame_005.png" id="18_q1mwt"]
+[ext_resource type="Texture2D" uid="uid://co7g5fu5fuwqk" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/south/frame_000.png" id="19_fiyts"]
+[ext_resource type="Texture2D" uid="uid://brojhp88xcwdi" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/south/frame_001.png" id="20_w37gx"]
+[ext_resource type="Texture2D" uid="uid://bkmpc78lenqg1" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/south/frame_002.png" id="21_cxele"]
+[ext_resource type="Texture2D" uid="uid://djyvy1ce0mmtn" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/south/frame_003.png" id="22_3sv1g"]
+[ext_resource type="Texture2D" uid="uid://0ibem6rmsqtt" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/south/frame_004.png" id="23_lm1vf"]
+[ext_resource type="Texture2D" uid="uid://bjcqamfyy5hfe" path="res://inimigos/Inimgo_Peixei/Idle/animations/Walk/south/frame_005.png" id="24_bhjde"]
+[ext_resource type="Texture2D" uid="uid://dfx1kdctthubs" path="res://inimigos/Inimgo_Peixei/Idle/rotations/east.png" id="25_7gmbo"]
+[ext_resource type="Texture2D" uid="uid://cer3dyd66o0ef" path="res://inimigos/Inimgo_Peixei/Idle/rotations/north.png" id="26_xxiom"]
+[ext_resource type="Texture2D" uid="uid://b708y2jnsaw20" path="res://inimigos/Inimgo_Peixei/Idle/rotations/west.png" id="27_wmaqu"]
+[ext_resource type="Texture2D" uid="uid://c16pdgim2ma74" path="res://inimigos/Inimgo_Peixei/Idle/rotations/south.png" id="28_ol36b"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_k720u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_n3jfw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_xxrcb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_c1gl8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_qqvnd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_v7mg4")
+}],
+"loop": 1,
+"name": &"andando_leste",
+"speed": 8.33
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_a2ndw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_cxb2i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_dh6uc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_ylgjr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_i7vr7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_iaqcy")
+}],
+"loop": 1,
+"name": &"andando_norte",
+"speed": 8.33
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_ih5np")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_yd4y8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_d501t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_2vdps")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_rt3va")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_q1mwt")
+}],
+"loop": 1,
+"name": &"andando_oeste",
+"speed": 8.33
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("19_fiyts")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_w37gx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_cxele")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_3sv1g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_lm1vf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_bhjde")
+}],
+"loop": 1,
+"name": &"andando_sul",
+"speed": 8.33
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("25_7gmbo")
+}],
+"loop": 1,
+"name": &"parado_leste",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("26_xxiom")
+}],
+"loop": 1,
+"name": &"parado_norte",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("27_wmaqu")
+}],
+"loop": 1,
+"name": &"parado_oeste",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("28_ol36b")
+}],
+"loop": 1,
+"name": &"parado_sul",
+"speed": 1.0
+}]

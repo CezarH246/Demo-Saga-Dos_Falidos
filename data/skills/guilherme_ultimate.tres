@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://h847w8ogwku3"]
+
+[ext_resource type="Script" uid="uid://c6olucrc88she" path="res://scripts/data/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+nome = "(O VAZIO SUSURRA)"
+tipo = 3
+descricao = "Ultimate do Mago: ataque x4 + PA gasto + sorteio de 30 a 50. Exige 60 PA gastos desde a última ultimate."
+multiplicador_ataque = 4.0
+dano_aleatorio_min = 30
+dano_aleatorio_max = 50
+contador_bonus = 1
+contador_requisito = 1
+valor_requisito = 60
+zera_pa = true
+zera_contadores = true
+animacao = &"ultimate"
+efeito_alvo = &"guilherme_buraco_negro_px"
+momento_impacto = 0.6
+momento_dano_no_efeito = 0.5

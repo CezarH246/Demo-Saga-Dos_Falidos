@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://1ekkhgpvv0bv"]
+
+[ext_resource type="Script" uid="uid://cagijtns6xol5" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="SpriteFrames" path="res://data/sprites/mestre_do_tridente_perolado.tres" id="2_u688r"]
+
+[resource]
+script = ExtResource("1_enemy")
+nome = "Mestre do Tridente Perolado"
+sprite_frames = ExtResource("2_u688r")
+altura_corpo_sprite = 62.0
+deslocamento_pes = 31.0
+pasta_sprites_batalha = "res://assets/inimigos/Mestre_do_Tridente_Perolado_inimigo/Idle/animations/battle_position/south-west"

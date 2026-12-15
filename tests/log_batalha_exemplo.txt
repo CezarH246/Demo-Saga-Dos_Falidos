@@ -1,0 +1,58 @@
+=== BATALHA: Lucas, Guilherme, Cezar contra Cantor dos Rios Lv.7, Tritã das Névoas Lv.7, Tritã das Névoas Lv.7 ===
+▶ Turno de Cezar.
+Cezar usa Adaga Venenosa em Cantor dos Rios Lv.7 e causa 60 de dano!
+▶ Turno de Guilherme.
+Guilherme usa Inversão da Realidade em Cantor dos Rios Lv.7 e causa 49 de dano!
+▶ Turno de Cezar.
+Cezar usa Adaga Venenosa em Cantor dos Rios Lv.7 e causa 53 de dano!
+☠ Cantor dos Rios Lv.7 foi derrotado.
+▶ Turno de Lucas.
+Lucas usa Investida Furiosa em Tritã das Névoas Lv.7 e causa 40 de dano!
+Tritã das Névoas Lv.7 ataca Guilherme e causa 41 de dano.
+Tritã das Névoas Lv.7 ataca Cezar e causa 39 de dano.
+▶ Turno de Cezar.
+Cezar usa Ataque Fugaz em Tritã das Névoas Lv.7 e causa 35 de dano!
+▶ Turno de Guilherme.
+Guilherme usa Inversão da Realidade em Tritã das Névoas Lv.7 e causa 56 de dano!
+▶ Turno de Cezar.
+🧪 Cezar usou uma Poção de PA! PA: 50/100 | Poções restantes: 2
+▶ Turno de Lucas.
+Lucas usa Investida Furiosa em Tritã das Névoas Lv.7 e causa 41 de dano!
+☠ Tritã das Névoas Lv.7 foi derrotado.
+▶ Turno de Cezar.
+Cezar usa Adaga Venenosa em Tritã das Névoas Lv.7 e causa 59 de dano!
+▶ Turno de Guilherme.
+Guilherme usa Explosão Arcana em Tritã das Névoas Lv.7 e causa 39 de dano!
+Tritã das Névoas Lv.7 ataca Guilherme e causa 40 de dano.
+▶ Turno de Cezar.
+🧪 Cezar usou uma Poção de PA! PA: 60/100 | Poções restantes: 1
+▶ Turno de Lucas.
+Lucas usa Fúria Desenfreada em Tritã das Névoas Lv.7 e causa 30 de dano!
+▶ Turno de Guilherme.
+Guilherme se prepara para defender.
+▶ Turno de Cezar.
+Cezar usa Adaga Venenosa em Tritã das Névoas Lv.7 e causa 57 de dano!
+☠ Tritã das Névoas Lv.7 foi derrotado.
+⭐ O grupo derrotou um Normal! XP total: 350
+⭐ Lucas recebeu 116 XP.
+🎉 Lucas subiu para o nível 6!
+⭐ Guilherme recebeu 116 XP.
+🎉 Guilherme subiu para o nível 6!
+⭐ Cezar recebeu 116 XP.
+🎉 Cezar subiu para o nível 6!
+Cantor dos Rios Lv.7 não deixou nenhuma poção.
+⭐ O grupo derrotou um Normal! XP total: 350
+⭐ Lucas recebeu 116 XP.
+⭐ Guilherme recebeu 116 XP.
+⭐ Cezar recebeu 116 XP.
+🧪 Tritã das Névoas Lv.7 deixou uma Poção de PA! Ela foi para Lucas (agora 4).
+⭐ O grupo derrotou um Normal! XP total: 350
+⭐ Lucas recebeu 116 XP.
+🎉 Lucas subiu para o nível 7!
+⭐ Guilherme recebeu 116 XP.
+🎉 Guilherme subiu para o nível 7!
+⭐ Cezar recebeu 116 XP.
+🎉 Cezar subiu para o nível 7!
+Tritã das Névoas Lv.7 não deixou nenhuma poção.
+Vitória!
+=== RESULTADO: VITORIA (17 acoes) ===

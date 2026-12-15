@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/efeitos/efeito_3d.gd" id="1_efeito"]
+[ext_resource type="SpriteFrames" path="res://data/sprites/efeitos.tres" id="2_efeitos"]
+
+[node name="Efeito" type="AnimatedSprite3D"]
+modulate = Color(1.5, 1.5, 1.5, 1)
+cast_shadow = 0
+render_priority = 5
+pixel_size = 0.0105
+billboard = 1
+no_depth_test = true
+texture_filter = 1
+sprite_frames = ExtResource("2_efeitos")
+script = ExtResource("1_efeito")
+
+[node name="Luz" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 1)
+light_energy = 0.0
+omni_range = 6.0

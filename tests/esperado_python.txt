@@ -1,0 +1,101 @@
+##### A
+001|Cezar|ultimate|Mergulhadora Celeste Lv.10|dano=125|hp=79|pa=0
+002|Mergulhadora Celeste Lv.10|atacar|Guilherme|dano=36|hp=64|pa=-1
+003|Guilherme|segunda|Mergulhadora Celeste Lv.10|dano=52|hp=27|pa=60
+004|Biomante Bêntico Lv.10|atacar|Cezar|dano=74|hp=51|pa=-1
+005|Cezar|ultimate|Mergulhadora Celeste Lv.10|dano=122|hp=0|pa=0
+006|Lucas|defender|-|dano=0|hp=0|pa=100
+007|Seguidor de Harkbal Lv.10|atacar|Guilherme|dano=79|hp=0|pa=-1
+008|Cezar|ultimate|Biomante Bêntico Lv.10|dano=134|hp=154|pa=0
+009|Biomante Bêntico Lv.10|atacar|Lucas|dano=74|hp=0|pa=-1
+010|Cezar|ultimate|Biomante Bêntico Lv.10|dano=119|hp=35|pa=0
+011|Cezar|ultimate|Biomante Bêntico Lv.10|dano=119|hp=0|pa=0
+012|Seguidor de Harkbal Lv.10|atacar|Cezar|dano=77|hp=0|pa=-1
+FIM Lucas|nivel=5|xp=0/100|hp=0/180|atk=26|vel=19|pocoes=3|pa=100
+FIM Guilherme|nivel=5|xp=0/100|hp=0/100|atk=32|vel=25|pocoes=3|pa=60
+FIM Cezar|nivel=5|xp=0/100|hp=0/125|atk=28|vel=42|pocoes=3|pa=0
+RESULTADO derrota
+##### B
+001|Cezar|segunda|Cantor dos Rios Lv.6|dano=55|hp=79|pa=60
+002|Guilherme|segunda|Cantor dos Rios Lv.6|dano=65|hp=14|pa=60
+003|Cezar|segunda|Cantor dos Rios Lv.6|dano=55|hp=0|pa=20
+004|Mergulhadora Celeste Lv.6|atacar|Guilherme|dano=25|hp=45|pa=-1
+005|Lucas|segunda|Mergulhadora Celeste Lv.6|dano=42|hp=100|pa=60
+006|Cezar|especial|Mergulhadora Celeste Lv.6|dano=49|hp=51|pa=0
+007|Guilherme|segunda|Mergulhadora Celeste Lv.6|dano=60|hp=0|pa=20
+008|Cezar|pocao|-|dano=0|hp=0|pa=50
+009|Elite da Raiz Profunda Lv.6|atacar|Cezar|dano=40|hp=85|pa=-1
+010|Lucas|segunda|Elite da Raiz Profunda Lv.6|dano=45|hp=207|pa=20
+011|Cezar|segunda|Elite da Raiz Profunda Lv.6|dano=52|hp=155|pa=10
+012|Guilherme|especial|Elite da Raiz Profunda Lv.6|dano=44|hp=111|pa=0
+013|Cezar|pocao|-|dano=0|hp=0|pa=60
+014|Lucas|especial|Elite da Raiz Profunda Lv.6|dano=29|hp=82|pa=0
+015|Guilherme|defender|-|dano=0|hp=0|pa=0
+016|Cezar|segunda|Elite da Raiz Profunda Lv.6|dano=52|hp=30|pa=20
+017|Cezar|especial|Elite da Raiz Profunda Lv.6|dano=33|hp=0|pa=0
+FIM Lucas|nivel=7|xp=150/225|hp=220/220|atk=34|vel=25|pocoes=4|pa=100
+FIM Guilherme|nivel=7|xp=150/225|hp=120/120|atk=42|vel=33|pocoes=3|pa=100
+FIM Cezar|nivel=7|xp=150/225|hp=149/149|atk=36|vel=54|pocoes=1|pa=100
+RESULTADO vitoria
+##### C
+001|Cezar|ultimate|Rei Tritão|dano=119|hp=511|pa=0
+002|Guilherme|ultimate|Rei Tritão|dano=150|hp=361|pa=0
+003|Cezar|ultimate|Rei Tritão|dano=123|hp=238|pa=0
+004|Lucas|ultimate|Rei Tritão|dano=82|hp=156|pa=0
+005|Cezar|ultimate|Rei Tritão|dano=133|hp=23|pa=0
+006|Guilherme|ultimate|Rei Tritão|dano=141|hp=0|pa=0
+FIM Lucas|nivel=9|xp=21/505|hp=260/260|atk=42|vel=31|pocoes=3|pa=100
+FIM Guilherme|nivel=9|xp=21/505|hp=140/140|atk=52|vel=41|pocoes=3|pa=100
+FIM Cezar|nivel=9|xp=21/505|hp=173/173|atk=44|vel=66|pocoes=3|pa=100
+RESULTADO vitoria
+##### D
+001|Cezar|segunda|Nicanzil, Condutora da Corrente Lv.10|dano=35|hp=373|pa=60
+002|Nicanzil, Condutora da Corrente Lv.10|atacar|Guilherme|dano=73|hp=27|pa=-1
+003|Mergulhadora da Caverna Lv.10|atacar|Lucas|dano=70|hp=110|pa=-1
+004|Mergulhadora Celeste Lv.10|atacar|Guilherme|dano=73|hp=0|pa=-1
+005|Cezar|segunda|Nicanzil, Condutora da Corrente Lv.10|dano=39|hp=334|pa=20
+006|Lucas|segunda|Nicanzil, Condutora da Corrente Lv.10|dano=29|hp=305|pa=60
+007|Cezar|especial|Nicanzil, Condutora da Corrente Lv.10|dano=27|hp=278|pa=0
+008|Nicanzil, Condutora da Corrente Lv.10|atacar|Lucas|dano=73|hp=37|pa=-1
+009|Mergulhadora da Caverna Lv.10|atacar|Cezar|dano=70|hp=55|pa=-1
+010|Mergulhadora Celeste Lv.10|atacar|Lucas|dano=68|hp=0|pa=-1
+011|Cezar|defender|-|dano=0|hp=0|pa=0
+012|Nicanzil, Condutora da Corrente Lv.10|atacar|Cezar|dano=63|hp=0|pa=-1
+FIM Lucas|nivel=5|xp=0/100|hp=0/180|atk=26|vel=19|pocoes=3|pa=60
+FIM Guilherme|nivel=5|xp=0/100|hp=0/100|atk=32|vel=25|pocoes=3|pa=100
+FIM Cezar|nivel=5|xp=0/100|hp=0/125|atk=28|vel=42|pocoes=3|pa=0
+RESULTADO derrota
+##### E
+001|Cezar|segunda|Rei Tritão|dano=48|hp=582|pa=60
+002|Guilherme|segunda|Rei Tritão|dano=45|hp=537|pa=60
+003|Cezar|segunda|Rei Tritão|dano=36|hp=501|pa=20
+004|Lucas|segunda|Rei Tritão|dano=37|hp=464|pa=60
+005|Cezar|especial|Rei Tritão|dano=35|hp=429|pa=0
+006|Guilherme|segunda|Rei Tritão|dano=51|hp=378|pa=20
+007|Cezar|pocao|-|dano=0|hp=0|pa=50
+008|Lucas|segunda|Rei Tritão|dano=29|hp=349|pa=20
+009|Rei Tritão|atacar|Lucas|dano=76|hp=104|pa=-1
+010|Cezar|segunda|Rei Tritão|dano=43|hp=306|pa=10
+011|Guilherme|especial|Rei Tritão|dano=32|hp=274|pa=0
+012|Cezar|pocao|-|dano=0|hp=0|pa=60
+013|Lucas|especial|Rei Tritão|dano=22|hp=252|pa=0
+014|Guilherme|pocao|-|dano=0|hp=0|pa=50
+015|Cezar|segunda|Rei Tritão|dano=50|hp=202|pa=20
+016|Cezar|especial|Rei Tritão|dano=31|hp=171|pa=0
+017|Guilherme|segunda|Rei Tritão|dano=50|hp=121|pa=10
+018|Lucas|defender|-|dano=0|hp=0|pa=0
+019|Cezar|pocao|-|dano=0|hp=0|pa=50
+020|Rei Tritão|atacar|Guilherme|dano=74|hp=26|pa=-1
+021|Cezar|segunda|Rei Tritão|dano=36|hp=85|pa=10
+022|Guilherme|pocao|-|dano=0|hp=0|pa=60
+023|Cezar|atacar|Rei Tritão|dano=13|hp=72|pa=10
+024|Lucas|pocao|-|dano=0|hp=0|pa=50
+025|Guilherme|defender|-|dano=0|hp=0|pa=60
+026|Cezar|atacar|Rei Tritão|dano=11|hp=61|pa=10
+027|Cezar|atacar|Rei Tritão|dano=13|hp=48|pa=10
+028|Lucas|segunda|Rei Tritão|dano=39|hp=9|pa=10
+029|Guilherme|segunda|Rei Tritão|dano=53|hp=0|pa=20
+FIM Lucas|nivel=9|xp=21/505|hp=260/260|atk=42|vel=31|pocoes=2|pa=100
+FIM Guilherme|nivel=9|xp=21/505|hp=140/140|atk=52|vel=41|pocoes=1|pa=100
+FIM Cezar|nivel=9|xp=21/505|hp=173/173|atk=44|vel=66|pocoes=0|pa=100
+RESULTADO vitoria

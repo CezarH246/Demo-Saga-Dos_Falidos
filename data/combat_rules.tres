@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CombatRules" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/combat_rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+atb_maximo = 100.0
+ganho_atb_por_segundo = 3.0
+ritmo_atb_herois = 1.0
+ritmo_atb_inimigos = 0.6
+dano_minimo = 1
+bonus_defesa_ao_defender = 5
+recuperacao_pocao_pa = 50
+chance_drop_pocao = 0.3
+nivel_maximo = 10
+crescimento_xp_necessario = 1.5
+inimigo_vida_base = 60
+inimigo_vida_por_nivel = 18
+inimigo_ataque_base = 8
+inimigo_ataque_por_nivel = 3
+inimigo_velocidade_base = 2
+inimigo_velocidade_por_nivel = 1
+inimigo_defesa_base = 1
+inimigo_defesa_por_nivel = 1
+inimigo_dano_aleatorio_max = 5
+mult_atributos_elite = 1.5
+mult_atributos_boss = 2.0
+xp_por_nivel = 50
+mult_xp_normal = 1
+mult_xp_elite = 2
+mult_xp_boss = 5
+inimigos_por_encontro = 3
+peso_normal = 70
+peso_elite = 20
+peso_boss = 10
+ultimates_sem_restricao = true

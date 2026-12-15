@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equipment_data.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+nome = "Anel do Vento"
+tipo = 1
+dano = 0
+agilidade = 3
+valor = 150
+descricao = "Deixa quem o usa mais ágil."

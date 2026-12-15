@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://c8s6ta0dna731"]
+
+[ext_resource type="Script" uid="uid://c6olucrc88she" path="res://scripts/data/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+nome = "As Montanhas de Gelo Tremem"
+tipo = 3
+descricao = "Ultimate do Berserk: ataque x3 + dano recebido + sorteio de 20 a 40. Exige 50 de dano recebido. No Python só funciona com TESTE_ULTIMATES_SEM_RESTRICAO ligado (Lucas ainda não tem a ultimate liberada)."
+implementada = false
+multiplicador_ataque = 3.0
+dano_aleatorio_min = 20
+dano_aleatorio_max = 40
+contador_bonus = 2
+contador_requisito = 2
+valor_requisito = 50
+zera_pa = true
+zera_contadores = true
+animacao = &"ultimate"
+efeito_alvo = &"lucas_ultimate_efeito_px"
+momento_impacto = 0.6
+momento_dano_no_efeito = 0.4

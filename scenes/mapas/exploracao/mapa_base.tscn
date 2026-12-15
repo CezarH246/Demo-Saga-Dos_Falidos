@@ -1,0 +1,360 @@
+[gd_scene format=3 uid="uid://dfgellfcfqxoo"]
+
+[ext_resource type="Script" uid="uid://clfa0m2g7ug07" path="res://scripts/mapas/mapa_exploracao.gd" id="1_mapa"]
+[ext_resource type="PackedScene" path="res://scenes/personagens/exploracao/cezar_exploracao.tscn" id="2_cezar"]
+[ext_resource type="Environment" uid="uid://dxe1mt8nv7uxq" path="res://assets/ambientes/ambiente_exploracao.tres" id="2_rc560"]
+[ext_resource type="CameraAttributesPractical" uid="uid://7u5hnrbkxfah" path="res://assets/ambientes/camera_miniatura.tres" id="3_0nntj"]
+[ext_resource type="PackedScene" path="res://scenes/personagens/inimigos_mapa/peixe.tscn" id="3_peixe"]
+[ext_resource type="PackedScene" path="res://scenes/personagens/inimigos_mapa/rei_tritao_mapa.tscn" id="4_rei"]
+[ext_resource type="PackedScene" path="res://scenes/mapas/props/pinheiro.tscn" id="5_pinheiro"]
+[ext_resource type="PackedScene" path="res://scenes/mapas/props/arvore_redonda.tscn" id="6_redonda"]
+[ext_resource type="PackedScene" path="res://scenes/mapas/props/arbusto.tscn" id="7_arbusto"]
+[ext_resource type="PackedScene" path="res://scenes/mapas/props/pedra.tscn" id="8_pedra"]
+[ext_resource type="Script" uid="uid://bwnninewvucu0" path="res://scripts/mapas/camera_exploracao.gd" id="9_camera"]
+[ext_resource type="Shader" uid="uid://dpsudhoim4s2l" path="res://assets/shaders/chao_grama.gdshader" id="10_chao"]
+[ext_resource type="Texture2D" uid="uid://dmlyr78ff1ecb" path="res://assets/battle/fundo/docas_batalha.jpg" id="11_fundo"]
+[ext_resource type="Script" uid="uid://bpyms8gj58vfj" path="res://scripts/mapas/pano_de_fundo.gd" id="12_pano"]
+[ext_resource type="Shader" uid="uid://cxtp3qylbstwc" path="res://assets/shaders/vinheta.gdshader" id="13_vinheta"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_chao"]
+size = Vector2(90, 70)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_chao"]
+render_priority = 0
+shader = ExtResource("10_chao")
+shader_parameter/grama_escura = Color(0.1, 0.27, 0.07, 1)
+shader_parameter/grama_clara = Color(0.26, 0.44, 0.11, 1)
+shader_parameter/terra_escura = Color(0.33, 0.23, 0.12, 1)
+shader_parameter/terra_clara = Color(0.47, 0.35, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_poeira"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.95, 0.7, 0.55)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_poeira"]
+material = SubResource("StandardMaterial3D_poeira")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="BoxShape3D" id="Box_lateral"]
+size = Vector3(1, 4, 32)
+
+[sub_resource type="BoxShape3D" id="Box_frente"]
+size = Vector3(40, 4, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vinheta"]
+shader = ExtResource("13_vinheta")
+shader_parameter/forca = 0.65
+shader_parameter/cor = Color(0.02, 0.03, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aviso"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.04, 0.05, 0.09, 0.82)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="MapaBase" type="Node3D" unique_id=702308595]
+script = ExtResource("1_mapa")
+
+[node name="Ambiente" type="WorldEnvironment" parent="." unique_id=1042339915]
+environment = ExtResource("2_rc560")
+
+[node name="Sol" type="DirectionalLight3D" parent="." unique_id=1545942911]
+transform = Transform3D(0.848, 0.3938, -0.3546, 0, 0.6691, 0.7431, 0.5299, -0.6302, 0.5674, 0, 8, 0)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_max_distance = 45.0
+
+[node name="Camera" type="Camera3D" parent="." unique_id=1931152462]
+transform = Transform3D(1, 0, 0, 0, 0.8100155, 0.5863534, 0, -0.5863534, 0.8100155, 0, 9.5, 12)
+attributes = ExtResource("3_0nntj")
+current = true
+fov = 30.0
+far = 150.0
+script = ExtResource("9_camera")
+
+[node name="Cenario" type="Node3D" parent="." unique_id=785657292]
+
+[node name="Chao" type="MeshInstance3D" parent="Cenario" unique_id=583952727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+mesh = SubResource("PlaneMesh_chao")
+surface_material_override/0 = SubResource("ShaderMaterial_chao")
+
+[node name="PanoDeFundo" type="Sprite3D" parent="Cenario" unique_id=681995155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27)
+cast_shadow = 0
+offset = Vector2(0, 122.88)
+pixel_size = 0.034
+texture = ExtResource("11_fundo")
+region_enabled = true
+region_rect = Rect2(0, 0, 1408, 245.76)
+script = ExtResource("12_pano")
+
+[node name="Poeira" type="CPUParticles3D" parent="Cenario" unique_id=515826196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+cast_shadow = 0
+amount = 90
+lifetime = 9.0
+preprocess = 9.0
+mesh = SubResource("QuadMesh_poeira")
+emission_shape = 3
+emission_box_extents = Vector3(16, 1.8, 13)
+direction = Vector3(1, 0.3, 0)
+spread = 60.0
+gravity = Vector3(0, 0.03, 0)
+initial_velocity_min = 0.1
+initial_velocity_max = 0.35
+
+[node name="Arvores" type="Node3D" parent="Cenario" unique_id=1032165330]
+
+[node name="Pinheiro1" parent="Cenario/Arvores" unique_id=563549824 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -16)
+
+[node name="ArvoreRedonda1" parent="Cenario/Arvores" unique_id=1933470405 instance=ExtResource("6_redonda")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -14, 0, -16.8)
+
+[node name="Pinheiro2" parent="Cenario/Arvores" unique_id=1117236281 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -10, 0, -17.6)
+
+[node name="ArvoreRedonda2" parent="Cenario/Arvores" unique_id=1327097910 instance=ExtResource("6_redonda")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -16)
+
+[node name="Pinheiro3" parent="Cenario/Arvores" unique_id=1268050337 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -2, 0, -16.8)
+
+[node name="ArvoreRedonda3" parent="Cenario/Arvores" unique_id=935057236 instance=ExtResource("6_redonda")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 2, 0, -17.6)
+
+[node name="Pinheiro4" parent="Cenario/Arvores" unique_id=76126744 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -16)
+
+[node name="ArvoreRedonda4" parent="Cenario/Arvores" unique_id=1946543030 instance=ExtResource("6_redonda")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 10, 0, -16.8)
+
+[node name="Pinheiro5" parent="Cenario/Arvores" unique_id=1068873562 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 14, 0, -17.6)
+
+[node name="ArvoreRedonda5" parent="Cenario/Arvores" unique_id=80765033 instance=ExtResource("6_redonda")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -16)
+
+[node name="Pinheiro6" parent="Cenario/Arvores" unique_id=1490151311 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -16, 0, -20)
+
+[node name="Pinheiro7" parent="Cenario/Arvores" unique_id=1040109489 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -8, 0, -20)
+
+[node name="Pinheiro8" parent="Cenario/Arvores" unique_id=2091259190 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 0, -20)
+
+[node name="Pinheiro9" parent="Cenario/Arvores" unique_id=754837110 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 8, 0, -20)
+
+[node name="Pinheiro10" parent="Cenario/Arvores" unique_id=1818942694 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 16, 0, -20)
+
+[node name="Pinheiro11" parent="Cenario/Arvores" unique_id=396573826 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -12)
+
+[node name="ArvoreRedonda6" parent="Cenario/Arvores" unique_id=2083364115 instance=ExtResource("6_redonda")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -19.6, 0, -7)
+
+[node name="Pinheiro12" parent="Cenario/Arvores" unique_id=465837661 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -19, 0, -2)
+
+[node name="ArvoreRedonda7" parent="Cenario/Arvores" unique_id=1078751488 instance=ExtResource("6_redonda")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6, 0, 3)
+
+[node name="Pinheiro13" parent="Cenario/Arvores" unique_id=1936616546 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -19, 0, 8)
+
+[node name="ArvoreRedonda8" parent="Cenario/Arvores" unique_id=632313885 instance=ExtResource("6_redonda")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -19.6, 0, 13)
+
+[node name="ArvoreRedonda9" parent="Cenario/Arvores" unique_id=1073337982 instance=ExtResource("6_redonda")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -12)
+
+[node name="Pinheiro14" parent="Cenario/Arvores" unique_id=541929138 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 19.6, 0, -7)
+
+[node name="ArvoreRedonda10" parent="Cenario/Arvores" unique_id=1753955274 instance=ExtResource("6_redonda")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 19, 0, -2)
+
+[node name="Pinheiro15" parent="Cenario/Arvores" unique_id=402177318 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 0, 3)
+
+[node name="ArvoreRedonda11" parent="Cenario/Arvores" unique_id=958264838 instance=ExtResource("6_redonda")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 19, 0, 8)
+
+[node name="Pinheiro16" parent="Cenario/Arvores" unique_id=1514657503 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 19.6, 0, 13)
+
+[node name="Pinheiro17" parent="Cenario/Arvores" unique_id=156813757 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -9, 0, -3)
+
+[node name="ArvoreRedonda12" parent="Cenario/Arvores" unique_id=382903990 instance=ExtResource("6_redonda")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8)
+
+[node name="Pinheiro18" parent="Cenario/Arvores" unique_id=420174214 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 4, 0, -6)
+
+[node name="ArvoreRedonda13" parent="Cenario/Arvores" unique_id=978758368 instance=ExtResource("6_redonda")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 10, 0, 2)
+
+[node name="Pinheiro19" parent="Cenario/Arvores" unique_id=467867449 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 8)
+
+[node name="ArvoreRedonda14" parent="Cenario/Arvores" unique_id=415400530 instance=ExtResource("6_redonda")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 2, 0, 11)
+
+[node name="Pinheiro20" parent="Cenario/Arvores" unique_id=1788371680 instance=ExtResource("5_pinheiro")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 15, 0, 4)
+
+[node name="Detalhes" type="Node3D" parent="Cenario" unique_id=1193985139]
+
+[node name="Pedra1" parent="Cenario/Detalhes" unique_id=463698965 instance=ExtResource("8_pedra")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 3)
+
+[node name="Pedra2" parent="Cenario/Detalhes" unique_id=484897072 instance=ExtResource("8_pedra")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 7, 0, -10)
+
+[node name="Pedra3" parent="Cenario/Detalhes" unique_id=1834176924 instance=ExtResource("8_pedra")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -14, 0, -10)
+
+[node name="Pedra4" parent="Cenario/Detalhes" unique_id=1059192416 instance=ExtResource("8_pedra")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 11, 0, 11)
+
+[node name="Pedra5" parent="Cenario/Detalhes" unique_id=1096003344 instance=ExtResource("8_pedra")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -7, 0, 12)
+
+[node name="Arbusto1" parent="Cenario/Detalhes" unique_id=1607767888 instance=ExtResource("7_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2)
+
+[node name="Arbusto2" parent="Cenario/Detalhes" unique_id=1539831134 instance=ExtResource("7_arbusto")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -6, 0, -5)
+
+[node name="Arbusto3" parent="Cenario/Detalhes" unique_id=1164800428 instance=ExtResource("7_arbusto")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 12, 0, -12)
+
+[node name="Arbusto4" parent="Cenario/Detalhes" unique_id=1343195099 instance=ExtResource("7_arbusto")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -15, 0, 4)
+
+[node name="Arbusto5" parent="Cenario/Detalhes" unique_id=532862983 instance=ExtResource("7_arbusto")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 6, 0, 13)
+
+[node name="Arbusto6" parent="Cenario/Detalhes" unique_id=1606078636 instance=ExtResource("7_arbusto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 13)
+
+[node name="Arbusto7" parent="Cenario/Detalhes" unique_id=1468914773 instance=ExtResource("7_arbusto")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 16, 0, 9)
+
+[node name="Limites" type="StaticBody3D" parent="." unique_id=1976686198]
+
+[node name="Esquerda" type="CollisionShape3D" parent="Limites" unique_id=1915182438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 2, 0)
+shape = SubResource("Box_lateral")
+
+[node name="Direita" type="CollisionShape3D" parent="Limites" unique_id=227927003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 2, 0)
+shape = SubResource("Box_lateral")
+
+[node name="Fundo" type="CollisionShape3D" parent="Limites" unique_id=1555367933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -15)
+shape = SubResource("Box_frente")
+
+[node name="Frente" type="CollisionShape3D" parent="Limites" unique_id=1150209752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 15)
+shape = SubResource("Box_frente")
+
+[node name="Objetos" type="Node3D" parent="." unique_id=162576341]
+
+[node name="Cezar" parent="Objetos" unique_id=508798080 instance=ExtResource("2_cezar")]
+
+[node name="Inimigos" type="Node3D" parent="Objetos" unique_id=73181795]
+
+[node name="Peixe1" parent="Objetos/Inimigos" unique_id=1493020564 instance=ExtResource("3_peixe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -2)
+
+[node name="Peixe2" parent="Objetos/Inimigos" unique_id=351399535 instance=ExtResource("3_peixe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 4)
+eixo = 1
+direcao_parado = "sul"
+
+[node name="Peixe3" parent="Objetos/Inimigos" unique_id=55044099 instance=ExtResource("3_peixe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 6)
+
+[node name="Peixe4" parent="Objetos/Inimigos" unique_id=71759792 instance=ExtResource("3_peixe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -8)
+eixo = 1
+direcao_parado = "sul"
+
+[node name="ReiTritao" parent="Objetos/Inimigos" unique_id=273718110 instance=ExtResource("4_rei")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+
+[node name="PontosDeEntrada" type="Node3D" parent="." unique_id=53507618]
+
+[node name="Inicio" type="Marker3D" parent="PontosDeEntrada" unique_id=774302359]
+gizmo_extents = 0.5
+
+[node name="ZonasDeEncontro" type="Node3D" parent="." unique_id=104083220]
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=673850156]
+
+[node name="Vinheta" type="ColorRect" parent="Interface" unique_id=1848909355]
+material = SubResource("ShaderMaterial_vinheta")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Dica" type="Label" parent="Interface" unique_id=1328719002]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.85)
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 700.0
+offset_bottom = 34.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "WASD/setas: mover"
+
+[node name="Aviso" type="Label" parent="Interface" unique_id=635276671]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -70.0
+offset_right = 300.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_aviso")
+text = "Aviso"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Cortina" type="ColorRect" parent="Interface" unique_id=1663894836]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

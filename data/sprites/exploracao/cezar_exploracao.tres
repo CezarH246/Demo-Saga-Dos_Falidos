@@ -1,0 +1,245 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://hoa0csmmcafi"]
+
+[ext_resource type="Texture2D" uid="uid://co78qb8d0ck8x" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/east/frame_000.png" id="1_5w1si"]
+[ext_resource type="Texture2D" uid="uid://d4etjh8mj1gpa" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/east/frame_001.png" id="2_owvit"]
+[ext_resource type="Texture2D" uid="uid://duvqttmok2dgr" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/east/frame_002.png" id="3_wmlcf"]
+[ext_resource type="Texture2D" uid="uid://bumdg1tg8uxk8" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/east/frame_003.png" id="4_b45ds"]
+[ext_resource type="Texture2D" uid="uid://bg78yq5y7n87i" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north-east/frame_000.png" id="5_8mn65"]
+[ext_resource type="Texture2D" uid="uid://cv6jvqjlin8sc" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north-east/frame_001.png" id="6_81ld3"]
+[ext_resource type="Texture2D" uid="uid://cuwpbx5egpu40" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north-east/frame_002.png" id="7_kjbjq"]
+[ext_resource type="Texture2D" uid="uid://dj27qaxu5q37t" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north-east/frame_003.png" id="8_hv2nm"]
+[ext_resource type="Texture2D" uid="uid://dj58d7fchrw8j" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north-west/frame_000.png" id="9_1wo86"]
+[ext_resource type="Texture2D" uid="uid://x38tf3luhi4d" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north-west/frame_001.png" id="10_vj435"]
+[ext_resource type="Texture2D" uid="uid://c2kxb23he1s7c" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north-west/frame_002.png" id="11_yvqrh"]
+[ext_resource type="Texture2D" uid="uid://ct3rkn7ebpcig" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north-west/frame_003.png" id="12_stqrs"]
+[ext_resource type="Texture2D" uid="uid://byny48uasutdb" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north/frame_000.png" id="13_pon75"]
+[ext_resource type="Texture2D" uid="uid://c4g2v6f6fe187" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north/frame_001.png" id="14_bacos"]
+[ext_resource type="Texture2D" uid="uid://m4ssh8pwvac3" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north/frame_002.png" id="15_mnr2l"]
+[ext_resource type="Texture2D" uid="uid://cxxwu1o2te45f" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/north/frame_003.png" id="16_gy43k"]
+[ext_resource type="Texture2D" uid="uid://bxo7rqsymhww4" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/west/frame_000.png" id="17_d644s"]
+[ext_resource type="Texture2D" uid="uid://iw5rg8fsjj68" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/west/frame_001.png" id="18_y01de"]
+[ext_resource type="Texture2D" uid="uid://cq58o7m55iyga" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/west/frame_002.png" id="19_5io3q"]
+[ext_resource type="Texture2D" uid="uid://beno4ve3603uk" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/west/frame_003.png" id="20_0jaju"]
+[ext_resource type="Texture2D" uid="uid://d5wmmew1kyuc" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south-east/frame_000.png" id="21_8xvi0"]
+[ext_resource type="Texture2D" uid="uid://e2j2hhjhm1hx" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south-east/frame_001.png" id="22_77eqm"]
+[ext_resource type="Texture2D" uid="uid://cryge3hfkug5g" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south-east/frame_002.png" id="23_nv4eg"]
+[ext_resource type="Texture2D" uid="uid://c3yceogehq73w" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south-east/frame_003.png" id="24_wbjwh"]
+[ext_resource type="Texture2D" uid="uid://c88wgd6376vg2" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south-west/frame_000.png" id="25_do7r5"]
+[ext_resource type="Texture2D" uid="uid://dffpqsxro8cj0" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south-west/frame_001.png" id="26_nk5ai"]
+[ext_resource type="Texture2D" uid="uid://bbvknqnrd24o3" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south-west/frame_002.png" id="27_du0u3"]
+[ext_resource type="Texture2D" uid="uid://be345nm0a307p" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south-west/frame_003.png" id="28_dxnkd"]
+[ext_resource type="Texture2D" uid="uid://di0eiebnvowik" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south/frame_000.png" id="29_bpgxp"]
+[ext_resource type="Texture2D" uid="uid://c853caf2i53bj" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south/frame_001.png" id="30_f3qd8"]
+[ext_resource type="Texture2D" uid="uid://b331yo5x6fgau" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south/frame_002.png" id="31_plgva"]
+[ext_resource type="Texture2D" uid="uid://b2ih7o6jl347t" path="res://personagens/Cezar_O_Ladino/Idle/animations/Walking/south/frame_003.png" id="32_tbjxk"]
+[ext_resource type="Texture2D" uid="uid://dl58jp8kp32bf" path="res://personagens/Cezar_O_Ladino/Idle/rotations/east.png" id="33_t4mkv"]
+[ext_resource type="Texture2D" uid="uid://b80ry3ailu5yw" path="res://personagens/Cezar_O_Ladino/Idle/rotations/north-east.png" id="34_u0osm"]
+[ext_resource type="Texture2D" uid="uid://dlmmq7pbv2h2f" path="res://personagens/Cezar_O_Ladino/Idle/rotations/north-west.png" id="35_bm7j8"]
+[ext_resource type="Texture2D" uid="uid://b3eoygk80vr42" path="res://personagens/Cezar_O_Ladino/Idle/rotations/north.png" id="36_s5h8s"]
+[ext_resource type="Texture2D" uid="uid://bl1abx0cnwem0" path="res://personagens/Cezar_O_Ladino/Idle/rotations/west.png" id="37_7f4os"]
+[ext_resource type="Texture2D" uid="uid://s2gracgyhehc" path="res://personagens/Cezar_O_Ladino/Idle/rotations/south-east.png" id="38_l0v8c"]
+[ext_resource type="Texture2D" uid="uid://btiqdsroui2q" path="res://personagens/Cezar_O_Ladino/Idle/rotations/south-west.png" id="39_0xsof"]
+[ext_resource type="Texture2D" uid="uid://bccsynfvk4jbi" path="res://personagens/Cezar_O_Ladino/Idle/rotations/south.png" id="40_wih3b"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_5w1si")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_owvit")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_wmlcf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_b45ds")
+}],
+"loop": 1,
+"name": &"andando_leste",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_8mn65")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_81ld3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_kjbjq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_hv2nm")
+}],
+"loop": 1,
+"name": &"andando_nordeste",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_1wo86")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_vj435")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_yvqrh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_stqrs")
+}],
+"loop": 1,
+"name": &"andando_noroeste",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_pon75")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_bacos")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_mnr2l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_gy43k")
+}],
+"loop": 1,
+"name": &"andando_norte",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_d644s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_y01de")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_5io3q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_0jaju")
+}],
+"loop": 1,
+"name": &"andando_oeste",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("21_8xvi0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_77eqm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_nv4eg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_wbjwh")
+}],
+"loop": 1,
+"name": &"andando_sudeste",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("25_do7r5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_nk5ai")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_du0u3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_dxnkd")
+}],
+"loop": 1,
+"name": &"andando_sudoeste",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("29_bpgxp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_f3qd8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_plgva")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_tbjxk")
+}],
+"loop": 1,
+"name": &"andando_sul",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("33_t4mkv")
+}],
+"loop": 1,
+"name": &"parado_leste",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("34_u0osm")
+}],
+"loop": 1,
+"name": &"parado_nordeste",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("35_bm7j8")
+}],
+"loop": 1,
+"name": &"parado_noroeste",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("36_s5h8s")
+}],
+"loop": 1,
+"name": &"parado_norte",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("37_7f4os")
+}],
+"loop": 1,
+"name": &"parado_oeste",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("38_l0v8c")
+}],
+"loop": 1,
+"name": &"parado_sudeste",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("39_0xsof")
+}],
+"loop": 1,
+"name": &"parado_sudoeste",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("40_wih3b")
+}],
+"loop": 1,
+"name": &"parado_sul",
+"speed": 1.0
+}]

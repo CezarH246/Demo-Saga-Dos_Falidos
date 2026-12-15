@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://hurfmi5flj5k"]
+
+[ext_resource type="Script" uid="uid://cagijtns6xol5" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="SpriteFrames" path="res://data/sprites/trita_das_nevoas.tres" id="2_l45j8"]
+
+[resource]
+script = ExtResource("1_enemy")
+nome = "Tritã das Névoas"
+tipo_inimigo = 0
+mult_vida_tipo = 0.8
+mult_ataque_tipo = 1.3
+mult_velocidade_tipo = 3.0
+sprite_frames = ExtResource("2_l45j8")
+altura_corpo_sprite = 61.0
+deslocamento_pes = 31.0
+pasta_sprites_batalha = "res://assets/inimigos/Trita_das_Nevoas_inimigo/Idle/animations/battle_position/south-west"

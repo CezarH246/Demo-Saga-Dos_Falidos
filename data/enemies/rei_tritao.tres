@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://c70reehd17exv"]
+
+[ext_resource type="Script" uid="uid://cagijtns6xol5" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="SpriteFrames" path="res://data/sprites/rei_tritao.tres" id="2_omg80"]
+
+[resource]
+script = ExtResource("1_enemy")
+nome = "Rei Tritão"
+escala = 1.95
+mostrar_nivel_no_nome = false
+mult_vida_extra = 2.1
+mult_ataque_extra = 1.6
+mult_defesa_extra = 1.45
+mult_velocidade_extra = 1.1
+mult_xp_extra = 2.0
+sprite_frames = ExtResource("2_omg80")
+altura_corpo_sprite = 102.0
+deslocamento_pes = 55.0
+cor_placeholder = Color(0.55, 0.1, 0.6, 1)

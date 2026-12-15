@@ -1,0 +1,42 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/personagens/inimigo_mapa.gd" id="1_inimigo"]
+[ext_resource type="PackedScene" path="res://scenes/efeitos/sombra.tscn" id="2_sombra"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_corpo"]
+height = 1.0
+radius = 0.25
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_encontro"]
+height = 1.4
+radius = 0.45
+
+[node name="InimigoMapa" type="CharacterBody3D"]
+collision_layer = 4
+motion_mode = 1
+script = ExtResource("1_inimigo")
+
+[node name="Sprite" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+cast_shadow = 0
+pixel_size = 0.026
+billboard = 2
+double_sided = true
+alpha_cut = 2
+texture_filter = 0
+
+[node name="Sombra" parent="." instance=ExtResource("2_sombra")]
+transform = Transform3D(0.9, 0, 0, 0, 1, 0, 0, 0, 0.9, 0, 0.02, 0)
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CylinderShape3D_corpo")
+
+[node name="AreaEncontro" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Forma" type="CollisionShape3D" parent="AreaEncontro"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("CylinderShape3D_encontro")

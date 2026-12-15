@@ -1,0 +1,34 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/batalha/batalha.gd" id="1_batalha"]
+[ext_resource type="PackedScene" path="res://scenes/mapas/batalha/arena_docas.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/personagens/herois/guilherme.tscn" id="3_guilherme"]
+[ext_resource type="PackedScene" path="res://scenes/personagens/herois/cezar.tscn" id="4_cezar"]
+[ext_resource type="PackedScene" path="res://scenes/personagens/herois/lucas.tscn" id="5_lucas"]
+[ext_resource type="PackedScene" path="res://scenes/ui/batalha/interface_moderna.tscn" id="6_interface"]
+
+[node name="Batalha" type="Node3D"]
+script = ExtResource("1_batalha")
+
+[node name="Arena" parent="." instance=ExtResource("2_arena")]
+
+[node name="Atores" type="Node3D" parent="."]
+
+[node name="Herois" type="Node3D" parent="Atores"]
+
+[node name="Guilherme" parent="Atores/Herois" instance=ExtResource("3_guilherme")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.141, 0, 1.26)
+
+[node name="Cezar" parent="Atores/Herois" instance=ExtResource("4_cezar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.378, 0, -0.14)
+
+[node name="Lucas" parent="Atores/Herois" instance=ExtResource("5_lucas")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.615, 0, 1.05)
+
+[node name="Inimigos" type="Node3D" parent="Atores"]
+
+[node name="Efeitos" type="Node3D" parent="."]
+
+[node name="NumerosDano" type="Node3D" parent="."]
+
+[node name="Interface" parent="." instance=ExtResource("6_interface")]

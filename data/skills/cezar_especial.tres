@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://bow63i1ttu6m7"]
+
+[ext_resource type="Script" uid="uid://c6olucrc88she" path="res://scripts/data/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+nome = "Ataque Fugaz"
+tipo = 1
+descricao = "Habilidade especial do Ladino: ataque + sorteio de 15 a 30."
+custo_pa = 20
+dano_aleatorio_min = 15
+dano_aleatorio_max = 30
+animacao = &"magia"
+projetil = &"cezar_projetil_px"
+tempo_projetil = 0.45
+momento_impacto = 0.7
