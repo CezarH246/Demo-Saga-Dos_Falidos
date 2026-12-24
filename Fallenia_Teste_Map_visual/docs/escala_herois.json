@@ -1,0 +1,22 @@
+{
+ "caesar": {
+  "altura_sprite": 107,
+  "altura_jogo": 64,
+  "fator": 0.5981
+ },
+ "guinaven": {
+  "altura_sprite": 117,
+  "altura_jogo": 68,
+  "fator": 0.5812
+ },
+ "lucratis": {
+  "altura_sprite": 140,
+  "altura_jogo": 92,
+  "fator": 0.6571
+ },
+ "mikalel": {
+  "altura_sprite": 120,
+  "altura_jogo": 56,
+  "fator": 0.4667
+ }
+}

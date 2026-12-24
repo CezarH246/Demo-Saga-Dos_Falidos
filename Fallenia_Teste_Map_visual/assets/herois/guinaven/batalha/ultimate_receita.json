@@ -1,0 +1,33 @@
+{
+ "nome": "Ultimate: Sussurro do Vazio",
+ "duracao_total_s": 14.0,
+ "fps": 10,
+ "sequencia": [
+  {
+   "anim": "ult_inicio",
+   "nota": "aura explode; impacto no frame 14 abre o buraco negro no centro do campo inimigo"
+  },
+  {
+   "anim": "ult_pulso",
+   "nota": "1º pulso; impacto no frame 21 = explosão, QTE e dano"
+  },
+  {
+   "anim": "ult_vazio",
+   "repeticoes": 1
+  },
+  {
+   "anim": "ult_pulso",
+   "nota": "2º pulso"
+  },
+  {
+   "anim": "ult_vazio",
+   "repeticoes": 1,
+   "nota": "tensão antes do golpe final"
+  },
+  {
+   "anim": "ult_final",
+   "nota": "3º pulso, mais forte: crava o cajado no chão; impacto no frame 15 (explosão gigante, frames da explosão com duração dobrada), reação de morte/quebra no frame 22; termina na guarda"
+  }
+ ],
+ "engine": "os trechos de ult_vazio podem esticar ou encolher conforme o tempo do anel do QTE; o buraco negro, o cenário cinza e roxo, o som abafado e a silhueta sorrindo ao fundo são efeitos 3D (efeitos_3d_pendentes.md)"
+}

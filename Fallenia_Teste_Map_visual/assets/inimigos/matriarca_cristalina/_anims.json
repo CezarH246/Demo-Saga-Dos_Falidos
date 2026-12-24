@@ -1,0 +1,119 @@
+{
+  "idle": {
+    "n": 14,
+    "w": 212,
+    "fps": 7.69,
+    "loop": true
+  },
+  "entrada": {
+    "n": 23,
+    "w": 282,
+    "h": 246,
+    "fps": 7.69,
+    "loop": false
+  },
+  "ataque": {
+    "n": 19,
+    "w": 326,
+    "h": 248,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 7
+  },
+  "dano": {
+    "n": 10,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false
+  },
+  "break_inicio": {
+    "n": 13,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false
+  },
+  "break": {
+    "n": 21,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": true
+  },
+  "ferroada": {
+    "n": 20,
+    "w": 324,
+    "h": 250,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 10
+  },
+  "chuva_cristais": {
+    "n": 25,
+    "w": 334,
+    "h": 252,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 10
+  },
+  "teia": {
+    "n": 25,
+    "w": 326,
+    "h": 218,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 10
+  },
+  "invocar": {
+    "n": 23,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 13
+  },
+  "furia": {
+    "n": 19,
+    "w": 326,
+    "h": 252,
+    "fps": 7.69,
+    "loop": false
+  },
+  "idle_furioso": {
+    "n": 25,
+    "w": 326,
+    "h": 248,
+    "fps": 7.69,
+    "loop": true
+  },
+  "furioso_para_normal": {
+    "n": 5,
+    "w": 326,
+    "h": 220,
+    "fps": 7.69,
+    "loop": false
+  },
+  "normal_para_furioso": {
+    "n": 5,
+    "w": 326,
+    "h": 220,
+    "fps": 7.69,
+    "loop": false
+  },
+  "derrota": {
+    "n": 25,
+    "w": 334,
+    "h": 252,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 7
+  },
+  "caido": {
+    "n": 1,
+    "w": 334,
+    "h": 252,
+    "fps": 1,
+    "loop": true
+  }
+}

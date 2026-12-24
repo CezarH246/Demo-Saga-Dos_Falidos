@@ -1,0 +1,57 @@
+{
+  "andar": {
+    "n": 8,
+    "w": 88,
+    "h": 112,
+    "fps": 10.0,
+    "loop": true
+  },
+  "correr": {
+    "n": 6,
+    "w": 88,
+    "h": 112,
+    "fps": 10.0,
+    "loop": true
+  },
+  "idle": {
+    "n": 13,
+    "w": 88,
+    "h": 112,
+    "fps": 6.0,
+    "loop": true,
+    "dirs": [
+      "sul",
+      "sudoeste",
+      "oeste",
+      "noroeste",
+      "norte",
+      "nordeste",
+      "leste",
+      "sudeste"
+    ]
+  },
+  "assinatura": {
+    "n": 12,
+    "w": 88,
+    "h": 112,
+    "fps": 5.0,
+    "loop": false,
+    "dirs": [
+      "sudoeste"
+    ],
+    "dur": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      6.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  }
+}

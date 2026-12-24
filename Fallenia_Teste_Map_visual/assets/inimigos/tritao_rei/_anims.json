@@ -1,0 +1,109 @@
+{
+  "idle": {
+    "n": 17,
+    "w": 212,
+    "fps": 7.69,
+    "loop": true
+  },
+  "purificacao": {
+    "n": 17,
+    "w": 212,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false
+  },
+  "transformacao": {
+    "n": 19,
+    "w": 212,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false
+  },
+  "ataque": {
+    "n": 30,
+    "w": 324,
+    "h": 251,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 9
+  },
+  "dano": {
+    "n": 21,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false
+  },
+  "break_inicio": {
+    "n": 16,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false
+  },
+  "break": {
+    "n": 11,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": true
+  },
+  "entrada": {
+    "n": 22,
+    "w": 320,
+    "h": 249,
+    "fps": 7.69,
+    "loop": false
+  },
+  "maremoto": {
+    "n": 25,
+    "w": 326,
+    "h": 256,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 9
+  },
+  "furia": {
+    "n": 25,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false
+  },
+  "idle_furioso": {
+    "n": 23,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": true
+  },
+  "furioso_para_normal": {
+    "n": 5,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false
+  },
+  "normal_para_furioso": {
+    "n": 5,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false
+  },
+  "regeneracao": {
+    "n": 29,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false
+  },
+  "invocar": {
+    "n": 12,
+    "w": 230,
+    "h": 212,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 3
+  }
+}

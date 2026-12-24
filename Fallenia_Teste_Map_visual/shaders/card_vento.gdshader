@@ -10,6 +10,9 @@ uniform float forca_rajada = 0.09;
 uniform vec2 direcao_rajada = vec2(0.11, 0.04);
 uniform float velocidade_rajada = 1.1;
 uniform float brilho_rajada = 0.12;
+// brilho proprio (algas e cogumelos da caverna): acende so os pixels claros
+uniform float brilho_emissao = 0.0;
+uniform vec4 cor_emissao : source_color = vec4(0.4, 1.0, 0.95, 1.0);
 
 varying float rajada;
 
@@ -40,6 +43,10 @@ void fragment() {
 	ALBEDO = c.rgb * (1.0 + rajada * brilho_rajada * (1.0 - UV.y));
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	if (brilho_emissao > 0.0) {
+		float claro = smoothstep(0.45, 0.8, max(c.r, max(c.g, c.b)));
+		EMISSION = c.rgb * cor_emissao.rgb * brilho_emissao * (0.25 + claro);
+	}
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

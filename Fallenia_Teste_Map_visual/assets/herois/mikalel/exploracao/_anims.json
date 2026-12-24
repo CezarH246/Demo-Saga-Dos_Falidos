@@ -1,0 +1,73 @@
+{
+  "andar": {
+    "n": 8,
+    "w": 64,
+    "h": 80,
+    "fps": 10.0,
+    "loop": true
+  },
+  "correr": {
+    "n": 4,
+    "w": 64,
+    "h": 80,
+    "fps": 10.0,
+    "loop": true
+  },
+  "assinatura": {
+    "n": 41,
+    "w": 64,
+    "h": 80,
+    "fps": 7.0,
+    "loop": false,
+    "dirs": [
+      "sudoeste"
+    ]
+  },
+  "idle": {
+    "n": 9,
+    "w": 64,
+    "h": 80,
+    "fps": 6.0,
+    "loop": true,
+    "dirs": [
+      "sul",
+      "sudoeste",
+      "oeste",
+      "noroeste",
+      "norte",
+      "nordeste",
+      "leste",
+      "sudeste"
+    ]
+  },
+  "assinatura_inicio": {
+    "n": 20,
+    "w": 64,
+    "h": 80,
+    "fps": 7.0,
+    "loop": false,
+    "dirs": [
+      "sudoeste"
+    ]
+  },
+  "assinatura_tocar": {
+    "n": 5,
+    "w": 64,
+    "h": 80,
+    "fps": 7.0,
+    "loop": true,
+    "dirs": [
+      "sudoeste"
+    ]
+  },
+  "assinatura_fim": {
+    "n": 16,
+    "w": 64,
+    "h": 80,
+    "fps": 7.0,
+    "loop": false,
+    "dirs": [
+      "sudoeste"
+    ]
+  }
+}
