@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=10 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dpa0m1y5ioqdt"]
 
-[ext_resource type="Texture2D" path="res://assets/personagens/caesar/caesar_idle_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://chmliukfdu2eo" path="res://assets/personagens/caesar/caesar_idle_sheet.png" id="1"]
 
 [sub_resource type="AtlasTexture" id="a0"]
 atlas = ExtResource("1")
@@ -61,7 +61,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a7")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 8.0
 }]

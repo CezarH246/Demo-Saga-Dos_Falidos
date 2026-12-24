@@ -1,54 +1,54 @@
-[gd_resource type="SpriteFrames" load_steps=14 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://n6jfl4uqyxoe"]
 
-[ext_resource type="Texture2D" path="res://assets/personagens/bandido_lamina/bandido_lamina_idle_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://7sgrlftxhlqq" path="res://assets/personagens/bandido_lamina/bandido_lamina_idle_sheet.png" id="1"]
 
 [sub_resource type="AtlasTexture" id="a0"]
 atlas = ExtResource("1")
-region = Rect2(0.0, 0.0, 96.0, 96.0)
+region = Rect2(0, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a1"]
 atlas = ExtResource("1")
-region = Rect2(96.0, 0.0, 96.0, 96.0)
+region = Rect2(96, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a2"]
 atlas = ExtResource("1")
-region = Rect2(192.0, 0.0, 96.0, 96.0)
+region = Rect2(192, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a3"]
 atlas = ExtResource("1")
-region = Rect2(288.0, 0.0, 96.0, 96.0)
+region = Rect2(288, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a4"]
 atlas = ExtResource("1")
-region = Rect2(384.0, 0.0, 96.0, 96.0)
+region = Rect2(384, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a5"]
 atlas = ExtResource("1")
-region = Rect2(480.0, 0.0, 96.0, 96.0)
+region = Rect2(480, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a6"]
 atlas = ExtResource("1")
-region = Rect2(576.0, 0.0, 96.0, 96.0)
+region = Rect2(576, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a7"]
 atlas = ExtResource("1")
-region = Rect2(672.0, 0.0, 96.0, 96.0)
+region = Rect2(672, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a8"]
 atlas = ExtResource("1")
-region = Rect2(768.0, 0.0, 96.0, 96.0)
+region = Rect2(768, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a9"]
 atlas = ExtResource("1")
-region = Rect2(864.0, 0.0, 96.0, 96.0)
+region = Rect2(864, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a10"]
 atlas = ExtResource("1")
-region = Rect2(960.0, 0.0, 96.0, 96.0)
+region = Rect2(960, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="a11"]
 atlas = ExtResource("1")
-region = Rect2(1056.0, 0.0, 96.0, 96.0)
+region = Rect2(1056, 0, 96, 96)
 
 [resource]
 animations = [{
@@ -89,7 +89,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a11")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 7.69
 }]
