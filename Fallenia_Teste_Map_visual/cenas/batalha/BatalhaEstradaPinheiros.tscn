@@ -1,0 +1,1469 @@
+[gd_scene load_steps=117 format=3]
+
+[ext_resource type="Shader" path="res://shaders/chao_estrada.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_grama.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_terra_estrada.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_agulhas_pinheiro.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/floresta/paineis/Painel_estrada_pinheiros.png" id="5"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/pinheiro_grande.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/pinheiro_alto.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/pinheiro_seco.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/rocha_musgosa.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/toco_cortado.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/tronco_caido.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/arbusto_redondo.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/arbusto_alto.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/carroca_mercador.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/barril.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/caixote.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/placa_madeira.glb" id="17"]
+[ext_resource type="Shader" path="res://shaders/card_vento.gdshader" id="18"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_05.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_04.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_03.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_01.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_02.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_06.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/flor_amarela_01.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/margarida_branca_03.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/margarida_branca_01.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/violeta_02.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/violeta_01.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/flor_amarela_02.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/flor_amarela_03.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/margarida_branca_02.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/violeta_03.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/samambaia_03.png" id="34"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/samambaia_pequena_02.png" id="35"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/samambaia_pequena_01.png" id="36"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/samambaia_04.png" id="37"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/samambaia_pequena_03.png" id="38"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/samambaia_02.png" id="39"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/samambaia_pequena_04.png" id="40"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/samambaia_01.png" id="41"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/folhas_caidas.png" id="42"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/pedrinhas_musgo.png" id="43"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/cogumelos_marrons.png" id="44"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/cogumelo_vermelho.png" id="45"]
+[ext_resource type="SpriteFrames" path="res://assets/personagens/bandido_lamina/bandido_lamina_idle.tres" id="46"]
+[ext_resource type="SpriteFrames" path="res://assets/personagens/lobo_cinza/lobo_cinza_idle.tres" id="47"]
+[ext_resource type="SpriteFrames" path="res://assets/personagens/bandido_arqueiro/bandido_arqueiro_idle.tres" id="48"]
+[ext_resource type="SpriteFrames" path="res://assets/personagens/lobo_preto/lobo_preto_idle.tres" id="49"]
+[ext_resource type="SpriteFrames" path="res://assets/personagens/caesar/caesar_idle.tres" id="50"]
+[ext_resource type="SpriteFrames" path="res://assets/personagens/guinaven/guinaven_idle.tres" id="51"]
+[ext_resource type="SpriteFrames" path="res://assets/personagens/lucratis/lucratis_idle.tres" id="52"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
+sky_top_color = Color(0.56, 0.72, 0.84, 1)
+sky_horizon_color = Color(0.86, 0.83, 0.72, 1)
+ground_bottom_color = Color(0.32, 0.36, 0.26, 1)
+ground_horizon_color = Color(0.86, 0.83, 0.72, 1)
+sun_angle_max = 30.0
+
+[sub_resource type="Sky" id="Sky_2"]
+sky_material = SubResource("ProceduralSkyMaterial_1")
+
+[sub_resource type="Environment" id="Environment_3"]
+background_mode = 2
+sky = SubResource("Sky_2")
+ambient_light_source = 3
+ambient_light_color = Color(0.78, 0.8, 0.74, 1)
+ambient_light_energy = 0.25
+tonemap_mode = 3
+tonemap_exposure = 0.72
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.2
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.08
+glow_hdr_threshold = 1.1
+glow_blend_mode = 1
+fog_enabled = true
+fog_light_color = Color(0.7, 0.74, 0.72, 1)
+fog_density = 0.0035
+fog_sky_affect = 0.25
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.006
+volumetric_fog_albedo = Color(0.95, 0.9, 0.8, 1)
+volumetric_fog_anisotropy = 0.6
+volumetric_fog_length = 48.0
+adjustment_enabled = true
+adjustment_contrast = 1.12
+adjustment_saturation = 1.05
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_4"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 20.0
+dof_blur_far_transition = 16.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 6.0
+dof_blur_near_transition = 3.0
+dof_blur_amount = 0.06
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_5"]
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_6"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("FastNoiseLite_5")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7"]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/tex_grama = ExtResource("2")
+shader_parameter/tex_terra = ExtResource("3")
+shader_parameter/tex_agulhas = ExtResource("4")
+shader_parameter/ruido = SubResource("NoiseTexture2D_6")
+shader_parameter/inicio_floresta = 24.0
+shader_parameter/meia_largura_estrada = 3.0
+shader_parameter/tom_terra = Color(0.7, 0.66, 0.6, 1)
+shader_parameter/tom_grama = Color(0.72, 0.8, 0.64, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_8"]
+material = SubResource("ShaderMaterial_7")
+size = Vector2(140, 120)
+subdivide_width = 4
+subdivide_depth = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+albedo_texture = ExtResource("5")
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_10"]
+material = SubResource("StandardMaterial3D_9")
+size = Vector2(80, 31.4907)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_11"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("19")
+
+[sub_resource type="QuadMesh" id="QuadMesh_12"]
+material = SubResource("ShaderMaterial_11")
+size = Vector2(0.6, 0.425)
+center_offset = Vector3(0, 0.2125, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_13"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("20")
+
+[sub_resource type="QuadMesh" id="QuadMesh_14"]
+material = SubResource("ShaderMaterial_13")
+size = Vector2(0.625, 0.65)
+center_offset = Vector3(0, 0.325, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_15"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("21")
+
+[sub_resource type="QuadMesh" id="QuadMesh_16"]
+material = SubResource("ShaderMaterial_15")
+size = Vector2(0.825, 0.425)
+center_offset = Vector3(0, 0.2125, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_17"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("22")
+
+[sub_resource type="QuadMesh" id="QuadMesh_18"]
+material = SubResource("ShaderMaterial_17")
+size = Vector2(0.6, 0.65)
+center_offset = Vector3(0, 0.325, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_19"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("23")
+
+[sub_resource type="QuadMesh" id="QuadMesh_20"]
+material = SubResource("ShaderMaterial_19")
+size = Vector2(0.6, 0.45)
+center_offset = Vector3(0, 0.225, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_21"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("24")
+
+[sub_resource type="QuadMesh" id="QuadMesh_22"]
+material = SubResource("ShaderMaterial_21")
+size = Vector2(0.9, 0.425)
+center_offset = Vector3(0, 0.2125, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_23"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("25")
+
+[sub_resource type="QuadMesh" id="QuadMesh_24"]
+material = SubResource("ShaderMaterial_23")
+size = Vector2(0.675, 0.65)
+center_offset = Vector3(0, 0.325, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_25"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("26")
+
+[sub_resource type="QuadMesh" id="QuadMesh_26"]
+material = SubResource("ShaderMaterial_25")
+size = Vector2(0.8, 0.65)
+center_offset = Vector3(0, 0.325, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_27"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("27")
+
+[sub_resource type="QuadMesh" id="QuadMesh_28"]
+material = SubResource("ShaderMaterial_27")
+size = Vector2(0.7, 0.65)
+center_offset = Vector3(0, 0.325, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_29"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("28")
+
+[sub_resource type="QuadMesh" id="QuadMesh_30"]
+material = SubResource("ShaderMaterial_29")
+size = Vector2(0.675, 0.675)
+center_offset = Vector3(0, 0.3375, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_31"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("29")
+
+[sub_resource type="QuadMesh" id="QuadMesh_32"]
+material = SubResource("ShaderMaterial_31")
+size = Vector2(0.725, 0.625)
+center_offset = Vector3(0, 0.3125, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_33"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("30")
+
+[sub_resource type="QuadMesh" id="QuadMesh_34"]
+material = SubResource("ShaderMaterial_33")
+size = Vector2(0.675, 0.65)
+center_offset = Vector3(0, 0.325, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_35"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("31")
+
+[sub_resource type="QuadMesh" id="QuadMesh_36"]
+material = SubResource("ShaderMaterial_35")
+size = Vector2(0.775, 0.65)
+center_offset = Vector3(0, 0.325, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_37"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("32")
+
+[sub_resource type="QuadMesh" id="QuadMesh_38"]
+material = SubResource("ShaderMaterial_37")
+size = Vector2(0.675, 0.65)
+center_offset = Vector3(0, 0.325, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_39"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("33")
+
+[sub_resource type="QuadMesh" id="QuadMesh_40"]
+material = SubResource("ShaderMaterial_39")
+size = Vector2(0.725, 0.65)
+center_offset = Vector3(0, 0.325, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_41"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("34")
+
+[sub_resource type="QuadMesh" id="QuadMesh_42"]
+material = SubResource("ShaderMaterial_41")
+size = Vector2(1.525, 1.175)
+center_offset = Vector3(0, 0.5875, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_43"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("35")
+
+[sub_resource type="QuadMesh" id="QuadMesh_44"]
+material = SubResource("ShaderMaterial_43")
+size = Vector2(0.775, 0.575)
+center_offset = Vector3(0, 0.2875, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_45"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("36")
+
+[sub_resource type="QuadMesh" id="QuadMesh_46"]
+material = SubResource("ShaderMaterial_45")
+size = Vector2(0.8, 0.675)
+center_offset = Vector3(0, 0.3375, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_47"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("37")
+
+[sub_resource type="QuadMesh" id="QuadMesh_48"]
+material = SubResource("ShaderMaterial_47")
+size = Vector2(1.675, 1.025)
+center_offset = Vector3(0, 0.5125, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_49"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("38")
+
+[sub_resource type="QuadMesh" id="QuadMesh_50"]
+material = SubResource("ShaderMaterial_49")
+size = Vector2(0.85, 0.525)
+center_offset = Vector3(0, 0.2625, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_51"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("39")
+
+[sub_resource type="QuadMesh" id="QuadMesh_52"]
+material = SubResource("ShaderMaterial_51")
+size = Vector2(1.525, 1.275)
+center_offset = Vector3(0, 0.6375, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_53"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("40")
+
+[sub_resource type="QuadMesh" id="QuadMesh_54"]
+material = SubResource("ShaderMaterial_53")
+size = Vector2(0.75, 0.625)
+center_offset = Vector3(0, 0.3125, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_55"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("41")
+
+[sub_resource type="QuadMesh" id="QuadMesh_56"]
+material = SubResource("ShaderMaterial_55")
+size = Vector2(1.625, 1.35)
+center_offset = Vector3(0, 0.675, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_57"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("42")
+
+[sub_resource type="QuadMesh" id="QuadMesh_58"]
+material = SubResource("ShaderMaterial_57")
+size = Vector2(0.85, 0.425)
+center_offset = Vector3(0, 0.2125, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_59"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("43")
+
+[sub_resource type="QuadMesh" id="QuadMesh_60"]
+material = SubResource("ShaderMaterial_59")
+size = Vector2(0.775, 0.5)
+center_offset = Vector3(0, 0.25, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_61"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("44")
+
+[sub_resource type="QuadMesh" id="QuadMesh_62"]
+material = SubResource("ShaderMaterial_61")
+size = Vector2(0.5, 0.475)
+center_offset = Vector3(0, 0.2375, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_63"]
+render_priority = 0
+shader = ExtResource("18")
+shader_parameter/textura = ExtResource("45")
+
+[sub_resource type="QuadMesh" id="QuadMesh_64"]
+material = SubResource("ShaderMaterial_63")
+size = Vector2(0.375, 0.425)
+center_offset = Vector3(0, 0.2125, 0)
+
+[node name="BatalhaEstradaPinheiros" type="Node3D"]
+
+[node name="Ambiente" type="Node3D" parent="."]
+
+[node name="Terreno" type="Node3D" parent="."]
+
+[node name="Fundo" type="Node3D" parent="."]
+
+[node name="Cenario3D" type="Node3D" parent="."]
+
+[node name="Vegetacao2D" type="Node3D" parent="."]
+
+[node name="Combate" type="Node3D" parent="."]
+
+[node name="Arvores" type="Node3D" parent="Cenario3D"]
+
+[node name="Rochas" type="Node3D" parent="Cenario3D"]
+
+[node name="Troncos" type="Node3D" parent="Cenario3D"]
+
+[node name="Arbustos" type="Node3D" parent="Cenario3D"]
+
+[node name="Props" type="Node3D" parent="Cenario3D"]
+
+[node name="Grama" type="Node3D" parent="Vegetacao2D"]
+
+[node name="Flores" type="Node3D" parent="Vegetacao2D"]
+
+[node name="Samambaias" type="Node3D" parent="Vegetacao2D"]
+
+[node name="DetalhesChao" type="Node3D" parent="Vegetacao2D"]
+
+[node name="PrimeiroPlano" type="Node3D" parent="Vegetacao2D"]
+
+[node name="Inimigos" type="Node3D" parent="Combate"]
+
+[node name="Herois" type="Node3D" parent="Combate"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Ambiente"]
+environment = SubResource("Environment_3")
+
+[node name="Sol" type="DirectionalLight3D" parent="Ambiente"]
+transform = Transform3D(0.8192, 0.3531, -0.452, 0, 0.788, 0.6157, 0.5736, -0.5043, 0.6455, 0, 20, 0)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 0.65
+light_volumetric_fog_energy = 1.6
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="CameraBatalha" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9816, 0.1908, 0, -0.1908, 0.9816, 0, 3.7, 12.5)
+attributes = SubResource("CameraAttributesPractical_4")
+current = true
+fov = 40.0
+
+[node name="Chao" type="MeshInstance3D" parent="Terreno"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+mesh = SubResource("PlaneMesh_8")
+
+[node name="PainelEstrada" type="MeshInstance3D" parent="Fundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.5453, -30)
+mesh = SubResource("QuadMesh_10")
+cast_shadow = 0
+
+[node name="PinheiroGrande01" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-4.2494, 0, 8.4933, 0, 9.497, 0, -8.4933, 0, -4.2494, -15, 4.5334, -7)
+
+[node name="PinheiroAlto02" parent="Cenario3D/Arvores" instance=ExtResource("7")]
+transform = Transform3D(12.042, 0, 1.5953, 0, 12.1472, 0, -1.5953, 0, 12.042, -18.5, 5.8613, -1)
+
+[node name="PinheiroGrande03" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-10.5531, 0, -2.4204, 0, 10.8271, 0, 2.4204, 0, -10.5531, -21, 5.1963, 4)
+
+[node name="PinheiroGrande04" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(10.3506, 0, 3.9483, 0, 11.078, 0, -3.9483, 0, 10.3506, -12.5, 5.3214, -12)
+
+[node name="PinheiroGrande05" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(9.6773, 0, 2.323, 0, 9.9522, 0, -2.323, 0, 9.6773, 15, 4.7602, -7)
+
+[node name="PinheiroAlto06" parent="Cenario3D/Arvores" instance=ExtResource("7")]
+transform = Transform3D(11.3369, 0, -4.4674, 0, 12.1853, 0, 4.4674, 0, 11.3369, 18.5, 5.8803, -1.5)
+
+[node name="PinheiroGrande07" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-10.3584, 0, 5.3174, 0, 11.6435, 0, -5.3174, 0, -10.3584, 21, 5.6032, 4)
+
+[node name="PinheiroSeco08" parent="Cenario3D/Arvores" instance=ExtResource("8")]
+transform = Transform3D(6.149, 0, 6.0571, 0, 8.6312, 0, -6.0571, 0, 6.149, 12.5, 4.1056, -12.5)
+
+[node name="PinheiroAlto09" parent="Cenario3D/Arvores" instance=ExtResource("7")]
+transform = Transform3D(14.9551, 0, 1.67, 0, 15.0481, 0, -1.67, 0, 14.9551, -9, 7.3088, -22)
+
+[node name="PinheiroGrande10" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-10.5052, 0, -5.5287, 0, 11.8712, 0, 5.5287, 0, -10.5052, -4, 5.7167, -28)
+
+[node name="PinheiroGrande11" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(11.0707, 0, -1.664, 0, 11.1951, 0, 1.664, 0, 11.0707, 7, 5.3797, -26)
+
+[node name="PinheiroAlto12" parent="Cenario3D/Arvores" instance=ExtResource("7")]
+transform = Transform3D(11.9888, 0, 3.8777, 0, 12.6003, 0, -3.8777, 0, 11.9888, 11, 6.0873, -21)
+
+[node name="PinheiroGrande13" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(6.9877, 0, 8.9219, 0, 11.3326, 0, -8.9219, 0, 6.9877, -17, 5.4483, -20)
+
+[node name="PinheiroGrande14" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-4.5556, 0, 11.8348, 0, 12.6813, 0, -11.8348, 0, -4.5556, 18, 6.1205, -19)
+
+[node name="PinheiroGrande15" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(5.5857, 0, 12.0122, 0, 13.2474, 0, -12.0122, 0, 5.5857, -26, 6.4026, -12)
+
+[node name="PinheiroGrande16" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-8.2324, 0, -9.8141, 0, 12.8097, 0, 9.8141, 0, -8.2324, 26, 6.1845, -11)
+
+[node name="PinheiroSeco17" parent="Cenario3D/Arvores" instance=ExtResource("8")]
+transform = Transform3D(-8.9159, 0, -2.7579, 0, 9.3327, 0, 2.7579, 0, -8.9159, -22, 4.4555, -27)
+
+[node name="PinheiroAlto18" parent="Cenario3D/Arvores" instance=ExtResource("7")]
+transform = Transform3D(13.2915, 0, -5.3755, 0, 14.3374, 0, 5.3755, 0, 13.2915, 24, 6.9541, -28)
+
+[node name="PinheiroGrande19" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-5.4739, 0, -11.7088, 0, 12.9252, 0, 11.7088, 0, -5.4739, -30, 6.242, -26)
+
+[node name="PinheiroAlto20" parent="Cenario3D/Arvores" instance=ExtResource("7")]
+transform = Transform3D(15.051, 0, -2.4627, 0, 15.2512, 0, 2.4627, 0, 15.051, -25, 7.4101, -28.5)
+
+[node name="PinheiroGrande21" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-11.1822, 0, 3.3875, 0, 11.6841, 0, -3.3875, 0, -11.1822, -14, 5.6234, -28)
+
+[node name="PinheiroGrande22" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(3.7139, 0, -12.9718, 0, 13.493, 0, 12.9718, 0, 3.7139, -8, 6.525, -26.5)
+
+[node name="PinheiroAlto23" parent="Cenario3D/Arvores" instance=ExtResource("7")]
+transform = Transform3D(14.8463, 0, -3.3717, 0, 15.2244, 0, 3.3717, 0, 14.8463, 2, 7.3967, -28.5)
+
+[node name="PinheiroGrande24" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-12.6353, 0, -2.0172, 0, 12.7953, 0, 2.0172, 0, -12.6353, 14, 6.1773, -28)
+
+[node name="PinheiroGrande25" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-1.627, 0, -12.5278, 0, 12.633, 0, 12.5278, 0, -1.627, 19, 6.0964, -26)
+
+[node name="PinheiroAlto26" parent="Cenario3D/Arvores" instance=ExtResource("7")]
+transform = Transform3D(12.9037, 0, 5.7475, 0, 14.1258, 0, -5.7475, 0, 12.9037, 29, 6.8486, -27)
+
+[node name="PinheiroGrande27" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(-11.8524, 0, 6.6992, 0, 13.6147, 0, -6.6992, 0, -11.8524, -36, 6.5857, -22)
+
+[node name="PinheiroGrande28" parent="Cenario3D/Arvores" instance=ExtResource("6")]
+transform = Transform3D(7.5404, 0, 10.6554, 0, 13.0536, 0, -10.6554, 0, 7.5404, 36, 6.306, -21)
+
+[node name="RochaMusgosa01" parent="Cenario3D/Rochas" instance=ExtResource("9")]
+transform = Transform3D(2.0904, 0, 1.2069, 0, 2.4137, 0, -1.2069, 0, 2.0904, 8.5, 0.6142, -5.5)
+
+[node name="RochaMusgosa02" parent="Cenario3D/Rochas" instance=ExtResource("9")]
+transform = Transform3D(-0.3784, 0, 1.0396, 0, 1.1063, 0, -1.0396, 0, -0.3784, 10.2, 0.2502, -4.2)
+
+[node name="RochaMusgosa03" parent="Cenario3D/Rochas" instance=ExtResource("9")]
+transform = Transform3D(-1.5121, 0, -0.5504, 0, 1.6092, 0, 0.5504, 0, -1.5121, -12.5, 0.4094, 1.5)
+
+[node name="TocoCortado01" parent="Cenario3D/Troncos" instance=ExtResource("10")]
+transform = Transform3D(1.2992, 0, 0.3481, 0, 1.3451, 0, -0.3481, 0, 1.2992, -9.5, 0.1897, -3.2)
+
+[node name="TocoCortado02" parent="Cenario3D/Troncos" instance=ExtResource("10")]
+transform = Transform3D(-0.7926, 0, 0.6651, 0, 1.0347, 0, -0.6651, 0, -0.7926, 12.5, 0.1382, 1)
+
+[node name="TroncoCaido01" parent="Cenario3D/Troncos" instance=ExtResource("11")]
+transform = Transform3D(4.1147, 0, 0.8746, 0, 4.2066, 0, -0.8746, 0, 4.1147, -4, 0.6775, -8.5)
+
+[node name="ArbustoRedondo01" parent="Cenario3D/Arbustos" instance=ExtResource("12")]
+transform = Transform3D(1.5602, 0, 1.3091, 0, 2.0367, 0, -1.3091, 0, 1.5602, -7.5, 0.4093, -6.8)
+
+[node name="ArbustoRedondo02" parent="Cenario3D/Arbustos" instance=ExtResource("12")]
+transform = Transform3D(-1.6268, 0, -0.5921, 0, 1.7312, 0, 0.5921, 0, -1.6268, 6.5, 0.3329, -8.5)
+
+[node name="ArbustoRedondo03" parent="Cenario3D/Arbustos" instance=ExtResource("12")]
+transform = Transform3D(0, 0, 2.2403, 0, 2.2403, 0, -2.2403, 0, 0, 14, 0.4602, -6)
+
+[node name="ArbustoAlto01" parent="Cenario3D/Arbustos" instance=ExtResource("13")]
+transform = Transform3D(2.5942, 0, 0.4574, 0, 2.6342, 0, -0.4574, 0, 2.5942, -13.5, 1.2169, -6)
+
+[node name="ArbustoAlto02" parent="Cenario3D/Arbustos" instance=ExtResource("13")]
+transform = Transform3D(2.3487, 0, -0.6293, 0, 2.4315, 0, 0.6293, 0, 2.3487, 16.5, 1.1156, -0.5)
+
+[node name="CarrocaMercador" parent="Cenario3D/Props" instance=ExtResource("14")]
+transform = Transform3D(-2.8091, -0.3948, 1.0325, -0.4201, 2.9894, 0, -1.0224, -0.1437, -2.8367, -7.8, 0.8774, -3.8)
+
+[node name="Barril01" parent="Cenario3D/Props" instance=ExtResource("15")]
+transform = Transform3D(0.9402, 0, 0.3422, 0, 1.0005, 0, -0.3422, 0, 0.9402, -5.6, 0.4999, -4.6)
+
+[node name="Barril02" parent="Cenario3D/Props" instance=ExtResource("15")]
+transform = Transform3D(0.1737, 0, 0.9853, 0, 1.0005, 0, -0.9853, 0, 0.1737, -9.8, 0.4999, -5.4)
+
+[node name="Caixote01" parent="Cenario3D/Props" instance=ExtResource("16")]
+transform = Transform3D(0.8192, 0, 0.382, 0, 0.9039, 0, -0.382, 0, 0.8192, -6.4, 0.4258, -5.6)
+
+[node name="Caixote02" parent="Cenario3D/Props" instance=ExtResource("16")]
+transform = Transform3D(0.3988, 0, 0.6907, 0, 0.7975, 0, -0.6907, 0, 0.3988, -6.3, 1.2257, -5.6)
+
+[node name="PlacaMadeira" parent="Cenario3D/Props" instance=ExtResource("17")]
+transform = Transform3D(2.2604, 0, -0.8227, 0, 2.4054, 0, 0.8227, 0, 2.2604, 5.8, 0.9495, -4.6)
+
+[node name="tufo_grama_05_01" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.27, 0, -3.95)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_04_02" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0, -6.6)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_03_03" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.97, 0, -21.19)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_01_04" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14, 0, -4.08)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_05_05" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.17, 0, -14.71)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_03_06" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.7, 0, 0.66)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_03_07" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.53, 0, 2.61)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_02_08" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.01, 0, -10.15)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_02_09" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.88, 0, -9.19)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_02_10" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -20.12)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_04_11" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.49, 0, 3.5)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_05_12" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.45, 0, -10.52)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_04_13" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.78, 0, -19.89)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_04_14" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.02, 0, -15.65)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_04_15" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.4, 0, -3.52)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_02_16" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.14, 0, -19.47)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_01_17" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.34, 0, -4.24)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_03_18" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.66, 0, -6.33)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_05_19" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0, -19.63)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_02_20" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.75, 0, -7.01)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_05_21" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.38, 0, -8.54)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_05_22" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.88, 0, -3.58)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_01_23" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.74, 0, -12.03)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_02_24" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.81, 0, -11.99)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_02_25" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.04, 0, -17.74)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_01_26" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.16, 0, -5.98)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_01_27" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.99, 0, -19.46)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_01_28" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.75, 0, -5.59)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_02_29" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.47, 0, -5.58)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_05_30" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.91, 0, 4.66)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_04_31" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.98, 0, -20.31)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_04_32" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.7, 0, -10.02)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_06_33" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.28, 0, -19.68)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_06_34" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.92, 0, -16.06)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_05_35" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.9, 0, -23.31)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_03_36" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.22, 0, -1.26)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_06_37" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.05, 0, 1.9)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_02_38" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0, -8.45)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_05_39" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.35, 0, -17.32)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_02_40" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.28, 0, -14.11)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_02_41" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.37, 0, -18.15)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_02_42" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.01, 0, -1.8)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_06_43" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 0, -9.22)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_03_44" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.72, 0, -23.16)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_05_45" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.22, 0, -18.19)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_06_46" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.09, 0, -10.58)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_03_47" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.47, 0, 4.65)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_04_48" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.46, 0, -20.94)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_05_49" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.34, 0, -17.87)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_01_50" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.35, 0, -5.69)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_06_51" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, -4.41)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_04_52" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.27, 0, -4.18)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_04_53" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.42, 0, -1.5)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_06_54" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.12, 0, -10.98)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_04_55" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.75, 0, -12.12)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_02_56" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.71, 0, -21.45)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_02_57" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.52, 0, -20.19)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_06_58" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -10.04)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_04_59" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.57, 0, 0.8)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_05_60" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.92, 0, -13.49)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_06_61" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.12, 0, -23.36)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_02_62" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.59, 0, -8.2)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_03_63" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.35, 0, -17.67)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_05_64" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.64, 0, -8.97)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_02_65" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.66, 0, -7.67)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_04_66" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.32, 0, -1.8)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_02_67" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.64, 0, -20.08)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_04_68" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03, 0, -23.44)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_02_69" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.17, 0, -5.74)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_06_70" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.42, 0, -9.8)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_06_71" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.71, 0, -22.15)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_01_72" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.81, 0, -7.34)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_02_73" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.86, 0, -22.3)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_05_74" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.82, 0, -0.83)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_01_75" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0, -23.16)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_05_76" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -5.62)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_03_77" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.67, 0, -18.02)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_04_78" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0, -8)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_05_79" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0, -16.57)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_03_80" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.57, 0, 4.27)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_02_81" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 0, 2.78)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_01_82" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.96, 0, -19.89)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_06_83" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.74, 0, -14.52)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_06_84" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.41, 0, -21.81)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_02_85" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 0, -20.33)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_03_86" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.34, 0, -4.7)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_04_87" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.71, 0, 2.48)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_04_88" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.34, 0, 4.58)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_06_89" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.94, 0, -19.12)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_04_90" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.63, 0, -19.16)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_04_91" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.74, 0, -11.89)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_06_92" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.39, 0, -14.44)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_04_93" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 0, -13.86)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_03_94" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.62, 0, -23.46)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_01_95" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 0, -15.14)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_02_96" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.03, 0, 3.56)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_03_97" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.75, 0, -20.86)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_02_98" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.04, 0, 3.18)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_04_99" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 0, -20.11)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_03_100" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.38, 0, -3.72)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_05_101" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.14, 0, -7.9)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_06_102" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.06, 0, -22.27)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_03_103" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.93, 0, 2.86)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_03_104" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.29, 0, -4.97)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_01_105" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.32, 0, 1.69)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_01_106" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.36, 0, -20.35)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_03_107" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.08, 0, -7.41)
+mesh = SubResource("QuadMesh_16")
+
+[node name="tufo_grama_06_108" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 0, -22.7)
+mesh = SubResource("QuadMesh_22")
+
+[node name="tufo_grama_02_109" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.51, 0, -20.72)
+mesh = SubResource("QuadMesh_20")
+
+[node name="tufo_grama_03_110" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.48, 0, -18.57)
+mesh = SubResource("QuadMesh_16")
+
+[node name="flor_amarela_01_01" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.63, 0, -5.79)
+mesh = SubResource("QuadMesh_24")
+
+[node name="margarida_branca_03_02" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.56, 0, -6.5)
+mesh = SubResource("QuadMesh_26")
+
+[node name="margarida_branca_01_03" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0, -17.15)
+mesh = SubResource("QuadMesh_28")
+
+[node name="flor_amarela_01_04" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.39, 0, -5.33)
+mesh = SubResource("QuadMesh_24")
+
+[node name="violeta_02_05" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.51, 0, -12.35)
+mesh = SubResource("QuadMesh_30")
+
+[node name="violeta_01_06" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.17, 0, 0.84)
+mesh = SubResource("QuadMesh_32")
+
+[node name="violeta_01_07" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.63, 0, -5.44)
+mesh = SubResource("QuadMesh_32")
+
+[node name="flor_amarela_01_08" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.93, 0, -10.92)
+mesh = SubResource("QuadMesh_24")
+
+[node name="margarida_branca_03_09" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.37, 0, -10.12)
+mesh = SubResource("QuadMesh_26")
+
+[node name="margarida_branca_01_10" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.43, 0, -10.01)
+mesh = SubResource("QuadMesh_28")
+
+[node name="flor_amarela_02_11" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.13, 0, -17.67)
+mesh = SubResource("QuadMesh_34")
+
+[node name="violeta_01_12" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.49, 0, -16.73)
+mesh = SubResource("QuadMesh_32")
+
+[node name="flor_amarela_02_13" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.34, 0, -2.58)
+mesh = SubResource("QuadMesh_34")
+
+[node name="flor_amarela_02_14" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.37, 0, -13.74)
+mesh = SubResource("QuadMesh_34")
+
+[node name="flor_amarela_03_15" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 0, -11.95)
+mesh = SubResource("QuadMesh_36")
+
+[node name="flor_amarela_01_16" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.01, 0, -5.42)
+mesh = SubResource("QuadMesh_24")
+
+[node name="flor_amarela_01_17" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.76, 0, 2.29)
+mesh = SubResource("QuadMesh_24")
+
+[node name="violeta_01_18" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.16, 0, -17.98)
+mesh = SubResource("QuadMesh_32")
+
+[node name="flor_amarela_01_19" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.98, 0, -11.58)
+mesh = SubResource("QuadMesh_24")
+
+[node name="margarida_branca_02_20" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.07, 0, -0.15)
+mesh = SubResource("QuadMesh_38")
+
+[node name="violeta_01_21" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.49, 0, -15.94)
+mesh = SubResource("QuadMesh_32")
+
+[node name="flor_amarela_02_22" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.12, 0, -8.94)
+mesh = SubResource("QuadMesh_34")
+
+[node name="violeta_03_23" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.05, 0, -12.65)
+mesh = SubResource("QuadMesh_40")
+
+[node name="violeta_01_24" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.72, 0, -14.43)
+mesh = SubResource("QuadMesh_32")
+
+[node name="violeta_02_25" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.52, 0, -1.42)
+mesh = SubResource("QuadMesh_30")
+
+[node name="margarida_branca_03_26" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.62, 0, -1.34)
+mesh = SubResource("QuadMesh_26")
+
+[node name="violeta_03_27" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.42, 0, 1.21)
+mesh = SubResource("QuadMesh_40")
+
+[node name="violeta_03_28" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.24, 0, -14.8)
+mesh = SubResource("QuadMesh_40")
+
+[node name="margarida_branca_01_29" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0, -4.92)
+mesh = SubResource("QuadMesh_28")
+
+[node name="flor_amarela_01_30" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 0, -4.57)
+mesh = SubResource("QuadMesh_24")
+
+[node name="flor_amarela_03_31" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.94, 0, -17.04)
+mesh = SubResource("QuadMesh_36")
+
+[node name="violeta_02_32" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.54, 0, -9.34)
+mesh = SubResource("QuadMesh_30")
+
+[node name="violeta_03_33" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.11, 0, -3.56)
+mesh = SubResource("QuadMesh_40")
+
+[node name="margarida_branca_01_34" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -6.75)
+mesh = SubResource("QuadMesh_28")
+
+[node name="violeta_03_35" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0, -16.39)
+mesh = SubResource("QuadMesh_40")
+
+[node name="violeta_03_36" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.32, 0, -15.89)
+mesh = SubResource("QuadMesh_40")
+
+[node name="flor_amarela_02_37" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.62, 0, -1.05)
+mesh = SubResource("QuadMesh_34")
+
+[node name="flor_amarela_01_38" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.13, 0, 1.46)
+mesh = SubResource("QuadMesh_24")
+
+[node name="violeta_02_39" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.26, 0, -13.28)
+mesh = SubResource("QuadMesh_30")
+
+[node name="violeta_02_40" type="MeshInstance3D" parent="Vegetacao2D/Flores"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0, -9.2)
+mesh = SubResource("QuadMesh_30")
+
+[node name="samambaia_03_01" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.29, 0, -4.33)
+mesh = SubResource("QuadMesh_42")
+
+[node name="samambaia_pequena_02_02" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.51, 0, -4.48)
+mesh = SubResource("QuadMesh_44")
+
+[node name="samambaia_03_03" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.88, 0, -9.28)
+mesh = SubResource("QuadMesh_42")
+
+[node name="samambaia_pequena_02_04" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.17, 0, -9.55)
+mesh = SubResource("QuadMesh_44")
+
+[node name="samambaia_03_05" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.82, 0, -8.24)
+mesh = SubResource("QuadMesh_42")
+
+[node name="samambaia_pequena_02_06" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.78, 0, -7.97)
+mesh = SubResource("QuadMesh_44")
+
+[node name="samambaia_03_07" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.97, 0, -6.82)
+mesh = SubResource("QuadMesh_42")
+
+[node name="samambaia_pequena_01_08" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.18, 0, -6.56)
+mesh = SubResource("QuadMesh_46")
+
+[node name="samambaia_03_09" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.98, 0, -5.34)
+mesh = SubResource("QuadMesh_42")
+
+[node name="samambaia_pequena_01_10" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0, -5.74)
+mesh = SubResource("QuadMesh_46")
+
+[node name="samambaia_04_11" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 0, 0.43)
+mesh = SubResource("QuadMesh_48")
+
+[node name="samambaia_pequena_02_12" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.32, 0, 0.37)
+mesh = SubResource("QuadMesh_44")
+
+[node name="samambaia_03_13" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.36, 0, -0.02)
+mesh = SubResource("QuadMesh_42")
+
+[node name="samambaia_pequena_03_14" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.93, 0, 0.56)
+mesh = SubResource("QuadMesh_50")
+
+[node name="samambaia_02_15" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 0, -8.27)
+mesh = SubResource("QuadMesh_52")
+
+[node name="samambaia_pequena_04_16" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.94, 0, -8.7)
+mesh = SubResource("QuadMesh_54")
+
+[node name="samambaia_04_17" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.65, 0, -8.06)
+mesh = SubResource("QuadMesh_48")
+
+[node name="samambaia_pequena_02_18" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.3, 0, -7.9)
+mesh = SubResource("QuadMesh_44")
+
+[node name="samambaia_01_19" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.17, 0, -14.5)
+mesh = SubResource("QuadMesh_56")
+
+[node name="samambaia_pequena_03_20" type="MeshInstance3D" parent="Vegetacao2D/Samambaias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.71, 0, -14.3)
+mesh = SubResource("QuadMesh_50")
+
+[node name="folhas_caidas_01" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.94, 0, -0.3)
+mesh = SubResource("QuadMesh_58")
+
+[node name="pedrinhas_musgo_02" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.91, 0, -10.03)
+mesh = SubResource("QuadMesh_60")
+
+[node name="folhas_caidas_03" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.97, 0, -2.16)
+mesh = SubResource("QuadMesh_58")
+
+[node name="cogumelos_marrons_04" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.91, 0, 0.33)
+mesh = SubResource("QuadMesh_62")
+
+[node name="folhas_caidas_05" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0, -10.23)
+mesh = SubResource("QuadMesh_58")
+
+[node name="folhas_caidas_06" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.78, 0, -8.77)
+mesh = SubResource("QuadMesh_58")
+
+[node name="folhas_caidas_07" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.79, 0, -6.27)
+mesh = SubResource("QuadMesh_58")
+
+[node name="cogumelos_marrons_08" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.98, 0, -4.58)
+mesh = SubResource("QuadMesh_62")
+
+[node name="cogumelo_vermelho_09" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.58, 0, 3.11)
+mesh = SubResource("QuadMesh_64")
+
+[node name="pedrinhas_musgo_10" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 0, -10.26)
+mesh = SubResource("QuadMesh_60")
+
+[node name="cogumelos_marrons_11" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 0, -6.71)
+mesh = SubResource("QuadMesh_62")
+
+[node name="cogumelo_vermelho_12" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.53, 0, -2.75)
+mesh = SubResource("QuadMesh_64")
+
+[node name="folhas_caidas_13" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0, -5.85)
+mesh = SubResource("QuadMesh_58")
+
+[node name="cogumelo_vermelho_14" type="MeshInstance3D" parent="Vegetacao2D/DetalhesChao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.28, 0, -4.91)
+mesh = SubResource("QuadMesh_64")
+
+[node name="tufo_grama_01_01" type="MeshInstance3D" parent="Vegetacao2D/PrimeiroPlano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, 8.2)
+mesh = SubResource("QuadMesh_18")
+
+[node name="tufo_grama_04_02" type="MeshInstance3D" parent="Vegetacao2D/PrimeiroPlano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, 8.8)
+mesh = SubResource("QuadMesh_14")
+
+[node name="tufo_grama_05_03" type="MeshInstance3D" parent="Vegetacao2D/PrimeiroPlano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 8.4)
+mesh = SubResource("QuadMesh_12")
+
+[node name="tufo_grama_03_04" type="MeshInstance3D" parent="Vegetacao2D/PrimeiroPlano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0, 8)
+mesh = SubResource("QuadMesh_16")
+
+[node name="samambaia_02_05" type="MeshInstance3D" parent="Vegetacao2D/PrimeiroPlano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, 7.4)
+mesh = SubResource("QuadMesh_52")
+
+[node name="samambaia_03_06" type="MeshInstance3D" parent="Vegetacao2D/PrimeiroPlano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, 7)
+mesh = SubResource("QuadMesh_42")
+
+[node name="Slot1" type="Marker3D" parent="Combate/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -1.2)
+
+[node name="Bandido_lamina" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+pixel_size = 0.025
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("46")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.64
+
+[node name="Slot2" type="Marker3D" parent="Combate/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0, 1)
+
+[node name="Lobo_cinza" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.768, 0)
+pixel_size = 0.016
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("47")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.08
+
+[node name="Slot3" type="Marker3D" parent="Combate/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, -2.6)
+
+[node name="Bandido_arqueiro" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+pixel_size = 0.025
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("48")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.5
+
+[node name="Slot4" type="Marker3D" parent="Combate/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 2.4)
+
+[node name="Lobo_preto" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.768, 0)
+pixel_size = 0.016
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("49")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.81
+
+[node name="Slot1" type="Marker3D" parent="Combate/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, 2.3)
+
+[node name="Caesar" type="AnimatedSprite3D" parent="Combate/Herois/Slot1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.788, 0)
+pixel_size = 0.025
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("50")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.55
+
+[node name="Slot2" type="Marker3D" parent="Combate/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, 0.6)
+
+[node name="Guinaven" type="AnimatedSprite3D" parent="Combate/Herois/Slot2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+pixel_size = 0.025
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("51")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.45
+
+[node name="Slot3" type="Marker3D" parent="Combate/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, -1.2)
+
+[node name="Lucratis" type="AnimatedSprite3D" parent="Combate/Herois/Slot3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.438, 0)
+pixel_size = 0.025
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("52")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.33
