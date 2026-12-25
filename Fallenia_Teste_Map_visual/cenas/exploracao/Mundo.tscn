@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Shader" path="res://shaders/chao_base_mundo.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_grama.png" id="2"]
@@ -9,6 +9,11 @@
 [ext_resource type="Script" path="res://scripts/camera_exploracao.gd" id="7"]
 [ext_resource type="Shader" path="res://shaders/vinheta.gdshader" id="8"]
 [ext_resource type="Script" path="res://scripts/minimapa.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/troca_lider.gd" id="10"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/guinaven/exploracao/guinaven_exploracao.tres" id="11"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/lucratis/exploracao/lucratis_exploracao.tres" id="12"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/mikalel/exploracao/mikalel_exploracao.tres" id="13"]
+[ext_resource type="Script" path="res://scripts/habilidades_exploracao.gd" id="14"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -87,6 +92,33 @@ size = Vector2(1.2, 0.8)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_11"]
 shader = ExtResource("8")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_12"]
+bg_color = Color(0.08, 0.06, 0.05, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.74, 0.5, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_13"]
+bg_color = Color(0.08, 0.06, 0.05, 0.7)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
 
 [node name="Mundo" type="Node3D"]
 
@@ -181,3 +213,43 @@ mouse_filter = 2
 script = ExtResource("9")
 alvo = NodePath("../../Personagens/Herois/Lider")
 tamanho_regiao = Vector2(68.8, 38.4)
+
+[node name="TrocaLider" type="Button" parent="Interface"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -70.0
+offset_right = 300.0
+offset_bottom = -24.0
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_12")
+theme_override_styles/hover = SubResource("StyleBoxFlat_12")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_12")
+script = ExtResource("10")
+lider = NodePath("../../Personagens/Herois/Lider")
+animacoes = Array[SpriteFrames]([ExtResource("5"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
+
+[node name="Dica" type="Label" parent="Interface"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -130.0
+offset_right = 160.0
+offset_bottom = -90.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_13")
+text = "E"
+horizontal_alignment = 1
+
+[node name="Habilidades" type="Node" parent="Personagens"]
+script = ExtResource("14")
+lider = NodePath("../Herois/Lider")
+dica = NodePath("../../Interface/Dica")

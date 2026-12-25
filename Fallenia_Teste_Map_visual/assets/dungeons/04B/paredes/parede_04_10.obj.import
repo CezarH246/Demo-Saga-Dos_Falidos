@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dirra8bik0nk3"
+path="res://.godot/imported/parede_04_10.obj-6e02cba4c5e958b208855b4fad7ea251.mesh"
+
+[deps]
+
+files=["res://.godot/imported/parede_04_10.obj-6e02cba4c5e958b208855b4fad7ea251.mesh"]
+
+source_file="res://assets/dungeons/04B/paredes/parede_04_10.obj"
+dest_files=["res://.godot/imported/parede_04_10.obj-6e02cba4c5e958b208855b4fad7ea251.mesh", "res://.godot/imported/parede_04_10.obj-6e02cba4c5e958b208855b4fad7ea251.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

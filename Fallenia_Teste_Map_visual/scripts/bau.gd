@@ -27,6 +27,7 @@ func dourado() -> bool:
 	return raridade != Raridade.NORMAL
 
 func _ready() -> void:
+	if not Engine.is_editor_hint(): add_to_group("bau")
 	_aplicar_visual()
 
 func _aplicar_visual() -> void:
