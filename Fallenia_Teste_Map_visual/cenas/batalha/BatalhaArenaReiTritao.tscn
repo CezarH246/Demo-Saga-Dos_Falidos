@@ -1964,8 +1964,8 @@ cast_shadow = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -1)
 
 [node name="TritaoRei" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.625, 0)
-pixel_size = 0.025
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0)
+pixel_size = 0.03
 billboard = 2
 shaded = true
 layers = 2
@@ -1977,7 +1977,7 @@ autoplay = "idle"
 frame_progress = 0.47
 
 [node name="Sombra" type="MeshInstance3D" parent="Combate/Inimigos/Slot1"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.08, 0)
+transform = Transform3D(1.2, 0, 0, 0, 0, 1.2, 0, -1.2, 0, 0, 0.08, 0)
 mesh = SubResource("QuadMesh_138")
 cast_shadow = 0
 

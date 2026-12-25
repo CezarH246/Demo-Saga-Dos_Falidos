@@ -1,0 +1,2315 @@
+[gd_scene load_steps=166 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_chao_porao.jpg" id="1"]
+[ext_resource type="Shader" path="res://shaders/chao_porao.gdshader" id="2"]
+[ext_resource type="Shader" path="res://shaders/painel_fundo.gdshader" id="3"]
+[ext_resource type="Texture2D" path="res://assets/floresta/paineis/Painel_geoda_matriarca_fundo.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/floresta/paineis/Painel_nevoa_faixa.png" id="5"]
+[ext_resource type="Script" path="res://scripts/luz_tremula.gd" id="6"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/cristais_roxos.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/casulo_teia.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/rochas_caverna.glb" id="9"]
+[ext_resource type="Shader" path="res://shaders/card_vento.gdshader" id="10"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/cristal_roxo_04.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/cristal_roxo_05.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/cristal_roxo_06.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/cristal_roxo_01.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/cristal_roxo_02.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/cristal_roxo_03.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/teias_06.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/teias_07.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/teias_08.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/teias_02.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/teias_05.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/teias_04.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/ossos_01.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/ossos_03.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/ossos_02.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/ossos_05.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/ossos_07.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/ossos_04.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/ossos_09.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/ossos_10.png" id="30"]
+[ext_resource type="Script" path="res://scripts/aranha_pendurada.gd" id="31"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/aranha_cristal/aranha_cristal_frames.tres" id="32"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/aranha/aranha_frames.tres" id="33"]
+[ext_resource type="Script" path="res://scripts/voo_passaro.gd" id="34"]
+[ext_resource type="SpriteFrames" path="res://assets/fauna/caverna/morcego_escuro.tres" id="35"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_frames.tres" id="36"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/escorpiao_cristal/escorpiao_cristal_frames.tres" id="37"]
+[ext_resource type="Script" path="res://scripts/cristal_caindo.gd" id="38"]
+[ext_resource type="Script" path="res://scripts/pulso_pergaminho.gd" id="39"]
+[ext_resource type="Script" path="res://scripts/reforco_aranha.gd" id="40"]
+[ext_resource type="Script" path="res://scripts/reforco_terra.gd" id="41"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/escorpiao_cristal/escorpiao_cristal_emergir.tres" id="42"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/escorpiao/escorpiao_frames.tres" id="43"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/escorpiao/escorpiao_emergir.tres" id="44"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/caesar/batalha/caesar_batalha.tres" id="45"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/guinaven/batalha/guinaven_batalha.tres" id="46"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/lucratis/batalha/lucratis_batalha.tres" id="47"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.03, 0.015, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.5, 0.74, 1)
+ambient_light_energy = 0.38
+tonemap_mode = 3
+tonemap_exposure = 1.08
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.3
+ssao_intensity = 1.5
+glow_enabled = true
+glow_intensity = 1.0
+glow_bloom = 0.15
+glow_hdr_threshold = 0.9
+glow_blend_mode = 1
+fog_enabled = true
+fog_light_color = Color(0.12, 0.07, 0.18, 1)
+fog_density = 0.01
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.016
+volumetric_fog_albedo = Color(0.75, 0.62, 0.95, 1)
+volumetric_fog_anisotropy = 0.45
+volumetric_fog_length = 40.0
+adjustment_enabled = true
+adjustment_contrast = 1.1
+adjustment_saturation = 1.1
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_2"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 17.0
+dof_blur_far_transition = 8.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 8.5
+dof_blur_near_transition = 2.5
+dof_blur_amount = 0.13
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_3"]
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_4"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("FastNoiseLite_3")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5"]
+render_priority = 0
+shader = ExtResource("2")
+shader_parameter/tex_chao = ExtResource("1")
+shader_parameter/ruido = SubResource("NoiseTexture2D_4")
+shader_parameter/z_parede = -10.0
+shader_parameter/tom = Vector3(1.1, 1.3, 1.95)
+shader_parameter/usar_bordas = 0.45
+
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_6"]
+material = SubResource("ShaderMaterial_5")
+size = Vector2(90, 40)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7"]
+render_priority = 0
+shader = ExtResource("3")
+shader_parameter/textura = ExtResource("4")
+shader_parameter/tom = Color(0.95, 0.9, 1, 1)
+shader_parameter/nevoa_cor = Color(0.1, 0.05, 0.16, 1)
+shader_parameter/nevoa_mistura = 0.1
+
+
+[sub_resource type="QuadMesh" id="QuadMesh_8"]
+material = SubResource("ShaderMaterial_7")
+size = Vector2(34, 11.087)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_9"]
+render_priority = 0
+shader = ExtResource("3")
+shader_parameter/textura = ExtResource("5")
+shader_parameter/tom = Color(0.5, 0.38, 0.7, 1)
+shader_parameter/opacidade = 0.6
+shader_parameter/rolar_uv = Vector2(0.003, 0)
+
+
+[sub_resource type="QuadMesh" id="QuadMesh_10"]
+material = SubResource("ShaderMaterial_9")
+size = Vector2(42, 2.4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_11"]
+render_priority = 0
+shader = ExtResource("3")
+shader_parameter/textura = ExtResource("5")
+shader_parameter/tom = Color(0.7, 0.55, 0.95, 1)
+shader_parameter/opacidade = 0.14
+shader_parameter/rolar_uv = Vector2(-0.004, 0)
+
+
+[sub_resource type="QuadMesh" id="QuadMesh_12"]
+material = SubResource("ShaderMaterial_11")
+size = Vector2(46, 2.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_13"]
+render_priority = 0
+shader = ExtResource("3")
+shader_parameter/textura = ExtResource("5")
+shader_parameter/tom = Color(0.7, 0.55, 0.95, 1)
+shader_parameter/opacidade = 0.1
+shader_parameter/rolar_uv = Vector2(0.006, 0)
+
+
+[sub_resource type="QuadMesh" id="QuadMesh_14"]
+material = SubResource("ShaderMaterial_13")
+size = Vector2(40, 1.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_15"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("11")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 1.6
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_16"]
+material = SubResource("ShaderMaterial_15")
+size = Vector2(0.858, 0.924)
+center_offset = Vector3(0, 0.462, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_17"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("12")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 1.6
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_18"]
+material = SubResource("ShaderMaterial_17")
+size = Vector2(0.704, 0.792)
+center_offset = Vector3(0, 0.396, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_19"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("13")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 1.6
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_20"]
+material = SubResource("ShaderMaterial_19")
+size = Vector2(0.594, 0.616)
+center_offset = Vector3(0, 0.308, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_21"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("14")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.7
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_22"]
+material = SubResource("ShaderMaterial_21")
+size = Vector2(1.386, 1.518)
+center_offset = Vector3(0, 0.759, 0)
+
+[sub_resource type="Gradient" id="Gradient_23"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0, 0, 0, 0.75, 0, 0, 0, 0.35, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_24"]
+gradient = SubResource("Gradient_23")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+width = 64
+height = 64
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_25"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_24")
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_26"]
+material = SubResource("StandardMaterial3D_25")
+size = Vector2(1.1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_27"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("15")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.7
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_28"]
+material = SubResource("ShaderMaterial_27")
+size = Vector2(1.1, 1.276)
+center_offset = Vector3(0, 0.638, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_29"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("12")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.7
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_30"]
+material = SubResource("ShaderMaterial_29")
+size = Vector2(0.704, 0.792)
+center_offset = Vector3(0, 0.396, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_31"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("11")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.7
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_32"]
+material = SubResource("ShaderMaterial_31")
+size = Vector2(0.858, 0.924)
+center_offset = Vector3(0, 0.462, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_33"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("13")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.7
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_34"]
+material = SubResource("ShaderMaterial_33")
+size = Vector2(0.594, 0.616)
+center_offset = Vector3(0, 0.308, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_35"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("16")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.7
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_36"]
+material = SubResource("ShaderMaterial_35")
+size = Vector2(1.034, 1.1)
+center_offset = Vector3(0, 0.55, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_37"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("16")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 1.6
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_38"]
+material = SubResource("ShaderMaterial_37")
+size = Vector2(1.034, 1.1)
+center_offset = Vector3(0, 0.55, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_39"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("14")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 1.6
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_40"]
+material = SubResource("ShaderMaterial_39")
+size = Vector2(1.386, 1.518)
+center_offset = Vector3(0, 0.759, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_41"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("15")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 1.6
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_42"]
+material = SubResource("ShaderMaterial_41")
+size = Vector2(1.1, 1.276)
+center_offset = Vector3(0, 0.638, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_43"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("14")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 1.6
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_44"]
+material = SubResource("ShaderMaterial_43")
+size = Vector2(1.26, 1.38)
+center_offset = Vector3(0, 0.69, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_45"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("11")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 1.6
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_46"]
+material = SubResource("ShaderMaterial_45")
+size = Vector2(0.78, 0.84)
+center_offset = Vector3(0, 0.42, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_47"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("17")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_48"]
+material = SubResource("ShaderMaterial_47")
+size = Vector2(0.132, 0.77)
+center_offset = Vector3(0, 0.385, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_49"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("18")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_50"]
+material = SubResource("ShaderMaterial_49")
+size = Vector2(0.418, 1.54)
+center_offset = Vector3(0, 0.77, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_51"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("19")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_52"]
+material = SubResource("ShaderMaterial_51")
+size = Vector2(0.858, 1.232)
+center_offset = Vector3(0, 0.616, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_53"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("20")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_54"]
+material = SubResource("ShaderMaterial_53")
+size = Vector2(1.54, 1.54)
+center_offset = Vector3(0, 0.77, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_55"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("21")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_56"]
+material = SubResource("ShaderMaterial_55")
+size = Vector2(1.54, 1.562)
+center_offset = Vector3(0, 0.781, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_57"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("22")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_58"]
+material = SubResource("ShaderMaterial_57")
+size = Vector2(1.518, 1.408)
+center_offset = Vector3(0, 0.704, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_59"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("23")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_60"]
+material = SubResource("ShaderMaterial_59")
+size = Vector2(1.122, 0.726)
+center_offset = Vector3(0, 0.363, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_61"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("24")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_62"]
+material = SubResource("ShaderMaterial_61")
+size = Vector2(1.012, 0.792)
+center_offset = Vector3(0, 0.396, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_63"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("25")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_64"]
+material = SubResource("ShaderMaterial_63")
+size = Vector2(0.748, 0.726)
+center_offset = Vector3(0, 0.363, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_65"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("26")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_66"]
+material = SubResource("ShaderMaterial_65")
+size = Vector2(0.396, 0.264)
+center_offset = Vector3(0, 0.132, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_67"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("27")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_68"]
+material = SubResource("ShaderMaterial_67")
+size = Vector2(1.166, 0.528)
+center_offset = Vector3(0, 0.264, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_69"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("28")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_70"]
+material = SubResource("ShaderMaterial_69")
+size = Vector2(0.264, 0.154)
+center_offset = Vector3(0, 0.077, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_71"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("29")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_72"]
+material = SubResource("ShaderMaterial_71")
+size = Vector2(0.462, 0.286)
+center_offset = Vector3(0, 0.143, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_73"]
+render_priority = 0
+shader = ExtResource("10")
+shader_parameter/textura = ExtResource("30")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_74"]
+material = SubResource("ShaderMaterial_73")
+size = Vector2(0.33, 0.198)
+center_offset = Vector3(0, 0.099, 0)
+
+[sub_resource type="Gradient" id="Gradient_75"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(0.78, 0.5, 1, 0, 0.78, 0.5, 1, 1, 0.78, 0.5, 1, 1, 0.78, 0.5, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_76"]
+gradient = SubResource("Gradient_75")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_77"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+emission_enabled = true
+emission = Color(0.78, 0.5, 1, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="QuadMesh" id="QuadMesh_78"]
+material = SubResource("StandardMaterial3D_77")
+size = Vector2(0.04, 0.04)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_79"]
+emission_shape = 3
+emission_box_extents = Vector3(16, 3.0, 7)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.02
+initial_velocity_max = 0.1
+gravity = Vector3(0.01, 0.02, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.5
+turbulence_noise_scale = 3.0
+scale_min = 0.5
+scale_max = 1.5
+color_ramp = SubResource("GradientTexture1D_76")
+
+[sub_resource type="Gradient" id="Gradient_80"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(0.85, 0.7, 1, 0, 0.85, 0.7, 1, 1, 0.85, 0.7, 1, 1, 0.85, 0.7, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_81"]
+gradient = SubResource("Gradient_80")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_82"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+emission_enabled = true
+emission = Color(0.85, 0.7, 1, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="QuadMesh" id="QuadMesh_83"]
+material = SubResource("StandardMaterial3D_82")
+size = Vector2(0.03, 0.03)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_84"]
+emission_shape = 3
+emission_box_extents = Vector3(15, 0.5, 7)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.02
+initial_velocity_max = 0.1
+gravity = Vector3(0, -0.12, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.5
+turbulence_noise_scale = 3.0
+scale_min = 0.5
+scale_max = 1.5
+color_ramp = SubResource("GradientTexture1D_81")
+
+[sub_resource type="Gradient" id="Gradient_85"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(1, 0.85, 0.5, 0, 1, 0.85, 0.5, 1, 1, 0.85, 0.5, 1, 1, 0.85, 0.5, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_86"]
+gradient = SubResource("Gradient_85")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_87"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+emission_enabled = true
+emission = Color(1, 0.85, 0.5, 1)
+emission_energy_multiplier = 2.4
+
+[sub_resource type="QuadMesh" id="QuadMesh_88"]
+material = SubResource("StandardMaterial3D_87")
+size = Vector2(0.035, 0.035)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_89"]
+emission_shape = 3
+emission_box_extents = Vector3(2.0, 1.6, 1.0)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.02
+initial_velocity_max = 0.1
+gravity = Vector3(0, 0.05, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.5
+turbulence_noise_scale = 3.0
+scale_min = 0.5
+scale_max = 1.5
+color_ramp = SubResource("GradientTexture1D_86")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_90"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.9, 0.88, 0.95, 0.45)
+disable_receive_shadows = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_91"]
+material = SubResource("StandardMaterial3D_90")
+size = Vector3(0.012, 1, 0.012)
+
+[sub_resource type="Gradient" id="Gradient_92"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0, 0, 0, 0.92, 0, 0, 0, 0.5, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_93"]
+gradient = SubResource("Gradient_92")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+width = 128
+height = 128
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_94"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_93")
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_95"]
+material = SubResource("StandardMaterial3D_94")
+size = Vector2(6, 3.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_96"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_93")
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_97"]
+material = SubResource("StandardMaterial3D_96")
+size = Vector2(2, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_98"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_93")
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_99"]
+material = SubResource("StandardMaterial3D_98")
+size = Vector2(2, 1.1)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_100"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.5
+gravity = Vector3(0, -9.8, 0)
+angular_velocity_min = -360.0
+angular_velocity_max = 360.0
+scale_min = 0.5
+scale_max = 1.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_101"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.6, 1, 1)
+billboard_mode = 3
+emission_enabled = true
+emission = Color(0.7, 0.45, 1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_102"]
+material = SubResource("StandardMaterial3D_101")
+size = Vector2(0.08, 0.14)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_103"]
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 0.3, 1)
+spread = 70.0
+initial_velocity_min = 1.0
+initial_velocity_max = 3.0
+gravity = Vector3(0, -0.3, 0)
+damping_min = 0.6
+damping_max = 1.2
+scale_min = 0.5
+scale_max = 1.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_104"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.97, 0.9, 1)
+billboard_mode = 3
+emission_enabled = true
+emission = Color(1, 0.95, 0.85, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_105"]
+material = SubResource("StandardMaterial3D_104")
+size = Vector2(0.05, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_106"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.92, 0.9, 0.98, 0.55)
+disable_receive_shadows = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_107"]
+material = SubResource("StandardMaterial3D_106")
+size = Vector3(0.02, 1, 0.02)
+
+[sub_resource type="Gradient" id="Gradient_108"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(0.42, 0.36, 0.4, 1, 0.35, 0.3, 0.34, 1, 0.3, 0.26, 0.3, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_109"]
+gradient = SubResource("Gradient_108")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_110"]
+emission_shape = 3
+emission_box_extents = Vector3(0.9, 0.05, 0.5)
+direction = Vector3(0, 1, 0)
+spread = 40.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.5
+gravity = Vector3(0, -9.8, 0)
+angular_velocity_min = -300.0
+angular_velocity_max = 300.0
+scale_min = 0.6
+scale_max = 2.0
+color_ramp = SubResource("GradientTexture1D_109")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_111"]
+transparency = 1
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+roughness = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_112"]
+material = SubResource("StandardMaterial3D_111")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_113"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_93")
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_114"]
+material = SubResource("StandardMaterial3D_113")
+size = Vector2(1.3, 0.715)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_115"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_93")
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_116"]
+material = SubResource("StandardMaterial3D_115")
+size = Vector2(1.3, 0.715)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_117"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_93")
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_118"]
+material = SubResource("StandardMaterial3D_117")
+size = Vector2(1.3, 0.715)
+
+[node name="BatalhaGeodaMatriarca" type="Node3D"]
+
+[node name="Ambiente" type="Node3D" parent="."]
+
+[node name="Terreno" type="Node3D" parent="."]
+
+[node name="Fundo" type="Node3D" parent="."]
+
+[node name="Cenario3D" type="Node3D" parent="."]
+
+[node name="Detalhes2D" type="Node3D" parent="."]
+
+[node name="Vida" type="Node3D" parent="."]
+
+[node name="Combate" type="Node3D" parent="."]
+
+[node name="Camadas" type="Node3D" parent="Fundo"]
+
+[node name="Cristais3D" type="Node3D" parent="Cenario3D"]
+
+[node name="Casulos" type="Node3D" parent="Cenario3D"]
+
+[node name="PrimeiroPlano" type="Node3D" parent="Cenario3D"]
+
+[node name="Rochas" type="Node3D" parent="Cenario3D"]
+
+[node name="Cristais" type="Node3D" parent="Detalhes2D"]
+
+[node name="Teias" type="Node3D" parent="Detalhes2D"]
+
+[node name="Ossos" type="Node3D" parent="Detalhes2D"]
+
+[node name="LuzesCristal" type="Node3D" parent="Vida"]
+
+[node name="Particulas" type="Node3D" parent="Vida"]
+
+[node name="Fauna" type="Node3D" parent="Vida"]
+
+[node name="Inimigos" type="Node3D" parent="Combate"]
+
+[node name="Herois" type="Node3D" parent="Combate"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Ambiente"]
+environment = SubResource("Environment_1")
+
+[node name="LuzTeto" type="DirectionalLight3D" parent="Ambiente"]
+transform = Transform3D(0.9397, -0.3214, 0.117, 0, 0.342, 0.9397, -0.342, -0.883, 0.3214, 0, 20, 0)
+light_color = Color(0.72, 0.62, 0.95, 1)
+light_energy = 0.08
+light_volumetric_fog_energy = 0.0
+shadow_enabled = true
+directional_shadow_max_distance = 50.0
+
+[node name="LuzPersonagens" type="DirectionalLight3D" parent="Ambiente"]
+transform = Transform3D(0.9659, 0.1215, -0.2285, 0, 0.8829, 0.4695, 0.2588, -0.4535, 0.8529, 0, 10, 10)
+light_color = Color(0.95, 0.94, 1, 1)
+light_energy = 0.85
+light_cull_mask = 2
+light_volumetric_fog_energy = 0.0
+shadow_enabled = false
+
+[node name="CameraBatalha" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9962, 0.0872, 0, -0.0872, 0.9962, 0, 3, 12.5)
+attributes = SubResource("CameraAttributesPractical_2")
+current = true
+fov = 40.0
+far = 200.0
+
+[node name="Chao" type="MeshInstance3D" parent="Terreno"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+mesh = SubResource("PlaneMesh_6")
+
+[node name="SalaoGeoda" type="MeshInstance3D" parent="Fundo/Camadas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.84, -10)
+mesh = SubResource("QuadMesh_8")
+cast_shadow = 0
+
+[node name="NevoaEmenda" type="MeshInstance3D" parent="Fundo/Camadas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -9.4)
+mesh = SubResource("QuadMesh_10")
+cast_shadow = 0
+
+[node name="NevoaMeio" type="MeshInstance3D" parent="Fundo/Camadas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -3.5)
+mesh = SubResource("QuadMesh_12")
+cast_shadow = 0
+
+[node name="NevoaFrente" type="MeshInstance3D" parent="Fundo/Camadas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 4.5)
+mesh = SubResource("QuadMesh_14")
+cast_shadow = 0
+
+[node name="LuzPilar1" type="OmniLight3D" parent="Vida/LuzesCristal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.58, 4.29, -9)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.8
+light_volumetric_fog_energy = 1.2
+omni_range = 6.0
+script = ExtResource("6")
+forca = 0.3
+velocidade = 0.93
+
+[node name="LuzPilar2" type="OmniLight3D" parent="Vida/LuzesCristal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.46, 3.73, -9)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.8
+light_volumetric_fog_energy = 1.2
+omni_range = 6.0
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.06
+
+[node name="LuzPilar3" type="OmniLight3D" parent="Vida/LuzesCristal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.46, 3.73, -9)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.8
+light_volumetric_fog_energy = 1.2
+omni_range = 6.0
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.19
+
+[node name="LuzPilar4" type="OmniLight3D" parent="Vida/LuzesCristal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.58, 4.29, -9)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.8
+light_volumetric_fog_energy = 1.2
+omni_range = 6.0
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.32
+
+[node name="LuzPilar5" type="OmniLight3D" parent="Vida/LuzesCristal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.96, 1.3, -9)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.8
+light_volumetric_fog_energy = 1.2
+omni_range = 6.0
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.45
+
+[node name="LuzPilar6" type="OmniLight3D" parent="Vida/LuzesCristal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.96, 1.3, -9)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.8
+light_volumetric_fog_energy = 1.2
+omni_range = 6.0
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.58
+
+[node name="LuzPergaminho" type="OmniLight3D" parent="Vida/LuzesCristal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.07, -8.8)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 4.0
+light_volumetric_fog_energy = 3.0
+omni_range = 9.0
+script = ExtResource("6")
+forca = 0.12
+velocidade = 0.8
+
+[node name="LuzPergaminhoArena" type="OmniLight3D" parent="Vida/LuzesCristal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -7.4)
+light_color = Color(0.96, 0.95, 1, 1)
+light_energy = 3.2
+light_volumetric_fog_energy = 0.6
+omni_range = 24.0
+omni_attenuation = 0.9
+shadow_enabled = true
+light_size = 0.4
+
+[node name="RaioPergaminho" type="SpotLight3D" parent="Vida/LuzesCristal"]
+transform = Transform3D(1, 0, 0, 0, 0.9272, 0.3746, 0, -0.3746, 0.9272, 0, 6.07, -8.4)
+light_color = Color(1, 0.98, 0.94, 1)
+light_energy = 2.6
+light_volumetric_fog_energy = 4.0
+spot_range = 26.0
+spot_angle = 34.0
+spot_attenuation = 0.8
+shadow_enabled = true
+
+[node name="CristalGrande01" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(2.5018, 0, 1.4444, 0, 2.8889, 0, -1.4444, 0, 2.5018, -13.5, 1.2037, -7.8)
+
+[node name="BrilhoCristal01" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 1.56, -7.1)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 2.1
+light_volumetric_fog_energy = 0.9
+omni_range = 5.64
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalGrande02" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(-0.8333, 0, 1.4434, 0, 1.6666, 0, -1.4434, 0, -0.8333, -11.2, 0.6521, -8.6)
+
+[node name="BrilhoCristal02" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 0.9, -7.9)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.55
+light_volumetric_fog_energy = 0.9
+omni_range = 4.1
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalGrande03" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(-0.684, 0, -1.8794, 0, 2, 0, 1.8794, 0, -0.684, -14.5, 0.8025, -3.5)
+
+[node name="BrilhoCristal03" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 1.08, -2.8)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.7
+light_volumetric_fog_energy = 0.9
+omni_range = 4.52
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalGrande04" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(0.6111, 0, 1.0585, 0, 1.2222, 0, -1.0585, 0, 0.6111, -12.6, 0.4516, 1.8)
+
+[node name="BrilhoCristal04" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 0.66, 2.5)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.35
+light_volumetric_fog_energy = 0.9
+omni_range = 3.54
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalGrande05" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(-2.5058, 0, -0.912, 0, 2.6666, 0, 0.912, 0, -2.5058, 12.8, 1.1034, -7.6)
+
+[node name="BrilhoCristal05" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8, 1.44, -6.9)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 2
+light_volumetric_fog_energy = 0.9
+omni_range = 5.36
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalGrande06" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1.7778, 0, 1.7778, 0, -1.7778, 0, 0, 14.6, 0.7023, -4.4)
+
+[node name="BrilhoCristal06" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0.96, -3.7)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.6
+light_volumetric_fog_energy = 0.9
+omni_range = 4.24
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalGrande07" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(0.857, 0, -1.0214, 0, 1.3333, 0, 1.0214, 0, 0.857, 11, 0.5017, -8.8)
+
+[node name="BrilhoCristal07" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.72, -8.1)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.4
+light_volumetric_fog_energy = 0.9
+omni_range = 3.68
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalGrande08" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(-1.3471, 0, 0.7778, 0, 1.5555, 0, -0.7778, 0, -1.3471, 13.6, 0.602, 1.5)
+
+[node name="BrilhoCristal08" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0.84, 2.2)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.5
+light_volumetric_fog_energy = 0.9
+omni_range = 3.96
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalGrande09" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, -7.6, 0.3513, -8.9)
+
+[node name="BrilhoCristal09" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0.54, -8.2)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.25
+light_volumetric_fog_energy = 0.9
+omni_range = 3.26
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalGrande10" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(-1.0942, 0, 0.1929, 0, 1.1111, 0, -0.1929, 0, -1.0942, 7.2, 0.4014, -8.8)
+
+[node name="BrilhoCristal10" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.6, -8.1)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.3
+light_volumetric_fog_energy = 0.9
+omni_range = 3.4
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalMeio1" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(1.1065, 0, 0.9285, 0, 1.4444, 0, -0.9285, 0, 1.1065, -10.2, 0.5518, -1)
+
+[node name="BrilhoMeio1" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0.78, -0.4)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.22
+light_volumetric_fog_energy = 0.9
+omni_range = 3.69
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalMeio2" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(-0.9848, 0, -0.1736, 0, 1, 0, 0.1736, 0, -0.9848, -9, 0.3513, 3.4)
+
+[node name="BrilhoMeio2" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.54, 4)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.06
+light_volumetric_fog_energy = 0.9
+omni_range = 3.17
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalMeio3" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(0.2315, 0, -1.3131, 0, 1.3333, 0, 1.3131, 0, 0.2315, 10.4, 0.5017, -0.6)
+
+[node name="BrilhoMeio3" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0.72, 0)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.18
+light_volumetric_fog_energy = 0.9
+omni_range = 3.56
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalMeio4" parent="Cenario3D/Cristais3D" instance=ExtResource("7")]
+transform = Transform3D(0.8875, 0, 0.323, 0, 0.9444, 0, -0.323, 0, 0.8875, 9.4, 0.3262, 3.8)
+
+[node name="BrilhoMeio4" type="OmniLight3D" parent="Cenario3D/Cristais3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.51, 4.4)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 1.04
+light_volumetric_fog_energy = 0.9
+omni_range = 3.105
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="CristalFrenteE1" parent="Cenario3D/PrimeiroPlano" instance=ExtResource("7")]
+transform = Transform3D(1.1066, 0, 0.6389, 0, 1.2778, 0, -0.6389, 0, 1.1066, -4.9, 0.4966, 5.6)
+
+[node name="CristalFrenteE2" parent="Cenario3D/PrimeiroPlano" instance=ExtResource("7")]
+transform = Transform3D(-0.766, 0, 0.6428, 0, 1, 0, -0.6428, 0, -0.766, -5.6, 0.3713, 6.4)
+
+[node name="CristalFrenteD1" parent="Cenario3D/PrimeiroPlano" instance=ExtResource("7")]
+transform = Transform3D(-1.0214, 0, -0.857, 0, 1.3333, 0, 0.857, 0, -1.0214, 4.4, 0.5217, 5.7)
+
+[node name="CristalFrenteD2" parent="Cenario3D/PrimeiroPlano" instance=ExtResource("7")]
+transform = Transform3D(0.1447, 0, 0.8207, 0, 0.8333, 0, -0.8207, 0, 0.1447, 3.6, 0.2961, 6.6)
+
+[node name="BrilhoFrenteE" type="OmniLight3D" parent="Cenario3D/PrimeiroPlano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 1, 6.4)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 0.9
+light_volumetric_fog_energy = 0.9
+omni_range = 3
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="BrilhoFrenteD" type="OmniLight3D" parent="Cenario3D/PrimeiroPlano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0.9, 6.6)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 0.9
+light_volumetric_fog_energy = 0.9
+omni_range = 3
+script = ExtResource("6")
+forca = 0.3
+velocidade = 1.0
+
+[node name="Casulo1" parent="Cenario3D/Casulos" instance=ExtResource("8")]
+transform = Transform3D(2.5012, -0.2629, 0.6739, 0.2722, 2.5894, 0, -0.6702, 0.0704, 2.5149, -9.6, 1.2518, -8.4)
+
+[node name="LuzCasulo1" type="OmniLight3D" parent="Cenario3D/Casulos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1.6, -7)
+light_color = Color(0.85, 0.82, 1, 1)
+light_energy = 0.45
+omni_range = 3.0
+light_volumetric_fog_energy = 0.3
+
+[node name="Casulo2" parent="Cenario3D/Casulos" instance=ExtResource("8")]
+transform = Transform3D(2.2498, 0.1968, -0.822, -0.2095, 2.3942, 0, 0.8189, 0.0716, 2.2584, 9.8, 1.1516, -8.2)
+
+[node name="LuzCasulo2" type="OmniLight3D" parent="Cenario3D/Casulos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 1.6, -6.8)
+light_color = Color(0.85, 0.82, 1, 1)
+light_energy = 0.45
+omni_range = 3.0
+light_volumetric_fog_energy = 0.3
+
+[node name="Casulo3" parent="Cenario3D/Casulos" instance=ExtResource("8")]
+transform = Transform3D(0.6833, -0.0478, 1.882, 0.1397, 1.9979, 0, -1.8774, 0.1313, 0.685, -15.2, 0.9514, -0.8)
+
+[node name="LuzCasulo3" type="OmniLight3D" parent="Cenario3D/Casulos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 1.6, 0.6)
+light_color = Color(0.85, 0.82, 1, 1)
+light_energy = 0.45
+omni_range = 3.0
+light_volumetric_fog_energy = 0.3
+
+[node name="Casulo4" parent="Cenario3D/Casulos" instance=ExtResource("8")]
+transform = Transform3D(-1.9713, -0.1378, 0.7193, -0.1467, 2.0978, 0, -0.7175, -0.0502, -1.9761, 11.4, 1.0014, -5.6)
+
+[node name="LuzCasulo4" type="OmniLight3D" parent="Cenario3D/Casulos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 1.6, -4.2)
+light_color = Color(0.85, 0.82, 1, 1)
+light_energy = 0.45
+omni_range = 3.0
+light_volumetric_fog_energy = 0.3
+
+[node name="Rocha1" parent="Cenario3D/Rochas" instance=ExtResource("9")]
+transform = Transform3D(3.7674, 0, 1.3712, 0, 4.0092, 0, -1.3712, 0, 3.7674, -16.5, 1.1569, -6.5)
+
+[node name="Rocha2" parent="Cenario3D/Rochas" instance=ExtResource("9")]
+transform = Transform3D(-3.9558, 0, -1.4398, 0, 4.2096, 0, 1.4398, 0, -3.9558, 16.8, 1.2273, -6)
+
+[node name="Rocha3" parent="Cenario3D/Rochas" instance=ExtResource("9")]
+transform = Transform3D(-1.1998, 0, 3.2965, 0, 3.508, 0, -3.2965, 0, -1.1998, -17, 0.9811, 2.5)
+
+[node name="Rocha4" parent="Cenario3D/Rochas" instance=ExtResource("9")]
+transform = Transform3D(1.6037, 0, -2.7776, 0, 3.2073, 0, 2.7776, 0, 1.6037, 17.2, 0.8755, 3)
+
+[node name="cristal_roxo_04_001" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.0259, 0, 0, 0, 1.0259, 0, 0, 0, 1.0259, -12.62, 0, -7.48)
+mesh = SubResource("QuadMesh_16")
+cast_shadow = 0
+
+[node name="cristal_roxo_05_002" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.0379, 0, 0, 0, 1.0379, 0, 0, 0, 1.0379, -11.58, 0, -7.89)
+mesh = SubResource("QuadMesh_18")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_003" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.9517, 0, 0, 0, 0.9517, 0, 0, 0, 0.9517, -12.2, 0, -7.9)
+mesh = SubResource("QuadMesh_16")
+cast_shadow = 0
+
+[node name="cristal_roxo_06_004" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.1172, 0, 0, 0, 1.1172, 0, 0, 0, 1.1172, -13.56, 0, -7.21)
+mesh = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_005" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.127, 0, 0, 0, 1.127, 0, 0, 0, 1.127, -12.25, 0, -7.66)
+mesh = SubResource("QuadMesh_16")
+cast_shadow = 0
+
+[node name="cristal_roxo_01_006" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.2159, 0, 0, 0, 1.2159, 0, 0, 0, 1.2159, -6.2, 0, -8.73)
+mesh = SubResource("QuadMesh_22")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_01_006"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_02_007" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.0998, 0, 0, 0, 1.0998, 0, 0, 0, 1.0998, -7.64, 0, -8.86)
+mesh = SubResource("QuadMesh_28")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_02_007"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_05_008" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.2212, 0, 0, 0, 1.2212, 0, 0, 0, 1.2212, -5.78, 0, -8.54)
+mesh = SubResource("QuadMesh_30")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_05_008"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_009" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.8023, 0, 0, 0, 0.8023, 0, 0, 0, 0.8023, -1.45, 0, -8.6)
+mesh = SubResource("QuadMesh_32")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_04_009"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_010" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.2988, 0, 0, 0, 1.2988, 0, 0, 0, 1.2988, -2.58, 0, -8.58)
+mesh = SubResource("QuadMesh_32")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_04_010"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_06_011" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.927, 0, 0, 0, 0.927, 0, 0, 0, 0.927, 3.79, 0, -8.18)
+mesh = SubResource("QuadMesh_34")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_06_011"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_01_012" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.8351, 0, 0, 0, 0.8351, 0, 0, 0, 0.8351, 3.17, 0, -8.54)
+mesh = SubResource("QuadMesh_22")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_01_012"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_03_013" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.9933, 0, 0, 0, 0.9933, 0, 0, 0, 0.9933, 7.19, 0, -8.36)
+mesh = SubResource("QuadMesh_36")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_03_013"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_01_014" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.9068, 0, 0, 0, 0.9068, 0, 0, 0, 0.9068, 7.69, 0, -7.87)
+mesh = SubResource("QuadMesh_22")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_01_014"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_015" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.2902, 0, 0, 0, 1.2902, 0, 0, 0, 1.2902, 7.61, 0, -8.74)
+mesh = SubResource("QuadMesh_32")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_04_015"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_06_016" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.8992, 0, 0, 0, 0.8992, 0, 0, 0, 0.8992, 11.73, 0, -7.62)
+mesh = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="cristal_roxo_03_017" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.9663, 0, 0, 0, 0.9663, 0, 0, 0, 0.9663, 12.45, 0, -7.33)
+mesh = SubResource("QuadMesh_38")
+cast_shadow = 0
+
+[node name="cristal_roxo_01_018" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.8673, 0, 0, 0, 0.8673, 0, 0, 0, 0.8673, 13.21, 0, -6.87)
+mesh = SubResource("QuadMesh_40")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_019" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.1985, 0, 0, 0, 1.1985, 0, 0, 0, 1.1985, 12.54, 0, -7.69)
+mesh = SubResource("QuadMesh_16")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_020" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.0544, 0, 0, 0, 1.0544, 0, 0, 0, 1.0544, 11.16, 0, -7.08)
+mesh = SubResource("QuadMesh_16")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_021" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.1219, 0, 0, 0, 1.1219, 0, 0, 0, 1.1219, -12.24, 0, -2.15)
+mesh = SubResource("QuadMesh_16")
+cast_shadow = 0
+
+[node name="cristal_roxo_02_022" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.8002, 0, 0, 0, 0.8002, 0, 0, 0, 0.8002, -14.5, 0, -2.54)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="cristal_roxo_05_023" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.9521, 0, 0, 0, 0.9521, 0, 0, 0, 0.9521, -12.55, 0, -1.93)
+mesh = SubResource("QuadMesh_18")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_024" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.2979, 0, 0, 0, 1.2979, 0, 0, 0, 1.2979, -12.5, 0, -2.77)
+mesh = SubResource("QuadMesh_16")
+cast_shadow = 0
+
+[node name="cristal_roxo_01_025" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.2947, 0, 0, 0, 1.2947, 0, 0, 0, 1.2947, 14.07, 0, -1.87)
+mesh = SubResource("QuadMesh_40")
+cast_shadow = 0
+
+[node name="cristal_roxo_05_026" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.9645, 0, 0, 0, 0.9645, 0, 0, 0, 0.9645, 13.05, 0, -2.22)
+mesh = SubResource("QuadMesh_18")
+cast_shadow = 0
+
+[node name="cristal_roxo_01_027" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.9044, 0, 0, 0, 0.9044, 0, 0, 0, 0.9044, 13.27, 0, -2.42)
+mesh = SubResource("QuadMesh_40")
+cast_shadow = 0
+
+[node name="cristal_roxo_03_028" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.9859, 0, 0, 0, 0.9859, 0, 0, 0, 0.9859, 14.16, 0, -2.48)
+mesh = SubResource("QuadMesh_38")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_029" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.2162, 0, 0, 0, 1.2162, 0, 0, 0, 1.2162, -10.62, 0, 3.76)
+mesh = SubResource("QuadMesh_16")
+cast_shadow = 0
+
+[node name="cristal_roxo_06_030" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.8771, 0, 0, 0, 0.8771, 0, 0, 0, 0.8771, -11.45, 0, 3.12)
+mesh = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="cristal_roxo_02_031" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.1627, 0, 0, 0, 1.1627, 0, 0, 0, 1.1627, -9.44, 0, 3.6)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="cristal_roxo_05_032" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.8983, 0, 0, 0, 0.8983, 0, 0, 0, 0.8983, 9.91, 0, 3.69)
+mesh = SubResource("QuadMesh_18")
+cast_shadow = 0
+
+[node name="cristal_roxo_05_033" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.8392, 0, 0, 0, 0.8392, 0, 0, 0, 0.8392, 11.97, 0, 3.97)
+mesh = SubResource("QuadMesh_18")
+cast_shadow = 0
+
+[node name="cristal_roxo_05_034" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.2813, 0, 0, 0, 1.2813, 0, 0, 0, 1.2813, 9.62, 0, 3.12)
+mesh = SubResource("QuadMesh_18")
+cast_shadow = 0
+
+[node name="cristal_roxo_03_035" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(1.0104, 0, 0, 0, 1.0104, 0, 0, 0, 1.0104, -0.18, 0, -5.32)
+mesh = SubResource("QuadMesh_36")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_03_035"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_01_036" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -3.9, 0, 6.2)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_01_036"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="cristal_roxo_04_037" type="MeshInstance3D" parent="Detalhes2D/Cristais"]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 3.4, 0, 6.9)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Cristais/cristal_roxo_04_037"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="teias_06_001" type="MeshInstance3D" parent="Detalhes2D/Teias"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -5.3, 4.25, 3.6)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="teias_07_002" type="MeshInstance3D" parent="Detalhes2D/Teias"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 5.3, 4.2, 3.8)
+mesh = SubResource("QuadMesh_50")
+cast_shadow = 0
+
+[node name="teias_08_003" type="MeshInstance3D" parent="Detalhes2D/Teias"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -1.2, 0, -6.3)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Teias/teias_08_003"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="teias_02_004" type="MeshInstance3D" parent="Detalhes2D/Teias"]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -8.2, 0, -8.4)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Teias/teias_02_004"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="teias_05_005" type="MeshInstance3D" parent="Detalhes2D/Teias"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 8.4, 0, -8.4)
+mesh = SubResource("QuadMesh_56")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Teias/teias_05_005"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="teias_04_006" type="MeshInstance3D" parent="Detalhes2D/Teias"]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 14, 0, 0.8)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="teias_08_007" type="MeshInstance3D" parent="Detalhes2D/Teias"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -14, 0, 0.2)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="teias_02_008" type="MeshInstance3D" parent="Detalhes2D/Teias"]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0.5, 0, -9)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 1
+
+[node name="SombraContato" type="MeshInstance3D" parent="Detalhes2D/Teias/teias_02_008"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+mesh = SubResource("QuadMesh_26")
+cast_shadow = 0
+
+[node name="teias_05_009" type="MeshInstance3D" parent="Detalhes2D/Teias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 4.2)
+mesh = SubResource("QuadMesh_56")
+cast_shadow = 0
+
+[node name="teias_04_010" type="MeshInstance3D" parent="Detalhes2D/Teias"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 4.5)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="ossos_01_001" type="MeshInstance3D" parent="Detalhes2D/Ossos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, 1)
+mesh = SubResource("QuadMesh_60")
+cast_shadow = 0
+
+[node name="ossos_03_002" type="MeshInstance3D" parent="Detalhes2D/Ossos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, -2.6)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="ossos_02_003" type="MeshInstance3D" parent="Detalhes2D/Ossos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -6.5)
+mesh = SubResource("QuadMesh_64")
+cast_shadow = 0
+
+[node name="ossos_05_004" type="MeshInstance3D" parent="Detalhes2D/Ossos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, -6.6)
+mesh = SubResource("QuadMesh_66")
+cast_shadow = 0
+
+[node name="ossos_07_005" type="MeshInstance3D" parent="Detalhes2D/Ossos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -4.8)
+mesh = SubResource("QuadMesh_68")
+cast_shadow = 0
+
+[node name="ossos_04_006" type="MeshInstance3D" parent="Detalhes2D/Ossos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8, 0, 4)
+mesh = SubResource("QuadMesh_70")
+cast_shadow = 0
+
+[node name="ossos_09_007" type="MeshInstance3D" parent="Detalhes2D/Ossos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -7.4)
+mesh = SubResource("QuadMesh_72")
+cast_shadow = 0
+
+[node name="ossos_10_008" type="MeshInstance3D" parent="Detalhes2D/Ossos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -7)
+mesh = SubResource("QuadMesh_74")
+cast_shadow = 0
+
+[node name="FaiscasRoxas" type="GPUParticles3D" parent="Vida/Particulas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -3)
+amount = 120
+lifetime = 10.0
+preprocess = 10.0
+visibility_aabb = AABB(-20, -8, -15, 40, 16, 30)
+process_material = SubResource("ParticleProcessMaterial_79")
+draw_pass_1 = SubResource("QuadMesh_78")
+cast_shadow = 0
+
+[node name="PoCristalCaindo" type="GPUParticles3D" parent="Vida/Particulas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -2)
+amount = 60
+lifetime = 14.0
+preprocess = 14.0
+visibility_aabb = AABB(-20, -8, -15, 40, 16, 30)
+process_material = SubResource("ParticleProcessMaterial_84")
+draw_pass_1 = SubResource("QuadMesh_83")
+cast_shadow = 0
+
+[node name="PoeiraDourada" type="GPUParticles3D" parent="Vida/Particulas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -8)
+amount = 30
+lifetime = 6.0
+preprocess = 6.0
+visibility_aabb = AABB(-20, -8, -15, 40, 16, 30)
+process_material = SubResource("ParticleProcessMaterial_89")
+draw_pass_1 = SubResource("QuadMesh_88")
+cast_shadow = 0
+
+[node name="AranhaPendurada1" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 7, -7.6)
+script = ExtResource("31")
+descida_min = 1.2
+descida_max = 3.4
+velocidade = 0.22
+fase = 0
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada1"]
+mesh = SubResource("BoxMesh_91")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada1"]
+pixel_size = 0.0075
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("32")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -12)
+
+[node name="AranhaPendurada2" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 7, -7.2)
+script = ExtResource("31")
+descida_min = 0.8
+descida_max = 2.8
+velocidade = 0.3
+fase = 0.4
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada2"]
+mesh = SubResource("BoxMesh_91")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada2"]
+pixel_size = 0.008
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("33")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -9)
+
+[node name="AranhaPendurada3" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 7, -3)
+script = ExtResource("31")
+descida_min = 1
+descida_max = 2.6
+velocidade = 0.25
+fase = 0.7
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada3"]
+mesh = SubResource("BoxMesh_91")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada3"]
+pixel_size = 0.0075
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("32")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -12)
+
+[node name="AranhaPendurada4" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 7, -3.4)
+script = ExtResource("31")
+descida_min = 1.2
+descida_max = 3
+velocidade = 0.2
+fase = 0.2
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada4"]
+mesh = SubResource("BoxMesh_91")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada4"]
+pixel_size = 0.008
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("33")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -9)
+
+[node name="AranhaPendurada5" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 7, -8.6)
+script = ExtResource("31")
+descida_min = 0.6
+descida_max = 1.8
+velocidade = 0.27
+fase = 0.9
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada5"]
+mesh = SubResource("BoxMesh_91")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada5"]
+pixel_size = 0.0075
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("32")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -12)
+
+[node name="AranhaPendurada6" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 7, -7)
+script = ExtResource("31")
+descida_min = 1
+descida_max = 2.4
+velocidade = 0.24
+fase = 0.5
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada6"]
+mesh = SubResource("BoxMesh_91")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada6"]
+pixel_size = 0.008
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("33")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -9)
+
+[node name="AranhaPendurada7" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 7, -6.6)
+script = ExtResource("31")
+descida_min = 1.4
+descida_max = 2.8
+velocidade = 0.2
+fase = 0.8
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada7"]
+mesh = SubResource("BoxMesh_91")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada7"]
+pixel_size = 0.0075
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("32")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -12)
+
+[node name="AranhaPendurada8" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 7, -8)
+script = ExtResource("31")
+descida_min = 0.8
+descida_max = 2.2
+velocidade = 0.26
+fase = 0.3
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada8"]
+mesh = SubResource("BoxMesh_91")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada8"]
+pixel_size = 0.008
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("33")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -9)
+
+[node name="AranhaPendurada9" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 7, -8.4)
+script = ExtResource("31")
+descida_min = 1
+descida_max = 2.6
+velocidade = 0.23
+fase = 0.6
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada9"]
+mesh = SubResource("BoxMesh_91")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada9"]
+pixel_size = 0.0075
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("32")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -12)
+
+[node name="Morcego01" type="AnimatedSprite3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 6.8, -8.5)
+pixel_size = 0.028
+billboard = 1
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+modulate = Color(0.55, 0.48, 0.62, 1)
+sprite_frames = ExtResource("35")
+animation = &"voar"
+script = ExtResource("34")
+velocidade = 3.2
+limite_x = 18.0
+ondulacao = 0.6
+pausa = 5.0
+
+[node name="Slot1" type="Marker3D" parent="Combate/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, -1.8)
+
+[node name="MatriarcaCristalina" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0)
+pixel_size = 0.03
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("36")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.32
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Inimigos/Slot1"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_95")
+cast_shadow = 0
+
+[node name="Slot2" type="Marker3D" parent="Combate/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, -2.6)
+
+[node name="EscorpiaoCristal" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot2"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.197, 0)
+pixel_size = 0.019
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("37")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.15
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Inimigos/Slot2"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_97")
+cast_shadow = 0
+
+[node name="Slot3" type="Marker3D" parent="Combate/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 2.2)
+
+[node name="AranhaCristal" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot3"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.197, 0)
+pixel_size = 0.019
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("32")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.65
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Inimigos/Slot3"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_99")
+cast_shadow = 0
+
+[node name="Dinamica" type="Node3D" parent="Vida"]
+
+[node name="CristalCaindo1" type="Node3D" parent="Vida/Dinamica"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.2)
+script = ExtResource("38")
+area = Vector2(8.0, 1.6)
+intervalo = Vector2(7.5, 14)
+
+[node name="Cristal" type="Node3D" parent="Vida/Dinamica/CristalCaindo1"]
+
+[node name="Modelo" parent="Vida/Dinamica/CristalCaindo1/Cristal" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Estilhacos" type="GPUParticles3D" parent="Vida/Dinamica/CristalCaindo1"]
+emitting = false
+one_shot = true
+explosiveness = 0.95
+amount = 36
+lifetime = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 6, 8)
+process_material = SubResource("ParticleProcessMaterial_100")
+draw_pass_1 = SubResource("QuadMesh_102")
+cast_shadow = 0
+
+[node name="Clarao" type="OmniLight3D" parent="Vida/Dinamica/CristalCaindo1"]
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 0.0
+omni_range = 5.0
+light_volumetric_fog_energy = 1.5
+
+[node name="CristalCaindo2" type="Node3D" parent="Vida/Dinamica"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 0.5)
+script = ExtResource("38")
+area = Vector2(1.8, 3.5)
+intervalo = Vector2(9.0, 16)
+
+[node name="Cristal" type="Node3D" parent="Vida/Dinamica/CristalCaindo2"]
+
+[node name="Modelo" parent="Vida/Dinamica/CristalCaindo2/Cristal" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Estilhacos" type="GPUParticles3D" parent="Vida/Dinamica/CristalCaindo2"]
+emitting = false
+one_shot = true
+explosiveness = 0.95
+amount = 36
+lifetime = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 6, 8)
+process_material = SubResource("ParticleProcessMaterial_100")
+draw_pass_1 = SubResource("QuadMesh_102")
+cast_shadow = 0
+
+[node name="Clarao" type="OmniLight3D" parent="Vida/Dinamica/CristalCaindo2"]
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 0.0
+omni_range = 5.0
+light_volumetric_fog_energy = 1.5
+
+[node name="CristalCaindo3" type="Node3D" parent="Vida/Dinamica"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 0.5)
+script = ExtResource("38")
+area = Vector2(1.8, 3.5)
+intervalo = Vector2(10.5, 18)
+
+[node name="Cristal" type="Node3D" parent="Vida/Dinamica/CristalCaindo3"]
+
+[node name="Modelo" parent="Vida/Dinamica/CristalCaindo3/Cristal" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Estilhacos" type="GPUParticles3D" parent="Vida/Dinamica/CristalCaindo3"]
+emitting = false
+one_shot = true
+explosiveness = 0.95
+amount = 36
+lifetime = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 6, 8)
+process_material = SubResource("ParticleProcessMaterial_100")
+draw_pass_1 = SubResource("QuadMesh_102")
+cast_shadow = 0
+
+[node name="Clarao" type="OmniLight3D" parent="Vida/Dinamica/CristalCaindo3"]
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 0.0
+omni_range = 5.0
+light_volumetric_fog_energy = 1.5
+
+[node name="FaiscasPergaminho" type="GPUParticles3D" parent="Vida/Dinamica"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.07, -9)
+emitting = false
+one_shot = true
+explosiveness = 0.85
+amount = 60
+lifetime = 2.2
+visibility_aabb = AABB(-8, -6, -2, 16, 12, 14)
+process_material = SubResource("ParticleProcessMaterial_103")
+draw_pass_1 = SubResource("QuadMesh_105")
+cast_shadow = 0
+
+[node name="PulsoPergaminho" type="Node" parent="Vida/Dinamica"]
+script = ExtResource("39")
+luzes = Array[NodePath]([NodePath("../../LuzesCristal/LuzPergaminho"), NodePath("../../LuzesCristal/LuzPergaminhoArena"), NodePath("../../LuzesCristal/RaioPergaminho")])
+faiscas = NodePath("../FaiscasPergaminho")
+
+[node name="Reforcos" type="Node3D" parent="Combate"]
+
+[node name="AranhaReforco1" type="Node3D" parent="Combate/Reforcos"]
+script = ExtResource("40")
+altura_teto = 7.5
+duracao = 1.6
+
+[node name="Fio" type="MeshInstance3D" parent="Combate/Reforcos/AranhaReforco1"]
+mesh = SubResource("BoxMesh_107")
+cast_shadow = 0
+layers = 2
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Combate/Reforcos/AranhaReforco1"]
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("33")
+animation = &"idle"
+
+[node name="AranhaReforco2" type="Node3D" parent="Combate/Reforcos"]
+script = ExtResource("40")
+altura_teto = 7.5
+duracao = 1.6
+
+[node name="Fio" type="MeshInstance3D" parent="Combate/Reforcos/AranhaReforco2"]
+mesh = SubResource("BoxMesh_107")
+cast_shadow = 0
+layers = 2
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Combate/Reforcos/AranhaReforco2"]
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("33")
+animation = &"idle"
+
+[node name="EscorpiaoReforco1" type="Node3D" parent="Combate/Reforcos"]
+script = ExtResource("41")
+duracao = 1.4
+testar_ao_iniciar = true
+slot_teste = NodePath("../../Inimigos/Slot2")
+
+[node name="Bicho" type="AnimatedSprite3D" parent="Combate/Reforcos/EscorpiaoReforco1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.197, 0)
+pixel_size = 0.019
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("37")
+animation = &"idle"
+
+[node name="Emergir" type="AnimatedSprite3D" parent="Combate/Reforcos/EscorpiaoReforco1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.054, 1.024, 0)
+pixel_size = 0.0155
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("42")
+animation = &"emergir"
+
+[node name="Terra" type="GPUParticles3D" parent="Combate/Reforcos/EscorpiaoReforco1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+emitting = false
+one_shot = true
+explosiveness = 0.7
+amount = 30
+lifetime = 1.3
+visibility_aabb = AABB(-4, -1, -4, 8, 7, 8)
+process_material = SubResource("ParticleProcessMaterial_110")
+draw_pass_1 = SubResource("QuadMesh_112")
+cast_shadow = 0
+
+[node name="Brilho" type="OmniLight3D" parent="Combate/Reforcos/EscorpiaoReforco1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.4)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 0.0
+omni_range = 4.0
+
+[node name="EscorpiaoReforco2" type="Node3D" parent="Combate/Reforcos"]
+script = ExtResource("41")
+duracao = 1.4
+testar_ao_iniciar = true
+slot_teste = NodePath("../../Inimigos/Slot3")
+
+[node name="Bicho" type="AnimatedSprite3D" parent="Combate/Reforcos/EscorpiaoReforco2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 0)
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("43")
+animation = &"idle"
+
+[node name="Emergir" type="AnimatedSprite3D" parent="Combate/Reforcos/EscorpiaoReforco2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 0.992, 0)
+pixel_size = 0.0175
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("44")
+animation = &"emergir"
+
+[node name="Terra" type="GPUParticles3D" parent="Combate/Reforcos/EscorpiaoReforco2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+emitting = false
+one_shot = true
+explosiveness = 0.7
+amount = 30
+lifetime = 1.3
+visibility_aabb = AABB(-4, -1, -4, 8, 7, 8)
+process_material = SubResource("ParticleProcessMaterial_110")
+draw_pass_1 = SubResource("QuadMesh_112")
+cast_shadow = 0
+
+[node name="Brilho" type="OmniLight3D" parent="Combate/Reforcos/EscorpiaoReforco2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.4)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 0.0
+omni_range = 4.0
+
+[node name="Slot1" type="Marker3D" parent="Combate/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2.5)
+
+[node name="Caesar" type="AnimatedSprite3D" parent="Combate/Herois/Slot1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.763, 0)
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("45")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.07
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Herois/Slot1"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_114")
+cast_shadow = 0
+
+[node name="Slot2" type="Marker3D" parent="Combate/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, 0.4)
+
+[node name="Guinaven" type="AnimatedSprite3D" parent="Combate/Herois/Slot2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.875, 0)
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("46")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.54
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Herois/Slot2"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_116")
+cast_shadow = 0
+
+[node name="Slot3" type="Marker3D" parent="Combate/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0.2)
+
+[node name="Lucratis" type="AnimatedSprite3D" parent="Combate/Herois/Slot3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.413, 0)
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("47")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.37
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Herois/Slot3"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_118")
+cast_shadow = 0
