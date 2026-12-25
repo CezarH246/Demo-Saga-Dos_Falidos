@@ -1,4 +1,4 @@
-[gd_scene load_steps=235 format=3]
+[gd_scene load_steps=268 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_chao_porao.jpg" id="1"]
 [ext_resource type="Shader" path="res://shaders/chao_porao.gdshader" id="2"]
@@ -138,7 +138,9 @@
 [ext_resource type="SpriteFrames" path="res://assets/inimigos/aranha/aranha_frames.tres" id="136"]
 [ext_resource type="Script" path="res://scripts/vagar.gd" id="137"]
 [ext_resource type="SpriteFrames" path="res://assets/fauna/caverna/morcego_marrom.tres" id="138"]
-[ext_resource type="Script" path="res://scripts/salas_visiveis.gd" id="139"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/aranha_cristal/aranha_cristal_frames.tres" id="139"]
+[ext_resource type="SpriteFrames" path="res://assets/fauna/caverna/morcego_escuro.tres" id="140"]
+[ext_resource type="Script" path="res://scripts/salas_visiveis.gd" id="141"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -377,6 +379,7 @@ shader_parameter/textura = ExtResource("111")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 0.0
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
@@ -391,6 +394,7 @@ shader_parameter/textura = ExtResource("112")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 1.3
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
@@ -399,322 +403,468 @@ material = SubResource("ShaderMaterial_38")
 size = Vector2(0.78, 0.84)
 center_offset = Vector3(0, 0.42, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_40"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_40"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_41"]
 shader = ExtResource("110")
 shader_parameter/textura = ExtResource("113")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 1.3
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_41"]
-material = SubResource("ShaderMaterial_40")
+[sub_resource type="QuadMesh" id="QuadMesh_42"]
+material = SubResource("ShaderMaterial_41")
 size = Vector2(0.64, 0.72)
 center_offset = Vector3(0, 0.36, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_42"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_43"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_44"]
 shader = ExtResource("110")
 shader_parameter/textura = ExtResource("114")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 1.3
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_43"]
-material = SubResource("ShaderMaterial_42")
-size = Vector2(0.94, 1)
-center_offset = Vector3(0, 0.5, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_44"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("115")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 1.3
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
 [sub_resource type="QuadMesh" id="QuadMesh_45"]
 material = SubResource("ShaderMaterial_44")
+size = Vector2(0.94, 1)
+center_offset = Vector3(0, 0.5, 0)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_46"]
+radius = 0.3008
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_47"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("115")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 1.3
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_48"]
+material = SubResource("ShaderMaterial_47")
 size = Vector2(0.54, 0.56)
 center_offset = Vector3(0, 0.28, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_46"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_49"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_50"]
+radius = 0.3008
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_51"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_52"]
 shader = ExtResource("110")
 shader_parameter/textura = ExtResource("116")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 0.0
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_47"]
-material = SubResource("ShaderMaterial_46")
-size = Vector2(0.92, 0.72)
-center_offset = Vector3(0, 0.36, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_48"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("117")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 0.0
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_49"]
-material = SubResource("ShaderMaterial_48")
-size = Vector2(0.24, 0.14)
-center_offset = Vector3(0, 0.07, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_50"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("118")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 0.0
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_51"]
-material = SubResource("ShaderMaterial_50")
-size = Vector2(0.456, 1.68)
-center_offset = Vector3(0, 0.84, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_52"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("119")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 0.0
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
 [sub_resource type="QuadMesh" id="QuadMesh_53"]
 material = SubResource("ShaderMaterial_52")
-size = Vector2(1.02, 0.66)
-center_offset = Vector3(0, 0.33, 0)
+size = Vector2(0.92, 0.72)
+center_offset = Vector3(0, 0.36, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_54"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_54"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_55"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_56"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_57"]
 shader = ExtResource("110")
-shader_parameter/textura = ExtResource("120")
+shader_parameter/textura = ExtResource("117")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 0.0
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_55"]
-material = SubResource("ShaderMaterial_54")
-size = Vector2(1.68, 1.704)
-center_offset = Vector3(0, 0.852, 0)
+[sub_resource type="QuadMesh" id="QuadMesh_58"]
+material = SubResource("ShaderMaterial_57")
+size = Vector2(0.24, 0.14)
+center_offset = Vector3(0, 0.07, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_56"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_59"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_60"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_61"]
 shader = ExtResource("110")
-shader_parameter/textura = ExtResource("121")
+shader_parameter/textura = ExtResource("118")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 0.0
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_57"]
-material = SubResource("ShaderMaterial_56")
-size = Vector2(1.06, 0.48)
-center_offset = Vector3(0, 0.24, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_58"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("122")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 0.0
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_59"]
-material = SubResource("ShaderMaterial_58")
-size = Vector2(0.144, 0.84)
-center_offset = Vector3(0, 0.42, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_60"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("123")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 1.3
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_61"]
-material = SubResource("ShaderMaterial_60")
-size = Vector2(1.26, 1.38)
-center_offset = Vector3(0, 0.69, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_62"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("124")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 0.0
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_63"]
-material = SubResource("ShaderMaterial_62")
-size = Vector2(0.36, 0.24)
-center_offset = Vector3(0, 0.12, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_64"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("125")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 0.0
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_65"]
-material = SubResource("ShaderMaterial_64")
-size = Vector2(1.704, 1.704)
-center_offset = Vector3(0, 0.852, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_66"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("126")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 0.0
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_67"]
-material = SubResource("ShaderMaterial_66")
-size = Vector2(1.68, 1.68)
+[sub_resource type="QuadMesh" id="QuadMesh_62"]
+material = SubResource("ShaderMaterial_61")
+size = Vector2(0.456, 1.68)
 center_offset = Vector3(0, 0.84, 0)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_63"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_64"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_65"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_66"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_67"]
+radius = 0.25
+height = 1.6
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_68"]
 shader = ExtResource("110")
-shader_parameter/textura = ExtResource("127")
+shader_parameter/textura = ExtResource("119")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 0.0
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
 [sub_resource type="QuadMesh" id="QuadMesh_69"]
 material = SubResource("ShaderMaterial_68")
-size = Vector2(0.918, 1.116)
-center_offset = Vector3(0, 0.558, 0)
+size = Vector2(1.02, 0.66)
+center_offset = Vector3(0, 0.33, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_70"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_70"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_71"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_72"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_73"]
 shader = ExtResource("110")
-shader_parameter/textura = ExtResource("128")
+shader_parameter/textura = ExtResource("120")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 0.0
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_71"]
-material = SubResource("ShaderMaterial_70")
-size = Vector2(0.954, 1.314)
-center_offset = Vector3(0, 0.657, 0)
+[sub_resource type="QuadMesh" id="QuadMesh_74"]
+material = SubResource("ShaderMaterial_73")
+size = Vector2(1.68, 1.704)
+center_offset = Vector3(0, 0.852, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_72"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_75"]
 shader = ExtResource("110")
-shader_parameter/textura = ExtResource("129")
+shader_parameter/textura = ExtResource("121")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 0.0
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_73"]
-material = SubResource("ShaderMaterial_72")
-size = Vector2(0.774, 0.918)
-center_offset = Vector3(0, 0.459, 0)
+[sub_resource type="QuadMesh" id="QuadMesh_76"]
+material = SubResource("ShaderMaterial_75")
+size = Vector2(1.06, 0.48)
+center_offset = Vector3(0, 0.24, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_74"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("130")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 0.0
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_75"]
-material = SubResource("ShaderMaterial_74")
-size = Vector2(0.954, 0.738)
-center_offset = Vector3(0, 0.369, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_76"]
-shader = ExtResource("110")
-shader_parameter/textura = ExtResource("131")
-shader_parameter/forca_vento = 0.0
-shader_parameter/forca_rajada = 0.0
-shader_parameter/brilho_rajada = 0.0
-shader_parameter/brilho_emissao = 0.0
-shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_77"]
-material = SubResource("ShaderMaterial_76")
-size = Vector2(0.594, 1.206)
-center_offset = Vector3(0, 0.603, 0)
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_77"]
+radius = 0.25
+height = 1.6
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_78"]
 shader = ExtResource("110")
-shader_parameter/textura = ExtResource("132")
+shader_parameter/textura = ExtResource("122")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 0.0
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
 [sub_resource type="QuadMesh" id="QuadMesh_79"]
 material = SubResource("ShaderMaterial_78")
+size = Vector2(0.144, 0.84)
+center_offset = Vector3(0, 0.42, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_80"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("123")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 1.3
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_81"]
+material = SubResource("ShaderMaterial_80")
+size = Vector2(1.26, 1.38)
+center_offset = Vector3(0, 0.69, 0)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_82"]
+radius = 0.4032
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_83"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("124")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_84"]
+material = SubResource("ShaderMaterial_83")
+size = Vector2(0.36, 0.24)
+center_offset = Vector3(0, 0.12, 0)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_85"]
+radius = 0.4032
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_86"]
+radius = 0.3008
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_87"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("125")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_88"]
+material = SubResource("ShaderMaterial_87")
+size = Vector2(1.704, 1.704)
+center_offset = Vector3(0, 0.852, 0)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_89"]
+radius = 0.3008
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_90"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_91"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_92"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_93"]
+radius = 0.3008
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_94"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_95"]
+radius = 0.25
+height = 1.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_96"]
+radius = 0.3008
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_97"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("126")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_98"]
+material = SubResource("ShaderMaterial_97")
+size = Vector2(1.68, 1.68)
+center_offset = Vector3(0, 0.84, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_99"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("127")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_100"]
+material = SubResource("ShaderMaterial_99")
+size = Vector2(0.918, 1.116)
+center_offset = Vector3(0, 0.558, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_101"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("128")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_102"]
+material = SubResource("ShaderMaterial_101")
+size = Vector2(0.954, 1.314)
+center_offset = Vector3(0, 0.657, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_103"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("129")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_104"]
+material = SubResource("ShaderMaterial_103")
+size = Vector2(0.774, 0.918)
+center_offset = Vector3(0, 0.459, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_105"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("130")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_106"]
+material = SubResource("ShaderMaterial_105")
+size = Vector2(0.954, 0.738)
+center_offset = Vector3(0, 0.369, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_107"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("131")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_108"]
+material = SubResource("ShaderMaterial_107")
+size = Vector2(0.594, 1.206)
+center_offset = Vector3(0, 0.603, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_109"]
+shader = ExtResource("110")
+shader_parameter/textura = ExtResource("132")
+shader_parameter/forca_vento = 0.0
+shader_parameter/forca_rajada = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
+shader_parameter/brilho_emissao = 0.0
+shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_110"]
+material = SubResource("ShaderMaterial_109")
 size = Vector2(0.918, 0.882)
 center_offset = Vector3(0, 0.441, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_80"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_111"]
 shader = ExtResource("110")
 shader_parameter/textura = ExtResource("133")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 0.0
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_81"]
-material = SubResource("ShaderMaterial_80")
+[sub_resource type="QuadMesh" id="QuadMesh_112"]
+material = SubResource("ShaderMaterial_111")
 size = Vector2(0.594, 1.134)
 center_offset = Vector3(0, 0.567, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_82"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_113"]
 shader = ExtResource("110")
 shader_parameter/textura = ExtResource("134")
 shader_parameter/forca_vento = 0.0
 shader_parameter/forca_rajada = 0.0
 shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_empurrao = 0.0
 shader_parameter/brilho_emissao = 0.0
 shader_parameter/cor_emissao = Color(0.75, 0.45, 1, 1)
 
-[sub_resource type="QuadMesh" id="QuadMesh_83"]
-material = SubResource("ShaderMaterial_82")
+[sub_resource type="QuadMesh" id="QuadMesh_114"]
+material = SubResource("ShaderMaterial_113")
 size = Vector2(0.882, 0.504)
 center_offset = Vector3(0, 0.252, 0)
 
-[sub_resource type="Gradient" id="Gradient_84"]
+[sub_resource type="Gradient" id="Gradient_115"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
 colors = PackedColorArray(1, 0.78, 0.5, 0, 1, 0.78, 0.5, 1, 1, 0.78, 0.5, 1, 1, 0.78, 0.5, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_85"]
-gradient = SubResource("Gradient_84")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_116"]
+gradient = SubResource("Gradient_115")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_86"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_117"]
 transparency = 1
 blend_mode = 1
 shading_mode = 0
@@ -724,11 +874,11 @@ emission_enabled = true
 emission = Color(1, 0.78, 0.5, 1)
 emission_energy_multiplier = 0.35
 
-[sub_resource type="QuadMesh" id="QuadMesh_87"]
-material = SubResource("StandardMaterial3D_86")
+[sub_resource type="QuadMesh" id="QuadMesh_118"]
+material = SubResource("StandardMaterial3D_117")
 size = Vector2(0.03, 0.03)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_88"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_119"]
 emission_shape = 3
 emission_box_extents = Vector3(26, 5.0, 18)
 direction = Vector3(0, 1, 0)
@@ -740,16 +890,16 @@ turbulence_enabled = true
 turbulence_noise_strength = 0.5
 scale_min = 0.5
 scale_max = 1.5
-color_ramp = SubResource("GradientTexture1D_85")
+color_ramp = SubResource("GradientTexture1D_116")
 
-[sub_resource type="Gradient" id="Gradient_89"]
+[sub_resource type="Gradient" id="Gradient_120"]
 offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
 colors = PackedColorArray(0.75, 0.45, 1, 0, 0.75, 0.45, 1, 1, 0.75, 0.45, 1, 1, 0.75, 0.45, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_90"]
-gradient = SubResource("Gradient_89")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_121"]
+gradient = SubResource("Gradient_120")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_91"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_122"]
 transparency = 1
 blend_mode = 1
 shading_mode = 0
@@ -759,11 +909,11 @@ emission_enabled = true
 emission = Color(0.75, 0.45, 1, 1)
 emission_energy_multiplier = 2.5
 
-[sub_resource type="QuadMesh" id="QuadMesh_92"]
-material = SubResource("StandardMaterial3D_91")
+[sub_resource type="QuadMesh" id="QuadMesh_123"]
+material = SubResource("StandardMaterial3D_122")
 size = Vector2(0.04, 0.04)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_93"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_124"]
 emission_shape = 3
 emission_box_extents = Vector3(14, 3.5, 15)
 direction = Vector3(0, 1, 0)
@@ -775,15 +925,15 @@ turbulence_enabled = true
 turbulence_noise_strength = 0.5
 scale_min = 0.5
 scale_max = 1.5
-color_ramp = SubResource("GradientTexture1D_90")
+color_ramp = SubResource("GradientTexture1D_121")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_94"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_125"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.9, 0.88, 0.85, 0.45)
 
-[sub_resource type="BoxMesh" id="BoxMesh_95"]
-material = SubResource("StandardMaterial3D_94")
+[sub_resource type="BoxMesh" id="BoxMesh_126"]
+material = SubResource("StandardMaterial3D_125")
 size = Vector3(0.01, 1, 0.01)
 
 [node name="Torre04B_Porao" type="Node3D"]
@@ -5222,6 +5372,12 @@ transform = Transform3D(0.568, 0, 0, 0, 0.568, 0, 0, 0, 0.568, -35.85, 0, -7.8)
 mesh = SubResource("QuadMesh_39")
 cast_shadow = 0
 
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_001"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_001/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_40")
+
 [node name="LuzCristal01" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.4, 0.7, -7.8)
 light_color = Color(0.68, 0.38, 1, 1)
@@ -5236,8 +5392,14 @@ velocidade = 0.8912
 
 [node name="cristal_roxo_05_002" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.7142, 0, 0, 0, 0.7142, 0, 0, 0, 0.7142, -35.85, 0, 5.2)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_002"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_002/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_43")
 
 [node name="LuzCristal02" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.4, 0.7, 5.2)
@@ -5253,8 +5415,14 @@ velocidade = 0.6656
 
 [node name="cristal_roxo_03_003" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.7613, 0, 0, 0, 0.7613, 0, 0, 0, 0.7613, -35.85, 0, 15.6)
-mesh = SubResource("QuadMesh_43")
+mesh = SubResource("QuadMesh_45")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_003"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_003/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_46")
 
 [node name="LuzCristal03" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.4, 0.7, 15.6)
@@ -5270,8 +5438,14 @@ velocidade = 1.1558
 
 [node name="cristal_roxo_06_004" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.6308, 0, 0, 0, 0.6308, 0, 0, 0, 0.6308, -32.5, 0, 16.35)
-mesh = SubResource("QuadMesh_45")
+mesh = SubResource("QuadMesh_48")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_06_004"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_06_004/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_49")
 
 [node name="LuzCristal04" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 0.7, 15.9)
@@ -5287,8 +5461,14 @@ velocidade = 1.1116
 
 [node name="cristal_roxo_03_005" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.5105, 0, 0, 0, 0.5105, 0, 0, 0, 0.5105, -29.9, 0, 16.35)
-mesh = SubResource("QuadMesh_43")
+mesh = SubResource("QuadMesh_45")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_005"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_005/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_50")
 
 [node name="LuzCristal05" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.9, 0.7, 15.9)
@@ -5304,8 +5484,14 @@ velocidade = 0.7279
 
 [node name="cristal_roxo_05_006" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.7059, 0, 0, 0, 0.7059, 0, 0, 0, 0.7059, -27.3, 0, 16.35)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_006"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_006/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_51")
 
 [node name="LuzCristal06" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.3, 0.7, 15.9)
@@ -5321,13 +5507,19 @@ velocidade = 0.9823
 
 [node name="ossos_03_002" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ossos"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.7, -0.2727, -7.8)
-mesh = SubResource("QuadMesh_47")
+mesh = SubResource("QuadMesh_53")
 cast_shadow = 0
 
 [node name="cristal_roxo_05_007" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.7091, 0, 0, 0, 0.7091, 0, 0, 0, 0.7091, -24.7, 0, 12.25)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_007"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_007/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_54")
 
 [node name="LuzCristal07" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.7, 0.7, 12.7)
@@ -5343,8 +5535,14 @@ velocidade = 0.847
 
 [node name="cristal_roxo_06_008" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.5868, 0, 0, 0, 0.5868, 0, 0, 0, 0.5868, -19.5, -3, -14.85)
-mesh = SubResource("QuadMesh_45")
+mesh = SubResource("QuadMesh_48")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_06_008"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_06_008/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_55")
 
 [node name="LuzCristal08" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, -2.3, -15.3)
@@ -5360,8 +5558,14 @@ velocidade = 1.0719
 
 [node name="cristal_roxo_06_009" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.4905, 0, 0, 0, 0.4905, 0, 0, 0, 0.4905, -20.25, -0.6955, -5.2)
-mesh = SubResource("QuadMesh_45")
+mesh = SubResource("QuadMesh_48")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_06_009"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_06_009/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_56")
 
 [node name="LuzCristal09" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.8, 0, -5.2)
@@ -5377,13 +5581,19 @@ velocidade = 1.1553
 
 [node name="ossos_04_003" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ossos"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.9, -1.5, 10.4)
-mesh = SubResource("QuadMesh_49")
+mesh = SubResource("QuadMesh_58")
 cast_shadow = 0
 
 [node name="cristal_roxo_04_010" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.7469, 0, 0, 0, 0.7469, 0, 0, 0, 0.7469, -14.3, -1.5, 4.45)
 mesh = SubResource("QuadMesh_39")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_010"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_010/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_59")
 
 [node name="LuzCristal10" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.3, -0.8, 4.9)
@@ -5399,8 +5609,14 @@ velocidade = 0.6728
 
 [node name="cristal_roxo_05_011" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.6773, 0, 0, 0, 0.6773, 0, 0, 0, 0.6773, -8.35, -1.2136, -5.2)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_011"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_011/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_60")
 
 [node name="LuzCristal11" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, -0.51, -5.2)
@@ -5418,23 +5634,29 @@ velocidade = 1.0789
 
 [node name="teias_07_001" type="MeshInstance3D" parent="Cenario/Detalhes2D/Teias"]
 transform = Transform3D(0.9727, 0, 0, 0, 0.9727, 0, 0, 0, 0.9727, -8.4, -1.5, 5.2)
-mesh = SubResource("QuadMesh_51")
+mesh = SubResource("QuadMesh_62")
 cast_shadow = 0
 
 [node name="ossos_03_004" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ossos"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, -1.7591, -18.2)
-mesh = SubResource("QuadMesh_47")
+mesh = SubResource("QuadMesh_53")
 cast_shadow = 0
 
 [node name="ossos_03_005" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ossos"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, -3, -5.2)
-mesh = SubResource("QuadMesh_47")
+mesh = SubResource("QuadMesh_53")
 cast_shadow = 0
 
 [node name="cristal_roxo_05_012" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.5297, 0, 0, 0, 0.5297, 0, 0, 0, 0.5297, -4.65, -3, 10.4)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_012"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_012/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_63")
 
 [node name="LuzCristal12" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, -2.3, 10.4)
@@ -5450,8 +5672,14 @@ velocidade = 0.852
 
 [node name="cristal_roxo_05_013" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.6056, 0, 0, 0, 0.6056, 0, 0, 0, 0.6056, -0.55, -3, 0)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_013"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_013/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_64")
 
 [node name="LuzCristal13" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -2.3, 0)
@@ -5467,8 +5695,14 @@ velocidade = 0.7273
 
 [node name="cristal_roxo_06_014" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.7018, 0, 0, 0, 0.7018, 0, 0, 0, 0.7018, -1.3, -3, 16.35)
-mesh = SubResource("QuadMesh_45")
+mesh = SubResource("QuadMesh_48")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_06_014"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_06_014/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_65")
 
 [node name="LuzCristal14" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, -2.3, 15.9)
@@ -5484,13 +5718,19 @@ velocidade = 1.0549
 
 [node name="ossos_03_006" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ossos"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, -2.0591, -18.2)
-mesh = SubResource("QuadMesh_47")
+mesh = SubResource("QuadMesh_53")
 cast_shadow = 0
 
 [node name="cristal_roxo_04_015" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.6592, 0, 0, 0, 0.6592, 0, 0, 0, 0.6592, 3.9, -2.1818, -18.95)
 mesh = SubResource("QuadMesh_39")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_015"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_015/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_66")
 
 [node name="LuzCristal15" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, -1.48, -18.5)
@@ -5506,8 +5746,14 @@ velocidade = 1.0432
 
 [node name="cristal_roxo_05_016" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.6469, 0, 0, 0, 0.6469, 0, 0, 0, 0.6469, 7.25, -2.1818, -18.2)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_016"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_016/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_67")
 
 [node name="LuzCristal16" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, -1.48, -18.2)
@@ -5523,13 +5769,19 @@ velocidade = 0.7489
 
 [node name="ossos_01_007" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ossos"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, -3.27, 2.6)
-mesh = SubResource("QuadMesh_53")
+mesh = SubResource("QuadMesh_69")
 cast_shadow = 0
 
 [node name="cristal_roxo_05_017" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.8661, 0, 0, 0, 0.8661, 0, 0, 0, 0.8661, 6.5, -3, 12.25)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_017"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_017/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_70")
 
 [node name="LuzCristal17" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, -2.3, 12.7)
@@ -5545,8 +5797,14 @@ velocidade = 1.0218
 
 [node name="cristal_roxo_05_018" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.8571, 0, 0, 0, 0.8571, 0, 0, 0, 0.8571, 9.1, -3, 4.45)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_018"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_018/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_71")
 
 [node name="LuzCristal18" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, -2.3, 4.9)
@@ -5562,8 +5820,14 @@ velocidade = 1.0945
 
 [node name="cristal_roxo_05_019" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.8954, 0, 0, 0, 0.8954, 0, 0, 0, 0.8954, 9.1, -3, 8.55)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_019"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_019/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_72")
 
 [node name="LuzCristal19" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, -2.3, 8.1)
@@ -5579,23 +5843,29 @@ velocidade = 1.1656
 
 [node name="teias_03_002" type="MeshInstance3D" parent="Cenario/Detalhes2D/Teias"]
 transform = Transform3D(1.2848, 0, 0, 0, 1.2848, 0, 0, 0, 1.2848, 11.7, -3, -14.9)
-mesh = SubResource("QuadMesh_55")
+mesh = SubResource("QuadMesh_74")
 cast_shadow = 0
 
 [node name="teias_07_003" type="MeshInstance3D" parent="Cenario/Detalhes2D/Teias"]
 transform = Transform3D(1.246, 0, 0, 0, 1.246, 0, 0, 0, 1.246, 14.3, -3, -18.9)
-mesh = SubResource("QuadMesh_51")
+mesh = SubResource("QuadMesh_62")
 cast_shadow = 0
 
 [node name="ossos_07_008" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ossos"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.3, -3.72, 10.4)
-mesh = SubResource("QuadMesh_57")
+mesh = SubResource("QuadMesh_76")
 cast_shadow = 0
 
 [node name="cristal_roxo_04_020" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.785, 0, 0, 0, 0.785, 0, 0, 0, 0.785, 16.9, -3, 4.45)
 mesh = SubResource("QuadMesh_39")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_020"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_020/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_77")
 
 [node name="LuzCristal20" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.9, -2.3, 4.9)
@@ -5611,13 +5881,19 @@ velocidade = 0.9596
 
 [node name="teias_06_004" type="MeshInstance3D" parent="Cenario/Detalhes2D/Teias"]
 transform = Transform3D(1.1208, 0, 0, 0, 1.1208, 0, 0, 0, 1.1208, 18.8, -7.8, -15.6)
-mesh = SubResource("QuadMesh_59")
+mesh = SubResource("QuadMesh_79")
 cast_shadow = 0
 
 [node name="cristal_roxo_01_021" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.8635, 0, 0, 0, 0.8635, 0, 0, 0, 0.8635, 18.75, -6, -2.6)
-mesh = SubResource("QuadMesh_61")
+mesh = SubResource("QuadMesh_81")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_01_021"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_01_021/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_82")
 
 [node name="LuzCristal21" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.2, -5.3, -2.6)
@@ -5633,13 +5909,19 @@ velocidade = 0.8838
 
 [node name="ossos_05_009" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ossos"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, -3, 5.2)
-mesh = SubResource("QuadMesh_63")
+mesh = SubResource("QuadMesh_84")
 cast_shadow = 0
 
 [node name="cristal_roxo_01_022" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(1.0322, 0, 0, 0, 1.0322, 0, 0, 0, 1.0322, 19.5, -6.2, 12.25)
-mesh = SubResource("QuadMesh_61")
+mesh = SubResource("QuadMesh_81")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_01_022"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_01_022/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_85")
 
 [node name="LuzCristal22" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, -5.5, 12.7)
@@ -5655,8 +5937,14 @@ velocidade = 0.846
 
 [node name="cristal_roxo_03_023" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.872, 0, 0, 0, 0.872, 0, 0, 0, 0.872, 19.5, -6.2, 16.35)
-mesh = SubResource("QuadMesh_43")
+mesh = SubResource("QuadMesh_45")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_023"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_023/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_86")
 
 [node name="LuzCristal23" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, -5.5, 15.9)
@@ -5672,13 +5960,19 @@ velocidade = 1.0156
 
 [node name="teias_01_005" type="MeshInstance3D" parent="Cenario/Detalhes2D/Teias"]
 transform = Transform3D(0.9939, 0, 0, 0, 0.9939, 0, 0, 0, 0.9939, 22.1, -5.4, -11.1)
-mesh = SubResource("QuadMesh_65")
+mesh = SubResource("QuadMesh_88")
 cast_shadow = 0
 
 [node name="cristal_roxo_03_024" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.9077, 0, 0, 0, 0.9077, 0, 0, 0, 0.9077, 22.85, -3, 5.2)
-mesh = SubResource("QuadMesh_43")
+mesh = SubResource("QuadMesh_45")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_024"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_024/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_89")
 
 [node name="LuzCristal24" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.4, -2.3, 5.2)
@@ -5694,7 +5988,7 @@ velocidade = 0.8584
 
 [node name="teias_07_006" type="MeshInstance3D" parent="Cenario/Detalhes2D/Teias"]
 transform = Transform3D(1.1264, 0, 0, 0, 1.1264, 0, 0, 0, 1.1264, 22.8, -3, 5.2)
-mesh = SubResource("QuadMesh_51")
+mesh = SubResource("QuadMesh_62")
 cast_shadow = 0
 
 [node name="Cristal3D01" parent="Cenario/Cristais" instance=ExtResource("109")]
@@ -5714,13 +6008,19 @@ velocidade = 0.7445
 
 [node name="ossos_04_010" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ossos"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.7, -6.92, 13)
-mesh = SubResource("QuadMesh_49")
+mesh = SubResource("QuadMesh_58")
 cast_shadow = 0
 
 [node name="cristal_roxo_04_025" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.9242, 0, 0, 0, 0.9242, 0, 0, 0, 0.9242, 27.3, -7.8, -18.95)
 mesh = SubResource("QuadMesh_39")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_025"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_025/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_90")
 
 [node name="LuzCristal26" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.3, -7.1, -18.5)
@@ -5751,8 +6051,14 @@ velocidade = 1.0605
 
 [node name="cristal_roxo_05_026" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.9654, 0, 0, 0, 0.9654, 0, 0, 0, 0.9654, 26.55, -6.93, 2.6)
-mesh = SubResource("QuadMesh_41")
+mesh = SubResource("QuadMesh_42")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_026"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_05_026/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_91")
 
 [node name="LuzCristal28" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -6.23, 2.6)
@@ -5770,6 +6076,12 @@ velocidade = 0.6788
 transform = Transform3D(1.2405, 0, 0, 0, 1.2405, 0, 0, 0, 1.2405, 27.3, -7.8, 16.35)
 mesh = SubResource("QuadMesh_39")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_027"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_027/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_92")
 
 [node name="LuzCristal29" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.3, -7.1, 15.9)
@@ -5800,8 +6112,14 @@ velocidade = 1.0058
 
 [node name="cristal_roxo_03_028" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(1.0735, 0, 0, 0, 1.0735, 0, 0, 0, 1.0735, 30.65, -7.8, -15.6)
-mesh = SubResource("QuadMesh_43")
+mesh = SubResource("QuadMesh_45")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_028"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_028/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_93")
 
 [node name="LuzCristal31" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.2, -7.1, -15.6)
@@ -5847,8 +6165,14 @@ velocidade = 0.6697
 
 [node name="cristal_roxo_06_029" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(1.1486, 0, 0, 0, 1.1486, 0, 0, 0, 1.1486, 30.65, -6.6, 0)
-mesh = SubResource("QuadMesh_45")
+mesh = SubResource("QuadMesh_48")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_06_029"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_06_029/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_94")
 
 [node name="LuzCristal34" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.2, -5.9, 0)
@@ -5867,6 +6191,12 @@ transform = Transform3D(1.0304, 0, 0, 0, 1.0304, 0, 0, 0, 1.0304, 30.65, -7.2, 7
 mesh = SubResource("QuadMesh_39")
 cast_shadow = 0
 
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_030"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_04_030/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_95")
+
 [node name="LuzCristal35" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.2, -6.5, 7.8)
 light_color = Color(0.68, 0.38, 1, 1)
@@ -5881,8 +6211,14 @@ velocidade = 0.7417
 
 [node name="cristal_roxo_03_031" type="MeshInstance3D" parent="Cenario/Detalhes2D/Cristais"]
 transform = Transform3D(0.8501, 0, 0, 0, 0.8501, 0, 0, 0, 0.8501, 30.65, -7.47, 10.4)
-mesh = SubResource("QuadMesh_43")
+mesh = SubResource("QuadMesh_45")
 cast_shadow = 0
+
+[node name="Solido" type="StaticBody3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_031"]
+
+[node name="Forma" type="CollisionShape3D" parent="Cenario/Detalhes2D/Cristais/cristal_roxo_03_031/Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_96")
 
 [node name="LuzCristal36" type="OmniLight3D" parent="Cenario/Cristais"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.2, -6.77, 10.4)
@@ -5913,49 +6249,49 @@ velocidade = 0.6303
 
 [node name="teias_02_007" type="MeshInstance3D" parent="Cenario/Detalhes2D/Teias"]
 transform = Transform3D(0.9829, 0, 0, 0, 0.9829, 0, 0, 0, 0.9829, 30.6, -7.8, 15.6)
-mesh = SubResource("QuadMesh_67")
+mesh = SubResource("QuadMesh_98")
 cast_shadow = 0
 
 [node name="Ferramentas" type="Node3D" parent="Cenario/Detalhes2D"]
 
 [node name="ferramenta_picareta_001" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ferramentas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.7, 0, -9.5)
-mesh = SubResource("QuadMesh_69")
+mesh = SubResource("QuadMesh_100")
 cast_shadow = 0
 
 [node name="ferramenta_pa_terra_002" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ferramentas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.8, 0, -8.2)
-mesh = SubResource("QuadMesh_71")
+mesh = SubResource("QuadMesh_102")
 cast_shadow = 0
 
 [node name="ferramenta_balde_pedras_003" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ferramentas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.8, 0, -8.3)
-mesh = SubResource("QuadMesh_73")
+mesh = SubResource("QuadMesh_104")
 cast_shadow = 0
 
 [node name="ferramenta_corda_004" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ferramentas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.7, 0, -9.4)
-mesh = SubResource("QuadMesh_75")
+mesh = SubResource("QuadMesh_106")
 cast_shadow = 0
 
 [node name="ferramenta_lampiao_005" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ferramentas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.7, 0, -8.9)
-mesh = SubResource("QuadMesh_77")
+mesh = SubResource("QuadMesh_108")
 cast_shadow = 0
 
 [node name="ferramenta_saco_minerio_006" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ferramentas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, -3, 7.1)
-mesh = SubResource("QuadMesh_79")
+mesh = SubResource("QuadMesh_110")
 cast_shadow = 0
 
 [node name="ferramenta_marreta_007" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ferramentas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.7, -3, -16.3)
-mesh = SubResource("QuadMesh_81")
+mesh = SubResource("QuadMesh_112")
 cast_shadow = 0
 
 [node name="ferramenta_cabo_quebrado_008" type="MeshInstance3D" parent="Cenario/Detalhes2D/Ferramentas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, -1.5, 15)
-mesh = SubResource("QuadMesh_83")
+mesh = SubResource("QuadMesh_114")
 cast_shadow = 0
 
 [node name="PoeiraNoAr" type="GPUParticles3D" parent="Vida"]
@@ -5964,8 +6300,8 @@ amount = 220
 lifetime = 10.0
 preprocess = 10.0
 visibility_aabb = AABB(-40, -4, -22, 80, 8, 44)
-process_material = SubResource("ParticleProcessMaterial_88")
-draw_pass_1 = SubResource("QuadMesh_87")
+process_material = SubResource("ParticleProcessMaterial_119")
+draw_pass_1 = SubResource("QuadMesh_118")
 cast_shadow = 0
 
 [node name="FaiscasRoxas" type="GPUParticles3D" parent="Vida"]
@@ -5974,8 +6310,8 @@ amount = 140
 lifetime = 10.0
 preprocess = 10.0
 visibility_aabb = AABB(-40, -4, -22, 80, 8, 44)
-process_material = SubResource("ParticleProcessMaterial_93")
-draw_pass_1 = SubResource("QuadMesh_92")
+process_material = SubResource("ParticleProcessMaterial_124")
+draw_pass_1 = SubResource("QuadMesh_123")
 cast_shadow = 0
 
 [node name="Fauna" type="Node3D" parent="Vida"]
@@ -5989,7 +6325,7 @@ velocidade = 0.3044
 fase = 0.3286
 
 [node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada1"]
-mesh = SubResource("BoxMesh_95")
+mesh = SubResource("BoxMesh_126")
 cast_shadow = 0
 
 [node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada1"]
@@ -6011,7 +6347,7 @@ velocidade = 0.3081
 fase = 0.0028
 
 [node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada2"]
-mesh = SubResource("BoxMesh_95")
+mesh = SubResource("BoxMesh_126")
 cast_shadow = 0
 
 [node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada2"]
@@ -6033,7 +6369,7 @@ velocidade = 0.2174
 fase = 0.13
 
 [node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada3"]
-mesh = SubResource("BoxMesh_95")
+mesh = SubResource("BoxMesh_126")
 cast_shadow = 0
 
 [node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada3"]
@@ -6055,7 +6391,7 @@ velocidade = 0.2209
 fase = 0.6611
 
 [node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada4"]
-mesh = SubResource("BoxMesh_95")
+mesh = SubResource("BoxMesh_126")
 cast_shadow = 0
 
 [node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada4"]
@@ -6077,7 +6413,7 @@ velocidade = 0.2018
 fase = 0.79
 
 [node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada5"]
-mesh = SubResource("BoxMesh_95")
+mesh = SubResource("BoxMesh_126")
 cast_shadow = 0
 
 [node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada5"]
@@ -6126,8 +6462,283 @@ olha_direita = false
 vira = true
 para = 0.55
 
+[node name="AranhaPendurada6" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.8, 4, -1.9)
+script = ExtResource("135")
+descida_min = 0.4
+descida_max = 1.4379
+velocidade = 0.2389
+fase = 0.1742
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada6"]
+mesh = SubResource("BoxMesh_126")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada6"]
+pixel_size = 0.005
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("136")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -9)
+
+[node name="AranhaPendurada7" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 2.3636, -17.5)
+script = ExtResource("135")
+descida_min = 0.4
+descida_max = 1.2524
+velocidade = 0.289
+fase = 0.5261
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada7"]
+mesh = SubResource("BoxMesh_126")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada7"]
+pixel_size = 0.005
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("136")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -9)
+
+[node name="AranhaPendurada8" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 1, 5.9)
+script = ExtResource("135")
+descida_min = 0.4
+descida_max = 1.9457
+velocidade = 0.2571
+fase = 0.778
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada8"]
+mesh = SubResource("BoxMesh_126")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada8"]
+pixel_size = 0.005
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("136")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -9)
+
+[node name="AranhaPendurada9" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0.4, -1.9)
+script = ExtResource("135")
+descida_min = 0.4
+descida_max = 1.7132
+velocidade = 0.2131
+fase = 0.5038
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada9"]
+mesh = SubResource("BoxMesh_126")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada9"]
+pixel_size = 0.0045
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("139")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -12)
+
+[node name="AranhaPendurada10" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -1.4, -9.7)
+script = ExtResource("135")
+descida_min = 0.4
+descida_max = 2.1454
+velocidade = 0.2052
+fase = 0.7832
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada10"]
+mesh = SubResource("BoxMesh_126")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada10"]
+pixel_size = 0.0045
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("139")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -12)
+
+[node name="AranhaPendurada11" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.8, -3.2, 5.9)
+script = ExtResource("135")
+descida_min = 0.4
+descida_max = 2.067
+velocidade = 0.2626
+fase = 0.458
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada11"]
+mesh = SubResource("BoxMesh_126")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada11"]
+pixel_size = 0.0045
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("139")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -12)
+
+[node name="AranhaPendurada12" type="Node3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, -0.6, 13.7)
+script = ExtResource("135")
+descida_min = 0.4
+descida_max = 2.164
+velocidade = 0.2073
+fase = 0.479
+
+[node name="Fio" type="MeshInstance3D" parent="Vida/Fauna/AranhaPendurada12"]
+mesh = SubResource("BoxMesh_126")
+cast_shadow = 0
+
+[node name="Aranha" type="AnimatedSprite3D" parent="Vida/Fauna/AranhaPendurada12"]
+pixel_size = 0.0045
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+sprite_frames = ExtResource("139")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -12)
+
+[node name="MorcegoVoando1" type="AnimatedSprite3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.8, 3.3, -9.1)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+modulate = Color(0.62, 0.54, 0.56, 1)
+sprite_frames = ExtResource("140")
+animation = &"voar"
+script = ExtResource("137")
+animacao = &"voar"
+raio = Vector2(2.6, 1.6)
+velocidade = 1.0606
+fase = 1.7
+olha_direita = false
+vira = true
+para = 0.0
+
+[node name="MorcegoVoando2" type="AnimatedSprite3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.2, 1.8, 6.5)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+modulate = Color(0.62, 0.54, 0.56, 1)
+sprite_frames = ExtResource("140")
+animation = &"voar"
+script = ExtResource("137")
+animacao = &"voar"
+raio = Vector2(2.6, 1.6)
+velocidade = 1.1744
+fase = 3.4
+olha_direita = false
+vira = true
+para = 0.0
+
+[node name="MorcegoVoando3" type="AnimatedSprite3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.3909, -16.9)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+modulate = Color(0.62, 0.54, 0.56, 1)
+sprite_frames = ExtResource("140")
+animation = &"voar"
+script = ExtResource("137")
+animacao = &"voar"
+raio = Vector2(2.6, 1.6)
+velocidade = 1.0961
+fase = 5.1
+olha_direita = false
+vira = true
+para = 0.0
+
+[node name="MorcegoVoando4" type="AnimatedSprite3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.3, 6.5)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+modulate = Color(0.62, 0.54, 0.56, 1)
+sprite_frames = ExtResource("140")
+animation = &"voar"
+script = ExtResource("137")
+animacao = &"voar"
+raio = Vector2(2.6, 1.6)
+velocidade = 1.2639
+fase = 6.8
+olha_direita = false
+vira = true
+para = 0.0
+
+[node name="MorcegoVoando5" type="AnimatedSprite3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.8, -2.7, -1.3)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+modulate = Color(0.62, 0.54, 0.56, 1)
+sprite_frames = ExtResource("140")
+animation = &"voar"
+script = ExtResource("137")
+animacao = &"voar"
+raio = Vector2(2.6, 1.6)
+velocidade = 0.9294
+fase = 8.5
+olha_direita = false
+vira = true
+para = 0.0
+
+[node name="MorcegoVoando6" type="AnimatedSprite3D" parent="Vida/Fauna"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6, -4.5, -16.9)
+pixel_size = 0.014
+billboard = 1
+alpha_cut = 1
+texture_filter = 0
+shaded = true
+modulate = Color(0.62, 0.54, 0.56, 1)
+sprite_frames = ExtResource("140")
+animation = &"voar"
+script = ExtResource("137")
+animacao = &"voar"
+raio = Vector2(2.6, 1.6)
+velocidade = 0.9323
+fase = 10.2
+olha_direita = false
+vira = true
+para = 0.0
+
 [node name="Salas" type="Node" parent="."]
-script = ExtResource("139")
+script = ExtResource("141")
 heroi = NodePath("../Personagens/Herois/Lider")
 origem = Vector2(-36.4, -19.5)
 celula = 7.8

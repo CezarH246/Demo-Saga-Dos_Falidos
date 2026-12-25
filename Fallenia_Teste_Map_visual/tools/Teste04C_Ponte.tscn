@@ -1,0 +1,2210 @@
+[gd_scene load_steps=137 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_chao_geoda.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_parede_geoda.jpg" id="2"]
+[ext_resource type="Shader" path="res://shaders/chao_porao.gdshader" id="3"]
+[ext_resource type="Shader" path="res://shaders/parede_porao.gdshader" id="4"]
+[ext_resource type="Script" path="res://scripts/colisao_da_malha.gd" id="5"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_00_04.obj" id="6"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_00_03.obj" id="7"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_00_00.obj" id="8"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_00_01.obj" id="9"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_00_05.obj" id="10"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_00_02.obj" id="11"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_01_00.obj" id="12"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_01_01.obj" id="13"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_01_02.obj" id="14"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_01_03.obj" id="15"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_01_04.obj" id="16"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_01_05.obj" id="17"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_02_00.obj" id="18"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_02_01.obj" id="19"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_02_02.obj" id="20"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_02_03.obj" id="21"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_02_04.obj" id="22"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_02_05.obj" id="23"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_03_03.obj" id="24"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/chao_03_04.obj" id="25"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_00.obj" id="26"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_01.obj" id="27"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_02.obj" id="28"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_03.obj" id="29"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_04.obj" id="30"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_05.obj" id="31"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_06.obj" id="32"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_07.obj" id="33"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_08.obj" id="34"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_09.obj" id="35"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_10.obj" id="36"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_00_11.obj" id="37"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_01_02.obj" id="38"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_01_03.obj" id="39"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_01_05.obj" id="40"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_01_06.obj" id="41"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_01_09.obj" id="42"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_01_10.obj" id="43"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_01_11.obj" id="44"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_01_00.obj" id="45"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_02_00.obj" id="46"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_02_03.obj" id="47"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_02_11.obj" id="48"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_02_05.obj" id="49"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_03_00.obj" id="50"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_03_05.obj" id="51"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_03_11.obj" id="52"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_03_03.obj" id="53"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_04_00.obj" id="54"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_04_03.obj" id="55"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_04_05.obj" id="56"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_04_11.obj" id="57"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_04_10.obj" id="58"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_04_06.obj" id="59"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_04_02.obj" id="60"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_05_00.obj" id="61"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_05_02.obj" id="62"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_05_03.obj" id="63"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_05_05.obj" id="64"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_05_06.obj" id="65"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_05_10.obj" id="66"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_05_11.obj" id="67"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_05_01.obj" id="68"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_05_07.obj" id="69"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_05_09.obj" id="70"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_00.obj" id="71"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_01.obj" id="72"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_02.obj" id="73"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_03.obj" id="74"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_05.obj" id="75"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_06.obj" id="76"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_07.obj" id="77"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_09.obj" id="78"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_10.obj" id="79"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_11.obj" id="80"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_08.obj" id="81"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/parede_06_04.obj" id="82"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/abismo_01_05.obj" id="83"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/beira_00_00.obj" id="84"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/abismo_02_05.obj" id="85"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/abismo_02_03.obj" id="86"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/abismo_03_03.obj" id="87"]
+[ext_resource type="ArrayMesh" path="res://assets/dungeons/04C/paredes/abismo_03_05.obj" id="88"]
+[ext_resource type="Script" path="res://scripts/luz_tremula.gd" id="89"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/cristais_roxos.glb" id="90"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/cristal_pilar.glb" id="91"]
+[ext_resource type="Script" path="res://scripts/parede_rachada.gd" id="92"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/cristal_rachado.glb" id="93"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/cristal_estilhacado.glb" id="94"]
+[ext_resource type="PackedScene" path="res://cenas/objetos/Bau.tscn" id="95"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/ponte_pedra.glb" id="96"]
+[ext_resource type="Script" path="res://scripts/balancar.gd" id="97"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/casulo_teia.glb" id="98"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/pedestal_base.glb" id="99"]
+[ext_resource type="ArrayMesh" path="res://assets/floresta/modelos/pedestal_cristal_vidro.obj" id="100"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/pergaminho_rolo.png" id="101"]
+[ext_resource type="Script" path="res://scripts/flutuar.gd" id="102"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/teia_chao_radial.png" id="103"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/caesar/exploracao/caesar_exploracao.tres" id="104"]
+[ext_resource type="Script" path="res://scripts/heroi_exploracao.gd" id="105"]
+[ext_resource type="Script" path="res://scripts/camera_exploracao.gd" id="106"]
+[ext_resource type="Shader" path="res://shaders/vinheta.gdshader" id="107"]
+[ext_resource type="Script" path="res://scripts/troca_lider.gd" id="108"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/guinaven/exploracao/guinaven_exploracao.tres" id="109"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/lucratis/exploracao/lucratis_exploracao.tres" id="110"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/mikalel/exploracao/mikalel_exploracao.tres" id="111"]
+[ext_resource type="Script" path="res://scripts/habilidades_exploracao.gd" id="112"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.015, 0.01, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.45, 0.75, 1)
+ambient_light_energy = 0.3
+tonemap_mode = 3
+tonemap_exposure = 1.12
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.0
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 1.0
+glow_bloom = 0.15
+glow_hdr_threshold = 0.9
+glow_blend_mode = 1
+fog_enabled = true
+fog_light_color = Color(0.08, 0.05, 0.13, 1)
+fog_density = 0.01
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(0.75, 0.62, 0.95, 1)
+volumetric_fog_length = 50.0
+adjustment_enabled = true
+adjustment_contrast = 1.1
+adjustment_saturation = 1.1
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_2"]
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_3"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("FastNoiseLite_2")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4"]
+shader = ExtResource("3")
+shader_parameter/tex_chao = ExtResource("1")
+shader_parameter/ruido = SubResource("NoiseTexture2D_3")
+shader_parameter/tom = Vector3(1, 1, 1)
+shader_parameter/usar_bordas = 0.0
+shader_parameter/escala = 0.2
+shader_parameter/usar_recorte = 1.0
+shader_parameter/raio_recorte = 3.2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5"]
+shader = ExtResource("4")
+shader_parameter/tex_parede = ExtResource("2")
+shader_parameter/escala = 0.2
+shader_parameter/tom = Vector3(1, 1, 1)
+shader_parameter/cor_topo = Color(0.12, 0.08, 0.15, 1)
+shader_parameter/faixa_roxa = Vector2(9000, 9001)
+shader_parameter/roxo_max = 0.0
+shader_parameter/usar_recorte = 1.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(6.6, 3.2, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(3.3, 3.2, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+size = Vector3(1.56, 3.2, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
+shading_mode = 0
+albedo_color = Color(0.03, 0.015, 0.06, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_10"]
+material = SubResource("StandardMaterial3D_9")
+size = Vector2(30, 70)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+size = Vector3(26.565, 2.0, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_12"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.92, 0.9, 1, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_13"]
+material = SubResource("StandardMaterial3D_12")
+size = Vector3(0.03, 1, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_14"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.86, 0.84, 0.98, 0.5)
+render_priority = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_15"]
+radius = 0.75
+height = 3.2
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_16"]
+radius = 0.35
+height = 1.6
+
+[sub_resource type="Gradient" id="Gradient_17"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_18"]
+gradient = SubResource("Gradient_17")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+width = 64
+height = 64
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_19"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_18")
+
+[sub_resource type="QuadMesh" id="QuadMesh_20"]
+material = SubResource("StandardMaterial3D_19")
+size = Vector2(1.2, 0.8)
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_21"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 20.0
+dof_blur_far_transition = 10.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 16.0
+dof_blur_near_transition = 3.0
+dof_blur_amount = 0.1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_22"]
+shader = ExtResource("107")
+shader_parameter/intensidade = 0.55
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_23"]
+bg_color = Color(0.08, 0.06, 0.05, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.74, 0.5, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_24"]
+bg_color = Color(0.08, 0.06, 0.05, 0.7)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[node name="Torre04C_Geoda" type="Node3D"]
+
+[node name="Ambiente" type="Node3D" parent="."]
+
+[node name="Terreno" type="Node3D" parent="."]
+
+[node name="Paredes" type="Node3D" parent="."]
+
+[node name="Labirinto" type="Node3D" parent="."]
+
+[node name="Abismo" type="Node3D" parent="."]
+
+[node name="Camara" type="Node3D" parent="."]
+
+[node name="Cenario" type="Node3D" parent="."]
+
+[node name="PontosInteresse" type="Node3D" parent="."]
+
+[node name="Conexoes" type="Node3D" parent="."]
+
+[node name="Vida" type="Node3D" parent="."]
+
+[node name="Personagens" type="Node3D" parent="."]
+
+[node name="Visual" type="Node3D" parent="Paredes"]
+script = ExtResource("5")
+
+[node name="Cristais" type="Node3D" parent="Labirinto"]
+
+[node name="Colisao" type="Node3D" parent="Labirinto"]
+
+[node name="Luzes" type="Node3D" parent="Labirinto"]
+
+[node name="Baus" type="Node3D" parent="Cenario"]
+
+[node name="Herois" type="Node3D" parent="Personagens"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Ambiente"]
+environment = SubResource("Environment_1")
+
+[node name="ChaoMalha" type="Node3D" parent="Terreno"]
+script = ExtResource("5")
+
+[node name="Paredoes" type="Node3D" parent="Abismo"]
+script = ExtResource("5")
+
+[node name="Beirada" type="Node3D" parent="Abismo"]
+script = ExtResource("5")
+
+[node name="chao_00_04" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.894, 0, -17.532)
+mesh = ExtResource("6")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_00_03" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.104, 0, -16.536)
+mesh = ExtResource("7")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_00_00" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.409, 0, -16.981)
+mesh = ExtResource("8")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_00_01" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.188, 0, -15.203)
+mesh = ExtResource("9")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_00_05" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.997, 0, -14.974)
+mesh = ExtResource("10")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_00_02" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.744, 0, -12.743)
+mesh = ExtResource("11")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_01_00" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.029, 0, -2.726)
+mesh = ExtResource("12")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_01_01" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.728, 0, -2.722)
+mesh = ExtResource("13")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_01_02" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.117, 0, -3.657)
+mesh = ExtResource("14")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_01_03" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.325, 0, -2.575)
+mesh = ExtResource("15")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_01_04" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.325, 0, -2.575)
+mesh = ExtResource("16")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_01_05" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.206, 0, -2.625)
+mesh = ExtResource("17")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_02_00" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.091, 0, 12.889)
+mesh = ExtResource("18")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_02_01" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.996, 0, 11.442)
+mesh = ExtResource("19")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_02_02" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.157, 0, 7.206)
+mesh = ExtResource("20")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_02_03" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.855, 0, 14.062)
+mesh = ExtResource("21")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_02_04" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.163, 0, 15.257)
+mesh = ExtResource("22")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_02_05" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.798, 0, 12.439)
+mesh = ExtResource("23")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_03_03" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.276, 0, 24.8)
+mesh = ExtResource("24")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="chao_03_04" type="MeshInstance3D" parent="Terreno/ChaoMalha"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.445, 0, 25.006)
+mesh = ExtResource("25")
+material_override = SubResource("ShaderMaterial_4")
+
+[node name="parede_00_00" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.858, 0, -25.539)
+mesh = ExtResource("26")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_01" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.222, 0, -25.35)
+mesh = ExtResource("27")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_02" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.173, 0, -25.076)
+mesh = ExtResource("28")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_03" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.116, 0, -25.259)
+mesh = ExtResource("29")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_04" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.175, 0, -29.396)
+mesh = ExtResource("30")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_05" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.484, 0, -25.282)
+mesh = ExtResource("31")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_06" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.837, 0, -25.063)
+mesh = ExtResource("32")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_07" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.444, 0, -25.926)
+mesh = ExtResource("33")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_08" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.895, 0, -26.643)
+mesh = ExtResource("34")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_09" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.138, 0, -25.694)
+mesh = ExtResource("35")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_10" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.825, 0, -25.075)
+mesh = ExtResource("36")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_00_11" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.45, 0, -25.075)
+mesh = ExtResource("37")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_01_02" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.236, 0, -17.64)
+mesh = ExtResource("38")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_01_03" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.256, 0, -16.245)
+mesh = ExtResource("39")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_01_05" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.082, 0, -17.58)
+mesh = ExtResource("40")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_01_06" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.374, 0, -18.246)
+mesh = ExtResource("41")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_01_09" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.268, 0, -20.544)
+mesh = ExtResource("42")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_01_10" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.323, 0, -17.974)
+mesh = ExtResource("43")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_01_11" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.436, 0, -16.055)
+mesh = ExtResource("44")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_01_00" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.281, 0, -14.584)
+mesh = ExtResource("45")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_02_00" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.014, 0, -7.456)
+mesh = ExtResource("46")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_02_03" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.888, 0, -10.708)
+mesh = ExtResource("47")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_02_11" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.376, 0, -7.667)
+mesh = ExtResource("48")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_02_05" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.438, 0, -6.461)
+mesh = ExtResource("49")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_03_00" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.49, 0, 2.363)
+mesh = ExtResource("50")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_03_05" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.214, 0, 5.129)
+mesh = ExtResource("51")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_03_11" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.247, 0, 2.548)
+mesh = ExtResource("52")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_03_03" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.806, 0, 2.566)
+mesh = ExtResource("53")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_04_00" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.253, 0, 11.108)
+mesh = ExtResource("54")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_04_03" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.074, 0, 11.324)
+mesh = ExtResource("55")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_04_05" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.265, 0, 11.664)
+mesh = ExtResource("56")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_04_11" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.436, 0, 10.906)
+mesh = ExtResource("57")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_04_10" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.003, 0, 12.336)
+mesh = ExtResource("58")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_04_06" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.418, 0, 12.869)
+mesh = ExtResource("59")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_04_02" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.886, 0, 14.215)
+mesh = ExtResource("60")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_05_00" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.643, 0, 20.502)
+mesh = ExtResource("61")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_05_02" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.736, 0, 20.411)
+mesh = ExtResource("62")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_05_03" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.296, 0, 19.995)
+mesh = ExtResource("63")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_05_05" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.828, 0, 20.084)
+mesh = ExtResource("64")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_05_06" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.206, 0, 20.535)
+mesh = ExtResource("65")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_05_10" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.515, 0, 20.606)
+mesh = ExtResource("66")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_05_11" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.45, 0, 19.925)
+mesh = ExtResource("67")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_05_01" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.264, 0, 21.998)
+mesh = ExtResource("68")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_05_07" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.86, 0, 23.214)
+mesh = ExtResource("69")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_05_09" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.273, 0, 23.218)
+mesh = ExtResource("70")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_00" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.175, 0, 26.925)
+mesh = ExtResource("71")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_01" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.175, 0, 26.925)
+mesh = ExtResource("72")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_02" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.175, 0, 26.925)
+mesh = ExtResource("73")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_03" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.874, 0, 27.024)
+mesh = ExtResource("74")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_05" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.606, 0, 27.037)
+mesh = ExtResource("75")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_06" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.825, 0, 26.925)
+mesh = ExtResource("76")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_07" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.769, 0, 26.928)
+mesh = ExtResource("77")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_09" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.789, 0, 26.877)
+mesh = ExtResource("78")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_10" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.825, 0, 26.925)
+mesh = ExtResource("79")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_11" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.45, 0, 26.925)
+mesh = ExtResource("80")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_08" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.946, 0, 27.269)
+mesh = ExtResource("81")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="parede_06_04" type="MeshInstance3D" parent="Paredes/Visual" groups=["oclusao"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.175, 0, 29.246)
+mesh = ExtResource("82")
+material_override = SubResource("ShaderMaterial_5")
+metadata/raio_oclusao = 2.6
+
+[node name="abismo_01_05" type="MeshInstance3D" parent="Abismo/Paredoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.229, 0, -12.559)
+mesh = ExtResource("83")
+material_override = SubResource("ShaderMaterial_5")
+
+[node name="beira_00_00" type="MeshInstance3D" parent="Abismo/Beirada"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.274, 0, -4.213)
+mesh = ExtResource("84")
+visible = false
+
+[node name="abismo_02_05" type="MeshInstance3D" parent="Abismo/Paredoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.157, 0, -7.236)
+mesh = ExtResource("85")
+material_override = SubResource("ShaderMaterial_5")
+
+[node name="abismo_02_03" type="MeshInstance3D" parent="Abismo/Paredoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.076, 0, -6.603)
+mesh = ExtResource("86")
+material_override = SubResource("ShaderMaterial_5")
+
+[node name="abismo_03_03" type="MeshInstance3D" parent="Abismo/Paredoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.888, 0, 0.296)
+mesh = ExtResource("87")
+material_override = SubResource("ShaderMaterial_5")
+
+[node name="abismo_03_05" type="MeshInstance3D" parent="Abismo/Paredoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.359, 0, 1.607)
+mesh = ExtResource("88")
+material_override = SubResource("ShaderMaterial_5")
+
+[node name="Cristal001" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.1553, 0, 1.8274, 0, 3.6463, 0, -1.8274, 0, 3.1553, -51.4651, 1.5455, -0.2058)
+
+[node name="Cristal002" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(2.1884, 0, 2.3394, 0, 3.2034, 0, -2.3394, 0, 2.1884, -49.7448, 1.3456, -0.5208)
+
+[node name="Cristal003" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.7137, 0, 0.7878, 0, 2.8257, 0, -0.7878, 0, -2.7137, -48.0648, 1.1752, -0.5083)
+
+[node name="Pilar004" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(3.121, 0, 1.8663, 0, 3.6364, 0, -1.8663, 0, 3.121, -52.8, 1.6669, -0.475)
+
+[node name="Pilar005" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-3.9252, 0, 2.118, 0, 4.4602, 0, -2.118, 0, -3.9252, -46.8, 2.0785, -0.475)
+
+[node name="ParedeCristal000" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.8, 1.6, -0.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal000"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal001" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.8, 2.2, -0.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.9588
+
+[node name="Cristal006" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(0.5422, 0, -2.5693, 0, 2.6259, 0, 2.5693, 0, 0.5422, -51.5795, 1.085, -6.5596)
+
+[node name="Cristal007" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.2586, 0, -0.606, 0, 3.3145, 0, 0.606, 0, 3.2586, -49.7465, 1.3958, -6.3803)
+
+[node name="Cristal008" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.7033, 0, -1.3148, 0, 3.0061, 0, 1.3148, 0, -2.7033, -47.9623, 1.2566, -6.3191)
+
+[node name="Pilar009" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-1.7323, 0, 4.0454, 0, 4.4007, 0, -4.0454, 0, -1.7323, -52.8, 2.0488, -6.475)
+
+[node name="Pilar010" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-3.6605, 0, 0.6018, 0, 3.7097, 0, -0.6018, 0, -3.6605, -46.8, 1.7035, -6.475)
+
+[node name="ParedeCristal001" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.8, 1.6, -6.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal001"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal002" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.8, 2.2, -6.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.1025
+
+[node name="Cristal011" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.3837, 0, 3.0406, 0, 3.3407, 0, -3.0406, 0, 1.3837, -45.6656, 1.4076, -12.5065)
+
+[node name="Cristal012" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.1907, 0, 3.3472, 0, 3.5527, 0, -3.3472, 0, 1.1907, -43.9929, 1.5033, -12.581)
+
+[node name="Cristal013" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-0.4163, 0, 2.5696, 0, 2.6031, 0, -2.5696, 0, -0.4163, -42.1114, 1.0747, -12.7158)
+
+[node name="Pilar014" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(1.845, 0, -3.8788, 0, 4.2953, 0, 3.8788, 0, 1.845, -46.8, 1.9961, -12.475)
+
+[node name="Pilar015" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-2.7348, 0, 2.925, 0, 4.0043, 0, -2.925, 0, -2.7348, -40.8, 1.8507, -12.475)
+
+[node name="ParedeCristal002" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.8, 1.6, -12.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal002"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal003" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.8, 2.2, -12.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.8019
+
+[node name="Cristal016" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-0.1706, 0, 3.222, 0, 3.2265, 0, -3.222, 0, -0.1706, -40.9171, 1.3561, -11.2285)
+
+[node name="Cristal017" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.6204, 0, -3.0115, 0, 3.4198, 0, 3.0115, 0, 1.6204, -41.0357, 1.4433, -9.3047)
+
+[node name="Cristal018" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-3.072, 0, -2.0233, 0, 3.6784, 0, 2.0233, 0, -3.072, -40.9572, 1.56, -7.5277)
+
+[node name="Pilar019" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(2.3563, 0, 4.1166, 0, 4.7433, 0, -4.1166, 0, 2.3563, -40.8, 2.2199, -6.475)
+
+[node name="ParedeCristal003" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40.8, 1.6, -9.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal003"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal004" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.8, 2.2, -9.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.2825
+
+[node name="Cristal020" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(0.9447, 0, -2.4052, 0, 2.5841, 0, 2.4052, 0, 0.9447, -47.0664, 1.0661, -11.4453)
+
+[node name="Cristal021" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.358, 0, -1.1185, 0, 3.5394, 0, 1.1185, 0, 3.358, -46.6877, 1.4972, -9.1908)
+
+[node name="Cristal022" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-1.9715, 0, 2.8567, 0, 3.471, 0, -2.8567, 0, -1.9715, -46.7768, 1.4664, -7.2621)
+
+[node name="ParedeCristal004" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.8, 1.6, -9.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal004"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal005" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.8, 2.2, -9.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.2821
+
+[node name="Cristal023" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.5879, 0, 0.5621, 0, 2.6483, 0, -0.5621, 0, -2.5879, -46.8738, 1.0951, 0.421)
+
+[node name="Cristal024" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(0.7892, 0, 3.6324, 0, 3.7172, 0, -3.6324, 0, 0.7892, -46.982, 1.5775, 2.7851)
+
+[node name="Cristal025" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.6597, 0, -0.7483, 0, 2.7629, 0, 0.7483, 0, -2.6597, -47.0379, 1.1468, 4.4624)
+
+[node name="Pilar026" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-0.0882, 0, 4.583, 0, 4.5838, 0, -4.583, 0, -0.0882, -46.8, 2.1403, 5.525)
+
+[node name="ParedeCristal005" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.8, 1.6, 2.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal005"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal006" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.8, 2.2, 2.53)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.8952
+
+[node name="Cristal027" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(2.3194, 0, -1.8623, 0, 2.9745, 0, 1.8623, 0, 2.3194, -46.5595, 1.2423, 6.5718)
+
+[node name="Cristal028" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.897, 0, 1.7722, 0, 3.3961, 0, -1.7722, 0, -2.897, -46.6117, 1.4326, 8.7621)
+
+[node name="Cristal029" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(0.2425, 0, 3.3283, 0, 3.3371, 0, -3.3283, 0, 0.2425, -46.6842, 1.406, 10.6429)
+
+[node name="Pilar030" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-3.3397, 0, 2.1308, 0, 3.9616, 0, -2.1308, 0, -3.3397, -46.8, 1.8294, 11.525)
+
+[node name="ParedeCristal006" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.8, 1.6, 8.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal006"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal007" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.8, 2.2, 8.53)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.1402
+
+[node name="Cristal031" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(2.7695, 0, 2.246, 0, 3.5657, 0, -2.246, 0, 2.7695, -46.7657, 1.5091, 12.635)
+
+[node name="Cristal032" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.655, 0, -2.7845, 0, 3.2392, 0, 2.7845, 0, 1.655, -46.7213, 1.3618, 14.4245)
+
+[node name="Cristal033" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.4528, 0, -1.0073, 0, 2.6516, 0, 1.0073, 0, -2.4528, -46.951, 1.0966, 16.7159)
+
+[node name="Pilar034" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(0.3986, 0, 4.2393, 0, 4.258, 0, -4.2393, 0, 0.3986, -46.8, 1.9775, 17.525)
+
+[node name="ParedeCristal007" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.8, 1.6, 14.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal007"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal008" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.8, 2.2, 14.52)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.9926
+
+[node name="Cristal035" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.4325, 0, 0.085, 0, 3.4335, 0, -0.085, 0, 3.4325, -45.7376, 1.4495, 17.4948)
+
+[node name="Cristal036" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.8352, 0, -2.0197, 0, 2.7289, 0, 2.0197, 0, 1.8352, -43.8737, 1.1315, 17.6964)
+
+[node name="Cristal037" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.6281, 0, 0.8663, 0, 2.7672, 0, -0.8663, 0, -2.6281, -42.0578, 1.1488, 17.6337)
+
+[node name="Pilar038" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(3.583, 0, 2.0229, 0, 4.1146, 0, -2.0229, 0, 3.583, -40.8, 1.9058, 17.525)
+
+[node name="ParedeCristal008" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.8, 1.6, 17.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal008"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal009" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.8, 2.2, 17.52)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.0897
+
+[node name="Cristal039" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-3.0184, 0, -1.1054, 0, 3.2145, 0, 1.1054, 0, -3.0184, -39.7319, 1.3506, -12.3616)
+
+[node name="Cristal040" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.1288, 0, 1.8874, 0, 3.654, 0, -1.8874, 0, 3.1288, -37.7843, 1.549, -12.5963)
+
+[node name="Cristal041" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(0.5332, 0, -3.1187, 0, 3.164, 0, 3.1187, 0, 0.5332, -35.654, 1.3278, -12.2569)
+
+[node name="Pilar042" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-3.4882, 0, -2.7083, 0, 4.4161, 0, 2.7083, 0, -3.4882, -34.8, 2.0565, -12.475)
+
+[node name="ParedeCristal009" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 1.6, -12.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal009"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal010" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 2.2, -12.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.8041
+
+[node name="Cristal043" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(2.8316, 0, -0.7327, 0, 2.9248, 0, 0.7327, 0, 2.8316, -39.8282, 1.2199, -18.5654)
+
+[node name="Cristal044" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.245, 0, -2.8044, 0, 3.0683, 0, 2.8044, 0, 1.245, -37.8952, 1.2847, -18.5425)
+
+[node name="Cristal045" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-0.5032, 0, 2.8233, 0, 2.8678, 0, -2.8233, 0, -0.5032, -35.8933, 1.1942, -18.4427)
+
+[node name="Pilar046" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(0.7586, 0, 3.6354, 0, 3.7137, 0, -3.6354, 0, 0.7586, -40.8, 1.7055, -18.475)
+
+[node name="Pilar047" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(2.3514, 0, -3.1412, 0, 3.9239, 0, 3.1412, 0, 2.3514, -34.8, 1.8105, -18.475)
+
+[node name="ParedeCristal010" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 1.6, -18.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal010"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal011" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 2.2, -18.48)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.9517
+
+[node name="Cristal048" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.474, 0, -1.0896, 0, 2.7033, 0, 1.0896, 0, -2.474, -35.0338, 1.12, -5.4174)
+
+[node name="Cristal049" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.7009, 0, -2.3147, 0, 2.8724, 0, 2.3147, 0, 1.7009, -34.8347, 1.1963, -3.26)
+
+[node name="Cristal050" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.2116, 0, 0.8825, 0, 3.3306, 0, -0.8825, 0, 3.2116, -34.9514, 1.403, -1.2654)
+
+[node name="Pilar051" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-0.7344, 0, 4.5177, 0, 4.577, 0, -4.5177, 0, -0.7344, -34.8, 2.1369, -6.475)
+
+[node name="Pilar052" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(2.4455, 0, 3.2184, 0, 4.0421, 0, -3.2184, 0, 2.4455, -34.8, 1.8696, -0.475)
+
+[node name="ParedeCristal011" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.8, 1.6, -3.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal011"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal012" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.8, 2.2, -3.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.1862
+
+[node name="Cristal053" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-1.3036, 0, -2.7454, 0, 3.0392, 0, 2.7454, 0, -1.3036, -35.0458, 1.2715, 0.748)
+
+[node name="Cristal054" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.0699, 0, -3.0355, 0, 3.6741, 0, 3.0355, 0, -2.0699, -34.9242, 1.558, 2.272)
+
+[node name="Cristal055" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.5081, 0, 3.3458, 0, 3.67, 0, -3.3458, 0, 1.5081, -34.9982, 1.5562, 4.7307)
+
+[node name="Pilar056" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-2.7821, 0, -2.3311, 0, 3.6296, 0, 2.3311, 0, -2.7821, -34.8, 1.6635, 5.525)
+
+[node name="ParedeCristal012" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.8, 1.6, 2.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal012"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal013" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.8, 2.2, 2.53)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.6974
+
+[node name="Cristal057" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-3.0984, 0, -1.453, 0, 3.4222, 0, 1.453, 0, -3.0984, -39.5809, 1.4443, 5.5063)
+
+[node name="Cristal058" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.7643, 0, -1.7885, 0, 3.2924, 0, 1.7885, 0, -2.7643, -37.6376, 1.3858, 5.718)
+
+[node name="Cristal059" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.6612, 0, -2.0885, 0, 2.6686, 0, 2.0885, 0, 1.6612, -35.9839, 1.1043, 5.3055)
+
+[node name="Pilar060" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-3.4513, 0, 1.716, 0, 3.8544, 0, -1.716, 0, -3.4513, -40.8, 1.7758, 5.525)
+
+[node name="ParedeCristal013" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 1.6, 5.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal013"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal014" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 2.2, 5.53)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.8217
+
+[node name="Cristal061" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-3.3182, 0, 1.4102, 0, 3.6055, 0, -1.4102, 0, -3.3182, -34.7282, 1.5271, 12.625)
+
+[node name="Cristal062" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.0927, 0, -1.5644, 0, 3.4658, 0, 1.5644, 0, 3.0927, -34.8829, 1.4641, 14.6157)
+
+[node name="Cristal063" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.732, 0, -0.415, 0, 3.755, 0, 0.415, 0, 3.732, -34.9129, 1.5946, 16.6769)
+
+[node name="Pilar064" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-2.7441, 0, 2.5733, 0, 3.7619, 0, -2.5733, 0, -2.7441, -34.8, 1.7296, 11.525)
+
+[node name="Pilar065" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(2.2113, 0, -3.9617, 0, 4.5371, 0, 3.9617, 0, 2.2113, -34.8, 2.1169, 17.525)
+
+[node name="ParedeCristal014" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.8, 1.6, 14.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal014"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal015" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.8, 2.2, 14.52)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.6277
+
+[node name="Cristal066" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-3.398, 0, -0.7616, 0, 3.4823, 0, 0.7616, 0, -3.398, -39.783, 1.4715, 17.6595)
+
+[node name="Cristal067" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-1.0537, 0, 2.4065, 0, 2.6271, 0, -2.4065, 0, -1.0537, -37.9737, 1.0855, 17.4691)
+
+[node name="Cristal068" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.813, 0, 1.6788, 0, 3.2758, 0, -1.6788, 0, -2.813, -35.9236, 1.3783, 17.7188)
+
+[node name="ParedeCristal015" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 1.6, 17.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal015"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal016" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 2.2, 17.52)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.7722
+
+[node name="Cristal069" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.4398, 0, 2.7453, 0, 3.1, 0, -2.7453, 0, 1.4398, -28.9108, 1.299, -17.2925)
+
+[node name="Cristal070" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-3.6408, 0, -0.8471, 0, 3.738, 0, 0.8471, 0, -3.6408, -28.607, 1.5869, -15.4296)
+
+[node name="Cristal071" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(2.8792, 0, -1.6104, 0, 3.299, 0, 1.6104, 0, 2.8792, -28.7262, 1.3888, -13.5984)
+
+[node name="Pilar072" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-2.5404, 0, -4.0565, 0, 4.7863, 0, 4.0565, 0, -2.5404, -28.8, 2.2415, -18.475)
+
+[node name="Pilar073" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(3.8081, 0, 1.5825, 0, 4.1239, 0, -1.5825, 0, 3.8081, -28.8, 1.9105, -12.475)
+
+[node name="ParedeCristal016" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28.8, 1.6, -15.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal016"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal017" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.8, 2.2, -15.48)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.1881
+
+[node name="Cristal074" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(2.5652, 0, 0.5587, 0, 2.6253, 0, -0.5587, 0, 2.5652, -33.7851, 1.0848, -18.5455)
+
+[node name="Cristal075" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-0.8858, 0, -3.3454, 0, 3.4607, 0, 3.3454, 0, -0.8858, -31.8657, 1.4617, -18.1902)
+
+[node name="Cristal076" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.21, 0, -1.6561, 0, 2.7617, 0, 1.6561, 0, -2.21, -29.7789, 1.1463, -18.6113)
+
+[node name="ParedeCristal017" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.8, 1.6, -18.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal017"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal018" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.8, 2.2, -18.48)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.6445
+
+[node name="Cristal077" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(2.3277, 0, 2.2229, 0, 3.2186, 0, -2.2229, 0, 2.3277, -28.7472, 1.3525, -11.3863)
+
+[node name="Cristal078" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-1.723, 0, -2.122, 0, 2.7335, 0, 2.122, 0, -1.723, -29.0594, 1.1335, -9.4911)
+
+[node name="Cristal079" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.7244, 0, -2.153, 0, 3.4724, 0, 2.153, 0, -2.7244, -28.9143, 1.467, -7.4826)
+
+[node name="Pilar080" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(1.3798, 0, 4.0152, 0, 4.2457, 0, -4.0152, 0, 1.3798, -28.8, 1.9713, -6.475)
+
+[node name="ParedeCristal018" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28.8, 1.6, -9.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal018"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal019" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.8, 2.2, -9.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.843
+
+[node name="CristalRachado" type="StaticBody3D" parent="Labirinto" groups=["oclusao", "parede_rachada"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.8, 0, -6.475)
+script = ExtResource("92")
+cor_po = Color(0.75, 0.55, 1, 1)
+metadata/caminho_oculto = "Atalho do labirinto"
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/CristalRachado"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Rocha" parent="Labirinto/CristalRachado" instance=ExtResource("93")]
+transform = Transform3D(3.3759, 0, -0.4708, 0, 3.4086, 0, 0.4708, 0, 3.3759, 0, 1.6041, 0)
+
+[node name="Quebrado" parent="Labirinto/CristalRachado" instance=ExtResource("94")]
+visible = false
+transform = Transform3D(-0.1298, 0, 1.1074, 0, 1.1149, 0, -1.1074, 0, -0.1298, 0, 0.1558, 0)
+
+[node name="LuzRachado" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.8, 2, -6.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 8.1
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.799
+
+[node name="Cristal081" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.8715, 0, -0.8529, 0, 2.9955, 0, 0.8529, 0, -2.8715, -34.08, 1.2518, -6.475)
+
+[node name="ColisaoPonta081" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.08, 1.6, -6.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ColisaoPonta081"]
+shape = SubResource("BoxShape3D_8")
+
+[node name="Cristal082" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-0.8957, 0, 3.0656, 0, 3.1938, 0, -3.0656, 0, -0.8957, -29.52, 1.3413, -6.475)
+
+[node name="ColisaoPonta082" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.52, 1.6, -6.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ColisaoPonta082"]
+shape = SubResource("BoxShape3D_8")
+
+[node name="Cristal083" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-3.1889, 0, -1.494, 0, 3.5215, 0, 1.494, 0, -3.1889, -28.5223, 1.4892, 0.3183)
+
+[node name="Cristal084" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.2127, 0, -1.1064, 0, 3.3979, 0, 1.1064, 0, 3.2127, -28.5593, 1.4334, 2.3168)
+
+[node name="Cristal085" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.6143, 0, -0.698, 0, 3.6811, 0, 0.698, 0, 3.6143, -28.6998, 1.5612, 4.2124)
+
+[node name="Pilar086" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(1.7452, 0, -3.3077, 0, 3.7398, 0, 3.3077, 0, 1.7452, -28.8, 1.7186, -0.475)
+
+[node name="Pilar087" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(3.2295, 0, 1.8097, 0, 3.702, 0, -1.8097, 0, 3.2295, -28.8, 1.6997, 5.525)
+
+[node name="ParedeCristal020" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28.8, 1.6, 2.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal020"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal020" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.8, 2.2, 2.53)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.1568
+
+[node name="Cristal088" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-3.3189, 0, -0.2444, 0, 3.3279, 0, 0.2444, 0, -3.3189, -28.6681, 1.4018, 12.8793)
+
+[node name="Cristal089" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.2785, 0, -3.0017, 0, 3.7685, 0, 3.0017, 0, -2.2785, -28.9368, 1.6007, 14.5687)
+
+[node name="Cristal090" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-0.3946, 0, -3.4312, 0, 3.4538, 0, 3.4312, 0, -0.3946, -28.5747, 1.4586, 16.2635)
+
+[node name="Pilar091" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(1.5761, 0, -3.3385, 0, 3.6918, 0, 3.3385, 0, 1.5761, -28.8, 1.6946, 11.525)
+
+[node name="Pilar092" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(0.778, 0, 3.7382, 0, 3.8183, 0, -3.7382, 0, 0.778, -28.8, 1.7578, 17.525)
+
+[node name="ParedeCristal021" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28.8, 1.6, 14.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal021"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal021" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.8, 2.2, 14.52)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.6428
+
+[node name="Cristal093" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(3.748, 0, 0.001, 0, 3.748, 0, -0.001, 0, 3.748, -33.6224, 1.5914, 17.3104)
+
+[node name="Cristal094" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.9244, 0, -1.4209, 0, 3.2513, 0, 1.4209, 0, -2.9244, -31.6143, 1.3673, 17.6805)
+
+[node name="Cristal095" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(0.7908, 0, -2.6086, 0, 2.7259, 0, 2.6086, 0, 0.7908, -29.7012, 1.1301, 17.6068)
+
+[node name="ParedeCristal022" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.8, 1.6, 17.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal022"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal022" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.8, 2.2, 17.52)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.8477
+
+[node name="Cristal096" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-3.1432, 0, 1.876, 0, 3.6604, 0, -1.876, 0, -3.1432, -22.7497, 1.5519, -11.3875)
+
+[node name="Cristal097" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-1.4138, 0, -2.5939, 0, 2.9542, 0, 2.5939, 0, -1.4138, -22.5879, 1.2332, -9.7259)
+
+[node name="Cristal098" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(0.9383, 0, -2.6483, 0, 2.8096, 0, 2.6483, 0, 0.9383, -22.7328, 1.1679, -7.3556)
+
+[node name="Pilar099" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(2.8435, 0, 3.5688, 0, 4.5631, 0, -3.5688, 0, 2.8435, -22.8, 2.1299, -12.475)
+
+[node name="Pilar100" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(-3.2695, 0, -1.8864, 0, 3.7747, 0, 1.8864, 0, -3.2695, -22.8, 1.736, -6.475)
+
+[node name="ParedeCristal023" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -22.8, 1.6, -9.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal023"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal023" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.8, 2.2, -9.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.2829
+
+[node name="Cristal101" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(1.1605, 0, -2.9554, 0, 3.175, 0, 2.9554, 0, 1.1605, -27.6518, 1.3328, -12.5182)
+
+[node name="Cristal102" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(2.9865, 0, -1.3576, 0, 3.2806, 0, 1.3576, 0, 2.9865, -25.7866, 1.3805, -12.4529)
+
+[node name="Cristal103" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.3291, 0, -1.6955, 0, 2.8809, 0, 1.6955, 0, -2.3291, -23.6998, 1.2001, -12.2715)
+
+[node name="ParedeCristal024" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 1.6, -12.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal024"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal024" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 2.2, -12.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.1762
+
+[node name="Cristal104" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(2.5547, 0, 2.6405, 0, 3.6741, 0, -2.6405, 0, 2.5547, -27.5891, 1.558, -0.2039)
+
+[node name="Cristal105" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.8062, 0, -0.0141, 0, 2.8062, 0, 0.0141, 0, -2.8062, -25.7951, 1.1664, -0.5603)
+
+[node name="Cristal106" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(0.0382, 0, 2.6764, 0, 2.6767, 0, -2.6764, 0, 0.0382, -23.5898, 1.1079, -0.314)
+
+[node name="Pilar107" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(3.0412, 0, -2.6761, 0, 4.051, 0, 2.6761, 0, 3.0412, -22.8, 1.8741, -0.475)
+
+[node name="ParedeCristal025" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 1.6, -0.475)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal025"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal025" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 2.2, -0.47)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.9216
+
+[node name="Cristal108" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(2.7752, 0, 0.6817, 0, 2.8577, 0, -0.6817, 0, 2.7752, -27.9243, 1.1896, 11.5551)
+
+[node name="Cristal109" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-0.3033, 0, -3.4907, 0, 3.5039, 0, 3.4907, 0, -0.3033, -25.7444, 1.4812, 11.8195)
+
+[node name="Cristal110" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(0.1911, 0, -3.3285, 0, 3.334, 0, 3.3285, 0, 0.1911, -24.0884, 1.4046, 11.562)
+
+[node name="Pilar111" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(3.9134, 0, 1.3621, 0, 4.1437, 0, -1.3621, 0, 3.9134, -22.8, 1.9203, 11.525)
+
+[node name="ParedeCristal026" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 1.6, 11.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal026"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal026" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 2.2, 11.53)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.2494
+
+[node name="Cristal112" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(0.5697, 0, -3.0705, 0, 3.1229, 0, 3.0705, 0, 0.5697, -27.8607, 1.3093, 5.6681)
+
+[node name="Cristal113" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-3.0544, 0, 0.3855, 0, 3.0787, 0, -0.3855, 0, -3.0544, -25.8974, 1.2893, 5.2805)
+
+[node name="Cristal114" parent="Labirinto/Cristais" instance=ExtResource("90")]
+transform = Transform3D(-2.4025, 0, 2.3633, 0, 3.3701, 0, -2.3633, 0, -2.4025, -23.7045, 1.4208, 5.4673)
+
+[node name="Pilar115" parent="Labirinto/Cristais" instance=ExtResource("91")]
+transform = Transform3D(2.0567, 0, 3.9884, 0, 4.4874, 0, -3.9884, 0, 2.0567, -22.8, 2.0921, 5.525)
+
+[node name="ParedeCristal027" type="StaticBody3D" parent="Labirinto/Colisao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 1.6, 5.525)
+
+[node name="Forma" type="CollisionShape3D" parent="Labirinto/Colisao/ParedeCristal027"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="LuzCristal027" type="OmniLight3D" parent="Labirinto/Luzes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.8, 2.2, 5.53)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 1.595
+omni_range = 7.425
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.216
+
+[node name="BauLabirinto1" parent="Cenario/Baus" instance=ExtResource("95")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.8, 0, -3.475)
+raridade = 0
+item = ""
+
+[node name="BauLabirinto2" parent="Cenario/Baus" instance=ExtResource("95")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.8, 0, -9.475)
+raridade = 0
+item = ""
+
+[node name="BauLabirinto3" parent="Cenario/Baus" instance=ExtResource("95")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.8, 0, 14.525)
+raridade = 0
+item = ""
+
+[node name="Fundo" type="MeshInstance3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.175, -25.5, 0)
+mesh = SubResource("PlaneMesh_10")
+
+[node name="BrilhoFundo1" type="OmniLight3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, -20, -21.45)
+light_color = Color(0.62, 0.38, 0.95, 1)
+light_energy = 2.2
+omni_range = 18.0
+light_volumetric_fog_energy = 1.0
+
+[node name="BrilhoFundo2" type="OmniLight3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, -20, 0)
+light_color = Color(0.62, 0.38, 0.95, 1)
+light_energy = 2.2
+omni_range = 18.0
+light_volumetric_fog_energy = 1.0
+
+[node name="BrilhoFundo3" type="OmniLight3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, -20, 21.45)
+light_color = Color(0.62, 0.38, 0.95, 1)
+light_energy = 2.2
+omni_range = 18.0
+light_volumetric_fog_energy = 1.0
+
+[node name="Ponte" type="Node3D" parent="Abismo"]
+transform = Transform3D(26.6627, 0, 0, 0, 12.7626, 0, 0, 0, 12.7626, -11.3434, -0.7813, -3.465)
+script = ExtResource("5")
+
+[node name="Modelo" parent="Abismo/Ponte" instance=ExtResource("96")]
+
+[node name="LuzPonteBaixo1" type="OmniLight3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.327, -3, -0.965)
+light_color = Color(0.7, 0.45, 1, 1)
+light_energy = 2.0
+omni_range = 9.0
+light_volumetric_fog_energy = 0.6
+
+[node name="LuzPonteCima1" type="OmniLight3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.327, 2.5, -1.965)
+light_color = Color(0.8, 0.7, 1, 1)
+light_energy = 1.6
+omni_range = 7.0
+light_volumetric_fog_energy = 0.3
+script = ExtResource("89")
+forca = 0.25
+velocidade = 0.8
+
+[node name="LuzPonteBaixo2" type="OmniLight3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3575, -3, -0.965)
+light_color = Color(0.7, 0.45, 1, 1)
+light_energy = 2.0
+omni_range = 9.0
+light_volumetric_fog_energy = 0.6
+
+[node name="LuzPonteCima2" type="OmniLight3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3575, 2.5, -1.965)
+light_color = Color(0.8, 0.7, 1, 1)
+light_energy = 1.6
+omni_range = 7.0
+light_volumetric_fog_energy = 0.3
+script = ExtResource("89")
+forca = 0.25
+velocidade = 0.8
+
+[node name="LuzPonteBaixo3" type="OmniLight3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.388, -3, -0.965)
+light_color = Color(0.7, 0.45, 1, 1)
+light_energy = 2.0
+omni_range = 9.0
+light_volumetric_fog_energy = 0.6
+
+[node name="LuzPonteCima3" type="OmniLight3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.388, 2.5, -1.965)
+light_color = Color(0.8, 0.7, 1, 1)
+light_energy = 1.6
+omni_range = 7.0
+light_volumetric_fog_energy = 0.3
+script = ExtResource("89")
+forca = 0.25
+velocidade = 0.8
+
+[node name="Beirada1" type="StaticBody3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3575, 1.6, -5.215)
+
+[node name="Forma" type="CollisionShape3D" parent="Abismo/Beirada1"]
+shape = SubResource("BoxShape3D_11")
+
+[node name="Beirada2" type="StaticBody3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.3575, 1.6, -1.715)
+
+[node name="Forma" type="CollisionShape3D" parent="Abismo/Beirada2"]
+shape = SubResource("BoxShape3D_11")
+
+[node name="CasuloBento" type="Node3D" parent="Abismo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 13, -7.15)
+script = ExtResource("97")
+angulo = 3.5
+periodo = 6.0
+giro = 8.0
+
+[node name="Fio" type="MeshInstance3D" parent="Abismo/CasuloBento"]
+transform = Transform3D(1, 0, 0, 0, 9.6, 0, 0, 0, 1, 0, -4.8, 0)
+mesh = SubResource("BoxMesh_13")
+cast_shadow = 0
+
+[node name="Casulo" parent="Abismo/CasuloBento" instance=ExtResource("98")]
+transform = Transform3D(2.5149, 0, 0.6739, 0, 2.6037, 0, -0.6739, 0, 2.5149, 0, -10.7982, 0)
+
+[node name="LuzCasulo" type="OmniLight3D" parent="Abismo/CasuloBento"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.6, 1.6)
+light_color = Color(0.82, 0.86, 1, 1)
+light_energy = 1.4
+omni_range = 4.5
+light_volumetric_fog_energy = 0.6
+script = ExtResource("89")
+forca = 0.2
+velocidade = 0.6
+
+[node name="CristalAlvo1" parent="Camara" instance=ExtResource("91") groups=["cristal_alvo"]]
+transform = Transform3D(4.4155, 0, -5.4482, 0, 7.0129, 0, 5.4482, 0, 4.4155, 9.35, 3.3039, -14.3)
+
+[node name="LuzAlvo1" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.35, 3.5, -13.3)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 4.35
+omni_range = 14.85
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.8
+
+[node name="CristalAlvo2" parent="Camara" instance=ExtResource("91") groups=["cristal_alvo"]]
+transform = Transform3D(1.2302, 0, -6.9041, 0, 7.0129, 0, 6.9041, 0, 1.2302, 37.95, 3.3039, -14.3)
+
+[node name="LuzAlvo2" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.95, 3.5, -13.3)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 4.35
+omni_range = 14.85
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.8
+
+[node name="CristalAlvo3" parent="Camara" instance=ExtResource("91") groups=["cristal_alvo"]]
+transform = Transform3D(-2.4581, 0, -6.568, 0, 7.0129, 0, 6.568, 0, -2.4581, 9.35, 3.3039, 13.75)
+
+[node name="LuzAlvo3" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.35, 3.5, 14.75)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 4.35
+omni_range = 14.85
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.8
+
+[node name="CristalAlvo4" parent="Camara" instance=ExtResource("91") groups=["cristal_alvo"]]
+transform = Transform3D(5.5168, 0, 4.3295, 0, 7.0129, 0, -4.3295, 0, 5.5168, 37.95, 3.3039, 13.75)
+
+[node name="LuzAlvo4" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.95, 3.5, 14.75)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 4.35
+omni_range = 14.85
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.8
+
+[node name="PilarAnel01" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(0.8261, -0.5207, -6.6395, 1.2934, 6.5755, -0.3548, 6.5331, -1.2359, 0.9098, 47.9, 3.053, 0)
+
+[node name="LuzAnel01" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.4, 3, 0)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.2629
+
+[node name="PilarAnel02" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(5.6572, 0.9133, -2.8781, -0.5351, 6.3187, 0.9533, 2.9718, -0.6008, 5.6506, 47.5316, 2.904, 4.211)
+
+[node name="PilarAnel03" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-6.0384, 0.1806, -0.8508, 0.341, 5.9816, -1.1503, 0.8001, -1.1861, -5.9306, 46.4375, 2.7482, 8.294)
+
+[node name="PilarAnel04" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-4.5746, -1.0084, -4.3249, -0.2613, 6.2594, -1.1831, 4.4332, -0.6716, -4.5325, 44.6511, 2.8855, 12.125)
+
+[node name="LuzAnel04" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.35, 3, 11.37)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.1176
+
+[node name="PilarAnel05" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-5.073, -0.9884, 3.6235, -0.9104, 6.2316, 0.4253, -3.6439, -0.1808, -5.1509, 42.2266, 2.8538, 15.5876)
+
+[node name="PilarAnel06" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-2.2436, -0.7282, 3.8804, -0.7897, 4.4557, 0.3796, -3.8683, -0.4873, -2.3281, 39.2376, 1.9689, 18.5766)
+
+[node name="PilarAnel07" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-3.4102, 1.2619, 4.7316, 0.6885, 5.8321, -1.0592, -4.8483, -0.0594, -3.4785, 35.775, 2.6816, 21.0011)
+
+[node name="LuzAnel07" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.03, 3, 19.7)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.0656
+
+[node name="PilarAnel08" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-1.1391, -1.0642, 6.8795, 0.3198, 6.9556, 1.1289, -6.954, 0.4942, -1.075, 31.944, 3.2244, 22.7875)
+
+[node name="PilarAnel09" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(5.1041, -0.8173, -0.4868, 0.8357, 5.1217, 0.1631, 0.4545, -0.2387, 5.1665, 27.861, 2.2941, 23.8816)
+
+[node name="PilarAnel10" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(4.3613, -0.1977, 2.9103, 0.4229, 5.2224, -0.279, -2.8862, 0.4665, 4.3568, 23.65, 2.3216, 24.25)
+
+[node name="LuzAnel10" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.65, 3, 22.75)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.7792
+
+[node name="PilarAnel11" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(7.0253, -1.534, -1.2214, 1.4562, 7.1241, -0.5715, 1.3132, 0.3067, 7.168, 19.439, 3.3443, 23.8816)
+
+[node name="PilarAnel12" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(4.4926, 0.1153, 5.9584, 0.764, 7.3891, -0.719, -5.9104, 1.0428, 4.4361, 15.356, 3.4289, 22.7875)
+
+[node name="PilarAnel13" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-3.5719, 0.2348, 5.673, 0.2474, 6.7023, -0.1217, -5.6725, 0.1444, -3.5775, 11.525, 3.0516, 21.0011)
+
+[node name="LuzAnel13" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.28, 3, 19.7)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.195
+
+[node name="PilarAnel14" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-3.308, 0.149, 3.283, 0.5664, 4.6143, 0.3612, -3.2372, 0.655, -3.2916, 8.0624, 2.0298, 18.5766)
+
+[node name="PilarAnel15" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(4.4874, 0.4296, 1.8127, -0.768, 4.734, 0.7793, -1.6973, -1.0063, 4.4401, 5.0734, 2.1277, 15.5876)
+
+[node name="PilarAnel16" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(3.7678, 0.9027, -4.3379, -0.9654, 5.7247, 0.3527, 4.3244, 0.4916, 3.8583, 2.6489, 2.606, 12.125)
+
+[node name="LuzAnel16" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 3, 11.37)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.069
+
+[node name="PilarAnel17" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-4.9611, -0.3383, -2.3691, -0.1012, 5.4776, -0.5703, 2.391, -0.4701, -4.9398, 2.6489, 2.4521, -12.125)
+
+[node name="LuzAnel17" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 3, -11.38)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.1133
+
+[node name="PilarAnel18" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(3.6546, -1.1886, -5.0806, 1.0591, 6.2427, -0.6986, 5.1092, -0.4439, 3.779, 5.0734, 2.8829, -15.5876)
+
+[node name="PilarAnel19" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-1.3471, 0.1671, 6.6134, 0.7683, 6.7074, -0.013, -6.5707, 0.75, -1.3574, 8.0624, 3.0732, -18.5766)
+
+[node name="PilarAnel20" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-0.97, -0.8523, -6.7441, 0.9211, 6.7331, -0.9834, 6.735, -1.0435, -0.8368, 11.525, 3.1308, -21.0011)
+
+[node name="LuzAnel20" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.27, 3, -19.7)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.9787
+
+[node name="PilarAnel21" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(6.1618, -0.6037, 1.7481, 0.6102, 6.4041, 0.0608, -1.7459, 0.1076, 6.191, 15.356, 2.9144, -22.7875)
+
+[node name="PilarAnel22" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(4.1581, 0.6242, -5.9109, -0.8195, 7.205, 0.1844, 5.887, 0.5621, 4.2006, 19.439, 3.3243, -23.8816)
+
+[node name="PilarAnel23" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-4.019, -0.0021, -5.9375, -1.3683, 6.9772, 0.9237, 5.7777, 1.6509, -3.9114, 23.65, 3.2824, -24.25)
+
+[node name="LuzAnel23" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.65, 3, -22.75)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 1.2146
+
+[node name="PilarAnel24" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(4.8487, 0.6307, 3.8793, 0.2233, 6.1065, -1.2719, -3.9239, 1.1268, 4.7213, 27.861, 2.8186, -23.8816)
+
+[node name="PilarAnel25" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(2.362, 0.6277, -6.3332, 0.0633, 6.7526, 0.6929, 6.3639, -0.3002, 2.3437, 31.944, 3.0918, -22.7875)
+
+[node name="PilarAnel26" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-3.7841, 0.552, -3.2611, 0.6088, 4.9869, 0.1377, 3.251, -0.2914, -3.8216, 35.775, 2.2111, -21.0011)
+
+[node name="LuzAnel26" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.03, 3, -19.7)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.6811
+
+[node name="PilarAnel27" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-3.858, -0.844, 3.268, -0.1962, 5.0109, 1.0625, -3.3695, 0.6746, -3.8036, 39.2376, 2.2612, -18.5766)
+
+[node name="PilarAnel28" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(4.9745, 0.0504, -5.48, 1.0159, 7.2642, 0.989, 5.3853, -1.4169, 4.8755, 42.2266, 3.398, -15.5876)
+
+[node name="PilarAnel29" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(0.3105, 0.326, 5.1652, -0.4459, 5.1569, -0.2987, -5.1562, -0.4263, 0.3368, 44.6511, 2.2905, -12.125)
+
+[node name="LuzAnel29" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.35, 3, -11.38)
+light_color = Color(0.74, 0.48, 1, 1)
+light_energy = 2.32
+omni_range = 10.8
+light_volumetric_fog_energy = 0.8
+light_specular = 0.3
+script = ExtResource("89")
+forca = 0.35
+velocidade = 0.7409
+
+[node name="PilarAnel30" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(1.9906, -0.9037, 4.2347, 0.8113, 4.656, 0.6122, -4.2533, 0.4652, 2.0986, 46.4375, 2.0811, -8.294)
+
+[node name="PilarAnel31" parent="Camara" instance=ExtResource("91")]
+transform = Transform3D(-4.4558, 0.552, -1.1485, 0.4239, 4.5812, 0.5573, 1.2017, 0.4308, -4.4551, 47.5316, 2.0155, -4.211)
+
+[node name="Pedestal" parent="Camara" instance=ExtResource("99")]
+transform = Transform3D(3.3385, 0, 0, 0, 3.3385, 0, 0, 0, 3.3385, 23.65, 1.669, 0)
+
+[node name="CristalVidro" type="MeshInstance3D" parent="Camara"]
+transform = Transform3D(3.3385, 0, 0, 0, 3.3385, 0, 0, 0, 3.3385, 23.65, 1.669, 0)
+mesh = ExtResource("100")
+material_override = SubResource("StandardMaterial3D_14")
+cast_shadow = 0
+
+[node name="PedestalColisao" type="StaticBody3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.65, 1.6, 0)
+
+[node name="Forma" type="CollisionShape3D" parent="Camara/PedestalColisao"]
+shape = SubResource("CylinderShape3D_15")
+
+[node name="Pergaminho" type="Sprite3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.65, 2.32, 0.01)
+texture = ExtResource("101")
+pixel_size = 0.0046
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1, 0.96, 0.86, 1)
+cast_shadow = 0
+script = ExtResource("102")
+amplitude = 0.05
+periodo = 3.2
+
+[node name="TeiaChao" type="Sprite3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 23.65, 0.03, 0)
+texture = ExtResource("103")
+pixel_size = 0.019
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(0.85, 0.82, 0.95, 1)
+cast_shadow = 0
+
+[node name="LuzPergaminho" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.65, 2.2, 1.4)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 2.4
+omni_range = 9.0
+light_volumetric_fog_energy = 3.0
+script = ExtResource("89")
+forca = 0.12
+velocidade = 0.8
+
+[node name="LuzPergaminhoArena" type="OmniLight3D" parent="Camara"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.65, 4.5, 0)
+light_color = Color(0.96, 0.95, 1, 1)
+light_energy = 3.2
+omni_range = 28.0
+omni_attenuation = 0.9
+shadow_enabled = true
+light_size = 0.4
+
+[node name="BauAnelGeoda" parent="Cenario/Baus" instance=ExtResource("95")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 41.14, 0, 0.11)
+raridade = 1
+item = "anel_de_geoda"
+
+[node name="Entrada_DaBrechaDo04B" type="Marker3D" parent="Conexoes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.95, 0, -21.45)
+
+[node name="Gatilho_Matriarca" type="Marker3D" parent="PontosInteresse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.65, 0, 0)
+
+[node name="Casulo_Bento" type="Marker3D" parent="PontosInteresse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 0, -7.15)
+
+[node name="Lider" type="CharacterBody3D" parent="Personagens/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 1.2, -3.48)
+script = ExtResource("105")
+
+[node name="Colisao" type="CollisionShape3D" parent="Personagens/Herois/Lider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_16")
+
+[node name="Sprite" type="AnimatedSprite3D" parent="Personagens/Herois/Lider"]
+pixel_size = 0.028
+offset = Vector2(0, 36)
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("104")
+animation = &"idle_0"
+autoplay = "idle_0"
+
+[node name="Sombra" type="MeshInstance3D" parent="Personagens/Herois/Lider"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="LuzHeroi" type="OmniLight3D" parent="Personagens/Herois/Lider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.6)
+light_color = Color(0.9, 0.85, 1, 1)
+light_energy = 0.15
+omni_range = 3.2
+light_volumetric_fog_energy = 0.0
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 34.0
+current = true
+attributes = SubResource("CameraAttributesPractical_21")
+script = ExtResource("106")
+alvo = NodePath("../Personagens/Herois/Lider")
+distancia = 18.0
+inclinacao = 44.0
+limites_min = Vector2(-46.8, -27.7)
+limites_max = Vector2(46.8, 26.7)
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Vinheta" type="ColorRect" parent="Interface"]
+material = SubResource("ShaderMaterial_22")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="TrocaLider" type="Button" parent="Interface"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -70.0
+offset_right = 300.0
+offset_bottom = -24.0
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_23")
+theme_override_styles/hover = SubResource("StyleBoxFlat_23")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_23")
+script = ExtResource("108")
+lider = NodePath("../../Personagens/Herois/Lider")
+animacoes = Array[SpriteFrames]([ExtResource("104"), ExtResource("109"), ExtResource("110"), ExtResource("111")])
+
+[node name="Dica" type="Label" parent="Interface"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -130.0
+offset_right = 160.0
+offset_bottom = -90.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_24")
+text = "E"
+horizontal_alignment = 1
+
+[node name="Habilidades" type="Node" parent="Personagens"]
+script = ExtResource("112")
+lider = NodePath("../Herois/Lider")
+dica = NodePath("../../Interface/Dica")

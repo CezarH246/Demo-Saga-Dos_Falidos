@@ -4,6 +4,7 @@ extends StaticBody3D
 @export var liga_a := Vector2i(-1, -1)     # celulas do labirinto que a parede separa
 @export var liga_b := Vector2i(-1, -1)
 @export var salas: NodePath
+@export var cor_po := Color(0.55, 0.42, 0.32)   # poeira: terra no porao, lilas na geoda
 var quebrada := false
 
 func _ready() -> void:
@@ -23,7 +24,7 @@ func quebrar() -> void:
 	pm.initial_velocity_min = 1.5; pm.initial_velocity_max = 4.0
 	pm.gravity = Vector3(0, -9.8, 0)
 	pm.scale_min = 0.5; pm.scale_max = 1.6
-	pm.color = Color(0.55, 0.42, 0.32)
+	pm.color = cor_po
 	var q := QuadMesh.new(); q.size = Vector2(0.18, 0.18)
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true
@@ -38,5 +39,7 @@ func quebrar() -> void:
 		var t := create_tween()
 		t.tween_property(rocha, "scale", Vector3(1.05, 0.02, 1.05), 0.45).set_ease(Tween.EASE_IN)
 		t.tween_callback(rocha.hide)
+		var quebrado := get_node_or_null("Quebrado") as Node3D   # versao estilhacada (cristal da geoda)
+		if quebrado: t.tween_callback(quebrado.show)
 	var s := get_node_or_null(salas)
 	if s and s.has_method("abrir_ligacao"): s.abrir_ligacao(liga_a, liga_b)

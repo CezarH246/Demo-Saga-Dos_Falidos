@@ -9,15 +9,20 @@ extends CharacterBody3D
 @export var aceleracao := 18.0
 @export var gravidade := 20.0
 @export var espera_assinatura := 20.0  # segundos sem input ate tocar a animacao de assinatura
+## parede invisivel em toda beirada: nao deixa o heroi andar para onde o chao some ou cai mais que isto
+@export var queda_maxima := 0.75
+@export var olhar_a_frente := 0.45
 
 @onready var _sprite: AnimatedSprite3D = $Sprite
 var _direcao := 0
 var _correndo := false
 var _parado_ha := 0.0
 var _em_assinatura := false
+var _ultimo_seguro := Vector3.ZERO
 
 func _ready() -> void:
 	_sprite.animation_finished.connect(_fim_animacao)
+	_ultimo_seguro = global_position
 
 func _input(evento: InputEvent) -> void:
 	# qualquer tecla, clique ou botao zera a contagem da assinatura e interrompe a pose
@@ -42,7 +47,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravidade * delta
 	else:
 		velocity.y = -0.1
+		_segurar_na_beirada()
 	move_and_slide()
+	if is_on_floor():
+		_ultimo_seguro = global_position
+	elif global_position.y < _ultimo_seguro.y - 2.5:
+		# rede de seguranca: se mesmo assim cair, volta ao ultimo ponto firme
+		global_position = _ultimo_seguro
+		velocity = Vector3.ZERO
 	# a vegetacao (shader card_vento) le esta posicao para se curvar quando o heroi passa
 	RenderingServer.global_shader_parameter_set("posicao_jogador", global_position)
 	# assinatura: depois de um tempo sem nenhum input, o heroi faz a pose dele
@@ -57,6 +69,23 @@ func _physics_process(delta: float) -> void:
 			_sprite.play("assinatura")
 	if not _em_assinatura:
 		_animar(entrada, cam)
+
+# corta o passo (por eixo, para deslizar ao longo da beirada) quando a frente nao tem chao firme
+func _segurar_na_beirada() -> void:
+	var vx := Vector3(velocity.x, 0, 0)
+	var vz := Vector3(0, 0, velocity.z)
+	if vx.length() > 0.01 and not _tem_chao(global_position + vx.normalized() * olhar_a_frente):
+		velocity.x = 0.0
+	if vz.length() > 0.01 and not _tem_chao(global_position + vz.normalized() * olhar_a_frente):
+		velocity.z = 0.0
+	var v := Vector3(velocity.x, 0, velocity.z)
+	if v.length() > 0.01 and not _tem_chao(global_position + v.normalized() * olhar_a_frente):
+		velocity.x = 0.0
+		velocity.z = 0.0
+
+func _tem_chao(p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.0, p + Vector3.DOWN * queda_maxima, collision_mask, [get_rid()])
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 func _animar(entrada: Vector2, cam: Camera3D) -> void:
 	var plano := Vector2(velocity.x, velocity.z)
