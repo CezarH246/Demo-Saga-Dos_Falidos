@@ -38,13 +38,6 @@ common/auto_focus_strategy=1
 
 joypads/ignore_joypad_on_unfocused_application=true
 
-[shader_globals]
-
-posicao_jogador={
-"type": "vec3",
-"value": Vector3(0, -1000, 0)
-}
-
 [physics]
 
 3d/physics_engine="Jolt Physics"
@@ -54,3 +47,10 @@ posicao_jogador={
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method.mobile="gl_compatibility"
 lights_and_shadows/multi_bounce_occlusion/enabled=true
+
+[shader_globals]
+
+posicao_jogador={
+"type": "vec3",
+"value": Vector3(0, -1000, 0)
+}

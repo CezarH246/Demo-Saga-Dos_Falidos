@@ -1,4 +1,4 @@
-[gd_scene load_steps=220 format=3]
+[gd_scene load_steps=221 format=3]
 
 [ext_resource type="Shader" path="res://shaders/chao_exploracao.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/mapas/A3/A3_splat.png" id="2"]
@@ -74,6 +74,7 @@
 [ext_resource type="Texture2D" path="res://assets/fauna/folhas/agulhas_pinheiro_caindo_02_sheet.png" id="72"]
 [ext_resource type="Texture2D" path="res://assets/fauna/folhas/folha_verde_caindo_sheet.png" id="73"]
 [ext_resource type="Texture2D" path="res://assets/fauna/folhas/agulhas_pinheiro_caindo_01_sheet.png" id="74"]
+[ext_resource type="PackedScene" path="res://cenas/objetos/Bau.tscn" id="75"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
 shader = ExtResource("1")
@@ -6586,6 +6587,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0, -19.2)
 
 [node name="InicioDoJogo" type="Marker3D" parent="PontosInteresse"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9, 0, -4.2)
+
+[node name="BauClareira" parent="Cenario/Props" instance=ExtResource("75")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.15, 0, 16.8)
+raridade = 0
+item = ""
 
 [node name="P1_Taverna_Porta" type="Marker3D" parent="PontosInteresse"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.9, 0, -4.95)

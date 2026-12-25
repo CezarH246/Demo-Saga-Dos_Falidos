@@ -1,0 +1,53 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://cenas/objetos/Bau.tscn" id="1"]
+
+[sub_resource type="Environment" id="E"]
+background_mode = 1
+background_color = Color(0.25, 0.27, 0.3, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.64, 0.71, 0.9, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 3
+
+[sub_resource type="StandardMaterial3D" id="M"]
+albedo_color = Color(0.45, 0.36, 0.25, 1)
+
+[sub_resource type="PlaneMesh" id="P"]
+material = SubResource("M")
+size = Vector2(12, 8)
+
+[node name="VitrineBau" type="Node3D"]
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("E")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819, -0.4205, 0.3907, 0, 0.6807, 0.7325, -0.5736, -0.6005, 0.5578, 0, 6, 0)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 1.5
+shadow_enabled = true
+
+[node name="Chao" type="MeshInstance3D" parent="."]
+mesh = SubResource("P")
+
+[node name="ComumFechado" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, 0)
+
+[node name="ComumAberto" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 0)
+aberto = true
+
+[node name="EspecialFechado" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 0)
+raridade = 1
+
+[node name="EspecialAberto" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 0)
+raridade = 1
+aberto = true
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.848, 0.53, 0, -0.53, 0.848, 0, 3.3, 5.2)
+fov = 40.0
+current = true

@@ -1,20 +1,20 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://erun1uffsq54"]
+[gd_resource type="SpriteFrames" load_steps=293 format=3]
 
-[ext_resource type="Texture2D" uid="uid://dc8jvkkfk1p4r" path="res://assets/inimigos/tritao_rei/tritao_rei_ataque_sheet.png" id="1"]
-[ext_resource type="Texture2D" uid="uid://bpxmhltm7k8xu" path="res://assets/inimigos/tritao_rei/tritao_rei_break_sheet.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://15et6cmj47f6" path="res://assets/inimigos/tritao_rei/tritao_rei_break_inicio_sheet.png" id="3"]
-[ext_resource type="Texture2D" uid="uid://opvjm3v3hp7b" path="res://assets/inimigos/tritao_rei/tritao_rei_dano_sheet.png" id="4"]
-[ext_resource type="Texture2D" uid="uid://cgqqyb4ywrghw" path="res://assets/inimigos/tritao_rei/tritao_rei_entrada_sheet.png" id="5"]
-[ext_resource type="Texture2D" uid="uid://cwgbbmmk3nypw" path="res://assets/inimigos/tritao_rei/tritao_rei_furia_sheet.png" id="6"]
-[ext_resource type="Texture2D" uid="uid://fb0vsptfgrit" path="res://assets/inimigos/tritao_rei/tritao_rei_furioso_para_normal_sheet.png" id="7"]
-[ext_resource type="Texture2D" uid="uid://0s8t2wk32frr" path="res://assets/inimigos/tritao_rei/tritao_rei_idle_sheet.png" id="8"]
-[ext_resource type="Texture2D" uid="uid://c5wcpqn186j8e" path="res://assets/inimigos/tritao_rei/tritao_rei_idle_furioso_sheet.png" id="9"]
-[ext_resource type="Texture2D" uid="uid://bgq3mji1yfs4e" path="res://assets/inimigos/tritao_rei/tritao_rei_invocar_sheet.png" id="10"]
-[ext_resource type="Texture2D" uid="uid://2je1q3ac0ixh" path="res://assets/inimigos/tritao_rei/tritao_rei_maremoto_sheet.png" id="11"]
-[ext_resource type="Texture2D" uid="uid://dvhst52us4pwu" path="res://assets/inimigos/tritao_rei/tritao_rei_normal_para_furioso_sheet.png" id="12"]
-[ext_resource type="Texture2D" uid="uid://c67fupy1asukn" path="res://assets/inimigos/tritao_rei/tritao_rei_purificacao_sheet.png" id="13"]
-[ext_resource type="Texture2D" uid="uid://b3etitcgctlg6" path="res://assets/inimigos/tritao_rei/tritao_rei_regeneracao_sheet.png" id="14"]
-[ext_resource type="Texture2D" uid="uid://ibex2xlxa20j" path="res://assets/inimigos/tritao_rei/tritao_rei_transformacao_sheet.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_ataque_sheet.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_break_sheet.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_break_inicio_sheet.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_dano_sheet.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_entrada_sheet.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_furia_sheet.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_furioso_para_normal_sheet.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_idle_sheet.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_idle_furioso_sheet.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_invocar_sheet.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_maremoto_sheet.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_normal_para_furioso_sheet.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_purificacao_sheet.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_regeneracao_sheet.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_rei/tritao_rei_transformacao_sheet.png" id="15"]
 
 [sub_resource type="AtlasTexture" id="ataque_0"]
 atlas = ExtResource("1")
@@ -1217,7 +1217,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ataque_29")
 }],
-"loop": 0,
+"loop": false,
 "name": &"ataque",
 "speed": 7.69
 }, {
@@ -1255,7 +1255,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("break_10")
 }],
-"loop": 1,
+"loop": true,
 "name": &"break",
 "speed": 7.69
 }, {
@@ -1308,7 +1308,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("break_inicio_15")
 }],
-"loop": 0,
+"loop": false,
 "name": &"break_inicio",
 "speed": 7.69
 }, {
@@ -1376,7 +1376,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dano_20")
 }],
-"loop": 0,
+"loop": false,
 "name": &"dano",
 "speed": 7.69
 }, {
@@ -1447,7 +1447,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("entrada_21")
 }],
-"loop": 0,
+"loop": false,
 "name": &"entrada",
 "speed": 7.69
 }, {
@@ -1527,7 +1527,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("furia_24")
 }],
-"loop": 0,
+"loop": false,
 "name": &"furia",
 "speed": 7.69
 }, {
@@ -1547,7 +1547,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("furioso_para_normal_4")
 }],
-"loop": 0,
+"loop": false,
 "name": &"furioso_para_normal",
 "speed": 7.69
 }, {
@@ -1603,7 +1603,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_16")
 }],
-"loop": 1,
+"loop": true,
 "name": &"idle",
 "speed": 7.69
 }, {
@@ -1677,7 +1677,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_furioso_22")
 }],
-"loop": 1,
+"loop": true,
 "name": &"idle_furioso",
 "speed": 7.69
 }, {
@@ -1718,7 +1718,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("invocar_11")
 }],
-"loop": 0,
+"loop": false,
 "name": &"invocar",
 "speed": 7.69
 }, {
@@ -1798,7 +1798,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("maremoto_24")
 }],
-"loop": 0,
+"loop": false,
 "name": &"maremoto",
 "speed": 7.69
 }, {
@@ -1818,7 +1818,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("normal_para_furioso_4")
 }],
-"loop": 0,
+"loop": false,
 "name": &"normal_para_furioso",
 "speed": 7.69
 }, {
@@ -1874,7 +1874,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("purificacao_16")
 }],
-"loop": 0,
+"loop": false,
 "name": &"purificacao",
 "speed": 7.69
 }, {
@@ -1966,7 +1966,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("regeneracao_28")
 }],
-"loop": 0,
+"loop": false,
 "name": &"regeneracao",
 "speed": 7.69
 }, {
@@ -2028,7 +2028,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("transformacao_18")
 }],
-"loop": 0,
+"loop": false,
 "name": &"transformacao",
 "speed": 7.69
 }]

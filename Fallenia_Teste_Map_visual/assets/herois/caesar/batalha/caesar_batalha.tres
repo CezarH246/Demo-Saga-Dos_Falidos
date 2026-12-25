@@ -1,42 +1,42 @@
-[gd_resource type="SpriteFrames" format=3 uid="uid://lo5dxddfs5cm"]
+[gd_resource type="SpriteFrames" load_steps=729 format=3]
 
-[ext_resource type="Texture2D" uid="uid://cf5bob2ksrxr" path="res://assets/herois/caesar/batalha/caesar_agradecer_sheet.png" id="1"]
-[ext_resource type="Texture2D" uid="uid://b2iunl61q05hh" path="res://assets/herois/caesar/batalha/caesar_aparar_sheet.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://dxeougxy0qv50" path="res://assets/herois/caesar/batalha/caesar_aparar_fim_sheet.png" id="3"]
-[ext_resource type="Texture2D" uid="uid://th2gayr0est" path="res://assets/herois/caesar/batalha/caesar_ataque_sheet.png" id="4"]
-[ext_resource type="Texture2D" uid="uid://c4be1adrixf1j" path="res://assets/herois/caesar/batalha/caesar_avanco_sheet.png" id="5"]
-[ext_resource type="Texture2D" uid="uid://bocg0ywvmrte" path="res://assets/herois/caesar/batalha/caesar_besta_sheet.png" id="6"]
-[ext_resource type="Texture2D" uid="uid://c0j7dfx7cgm2v" path="res://assets/herois/caesar/batalha/caesar_caido_sheet.png" id="7"]
-[ext_resource type="Texture2D" uid="uid://ces500att541j" path="res://assets/herois/caesar/batalha/caesar_contra_besta_sheet.png" id="8"]
-[ext_resource type="Texture2D" uid="uid://cdku0shlphqsh" path="res://assets/herois/caesar/batalha/caesar_corte_dir_1_sheet.png" id="9"]
-[ext_resource type="Texture2D" uid="uid://ceat5gkfk5kro" path="res://assets/herois/caesar/batalha/caesar_corte_dir_2_sheet.png" id="10"]
-[ext_resource type="Texture2D" uid="uid://bh3e3i3rls44j" path="res://assets/herois/caesar/batalha/caesar_corte_dir_3_sheet.png" id="11"]
-[ext_resource type="Texture2D" uid="uid://khn6w6kt0u3g" path="res://assets/herois/caesar/batalha/caesar_corte_dir_4_sheet.png" id="12"]
-[ext_resource type="Texture2D" uid="uid://bigc3on38of5m" path="res://assets/herois/caesar/batalha/caesar_corte_dir_5_sheet.png" id="13"]
-[ext_resource type="Texture2D" uid="uid://bavl0teyyymlm" path="res://assets/herois/caesar/batalha/caesar_corte_esq_a_sheet.png" id="14"]
-[ext_resource type="Texture2D" uid="uid://c8eiyycbo03c2" path="res://assets/herois/caesar/batalha/caesar_corte_esq_d_sheet.png" id="15"]
-[ext_resource type="Texture2D" uid="uid://cuww28cao4r6w" path="res://assets/herois/caesar/batalha/caesar_dano_sheet.png" id="16"]
-[ext_resource type="Texture2D" uid="uid://bmqcpom2e3iwd" path="res://assets/herois/caesar/batalha/caesar_dash_chegada_sheet.png" id="17"]
-[ext_resource type="Texture2D" uid="uid://bq52o8n6cog4v" path="res://assets/herois/caesar/batalha/caesar_dash_saida_sheet.png" id="18"]
-[ext_resource type="Texture2D" uid="uid://4f6jgbxmsx70" path="res://assets/herois/caesar/batalha/caesar_derrota_sheet.png" id="19"]
-[ext_resource type="Texture2D" uid="uid://dof4f5wnj11ki" path="res://assets/herois/caesar/batalha/caesar_ferido_sheet.png" id="20"]
-[ext_resource type="Texture2D" uid="uid://dgh51w3vnen6w" path="res://assets/herois/caesar/batalha/caesar_ferido_inicio_sheet.png" id="21"]
-[ext_resource type="Texture2D" uid="uid://4xngaelibxpd" path="res://assets/herois/caesar/batalha/caesar_furacao_sheet.png" id="22"]
-[ext_resource type="Texture2D" uid="uid://e5vs6xwjkd8j" path="res://assets/herois/caesar/batalha/caesar_idle_sheet.png" id="23"]
-[ext_resource type="Texture2D" uid="uid://4i21rec6obt0" path="res://assets/herois/caesar/batalha/caesar_item_sheet.png" id="24"]
-[ext_resource type="Texture2D" uid="uid://ddju0y083quha" path="res://assets/herois/caesar/batalha/caesar_item_beber_sheet.png" id="25"]
-[ext_resource type="Texture2D" uid="uid://tv3udy6c5ck3" path="res://assets/herois/caesar/batalha/caesar_item_fim_sheet.png" id="26"]
-[ext_resource type="Texture2D" uid="uid://b0m68uv31r8ok" path="res://assets/herois/caesar/batalha/caesar_item_inicio_sheet.png" id="27"]
-[ext_resource type="Texture2D" uid="uid://d243bpu3htenr" path="res://assets/herois/caesar/batalha/caesar_levantar_retorno_sheet.png" id="28"]
-[ext_resource type="Texture2D" uid="uid://c5phpiigqix64" path="res://assets/herois/caesar/batalha/caesar_provocacao_moeda_sheet.png" id="29"]
-[ext_resource type="Texture2D" uid="uid://dok1jyvegn7kf" path="res://assets/herois/caesar/batalha/caesar_provocacao_onda_sheet.png" id="30"]
-[ext_resource type="Texture2D" uid="uid://dm2w8fysob5do" path="res://assets/herois/caesar/batalha/caesar_ult_x_sheet.png" id="31"]
-[ext_resource type="Texture2D" uid="uid://ddw0g43dev4uh" path="res://assets/herois/caesar/batalha/caesar_ultimate_sheet.png" id="32"]
-[ext_resource type="Texture2D" uid="uid://dsju3yqrk02bm" path="res://assets/herois/caesar/batalha/caesar_ultimate_a_sheet.png" id="33"]
-[ext_resource type="Texture2D" uid="uid://jmm4gfly2h7e" path="res://assets/herois/caesar/batalha/caesar_ultimate_b_sheet.png" id="34"]
-[ext_resource type="Texture2D" uid="uid://defriywuwkwf7" path="res://assets/herois/caesar/batalha/caesar_ultimate_c_sheet.png" id="35"]
-[ext_resource type="Texture2D" uid="uid://bhyl6yd3wmdb5" path="res://assets/herois/caesar/batalha/caesar_vitoria_sheet.png" id="36"]
-[ext_resource type="Texture2D" uid="uid://cnjxbjr5pe8e5" path="res://assets/herois/caesar/batalha/caesar_vitoria_pose_sheet.png" id="37"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_agradecer_sheet.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_aparar_sheet.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_aparar_fim_sheet.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_ataque_sheet.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_avanco_sheet.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_besta_sheet.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_caido_sheet.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_contra_besta_sheet.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_corte_dir_1_sheet.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_corte_dir_2_sheet.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_corte_dir_3_sheet.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_corte_dir_4_sheet.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_corte_dir_5_sheet.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_corte_esq_a_sheet.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_corte_esq_d_sheet.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_dano_sheet.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_dash_chegada_sheet.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_dash_saida_sheet.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_derrota_sheet.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_ferido_sheet.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_ferido_inicio_sheet.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_furacao_sheet.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_idle_sheet.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_item_sheet.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_item_beber_sheet.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_item_fim_sheet.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_item_inicio_sheet.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_levantar_retorno_sheet.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_provocacao_moeda_sheet.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_provocacao_onda_sheet.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_ult_x_sheet.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_ultimate_sheet.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_ultimate_a_sheet.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_ultimate_b_sheet.png" id="34"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_ultimate_c_sheet.png" id="35"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_vitoria_sheet.png" id="36"]
+[ext_resource type="Texture2D" path="res://assets/herois/caesar/batalha/caesar_vitoria_pose_sheet.png" id="37"]
 
 [sub_resource type="AtlasTexture" id="agradecer_0"]
 atlas = ExtResource("1")
@@ -2883,7 +2883,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("agradecer_25")
 }],
-"loop": 0,
+"loop": false,
 "name": &"agradecer",
 "speed": 10.0
 }, {
@@ -2906,7 +2906,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("aparar_5")
 }],
-"loop": 0,
+"loop": false,
 "name": &"aparar",
 "speed": 12.0
 }, {
@@ -2920,7 +2920,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("aparar_fim_2")
 }],
-"loop": 0,
+"loop": false,
 "name": &"aparar_fim",
 "speed": 12.0
 }, {
@@ -2958,7 +2958,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ataque_10")
 }],
-"loop": 0,
+"loop": false,
 "name": &"ataque",
 "speed": 8.0
 }, {
@@ -2984,7 +2984,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("avanco_6")
 }],
-"loop": 0,
+"loop": false,
 "name": &"avanco",
 "speed": 10.0
 }, {
@@ -3106,7 +3106,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("besta_38")
 }],
-"loop": 0,
+"loop": false,
 "name": &"besta",
 "speed": 12.0
 }, {
@@ -3117,7 +3117,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("caido_1")
 }],
-"loop": 1,
+"loop": true,
 "name": &"caido",
 "speed": 1.0
 }, {
@@ -3209,7 +3209,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("contra_besta_28")
 }],
-"loop": 0,
+"loop": false,
 "name": &"contra_besta",
 "speed": 12.0
 }, {
@@ -3241,7 +3241,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("corte_dir_1_8")
 }],
-"loop": 0,
+"loop": false,
 "name": &"corte_dir_1",
 "speed": 15.0
 }, {
@@ -3273,7 +3273,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("corte_dir_2_8")
 }],
-"loop": 0,
+"loop": false,
 "name": &"corte_dir_2",
 "speed": 15.0
 }, {
@@ -3305,7 +3305,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("corte_dir_3_8")
 }],
-"loop": 0,
+"loop": false,
 "name": &"corte_dir_3",
 "speed": 15.0
 }, {
@@ -3337,7 +3337,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("corte_dir_4_8")
 }],
-"loop": 0,
+"loop": false,
 "name": &"corte_dir_4",
 "speed": 15.0
 }, {
@@ -3369,7 +3369,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("corte_dir_5_8")
 }],
-"loop": 0,
+"loop": false,
 "name": &"corte_dir_5",
 "speed": 15.0
 }, {
@@ -3401,7 +3401,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("corte_esq_a_8")
 }],
-"loop": 0,
+"loop": false,
 "name": &"corte_esq_a",
 "speed": 15.0
 }, {
@@ -3433,7 +3433,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("corte_esq_d_8")
 }],
-"loop": 0,
+"loop": false,
 "name": &"corte_esq_d",
 "speed": 15.0
 }, {
@@ -3471,7 +3471,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dano_10")
 }],
-"loop": 0,
+"loop": false,
 "name": &"dano",
 "speed": 10.0
 }, {
@@ -3509,7 +3509,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dash_chegada_10")
 }],
-"loop": 0,
+"loop": false,
 "name": &"dash_chegada",
 "speed": 12.0
 }, {
@@ -3541,7 +3541,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dash_saida_8")
 }],
-"loop": 0,
+"loop": false,
 "name": &"dash_saida",
 "speed": 12.0
 }, {
@@ -3600,7 +3600,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("derrota_17")
 }],
-"loop": 0,
+"loop": false,
 "name": &"derrota",
 "speed": 10.0
 }, {
@@ -3629,7 +3629,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ferido_7")
 }],
-"loop": 1,
+"loop": true,
 "name": &"ferido",
 "speed": 7.0
 }, {
@@ -3640,7 +3640,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ferido_inicio_1")
 }],
-"loop": 0,
+"loop": false,
 "name": &"ferido_inicio",
 "speed": 7.0
 }, {
@@ -3804,7 +3804,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("furacao_52")
 }],
-"loop": 0,
+"loop": false,
 "name": &"furacao",
 "speed": 12.0
 }, {
@@ -3833,7 +3833,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_7")
 }],
-"loop": 1,
+"loop": true,
 "name": &"idle",
 "speed": 8.0
 }, {
@@ -3901,7 +3901,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("item_20")
 }],
-"loop": 0,
+"loop": false,
 "name": &"item",
 "speed": 10.0
 }, {
@@ -3942,7 +3942,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("item_beber_11")
 }],
-"loop": 1,
+"loop": true,
 "name": &"item_beber",
 "speed": 10.0
 }, {
@@ -3968,7 +3968,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("item_fim_6")
 }],
-"loop": 0,
+"loop": false,
 "name": &"item_fim",
 "speed": 10.0
 }, {
@@ -4006,7 +4006,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("item_inicio_10")
 }],
-"loop": 0,
+"loop": false,
 "name": &"item_inicio",
 "speed": 10.0
 }, {
@@ -4038,7 +4038,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("levantar_retorno_8")
 }],
-"loop": 0,
+"loop": false,
 "name": &"levantar_retorno",
 "speed": 10.0
 }, {
@@ -4160,7 +4160,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("provocacao_moeda_38")
 }],
-"loop": 0,
+"loop": false,
 "name": &"provocacao_moeda",
 "speed": 10.0
 }, {
@@ -4279,7 +4279,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("provocacao_onda_37")
 }],
-"loop": 0,
+"loop": false,
 "name": &"provocacao_onda",
 "speed": 10.0
 }, {
@@ -4431,7 +4431,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_x_48")
 }],
-"loop": 0,
+"loop": false,
 "name": &"ult_x",
 "speed": 14.0
 }, {
@@ -4628,7 +4628,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ultimate_63")
 }],
-"loop": 0,
+"loop": false,
 "name": &"ultimate",
 "speed": 12.0
 }, {
@@ -4741,7 +4741,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ultimate_a_35")
 }],
-"loop": 0,
+"loop": false,
 "name": &"ultimate_a",
 "speed": 12.0
 }, {
@@ -4833,7 +4833,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ultimate_b_28")
 }],
-"loop": 0,
+"loop": false,
 "name": &"ultimate_b",
 "speed": 12.0
 }, {
@@ -4952,7 +4952,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ultimate_c_37")
 }],
-"loop": 0,
+"loop": false,
 "name": &"ultimate_c",
 "speed": 12.0
 }, {
@@ -5047,7 +5047,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("vitoria_29")
 }],
-"loop": 0,
+"loop": false,
 "name": &"vitoria",
 "speed": 10.0
 }, {
@@ -5058,7 +5058,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("vitoria_pose_1")
 }],
-"loop": 1,
+"loop": true,
 "name": &"vitoria_pose",
 "speed": 1.0
 }]

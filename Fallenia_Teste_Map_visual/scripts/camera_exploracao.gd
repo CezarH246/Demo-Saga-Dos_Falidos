@@ -10,6 +10,11 @@ extends Camera3D
 @export var limites_min := Vector2(-1e6, -1e6)  # x, z do mapa (opcional)
 @export var limites_max := Vector2(1e6, 1e6)
 
+# profundidade de campo tilt-shift: o foco acompanha a distancia ate o heroi
+@export var dof_foco_auto := true
+@export var dof_faixa_longe := 3.0   # nitido ate esta distancia alem do heroi
+@export var dof_faixa_perto := 1.5   # nitido ate esta distancia antes do heroi
+
 var _foco := Vector3.ZERO
 
 func _ready() -> void:
@@ -33,6 +38,10 @@ func _posicionar() -> void:
 	var foco := _foco + Vector3(0, altura_foco, 0)
 	global_position = foco + Vector3(0, sin(r), cos(r)) * distancia
 	look_at(foco, Vector3.UP)
+	var ca := attributes as CameraAttributesPractical
+	if dof_foco_auto and ca:
+		ca.dof_blur_far_distance = distancia + dof_faixa_longe
+		ca.dof_blur_near_distance = maxf(distancia - dof_faixa_perto, 0.5)
 
 # ---------- transparencia do que fica entre a camera e o heroi ----------
 # Arvores e construcoes no grupo "oclusao" ficam semitransparentes quando
