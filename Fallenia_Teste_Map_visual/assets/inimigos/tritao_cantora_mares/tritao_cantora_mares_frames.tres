@@ -1,10 +1,10 @@
-[gd_resource type="SpriteFrames" load_steps=53 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cguorse1ffjjr"]
 
-[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_ataque_sheet.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_caido_sheet.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_dano_sheet.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_derrota_sheet.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_idle_sheet.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://dofd57urkqfe7" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_ataque_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://crjap3glirvi0" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_caido_sheet.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://bgn8hy24fm8sw" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_dano_sheet.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://dqhh5aseijku0" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_derrota_sheet.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://xdwnqj82fedv" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_idle_sheet.png" id="5"]
 
 [sub_resource type="AtlasTexture" id="ataque_0"]
 atlas = ExtResource("1")
@@ -236,7 +236,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ataque_12")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ataque",
 "speed": 7.69
 }, {
@@ -244,9 +244,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("caido_0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"caido",
-"speed": 1
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -270,7 +270,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dano_6")
 }],
-"loop": false,
+"loop": 0,
 "name": &"dano",
 "speed": 7.69
 }, {
@@ -314,7 +314,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("derrota_12")
 }],
-"loop": false,
+"loop": 0,
 "name": &"derrota",
 "speed": 7.69
 }, {
@@ -358,7 +358,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_12")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 7.69
 }]

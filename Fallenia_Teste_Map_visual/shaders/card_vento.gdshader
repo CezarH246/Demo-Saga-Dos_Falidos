@@ -14,6 +14,11 @@ uniform float brilho_rajada = 0.12;
 uniform float brilho_emissao = 0.0;
 uniform vec4 cor_emissao : source_color = vec4(0.4, 1.0, 0.95, 1.0);
 
+// interacao: o heroi lider empurra a vegetacao ao passar (posicao atualizada pelo script do heroi)
+global uniform vec3 posicao_jogador;
+uniform float raio_empurrao = 0.9;
+uniform float forca_empurrao = 0.55;
+
 varying float rajada;
 
 void vertex() {
@@ -23,7 +28,19 @@ void vertex() {
 	float onda = sin(dot(base, direcao_rajada) * 6.2832 * 0.25 - TIME * velocidade_rajada);
 	rajada = smoothstep(0.35, 1.0, onda);
 	float balanco = sin(TIME * velocidade_vento + fase) * forca_vento + rajada * forca_rajada;
-	VERTEX.x += balanco * peso * peso / max(length(MODEL_MATRIX[0].xyz), 0.001);
+	float esc = max(length(MODEL_MATRIX[0].xyz), 0.001);
+	VERTEX.x += balanco * peso * peso / esc;
+	// empurrao do heroi: o topo tomba para longe dele (no eixo da tela) e abaixa um pouco,
+	// com uma tremida enquanto ele esta em cima
+	vec2 dif = base - posicao_jogador.xz;
+	float perto = 1.0 - smoothstep(0.0, raio_empurrao, length(dif));
+	if (perto > 0.0) {
+		vec3 direita = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
+		float lado = dot(dif, direita.xz) >= 0.0 ? 1.0 : -1.0;
+		float tremida = sin(TIME * 14.0 + fase) * 0.12;
+		VERTEX.x += lado * perto * forca_empurrao * (1.0 + tremida) * peso * peso / esc;
+		VERTEX.y -= perto * 0.3 * peso * VERTEX.y;
+	}
 
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
 		vec4(normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz)), 0.0),

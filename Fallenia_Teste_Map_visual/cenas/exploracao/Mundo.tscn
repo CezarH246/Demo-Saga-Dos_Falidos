@@ -1,0 +1,169 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Shader" path="res://shaders/chao_base_mundo.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_grama.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_agulhas_pinheiro.png" id="3"]
+[ext_resource type="Script" path="res://scripts/carregador_regioes.gd" id="4"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/caesar/exploracao/caesar_exploracao.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/heroi_exploracao.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/camera_exploracao.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/minimapa.gd" id="8"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.62, 0.74, 0.86, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.82, 0.9, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.0
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.08
+glow_hdr_threshold = 1.1
+glow_blend_mode = 1
+fog_enabled = true
+fog_light_color = Color(0.7, 0.78, 0.86, 1)
+fog_density = 0.006
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_saturation = 1.08
+adjustment_contrast = 1.05
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_2"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 28.0
+dof_blur_far_transition = 16.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 9.0
+dof_blur_near_transition = 5.0
+dof_blur_amount = 0.08
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
+shader = ExtResource("1")
+shader_parameter/tex_grama = ExtResource("2")
+shader_parameter/tex_agulhas = ExtResource("3")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_4"]
+material = SubResource("ShaderMaterial_3")
+size = Vector2(266.4, 175.2)
+subdivide_width = 40
+subdivide_depth = 30
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(266.4, 1, 175.2)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6"]
+radius = 0.35
+height = 1.6
+
+[sub_resource type="Gradient" id="Gradient_7"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 0.5, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_8"]
+gradient = SubResource("Gradient_7")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+width = 64
+height = 64
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_8")
+
+[sub_resource type="QuadMesh" id="QuadMesh_10"]
+material = SubResource("StandardMaterial3D_9")
+size = Vector2(1.2, 0.8)
+
+[node name="Mundo" type="Node3D"]
+
+[node name="Ambiente" type="Node3D" parent="."]
+
+[node name="TerrenoBase" type="Node3D" parent="."]
+
+[node name="Regioes" type="Node3D" parent="."]
+script = ExtResource("4")
+alvo = NodePath("../Personagens/Herois/Lider")
+tamanho_regiao = Vector2(68.8, 38.4)
+cenas = {"A3": "res://cenas/exploracao/A3_VilarejoTaverna.tscn"}
+
+[node name="Personagens" type="Node3D" parent="."]
+
+[node name="Herois" type="Node3D" parent="Personagens"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Ambiente"]
+environment = SubResource("Environment_1")
+camera_attributes = SubResource("CameraAttributesPractical_2")
+
+[node name="Sol" type="DirectionalLight3D" parent="Ambiente"]
+transform = Transform3D(0.8192, 0.4394, -0.3687, 0, 0.6428, 0.766, 0.5736, -0.6275, 0.5265, 0, 20, 0)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="ChaoBase" type="MeshInstance3D" parent="TerrenoBase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+mesh = SubResource("PlaneMesh_4")
+
+[node name="ColisaoBase" type="StaticBody3D" parent="TerrenoBase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.53, 0)
+
+[node name="Forma" type="CollisionShape3D" parent="TerrenoBase/ColisaoBase"]
+shape = SubResource("BoxShape3D_5")
+
+[node name="Lider" type="CharacterBody3D" parent="Personagens/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.7, 0.05, 34.2)
+script = ExtResource("6")
+
+[node name="Colisao" type="CollisionShape3D" parent="Personagens/Herois/Lider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_6")
+
+[node name="Sprite" type="AnimatedSprite3D" parent="Personagens/Herois/Lider"]
+pixel_size = 0.028
+offset = Vector2(0, 36)
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("5")
+animation = &"idle_0"
+autoplay = "idle_0"
+
+[node name="Sombra" type="MeshInstance3D" parent="Personagens/Herois/Lider"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_10")
+cast_shadow = 0
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 34.0
+current = true
+script = ExtResource("7")
+alvo = NodePath("../Personagens/Herois/Lider")
+distancia = 17.5
+limites_min = Vector2(-95.2, -55.6)
+limites_max = Vector2(95.2, 51.6)
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="MiniMapa" type="Control" parent="Interface"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 230.0
+clip_contents = true
+mouse_filter = 2
+script = ExtResource("8")
+alvo = NodePath("../../Personagens/Herois/Lider")
+tamanho_regiao = Vector2(68.8, 38.4)

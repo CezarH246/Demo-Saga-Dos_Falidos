@@ -1,0 +1,213 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Shader" path="res://shaders/chao_teste_explora.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_grama.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_terra_estrada.png" id="3"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/casa_pequena.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/poco_pedra.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/cerca_madeira.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/pinheiro_grande.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/pinheiro_alto.glb" id="8"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/caesar/exploracao/caesar_exploracao.tres" id="9"]
+[ext_resource type="Script" path="res://scripts/heroi_exploracao.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/camera_exploracao.gd" id="11"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.62, 0.74, 0.86, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.82, 0.9, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.0
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.08
+glow_hdr_threshold = 1.1
+glow_blend_mode = 1
+fog_enabled = true
+fog_light_color = Color(0.7, 0.78, 0.86, 1)
+fog_density = 0.006
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_saturation = 1.08
+adjustment_contrast = 1.05
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_2"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 22.0
+dof_blur_far_transition = 14.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 7.0
+dof_blur_near_transition = 4.0
+dof_blur_amount = 0.08
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
+shader = ExtResource("1")
+shader_parameter/tex_grama = ExtResource("2")
+shader_parameter/tex_terra = ExtResource("3")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_4"]
+material = SubResource("ShaderMaterial_3")
+size = Vector2(80, 80)
+subdivide_width = 40
+subdivide_depth = 40
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6"]
+radius = 0.35
+height = 1.6
+
+[sub_resource type="Gradient" id="Gradient_7"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 0.5, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_8"]
+gradient = SubResource("Gradient_7")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+width = 64
+height = 64
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_9"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_8")
+
+[sub_resource type="QuadMesh" id="QuadMesh_10"]
+material = SubResource("StandardMaterial3D_9")
+size = Vector2(1.2, 0.8)
+
+[node name="TesteExploracao" type="Node3D"]
+
+[node name="Ambiente" type="Node3D" parent="."]
+
+[node name="Terreno" type="Node3D" parent="."]
+
+[node name="Cenario" type="Node3D" parent="."]
+
+[node name="Personagens" type="Node3D" parent="."]
+
+[node name="Construcoes" type="Node3D" parent="Cenario"]
+
+[node name="Props" type="Node3D" parent="Cenario"]
+
+[node name="Vegetacao" type="Node3D" parent="Cenario"]
+
+[node name="Herois" type="Node3D" parent="Personagens"]
+
+[node name="NPCs" type="Node3D" parent="Personagens"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Ambiente"]
+environment = SubResource("Environment_1")
+camera_attributes = SubResource("CameraAttributesPractical_2")
+
+[node name="Sol" type="DirectionalLight3D" parent="Ambiente"]
+transform = Transform3D(0.8192, 0.4394, -0.3687, 0, 0.6428, 0.766, 0.5736, -0.6275, 0.5265, 0, 20, 0)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="Chao" type="MeshInstance3D" parent="Terreno"]
+mesh = SubResource("PlaneMesh_4")
+
+[node name="ColisaoChao" type="StaticBody3D" parent="Terreno"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Forma" type="CollisionShape3D" parent="Terreno/ColisaoChao"]
+shape = SubResource("BoxShape3D_5")
+
+[node name="CasaPequena" parent="Cenario/Construcoes" instance=ExtResource("4")]
+transform = Transform3D(6.6463, 0, 2.419, 0, 7.0728, 0, -2.419, 0, 6.6463, -7, 3.4993, -6)
+
+[node name="Poco" parent="Cenario/Props" instance=ExtResource("5")]
+transform = Transform3D(3.2021, 0, 0, 0, 3.2021, 0, 0, 0, 3.2021, 4, 1.6009, -4)
+
+[node name="Cerca1" parent="Cenario/Props" instance=ExtResource("6")]
+transform = Transform3D(3.6144, 0, 0, 0, 3.6144, 0, 0, 0, 3.6144, -3, 0.881, 3.5)
+
+[node name="Cerca2" parent="Cenario/Props" instance=ExtResource("6")]
+transform = Transform3D(3.6144, 0, 0, 0, 3.6144, 0, 0, 0, 3.6144, 1, 0.881, 3.5)
+
+[node name="Cerca3" parent="Cenario/Props" instance=ExtResource("6")]
+transform = Transform3D(3.6144, 0, 0, 0, 3.6144, 0, 0, 0, 3.6144, 5, 0.881, 3.5)
+
+[node name="Pinheiro00" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(-12.5696, 0, 2.0675, 0, 12.7385, 0, -2.0675, 0, -12.5696, 1.7844, 6.349, 23.5517)
+
+[node name="Pinheiro01" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(0.9924, 0, 10.0477, 0, 10.0966, 0, -10.0477, 0, 0.9924, -21.3871, 5.0322, -11.9072)
+
+[node name="Pinheiro02" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(6.8418, 0, -8.163, 0, 10.651, 0, 8.163, 0, 6.8418, 22.5752, 5.3085, -0.6179)
+
+[node name="Pinheiro03" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(-5.7044, 0, -10.5979, 0, 12.0356, 0, 10.5979, 0, -5.7044, 2.0541, 5.9986, 18.0059)
+
+[node name="Pinheiro04" parent="Cenario/Vegetacao" instance=ExtResource("8")]
+transform = Transform3D(10.0421, 0, 1.9819, 0, 10.2358, 0, -1.9819, 0, 10.0421, 24.4901, 5.1075, 10.4213)
+
+[node name="Pinheiro05" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(10.4906, 0, -5.6733, 0, 11.9264, 0, 5.6733, 0, 10.4906, 15.014, 5.9442, -16.9167)
+
+[node name="Pinheiro06" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(8.604, 0, 9.6547, 0, 12.9322, 0, -9.6547, 0, 8.604, -21.4984, 6.4455, 16.6838)
+
+[node name="Pinheiro07" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(9.6936, 0, -2.1361, 0, 9.9261, 0, 2.1361, 0, 9.6936, -10.9536, 4.9473, 12.3429)
+
+[node name="Pinheiro08" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(5.3822, 0, -9.3028, 0, 10.7476, 0, 9.3028, 0, 5.3822, -22.8068, 5.3567, 9.6723)
+
+[node name="Pinheiro09" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(9.3997, 0, -6.4571, 0, 11.4039, 0, 6.4571, 0, 9.3997, -20.9836, 5.6838, -10.5299)
+
+[node name="Pinheiro10" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(-6.1906, 0, -11.4773, 0, 13.0404, 0, 11.4773, 0, -6.1906, -12.022, 6.4994, -26.3965)
+
+[node name="Pinheiro11" parent="Cenario/Vegetacao" instance=ExtResource("8")]
+transform = Transform3D(2.8757, 0, 11.538, 0, 11.891, 0, -11.538, 0, 2.8757, 14.5653, 5.9334, 23.9707)
+
+[node name="Pinheiro12" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(-9.4927, 0, 1.0781, 0, 9.5538, 0, -1.0781, 0, -9.4927, 11.7884, 4.7617, -20.9391)
+
+[node name="Pinheiro13" parent="Cenario/Vegetacao" instance=ExtResource("7")]
+transform = Transform3D(-10.3826, 0, 6.5468, 0, 12.2743, 0, -6.5468, 0, -10.3826, -14.65, 6.1176, -17.4302)
+
+[node name="Caesar" type="CharacterBody3D" parent="Personagens/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+script = ExtResource("10")
+
+[node name="Colisao" type="CollisionShape3D" parent="Personagens/Herois/Caesar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_6")
+
+[node name="Sprite" type="AnimatedSprite3D" parent="Personagens/Herois/Caesar"]
+pixel_size = 0.028
+offset = Vector2(0, 36)
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("9")
+animation = &"idle_0"
+autoplay = "idle_0"
+
+[node name="Sombra" type="MeshInstance3D" parent="Personagens/Herois/Caesar"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_10")
+cast_shadow = 0
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 32.0
+current = true
+script = ExtResource("11")
+alvo = NodePath("../Personagens/Herois/Caesar")

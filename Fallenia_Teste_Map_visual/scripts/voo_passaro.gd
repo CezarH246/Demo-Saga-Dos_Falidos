@@ -26,6 +26,12 @@ func _process(delta: float) -> void:
 	visible = true
 	_t += delta
 	position.x += velocidade * delta
+	# vira o sprite pelo sentido do voo NA TELA (o desenho olha para a esquerda),
+	# assim fica certo em qualquer camera, inclusive a da exploracao
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		var na_tela := cam.global_basis.x.dot(global_basis.x * velocidade)
+		flip_h = na_tela > 0.0
 	position.y = _base_y + sin(_t * 1.3) * ondulacao
 	if absf(position.x) > limite_x:
 		position.x = -signf(velocidade) * limite_x

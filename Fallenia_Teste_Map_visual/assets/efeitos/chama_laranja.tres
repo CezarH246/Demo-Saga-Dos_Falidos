@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=11 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cervj0ibro3w7"]
 
-[ext_resource type="Texture2D" path="res://assets/efeitos/chama_laranja_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://caygplgrbarxq" path="res://assets/efeitos/chama_laranja_sheet.png" id="1"]
 
 [sub_resource type="AtlasTexture" id="f0"]
 atlas = ExtResource("1")
@@ -68,7 +68,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("f8")
 }],
-"loop": true,
+"loop": 1,
 "name": &"chama",
 "speed": 7.7
 }]

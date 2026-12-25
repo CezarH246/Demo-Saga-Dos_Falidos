@@ -1,41 +1,41 @@
-[gd_resource type="SpriteFrames" load_steps=590 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://db1k3a1j33wtm"]
 
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_agradecer_sheet.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_bloqueio_sheet.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_bloqueio_fim_sheet.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_bloqueio_segura_sheet.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_caido_sheet.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_contra_ataque_sheet.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_corrida_sheet.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_corrida_inicio_sheet.png" id="8"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_dano_sheet.png" id="9"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_derrota_sheet.png" id="10"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ferido_sheet.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ferido_inicio_sheet.png" id="12"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_hab1_sheet.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_hab1_alt_sheet.png" id="14"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_hab2_erguer_sheet.png" id="15"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_hab2_golpe_sheet.png" id="16"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_idle_sheet.png" id="17"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_item_beber_sheet.png" id="18"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_item_fim_sheet.png" id="19"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_item_inicio_sheet.png" id="20"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_provocacao_barriga_sheet.png" id="21"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_provocacao_bocejo_sheet.png" id="22"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_salto_sheet.png" id="23"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_salto_volta_sheet.png" id="24"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ult_ar_sheet.png" id="25"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ult_carga_sheet.png" id="26"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ult_cravado_sheet.png" id="27"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ult_fim_sheet.png" id="28"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ult_grito_fim_sheet.png" id="29"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ult_grito_inicio_sheet.png" id="30"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ult_inicio_sheet.png" id="31"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ult_queda_sheet.png" id="32"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ult_salto_sheet.png" id="33"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_ult_volta_sheet.png" id="34"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_vitoria_sheet.png" id="35"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/batalha/lucratis_vitoria_pose_sheet.png" id="36"]
+[ext_resource type="Texture2D" uid="uid://ch2ntk87bp6la" path="res://assets/herois/lucratis/batalha/lucratis_agradecer_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://dunj68lux7thd" path="res://assets/herois/lucratis/batalha/lucratis_bloqueio_sheet.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://27wwdpf3d5l7" path="res://assets/herois/lucratis/batalha/lucratis_bloqueio_fim_sheet.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://xbnl2e4wrk2b" path="res://assets/herois/lucratis/batalha/lucratis_bloqueio_segura_sheet.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://bgm11tl2hopbv" path="res://assets/herois/lucratis/batalha/lucratis_caido_sheet.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://cleufmql6nx8f" path="res://assets/herois/lucratis/batalha/lucratis_contra_ataque_sheet.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://ba3oabq8lc2u8" path="res://assets/herois/lucratis/batalha/lucratis_corrida_sheet.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://dfw2tl553fuvn" path="res://assets/herois/lucratis/batalha/lucratis_corrida_inicio_sheet.png" id="8"]
+[ext_resource type="Texture2D" uid="uid://doy1rbcstcqt5" path="res://assets/herois/lucratis/batalha/lucratis_dano_sheet.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://c6m4tf1cb3t2f" path="res://assets/herois/lucratis/batalha/lucratis_derrota_sheet.png" id="10"]
+[ext_resource type="Texture2D" uid="uid://caleoay4rnh4f" path="res://assets/herois/lucratis/batalha/lucratis_ferido_sheet.png" id="11"]
+[ext_resource type="Texture2D" uid="uid://dpmf2osxpo7vm" path="res://assets/herois/lucratis/batalha/lucratis_ferido_inicio_sheet.png" id="12"]
+[ext_resource type="Texture2D" uid="uid://dnen74ye6aps3" path="res://assets/herois/lucratis/batalha/lucratis_hab1_sheet.png" id="13"]
+[ext_resource type="Texture2D" uid="uid://bk7iesihll3ak" path="res://assets/herois/lucratis/batalha/lucratis_hab1_alt_sheet.png" id="14"]
+[ext_resource type="Texture2D" uid="uid://c2mm5how505su" path="res://assets/herois/lucratis/batalha/lucratis_hab2_erguer_sheet.png" id="15"]
+[ext_resource type="Texture2D" uid="uid://b6bds80rj1f23" path="res://assets/herois/lucratis/batalha/lucratis_hab2_golpe_sheet.png" id="16"]
+[ext_resource type="Texture2D" uid="uid://v6stdxq3poun" path="res://assets/herois/lucratis/batalha/lucratis_idle_sheet.png" id="17"]
+[ext_resource type="Texture2D" uid="uid://21uc56jargl3" path="res://assets/herois/lucratis/batalha/lucratis_item_beber_sheet.png" id="18"]
+[ext_resource type="Texture2D" uid="uid://vylp7sgpgrpa" path="res://assets/herois/lucratis/batalha/lucratis_item_fim_sheet.png" id="19"]
+[ext_resource type="Texture2D" uid="uid://b44hkejumihul" path="res://assets/herois/lucratis/batalha/lucratis_item_inicio_sheet.png" id="20"]
+[ext_resource type="Texture2D" uid="uid://c6im5162c82ju" path="res://assets/herois/lucratis/batalha/lucratis_provocacao_barriga_sheet.png" id="21"]
+[ext_resource type="Texture2D" uid="uid://dd47l1hm7rvtu" path="res://assets/herois/lucratis/batalha/lucratis_provocacao_bocejo_sheet.png" id="22"]
+[ext_resource type="Texture2D" uid="uid://bxcxe7dvif18w" path="res://assets/herois/lucratis/batalha/lucratis_salto_sheet.png" id="23"]
+[ext_resource type="Texture2D" uid="uid://cfreaqomjii26" path="res://assets/herois/lucratis/batalha/lucratis_salto_volta_sheet.png" id="24"]
+[ext_resource type="Texture2D" uid="uid://cuiw30pnk8yth" path="res://assets/herois/lucratis/batalha/lucratis_ult_ar_sheet.png" id="25"]
+[ext_resource type="Texture2D" uid="uid://ccnqct5f8hada" path="res://assets/herois/lucratis/batalha/lucratis_ult_carga_sheet.png" id="26"]
+[ext_resource type="Texture2D" uid="uid://pe0ok2s3tgn0" path="res://assets/herois/lucratis/batalha/lucratis_ult_cravado_sheet.png" id="27"]
+[ext_resource type="Texture2D" uid="uid://8ts2hd1bo71c" path="res://assets/herois/lucratis/batalha/lucratis_ult_fim_sheet.png" id="28"]
+[ext_resource type="Texture2D" uid="uid://ba7x14o8o6w6i" path="res://assets/herois/lucratis/batalha/lucratis_ult_grito_fim_sheet.png" id="29"]
+[ext_resource type="Texture2D" uid="uid://ceejvgahdlodn" path="res://assets/herois/lucratis/batalha/lucratis_ult_grito_inicio_sheet.png" id="30"]
+[ext_resource type="Texture2D" uid="uid://c5fvfv0cq5ifb" path="res://assets/herois/lucratis/batalha/lucratis_ult_inicio_sheet.png" id="31"]
+[ext_resource type="Texture2D" uid="uid://b5pix0umpft46" path="res://assets/herois/lucratis/batalha/lucratis_ult_queda_sheet.png" id="32"]
+[ext_resource type="Texture2D" uid="uid://cxkm3ggwakgbv" path="res://assets/herois/lucratis/batalha/lucratis_ult_salto_sheet.png" id="33"]
+[ext_resource type="Texture2D" uid="uid://bvs2wmcsrddbb" path="res://assets/herois/lucratis/batalha/lucratis_ult_volta_sheet.png" id="34"]
+[ext_resource type="Texture2D" uid="uid://bxgtaoa8rn80b" path="res://assets/herois/lucratis/batalha/lucratis_vitoria_sheet.png" id="35"]
+[ext_resource type="Texture2D" uid="uid://c6lgp2iawhfvg" path="res://assets/herois/lucratis/batalha/lucratis_vitoria_pose_sheet.png" id="36"]
 
 [sub_resource type="AtlasTexture" id="agradecer_0"]
 atlas = ExtResource("1")
@@ -2306,7 +2306,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("agradecer_17")
 }],
-"loop": false,
+"loop": 0,
 "name": &"agradecer",
 "speed": 8.0
 }, {
@@ -2326,7 +2326,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("bloqueio_4")
 }],
-"loop": false,
+"loop": 0,
 "name": &"bloqueio",
 "speed": 12.0
 }, {
@@ -2364,7 +2364,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("bloqueio_fim_10")
 }],
-"loop": false,
+"loop": 0,
 "name": &"bloqueio_fim",
 "speed": 12.0
 }, {
@@ -2378,7 +2378,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("bloqueio_segura_2")
 }],
-"loop": true,
+"loop": 1,
 "name": &"bloqueio_segura",
 "speed": 8.0
 }, {
@@ -2389,7 +2389,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("caido_1")
 }],
-"loop": true,
+"loop": 1,
 "name": &"caido",
 "speed": 1.0
 }, {
@@ -2433,7 +2433,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("contra_ataque_12")
 }],
-"loop": false,
+"loop": 0,
 "name": &"contra_ataque",
 "speed": 12.0
 }, {
@@ -2465,7 +2465,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("corrida_8")
 }],
-"loop": true,
+"loop": 1,
 "name": &"corrida",
 "speed": 15.0
 }, {
@@ -2491,7 +2491,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("corrida_inicio_6")
 }],
-"loop": false,
+"loop": 0,
 "name": &"corrida_inicio",
 "speed": 15.0
 }, {
@@ -2541,7 +2541,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dano_14")
 }],
-"loop": false,
+"loop": 0,
 "name": &"dano",
 "speed": 10.0
 }, {
@@ -2600,7 +2600,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("derrota_17")
 }],
-"loop": false,
+"loop": 0,
 "name": &"derrota",
 "speed": 10.0
 }, {
@@ -2662,7 +2662,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ferido_18")
 }],
-"loop": true,
+"loop": 1,
 "name": &"ferido",
 "speed": 8.0
 }, {
@@ -2682,7 +2682,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ferido_inicio_4")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ferido_inicio",
 "speed": 10.0
 }, {
@@ -2810,7 +2810,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("hab1_40")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hab1",
 "speed": 8.0
 }, {
@@ -2902,7 +2902,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("hab1_alt_28")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hab1_alt",
 "speed": 8.0
 }, {
@@ -2946,7 +2946,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("hab2_erguer_12")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hab2_erguer",
 "speed": 10.0
 }, {
@@ -3011,7 +3011,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("hab2_golpe_19")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hab2_golpe",
 "speed": 10.0
 }, {
@@ -3097,7 +3097,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_26")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 9.0
 }, {
@@ -3126,7 +3126,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("item_beber_7")
 }],
-"loop": true,
+"loop": 1,
 "name": &"item_beber",
 "speed": 8.0
 }, {
@@ -3158,7 +3158,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("item_fim_8")
 }],
-"loop": false,
+"loop": 0,
 "name": &"item_fim",
 "speed": 10.0
 }, {
@@ -3196,7 +3196,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("item_inicio_10")
 }],
-"loop": false,
+"loop": 0,
 "name": &"item_inicio",
 "speed": 10.0
 }, {
@@ -3273,7 +3273,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("provocacao_barriga_23")
 }],
-"loop": false,
+"loop": 0,
 "name": &"provocacao_barriga",
 "speed": 8.0
 }, {
@@ -3356,7 +3356,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("provocacao_bocejo_25")
 }],
-"loop": false,
+"loop": 0,
 "name": &"provocacao_bocejo",
 "speed": 8.0
 }, {
@@ -3466,7 +3466,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("salto_34")
 }],
-"loop": false,
+"loop": 0,
 "name": &"salto",
 "speed": 12.0
 }, {
@@ -3579,7 +3579,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("salto_volta_35")
 }],
-"loop": false,
+"loop": 0,
 "name": &"salto_volta",
 "speed": 12.0
 }, {
@@ -3620,7 +3620,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_ar_11")
 }],
-"loop": true,
+"loop": 1,
 "name": &"ult_ar",
 "speed": 8.0
 }, {
@@ -3655,7 +3655,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_carga_9")
 }],
-"loop": true,
+"loop": 1,
 "name": &"ult_carga",
 "speed": 10.0
 }, {
@@ -3693,7 +3693,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_cravado_10")
 }],
-"loop": true,
+"loop": 1,
 "name": &"ult_cravado",
 "speed": 10.0
 }, {
@@ -3743,7 +3743,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_fim_14")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_fim",
 "speed": 10.0
 }, {
@@ -3757,7 +3757,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_grito_fim_2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_grito_fim",
 "speed": 10.0
 }, {
@@ -3771,7 +3771,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_grito_inicio_2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_grito_inicio",
 "speed": 10.0
 }, {
@@ -3785,7 +3785,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_inicio_2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_inicio",
 "speed": 10.0
 }, {
@@ -3856,7 +3856,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_queda_21")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_queda",
 "speed": 10.0
 }, {
@@ -3888,7 +3888,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_salto_8")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_salto",
 "speed": 10.0
 }, {
@@ -3929,7 +3929,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_volta_11")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_volta",
 "speed": 10.0
 }, {
@@ -4048,7 +4048,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("vitoria_37")
 }],
-"loop": false,
+"loop": 0,
 "name": &"vitoria",
 "speed": 10.0
 }, {
@@ -4086,7 +4086,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("vitoria_pose_10")
 }],
-"loop": true,
+"loop": 1,
 "name": &"vitoria_pose",
 "speed": 8.0
 }]

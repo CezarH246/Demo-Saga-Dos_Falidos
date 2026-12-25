@@ -15,6 +15,11 @@ uniform vec2 direcao_rajada = vec2(0.11, 0.04);
 uniform float velocidade_rajada = 1.1;
 uniform float brilho_rajada = 0.18;
 
+// interacao: o heroi lider abre a grama ao passar
+global uniform vec3 posicao_jogador;
+uniform float raio_empurrao = 0.8;
+uniform float forca_empurrao = 0.35;
+
 varying float altura_rel;
 varying float variacao;
 varying float rajada;
@@ -28,6 +33,12 @@ void vertex() {
 	rajada = smoothstep(0.35, 1.0, onda);
 	float balanco = sin(TIME * velocidade_vento + fase) * forca_vento + rajada * forca_rajada;
 	vec3 vento_mundo = vec3(balanco, -abs(balanco) * 0.3, balanco * 0.3) * altura_rel * altura_rel;
+	vec2 dif = base - posicao_jogador.xz;
+	float perto = 1.0 - smoothstep(0.0, raio_empurrao, length(dif));
+	if (perto > 0.0) {
+		vec2 dirp = normalize(dif + vec2(0.0001));
+		vento_mundo += vec3(dirp.x, -0.6, dirp.y) * perto * forca_empurrao * altura_rel * altura_rel;
+	}
 	VERTEX += (inverse(MODEL_MATRIX) * vec4(vento_mundo, 0.0)).xyz;
 }
 

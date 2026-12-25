@@ -1,10 +1,10 @@
-[gd_resource type="SpriteFrames" load_steps=50 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://r8t73p2xm0hj"]
 
-[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_ataque_sheet.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_caido_sheet.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_dano_sheet.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_derrota_sheet.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_idle_sheet.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://ceau1dx20r6fr" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_ataque_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://4r6b4eivh7md" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_caido_sheet.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://s24ql1xryune" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_dano_sheet.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://buqk1x7icukvm" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_derrota_sheet.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://b2042mlt7xlsp" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_idle_sheet.png" id="5"]
 
 [sub_resource type="AtlasTexture" id="ataque_0"]
 atlas = ExtResource("1")
@@ -221,7 +221,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ataque_11")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ataque",
 "speed": 7.69
 }, {
@@ -229,9 +229,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("caido_0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"caido",
-"speed": 1
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -255,7 +255,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dano_6")
 }],
-"loop": false,
+"loop": 0,
 "name": &"dano",
 "speed": 7.69
 }, {
@@ -293,7 +293,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("derrota_10")
 }],
-"loop": false,
+"loop": 0,
 "name": &"derrota",
 "speed": 7.69
 }, {
@@ -337,7 +337,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_12")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 7.69
 }]
