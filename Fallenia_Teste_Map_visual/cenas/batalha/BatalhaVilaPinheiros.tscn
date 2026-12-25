@@ -1,0 +1,2471 @@
+[gd_scene load_steps=158 format=3]
+
+[ext_resource type="Shader" path="res://shaders/chao_vila.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_calcamento_pedra.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_terra_estrada.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_grama.png" id="4"]
+[ext_resource type="Shader" path="res://shaders/painel_fundo.gdshader" id="5"]
+[ext_resource type="Texture2D" path="res://assets/floresta/paineis/Ceu_nuvens_tile.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/floresta/paineis/Painel_vila_ataque.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/floresta/paineis/Painel_nevoa_faixa.png" id="8"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/casa_queimada.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/casa_pequena.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/poco_pedra.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/barraca_frutas_paes.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/cerca_madeira.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/barril.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/caixote.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/carroca_mercador.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/floresta/modelos/tronco_caido.glb" id="17"]
+[ext_resource type="Script" path="res://scripts/luz_tremula.gd" id="18"]
+[ext_resource type="SpriteFrames" path="res://assets/efeitos/chama_laranja.tres" id="19"]
+[ext_resource type="Shader" path="res://shaders/card_vento.gdshader" id="20"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_03.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_06.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_04.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/grama_alta_02.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/grama_alta_01.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_01.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/grama_alta_03.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/grama_alta_04.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_02.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/grama_alta_06.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/tufo_grama_05.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/grama_alta_05.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/destroco_telhas.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/destroco_balde.png" id="34"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/destroco_pano_queimado.png" id="35"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/destroco_tijolos.png" id="36"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/destroco_tabuas_queimadas.png" id="37"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/destroco_cinzas_brasas.png" id="38"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/destroco_lanca_quebrada.png" id="39"]
+[ext_resource type="Texture2D" path="res://assets/floresta/cards/destroco_poca_mar.png" id="40"]
+[ext_resource type="Script" path="res://scripts/destroco_caindo.gd" id="41"]
+[ext_resource type="Shader" path="res://shaders/vinheta.gdshader" id="42"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/tritao_escaramucador/tritao_escaramucador_frames.tres" id="43"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/tritao_cantora_mares/tritao_cantora_mares_frames.tres" id="44"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/caesar/batalha/caesar_batalha.tres" id="45"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/guinaven/batalha/guinaven_batalha.tres" id="46"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/lucratis/batalha/lucratis_batalha.tres" id="47"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.35, 0.16, 0.1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.66, 0.58, 0.55, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.2
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.12
+glow_hdr_threshold = 1.0
+glow_blend_mode = 1
+fog_enabled = true
+fog_light_color = Color(0.4, 0.33, 0.31, 1)
+fog_density = 0.003
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.007
+volumetric_fog_albedo = Color(0.75, 0.66, 0.6, 1)
+volumetric_fog_anisotropy = 0.5
+volumetric_fog_length = 60.0
+adjustment_enabled = true
+adjustment_contrast = 1.1
+adjustment_saturation = 1.05
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_2"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 26.0
+dof_blur_far_transition = 22.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 7.5
+dof_blur_near_transition = 3.0
+dof_blur_amount = 0.1
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_3"]
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_4"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("FastNoiseLite_3")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5"]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/tex_pedra = ExtResource("2")
+shader_parameter/tex_terra = ExtResource("3")
+shader_parameter/tex_grama = ExtResource("4")
+shader_parameter/ruido = SubResource("NoiseTexture2D_4")
+shader_parameter/praca_centro = Vector2(0.5, -16.0)
+shader_parameter/praca_meia = Vector2(18.0, 22.0)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_6"]
+material = SubResource("ShaderMaterial_5")
+size = Vector2(200, 90)
+subdivide_width = 160
+subdivide_depth = 90
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7"]
+render_priority = 0
+shader = ExtResource("5")
+shader_parameter/textura = ExtResource("6")
+shader_parameter/tom = Color(1, 0.55, 0.38, 1)
+shader_parameter/repetir = Vector2(2, 1)
+shader_parameter/rolar_uv = Vector2(0.0015, 0)
+
+
+[sub_resource type="QuadMesh" id="QuadMesh_8"]
+material = SubResource("ShaderMaterial_7")
+size = Vector2(900, 260)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_9"]
+render_priority = 0
+shader = ExtResource("5")
+shader_parameter/textura = ExtResource("7")
+shader_parameter/tom = Color(0.92, 0.88, 0.86, 1)
+
+
+[sub_resource type="QuadMesh" id="QuadMesh_10"]
+material = SubResource("ShaderMaterial_9")
+size = Vector2(110, 47.1429)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_11"]
+render_priority = 0
+shader = ExtResource("5")
+shader_parameter/textura = ExtResource("8")
+shader_parameter/tom = Color(0.75, 0.55, 0.48, 1)
+shader_parameter/opacidade = 0.35
+shader_parameter/rolar_uv = Vector2(0.004, 0)
+
+
+[sub_resource type="QuadMesh" id="QuadMesh_12"]
+material = SubResource("ShaderMaterial_11")
+size = Vector2(130, 5)
+
+[sub_resource type="Gradient" id="Gradient_13"]
+offsets = PackedFloat32Array(0, 0.2, 0.6, 1)
+colors = PackedColorArray(1, 0.75, 0.3, 0.9, 1, 0.45, 0.1, 0.8, 0.7, 0.18, 0.04, 0.5, 0.25, 0.06, 0.02, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_14"]
+gradient = SubResource("Gradient_13")
+
+[sub_resource type="Curve" id="Curve_15"]
+_data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_16"]
+curve = SubResource("Curve_15")
+
+[sub_resource type="Gradient" id="Gradient_17"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_18"]
+gradient = SubResource("Gradient_17")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+width = 64
+height = 64
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_19"]
+albedo_texture = SubResource("GradientTexture2D_18")
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+emission_enabled = true
+emission = Color(1, 0.4, 0.1, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="QuadMesh" id="QuadMesh_20"]
+material = SubResource("StandardMaterial3D_19")
+size = Vector2(0.6, 0.6)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_21"]
+emission_shape = 3
+emission_box_extents = Vector3(1.4, 0.3, 1.0)
+direction = Vector3(0, 1, 0)
+spread = 14.0
+initial_velocity_min = 1.2
+initial_velocity_max = 2.6
+gravity = Vector3(0.3, 1.2, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.8
+scale_min = 0.7
+scale_max = 1.6
+scale_curve = SubResource("CurveTexture_16")
+color_ramp = SubResource("GradientTexture1D_14")
+
+[sub_resource type="Gradient" id="Gradient_22"]
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(0.05, 0.045, 0.04, 0, 0.07, 0.06, 0.055, 0.78, 0.11, 0.1, 0.09, 0.5, 0.15, 0.13, 0.12, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_23"]
+gradient = SubResource("Gradient_22")
+
+[sub_resource type="Curve" id="Curve_24"]
+_data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_25"]
+curve = SubResource("Curve_24")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_26"]
+albedo_texture = SubResource("GradientTexture2D_18")
+transparency = 1
+shading_mode = 0
+disable_fog = true
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="QuadMesh_27"]
+material = SubResource("StandardMaterial3D_26")
+size = Vector2(5, 5)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_28"]
+emission_shape = 1
+emission_sphere_radius = 1.2
+direction = Vector3(0, 1, 0)
+spread = 10.0
+initial_velocity_min = 1.0
+initial_velocity_max = 2.0
+gravity = Vector3(0.5, 0.4, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.4
+scale_min = 0.8
+scale_max = 1.6
+scale_curve = SubResource("CurveTexture_25")
+color_ramp = SubResource("GradientTexture1D_23")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_29"]
+albedo_texture = SubResource("GradientTexture2D_18")
+albedo_color = Color(1, 0.85, 0.7, 0.32)
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_30"]
+material = SubResource("StandardMaterial3D_29")
+size = Vector2(1.1, 1.1)
+
+[sub_resource type="Gradient" id="Gradient_31"]
+offsets = PackedFloat32Array(0, 0.15, 0.8, 1)
+colors = PackedColorArray(1, 0.55, 0.15, 0, 1, 0.55, 0.15, 1, 1, 0.55, 0.15, 1, 1, 0.55, 0.15, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_32"]
+gradient = SubResource("Gradient_31")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_33"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+emission_enabled = true
+emission = Color(1, 0.55, 0.15, 1)
+emission_energy_multiplier = 3.5
+
+[sub_resource type="QuadMesh" id="QuadMesh_34"]
+material = SubResource("StandardMaterial3D_33")
+size = Vector2(0.08, 0.08)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_35"]
+emission_shape = 3
+emission_box_extents = Vector3(24, 5, 12)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.4
+gravity = Vector3(0.3, 0.6, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_32")
+
+[sub_resource type="Gradient" id="Gradient_36"]
+offsets = PackedFloat32Array(0, 0.15, 0.8, 1)
+colors = PackedColorArray(0.55, 0.52, 0.5, 0, 0.55, 0.52, 0.5, 1, 0.55, 0.52, 0.5, 1, 0.55, 0.52, 0.5, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_37"]
+gradient = SubResource("Gradient_36")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_38"]
+transparency = 1
+blend_mode = 0
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="QuadMesh_39"]
+material = SubResource("StandardMaterial3D_38")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_40"]
+emission_shape = 3
+emission_box_extents = Vector3(18, 3, 12)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.4
+gravity = Vector3(0.2, -0.25, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+scale_min = 0.6
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_37")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_41"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("21")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_42"]
+material = SubResource("ShaderMaterial_41")
+size = Vector2(0.726, 0.374)
+center_offset = Vector3(0, 0.187, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_43"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("22")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_44"]
+material = SubResource("ShaderMaterial_43")
+size = Vector2(0.792, 0.374)
+center_offset = Vector3(0, 0.187, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_45"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("23")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_46"]
+material = SubResource("ShaderMaterial_45")
+size = Vector2(0.55, 0.572)
+center_offset = Vector3(0, 0.286, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_47"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("24")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_48"]
+material = SubResource("ShaderMaterial_47")
+size = Vector2(0.627, 1.155)
+center_offset = Vector3(0, 0.5775, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_49"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("25")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_50"]
+material = SubResource("ShaderMaterial_49")
+size = Vector2(0.737, 1.298)
+center_offset = Vector3(0, 0.649, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_51"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("26")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_52"]
+material = SubResource("ShaderMaterial_51")
+size = Vector2(0.528, 0.572)
+center_offset = Vector3(0, 0.286, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_53"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("27")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_54"]
+material = SubResource("ShaderMaterial_53")
+size = Vector2(0.66, 1.001)
+center_offset = Vector3(0, 0.5005, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_55"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("28")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_56"]
+material = SubResource("ShaderMaterial_55")
+size = Vector2(0.605, 0.891)
+center_offset = Vector3(0, 0.4455, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_57"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("29")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_58"]
+material = SubResource("ShaderMaterial_57")
+size = Vector2(0.528, 0.396)
+center_offset = Vector3(0, 0.198, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_59"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("30")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_60"]
+material = SubResource("ShaderMaterial_59")
+size = Vector2(0.539, 0.55)
+center_offset = Vector3(0, 0.275, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_61"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("31")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_62"]
+material = SubResource("ShaderMaterial_61")
+size = Vector2(0.528, 0.374)
+center_offset = Vector3(0, 0.187, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_63"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("32")
+shader_parameter/forca_vento = 0.04
+shader_parameter/brilho_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_64"]
+material = SubResource("ShaderMaterial_63")
+size = Vector2(0.605, 0.726)
+center_offset = Vector3(0, 0.363, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_65"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("33")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_66"]
+material = SubResource("ShaderMaterial_65")
+size = Vector2(1.078, 0.638)
+center_offset = Vector3(0, 0.319, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_67"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("34")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_68"]
+material = SubResource("ShaderMaterial_67")
+size = Vector2(0.924, 0.77)
+center_offset = Vector3(0, 0.385, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_69"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("35")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_70"]
+material = SubResource("ShaderMaterial_69")
+size = Vector2(1.122, 0.638)
+center_offset = Vector3(0, 0.319, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_71"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("36")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_72"]
+material = SubResource("ShaderMaterial_71")
+size = Vector2(1.012, 0.572)
+center_offset = Vector3(0, 0.286, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_73"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("37")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_74"]
+material = SubResource("ShaderMaterial_73")
+size = Vector2(1.1, 0.616)
+center_offset = Vector3(0, 0.308, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_75"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("38")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_76"]
+material = SubResource("ShaderMaterial_75")
+size = Vector2(1.1, 0.506)
+center_offset = Vector3(0, 0.253, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_77"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("39")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_78"]
+material = SubResource("ShaderMaterial_77")
+size = Vector2(0.638, 0.462)
+center_offset = Vector3(0, 0.231, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_79"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("37")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_80"]
+material = SubResource("ShaderMaterial_79")
+size = Vector2(0.8, 0.448)
+center_offset = Vector3(0, 0.224, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_81"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("33")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_82"]
+material = SubResource("ShaderMaterial_81")
+size = Vector2(0.784, 0.464)
+center_offset = Vector3(0, 0.232, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_83"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("38")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_84"]
+material = SubResource("ShaderMaterial_83")
+size = Vector2(0.8, 0.368)
+center_offset = Vector3(0, 0.184, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_85"]
+render_priority = 0
+shader = ExtResource("20")
+shader_parameter/textura = ExtResource("36")
+shader_parameter/forca_vento = 0.0
+shader_parameter/brilho_rajada = 0.0
+shader_parameter/forca_rajada = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_86"]
+material = SubResource("ShaderMaterial_85")
+size = Vector2(0.736, 0.416)
+center_offset = Vector3(0, 0.208, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_87"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+albedo_texture = ExtResource("40")
+texture_filter = 0
+roughness = 0.15
+metallic_specular = 0.9
+
+[sub_resource type="QuadMesh" id="QuadMesh_88"]
+material = SubResource("StandardMaterial3D_87")
+size = Vector2(2.5, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_89"]
+material = SubResource("StandardMaterial3D_87")
+size = Vector2(2, 0.8)
+
+[sub_resource type="QuadMesh" id="QuadMesh_90"]
+material = SubResource("StandardMaterial3D_87")
+size = Vector2(1.5, 0.6)
+
+[sub_resource type="Gradient" id="Gradient_91"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.85, 0.4, 1, 1, 0.45, 0.1, 0.9, 0.5, 0.1, 0.02, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_92"]
+gradient = SubResource("Gradient_91")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_93"]
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.5
+gravity = Vector3(0, -6, 0)
+scale_min = 0.6
+scale_max = 1.2
+color_ramp = SubResource("GradientTexture1D_92")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_94"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_95"]
+material = SubResource("StandardMaterial3D_94")
+size = Vector2(0.09, 0.09)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_96"]
+shader = ExtResource("42")
+
+[sub_resource type="Gradient" id="Gradient_97"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0, 0, 0, 0.92, 0, 0, 0, 0.5, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_98"]
+gradient = SubResource("Gradient_97")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+width = 128
+height = 128
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_99"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_98")
+
+[sub_resource type="QuadMesh" id="QuadMesh_100"]
+material = SubResource("StandardMaterial3D_99")
+size = Vector2(1.5, 0.825)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_101"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_98")
+
+[sub_resource type="QuadMesh" id="QuadMesh_102"]
+material = SubResource("StandardMaterial3D_101")
+size = Vector2(1.5, 0.825)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_103"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_98")
+
+[sub_resource type="QuadMesh" id="QuadMesh_104"]
+material = SubResource("StandardMaterial3D_103")
+size = Vector2(1.5, 0.825)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_105"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_98")
+
+[sub_resource type="QuadMesh" id="QuadMesh_106"]
+material = SubResource("StandardMaterial3D_105")
+size = Vector2(1.3, 0.715)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_107"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_98")
+
+[sub_resource type="QuadMesh" id="QuadMesh_108"]
+material = SubResource("StandardMaterial3D_107")
+size = Vector2(1.3, 0.715)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_109"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_98")
+
+[sub_resource type="QuadMesh" id="QuadMesh_110"]
+material = SubResource("StandardMaterial3D_109")
+size = Vector2(1.3, 0.715)
+
+[node name="BatalhaVilaPinheiros" type="Node3D"]
+
+[node name="Ambiente" type="Node3D" parent="."]
+
+[node name="Terreno" type="Node3D" parent="."]
+
+[node name="Fundo" type="Node3D" parent="."]
+
+[node name="Cenario3D" type="Node3D" parent="."]
+
+[node name="Vegetacao2D" type="Node3D" parent="."]
+
+[node name="Vida" type="Node3D" parent="."]
+
+[node name="Combate" type="Node3D" parent="."]
+
+[node name="Camadas" type="Node3D" parent="Fundo"]
+
+[node name="Fumaca" type="Node3D" parent="Fundo"]
+
+[node name="Casas" type="Node3D" parent="Cenario3D"]
+
+[node name="Props" type="Node3D" parent="Cenario3D"]
+
+[node name="PrimeiroPlano" type="Node3D" parent="Cenario3D"]
+
+[node name="Fogo" type="Node3D" parent="Vida"]
+
+[node name="Particulas" type="Node3D" parent="Vida"]
+
+[node name="Inimigos" type="Node3D" parent="Combate"]
+
+[node name="Herois" type="Node3D" parent="Combate"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Ambiente"]
+environment = SubResource("Environment_1")
+
+[node name="SolPoente" type="DirectionalLight3D" parent="Ambiente"]
+transform = Transform3D(0.342, -0.2904, 0.8937, 0, 0.9511, 0.309, -0.9397, -0.1057, 0.3253, 0, 20, 0)
+light_color = Color(1, 0.72, 0.55, 1)
+light_energy = 0.7
+light_volumetric_fog_energy = 2.0
+shadow_enabled = true
+directional_shadow_max_distance = 90.0
+
+[node name="LuzPersonagens" type="DirectionalLight3D" parent="Ambiente"]
+transform = Transform3D(0.9659, 0.1215, -0.2285, 0, 0.8829, 0.4695, 0.2588, -0.4535, 0.8529, 0, 10, 10)
+light_color = Color(1, 0.9, 0.82, 1)
+light_energy = 0.9
+light_cull_mask = 2
+light_volumetric_fog_energy = 0.0
+shadow_enabled = false
+
+[node name="CameraBatalha" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9962, 0.0872, 0, -0.0872, 0.9962, 0, 3, 12.5)
+attributes = SubResource("CameraAttributesPractical_2")
+current = true
+fov = 40.0
+far = 1200.0
+
+[node name="Chao" type="MeshInstance3D" parent="Terreno"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -32)
+mesh = SubResource("PlaneMesh_6")
+
+[node name="CeuPoente" type="MeshInstance3D" parent="Fundo/Camadas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 90, -420)
+mesh = SubResource("QuadMesh_8")
+cast_shadow = 0
+
+[node name="FundoVilaAtaque" type="MeshInstance3D" parent="Fundo/Camadas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.57, -67.5)
+mesh = SubResource("QuadMesh_10")
+cast_shadow = 0
+
+[node name="NevoaEmenda" type="MeshInstance3D" parent="Fundo/Camadas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -59.5)
+mesh = SubResource("QuadMesh_12")
+cast_shadow = 0
+
+[node name="CasaQueimadaEsq" parent="Cenario3D/Casas" instance=ExtResource("9")]
+transform = Transform3D(3.7142, 0, 10.2047, 0, 10.8596, 0, -10.2047, 0, 3.7142, -19.5, 4.6064, -21)
+
+[node name="CasaQueimadaDir" parent="Cenario3D/Casas" instance=ExtResource("9")]
+transform = Transform3D(2.8107, 0, -10.4896, 0, 10.8596, 0, 10.4896, 0, 2.8107, 20.5, 4.7059, -23)
+
+[node name="CasaPequenaEsq" parent="Cenario3D/Casas" instance=ExtResource("10")]
+transform = Transform3D(4.6363, 0, 6.6214, 0, 8.0832, 0, -6.6214, 0, 4.6363, -23, 4.1117, -33)
+
+[node name="Poco" parent="Cenario3D/Props" instance=ExtResource("11")]
+transform = Transform3D(4.1718, 0, 1.9453, 0, 4.6031, 0, -1.9453, 0, 4.1718, 0.5, 2.3013, -13)
+
+[node name="BarracaTombada" parent="Cenario3D/Props" instance=ExtResource("12")]
+transform = Transform3D(4.8003, -1.5597, -2.9141, 1.801, 5.543, 0, 2.7715, -0.9005, 5.0474, 8.5, 1.9991, -15)
+
+[node name="Cerca1" parent="Cenario3D/Props" instance=ExtResource("13")]
+transform = Transform3D(3.9769, 0, 0.5589, 0, 4.016, 0, -0.5589, 0, 3.9769, -11.5, 0.9789, -7)
+
+[node name="Cerca2" parent="Cenario3D/Props" instance=ExtResource("13")]
+transform = Transform3D(3.8487, -0.6096, -0.9716, 0.6282, 3.9666, 0, 0.9596, -0.152, 3.8967, -7.6, 0.9789, -7.6)
+
+[node name="Cerca3" parent="Cenario3D/Props" instance=ExtResource("13")]
+transform = Transform3D(0.6974, 0, 3.955, 0, 4.016, 0, -3.955, 0, 0.6974, 11, 0.9789, -14)
+
+[node name="Objeto01" parent="Cenario3D/Props" instance=ExtResource("14")]
+transform = Transform3D(0.8331, 0, 0.699, 0, 1.0875, 0, -0.699, 0, 0.8331, -2.4, 0.5434, -12.8)
+
+[node name="Objeto02" parent="Cenario3D/Props" instance=ExtResource("15")]
+transform = Transform3D(1.1003, 0, 0.5131, 0, 1.2141, 0, -0.5131, 0, 1.1003, 11.5, 0.5719, -13)
+
+[node name="Objeto03" parent="Cenario3D/Props" instance=ExtResource("15")]
+transform = Transform3D(0.346, 0, 0.9507, 0, 1.0117, 0, -0.9507, 0, 0.346, 6, 0.4766, -12.5)
+
+[node name="Objeto04" parent="Cenario3D/Props" instance=ExtResource("14")]
+transform = Transform3D(0, 0, 1.0875, 0, 1.0875, 0, -1.0875, 0, 0, 16.5, 0.5434, -6)
+
+[node name="Objeto05" parent="Cenario3D/Props" instance=ExtResource("16")]
+transform = Transform3D(-2.1263, 0, 4.5599, 0, 5.0313, 0, -4.5599, 0, -2.1263, -15, 1.4623, -4.5)
+
+[node name="BarrilEmChamas" parent="Cenario3D/Props" instance=ExtResource("14")]
+transform = Transform3D(0, -0.372, 1.0219, 1.0875, 0, 0, 0, 1.0219, 0.372, 3.3, 0.4934, -12)
+
+[node name="BarrilFrente" parent="Cenario3D/PrimeiroPlano" instance=ExtResource("14")]
+transform = Transform3D(0, -0.9418, 0.5438, 1.0875, 0, 0, 0, 0.5438, 0.9418, -3, 0.3331, 6.9)
+
+[node name="CaixoteFrente" parent="Cenario3D/PrimeiroPlano" instance=ExtResource("15")]
+transform = Transform3D(1.0458, 0, -0.3806, 0, 1.1129, 0, 0.3806, 0, 1.0458, 3.5, 0.5143, 7.5)
+
+[node name="CercaFrente" parent="Cenario3D/PrimeiroPlano" instance=ExtResource("13")]
+transform = Transform3D(2.3694, 0.8624, 0.6756, -0.8928, 2.453, 0, -0.6349, -0.2311, 2.5215, 3.9, 0.2928, 8.4)
+
+[node name="CercaFrenteEsq" parent="Cenario3D/PrimeiroPlano" instance=ExtResource("13")]
+transform = Transform3D(2.2766, -0.4839, -0.6237, 0.501, 2.357, 0, 0.61, -0.1297, 2.3275, -2, 0.3834, 6.6)
+
+[node name="TroncoFrente" parent="Cenario3D/PrimeiroPlano" instance=ExtResource("17")]
+transform = Transform3D(1.6879, 0, 1.4164, 0, 2.2035, 0, -1.4164, 0, 1.6879, -3.5, 0.2172, 6.2)
+
+[node name="Chama9_0" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(1.0369, 0, 0, 0, 1.0369, 0, 0, 0, 1.0369, 7.775, 1.8032, -14.5)
+pixel_size = 0.03
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 5
+speed_scale = 1.0886
+flip_h = false
+
+[node name="FogoReforco9_0" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.54, 0, 0, 0, 0.54, 0, 0, 0, 0.54, 7.775, 1.74, -14.75)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Chama9_1" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(1.1327, 0, 0, 0, 1.1327, 0, 0, 0, 1.1327, 8.18, 1.8636, -14.45)
+pixel_size = 0.03
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 8
+speed_scale = 0.8587
+flip_h = true
+
+[node name="FogoReforco9_1" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.54, 0, 0, 0, 0.54, 0, 0, 0, 0.54, 8.18, 1.74, -14.7)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Chama10_0" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(0.9897, 0, 0, 0, 0.9897, 0, 0, 0, 0.9897, 3.3, 1.0533, -12)
+pixel_size = 0.017
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 3
+speed_scale = 1.0447
+flip_h = false
+
+[node name="FogoReforco10_0" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.306, 0, 0, 0, 0.306, 0, 0, 0, 0.306, 3.3, 1.056, -12.25)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Chama11_0" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(1.1203, 0, 0, 0, 1.1203, 0, 0, 0, 1.1203, -20.96, 9.9363, -16.93)
+pixel_size = 0.05
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 1
+speed_scale = 0.9615
+flip_h = false
+
+[node name="FogoReforco11_0" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -20.96, 9.71, -17.18)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Chama11_1" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(1.1105, 0, 0, 0, 1.1105, 0, 0, 0, 1.1105, -20.21, 8.3561, -19.14)
+pixel_size = 0.05
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 6
+speed_scale = 1.0131
+flip_h = true
+
+[node name="FogoReforco11_1" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -20.21, 8.14, -19.39)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Chama11_2" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(1.0222, 0, 0, 0, 1.0222, 0, 0, 0, 1.0222, -17.86, 8.4933, -25.55)
+pixel_size = 0.05
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 0
+speed_scale = 1.0694
+flip_h = false
+
+[node name="FogoReforco11_2" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -17.86, 8.37, -25.8)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Chama12_0" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(0.9724, 0, 0, 0, 0.9724, 0, 0, 0, 0.9724, 19.33, 8.4111, -27.77)
+pixel_size = 0.05
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 2
+speed_scale = 1.1249
+flip_h = false
+
+[node name="FogoReforco12_0" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 19.33, 8.34, -28.02)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Chama12_1" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(1.0797, 0, 0, 0, 1.0797, 0, 0, 0, 1.0797, 20.38, 8.4737, -23.05)
+pixel_size = 0.05
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 2
+speed_scale = 1.0786
+flip_h = true
+
+[node name="FogoReforco12_1" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 20.38, 8.29, -23.3)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Chama12_2" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(0.8716, 0, 0, 0, 0.8716, 0, 0, 0, 0.8716, 21.96, 8.3352, -17.57)
+pixel_size = 0.05
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 7
+speed_scale = 0.888
+flip_h = false
+
+[node name="FogoReforco12_2" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 21.96, 8.37, -17.82)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Chama13_0" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(0.8505, 0, 0, 0, 0.8505, 0, 0, 0, 0.8505, -23.57, 8.0738, -29.54)
+pixel_size = 0.045
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 0
+speed_scale = 0.9128
+flip_h = false
+
+[node name="FogoReforco13_0" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.81, 0, 0, 0, 0.81, 0, 0, 0, 0.81, -23.57, 8.13, -29.79)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Chama13_1" type="AnimatedSprite3D" parent="Vida/Fogo"]
+transform = Transform3D(0.9146, 0, 0, 0, 0.9146, 0, 0, 0, 0.9146, -20.69, 7.0143, -35.58)
+pixel_size = 0.045
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+modulate = Color(1.25, 1.15, 1.05, 1)
+cast_shadow = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+frame = 2
+speed_scale = 1.1117
+flip_h = true
+
+[node name="FogoReforco13_1" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.81, 0, 0, 0, 0.81, 0, 0, 0, 0.81, -20.69, 7.01, -35.83)
+amount = 10
+lifetime = 1.0
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_30")
+cast_shadow = 0
+
+[node name="Fogo1" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -41.7624, 22.0295, -66.9)
+amount = 45
+lifetime = 1.1
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="LuzFogo1" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.7624, 22.8295, -65.4)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 3.15
+light_volumetric_fog_energy = 1.5
+omni_range = 9.1
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 9
+
+[node name="Fumaca1" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.7624, 24.0295, -66.9)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="Fogo2" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -21.6925, 16.0512, -66.9)
+amount = 45
+lifetime = 1.1
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="LuzFogo2" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.6925, 16.8512, -65.4)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 4.95
+light_volumetric_fog_energy = 1.5
+omni_range = 14.3
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 10
+
+[node name="Fumaca2" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.6925, 18.0512, -66.9)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="Fogo3" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -9.736, 13.7026, -66.9)
+amount = 45
+lifetime = 1.1
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="LuzFogo3" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.736, 14.5026, -65.4)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.25
+light_volumetric_fog_energy = 1.5
+omni_range = 6.5
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 11
+
+[node name="Fumaca3" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.736, 15.7026, -66.9)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="Fogo4" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 9.4798, 14.1297, -66.9)
+amount = 45
+lifetime = 1.1
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="LuzFogo4" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4798, 14.9297, -65.4)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.25
+light_volumetric_fog_energy = 1.5
+omni_range = 6.5
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 12
+
+[node name="Fumaca4" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4798, 16.1297, -66.9)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="Fogo5" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6957, 18.6134, -66.9)
+amount = 45
+lifetime = 1.1
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="LuzFogo5" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6957, 19.4134, -65.4)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 4.5
+light_volumetric_fog_energy = 1.5
+omni_range = 13
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 13
+
+[node name="Fumaca5" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6957, 20.6134, -66.9)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="Fogo6" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 43.2143, 14.1297, -66.9)
+amount = 45
+lifetime = 1.1
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="LuzFogo6" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.2143, 14.9297, -65.4)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.7
+light_volumetric_fog_energy = 1.5
+omni_range = 7.8
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 14
+
+[node name="Fumaca6" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.2143, 16.1297, -66.9)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="Fogo7" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -37.9193, 10.7135, -66.9)
+amount = 45
+lifetime = 1.1
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="LuzFogo7" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.9193, 11.5135, -65.4)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.25
+light_volumetric_fog_energy = 1.5
+omni_range = 6.5
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 15
+
+[node name="Fumaca7" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.9193, 12.7135, -66.9)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="Fogo8" type="GPUParticles3D" parent="Vida/Fogo"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 19.7283, 10.927, -66.9)
+amount = 45
+lifetime = 1.1
+preprocess = 1.0
+visibility_aabb = AABB(-4, -1, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_21")
+draw_pass_1 = SubResource("QuadMesh_20")
+cast_shadow = 0
+
+[node name="LuzFogo8" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7283, 11.727, -65.4)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.25
+light_volumetric_fog_energy = 1.5
+omni_range = 6.5
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 16
+
+[node name="Fumaca8" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7283, 12.927, -66.9)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="LuzFogo9" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, -13)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.025
+light_volumetric_fog_energy = 0.5
+omni_range = 5.85
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 17
+
+[node name="Fumaca9" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 8, 3.2, -14.5)
+amount = 12
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="LuzFogo10" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, -10.5)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 1.2
+light_volumetric_fog_energy = 0.5
+omni_range = 2.6
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 18
+
+[node name="Fumaca10" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 3.3, 2.75, -12)
+amount = 12
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="LuzFogo11" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 7.3, -20)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 4.05
+light_volumetric_fog_energy = 0.5
+omni_range = 11.7
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 19
+
+[node name="Fumaca11" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 8.5, -21.5)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="LuzFogo12" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 6.8, -21.5)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 4.05
+light_volumetric_fog_energy = 0.5
+omni_range = 11.7
+omni_attenuation = 1.3
+shadow_enabled = false
+script = ExtResource("18")
+forca = 0.3
+velocidade = 20
+
+[node name="Fumaca12" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 8, -23)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="LuzFogo13" type="OmniLight3D" parent="Vida/Fogo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 6.8, -31.5)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 3.15
+light_volumetric_fog_energy = 0.5
+omni_range = 9.1
+omni_attenuation = 1.3
+shadow_enabled = true
+script = ExtResource("18")
+forca = 0.3
+velocidade = 21
+
+[node name="Fumaca13" type="GPUParticles3D" parent="Fundo/Fumaca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 8, -33)
+amount = 28
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-12, -2, -12, 24, 40, 24)
+process_material = SubResource("ParticleProcessMaterial_28")
+draw_pass_1 = SubResource("QuadMesh_27")
+cast_shadow = 0
+
+[node name="Brasas" type="GPUParticles3D" parent="Vida/Particulas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -12)
+amount = 160
+lifetime = 8
+preprocess = 8
+visibility_aabb = AABB(-25, -10, -20, 50, 25, 40)
+process_material = SubResource("ParticleProcessMaterial_35")
+draw_pass_1 = SubResource("QuadMesh_34")
+cast_shadow = 0
+
+[node name="Cinzas" type="GPUParticles3D" parent="Vida/Particulas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -6)
+amount = 70
+lifetime = 12
+preprocess = 12
+visibility_aabb = AABB(-25, -10, -20, 50, 25, 40)
+process_material = SubResource("ParticleProcessMaterial_40")
+draw_pass_1 = SubResource("QuadMesh_39")
+cast_shadow = 0
+
+[node name="Grama" type="Node3D" parent="Vegetacao2D"]
+
+[node name="Destrocos" type="Node3D" parent="Vegetacao2D"]
+
+[node name="Frente" type="Node3D" parent="Vegetacao2D"]
+
+[node name="tufo_grama_03_001" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.142, 0, 0, 0, 1.142, 0, 0, 0, 1.142, 25.45, 0.011, -12.77)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_06_002" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0538, 0, 0, 0, 1.0538, 0, 0, 0, 1.0538, -21.49, -0.144, -10.07)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="tufo_grama_04_003" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.812, 0, 0, 0, 0.812, 0, 0, 0, 0.812, -27.86, 0.119, 2.54)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="tufo_grama_06_004" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9016, 0, 0, 0, 0.9016, 0, 0, 0, 0.9016, 29.74, 0.316, 1.09)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="grama_alta_02_005" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9602, 0, 0, 0, 0.9602, 0, 0, 0, 0.9602, -28.21, -0.134, -9.16)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="grama_alta_01_006" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8854, 0, 0, 0, 0.8854, 0, 0, 0, 0.8854, 27.48, 0.228, 1.35)
+mesh = SubResource("QuadMesh_50")
+cast_shadow = 0
+
+[node name="tufo_grama_01_007" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1921, 0, 0, 0, 1.1921, 0, 0, 0, 1.1921, 25.62, -0.207, -28.06)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="grama_alta_03_008" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0728, 0, 0, 0, 1.0728, 0, 0, 0, 1.0728, -26.41, 0.157, -0.51)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 0
+
+[node name="tufo_grama_01_009" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0575, 0, 0, 0, 1.0575, 0, 0, 0, 1.0575, 29.12, 0.278, -1.53)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="grama_alta_04_010" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8002, 0, 0, 0, 0.8002, 0, 0, 0, 0.8002, -23.01, -0.365, -14.43)
+mesh = SubResource("QuadMesh_56")
+cast_shadow = 0
+
+[node name="tufo_grama_04_011" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9217, 0, 0, 0, 0.9217, 0, 0, 0, 0.9217, 21.86, 0.111, 6.07)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="tufo_grama_01_012" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1983, 0, 0, 0, 1.1983, 0, 0, 0, 1.1983, 23.09, 0.091, -22.2)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="tufo_grama_02_013" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9033, 0, 0, 0, 0.9033, 0, 0, 0, 0.9033, -27.47, -0.42, -24.58)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="grama_alta_04_014" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8062, 0, 0, 0, 0.8062, 0, 0, 0, 0.8062, -24.59, -0.097, -8.44)
+mesh = SubResource("QuadMesh_56")
+cast_shadow = 0
+
+[node name="tufo_grama_04_015" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8543, 0, 0, 0, 0.8543, 0, 0, 0, 0.8543, -22.37, -0.111, -8.27)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="tufo_grama_03_016" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8786, 0, 0, 0, 0.8786, 0, 0, 0, 0.8786, -20.49, -0.069, -6.73)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_04_017" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8314, 0, 0, 0, 0.8314, 0, 0, 0, 0.8314, 27.01, 0.217, 2.64)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="tufo_grama_03_018" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1851, 0, 0, 0, 1.1851, 0, 0, 0, 1.1851, -27.16, -0.343, -25.97)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_03_019" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0614, 0, 0, 0, 1.0614, 0, 0, 0, 1.0614, -25.87, -0.526, -21.55)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_03_020" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0289, 0, 0, 0, 1.0289, 0, 0, 0, 1.0289, -27.2, -0.551, -19.57)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_02_021" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1922, 0, 0, 0, 1.1922, 0, 0, 0, 1.1922, -22.11, -0.332, -16.6)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="grama_alta_06_022" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0804, 0, 0, 0, 1.0804, 0, 0, 0, 1.0804, -27.9, -0.127, -29.34)
+mesh = SubResource("QuadMesh_60")
+cast_shadow = 0
+
+[node name="tufo_grama_05_023" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8299, 0, 0, 0, 0.8299, 0, 0, 0, 0.8299, 27.77, -0.253, -29.21)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="grama_alta_03_024" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1997, 0, 0, 0, 1.1997, 0, 0, 0, 1.1997, -25.96, -0.547, -18.49)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 0
+
+[node name="tufo_grama_06_025" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8178, 0, 0, 0, 0.8178, 0, 0, 0, 0.8178, -25.48, -0.169, -9.79)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="grama_alta_03_026" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1173, 0, 0, 0, 1.1173, 0, 0, 0, 1.1173, 26.17, 0.11, -2.73)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 0
+
+[node name="tufo_grama_05_027" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9893, 0, 0, 0, 0.9893, 0, 0, 0, 0.9893, 24.9, 0.03, -16.98)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="grama_alta_01_028" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1454, 0, 0, 0, 1.1454, 0, 0, 0, 1.1454, -25.34, 0.115, 1.72)
+mesh = SubResource("QuadMesh_50")
+cast_shadow = 0
+
+[node name="tufo_grama_01_029" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1737, 0, 0, 0, 1.1737, 0, 0, 0, 1.1737, 22.79, -0.043, -3.06)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="grama_alta_02_030" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9989, 0, 0, 0, 0.9989, 0, 0, 0, 0.9989, -28.66, 0.045, 5.42)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="tufo_grama_02_031" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9993, 0, 0, 0, 0.9993, 0, 0, 0, 0.9993, 24.34, 0.003, -5.58)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="grama_alta_05_032" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1287, 0, 0, 0, 1.1287, 0, 0, 0, 1.1287, -27.57, -0.24, -27.63)
+mesh = SubResource("QuadMesh_64")
+cast_shadow = 0
+
+[node name="grama_alta_04_033" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1324, 0, 0, 0, 1.1324, 0, 0, 0, 1.1324, -23.23, -0.302, -12.56)
+mesh = SubResource("QuadMesh_56")
+cast_shadow = 0
+
+[node name="grama_alta_02_034" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.052, 0, 0, 0, 1.052, 0, 0, 0, 1.052, 29.04, -0.346, -25.73)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="grama_alta_04_035" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1295, 0, 0, 0, 1.1295, 0, 0, 0, 1.1295, 27.51, 0.143, -4.67)
+mesh = SubResource("QuadMesh_56")
+cast_shadow = 0
+
+[node name="grama_alta_06_036" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0159, 0, 0, 0, 1.0159, 0, 0, 0, 1.0159, -27.83, -0.52, -21.62)
+mesh = SubResource("QuadMesh_60")
+cast_shadow = 0
+
+[node name="grama_alta_03_037" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9574, 0, 0, 0, 0.9574, 0, 0, 0, 0.9574, 26.81, -0.02, -11.48)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 0
+
+[node name="tufo_grama_06_038" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9552, 0, 0, 0, 0.9552, 0, 0, 0, 0.9552, -24.77, 0.016, 4.51)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="tufo_grama_03_039" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0275, 0, 0, 0, 1.0275, 0, 0, 0, 1.0275, 23.24, -0.193, -29.75)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="grama_alta_06_040" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9855, 0, 0, 0, 0.9855, 0, 0, 0, 0.9855, 22.76, -0.022, -0.52)
+mesh = SubResource("QuadMesh_60")
+cast_shadow = 0
+
+[node name="tufo_grama_03_041" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1907, 0, 0, 0, 1.1907, 0, 0, 0, 1.1907, 28.83, 0.238, 6.16)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_06_042" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1423, 0, 0, 0, 1.1423, 0, 0, 0, 1.1423, 25.94, -0.096, -20.31)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="grama_alta_02_043" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9716, 0, 0, 0, 0.9716, 0, 0, 0, 0.9716, -28.3, 0.146, -0.06)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="tufo_grama_05_044" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1152, 0, 0, 0, 1.1152, 0, 0, 0, 1.1152, -27.89, -0.196, -10.27)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="tufo_grama_03_045" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1602, 0, 0, 0, 1.1602, 0, 0, 0, 1.1602, -21.57, -0.172, -24.5)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_04_046" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8833, 0, 0, 0, 0.8833, 0, 0, 0, 0.8833, 27.29, 0.225, 2.19)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="tufo_grama_03_047" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9092, 0, 0, 0, 0.9092, 0, 0, 0, 0.9092, 21.05, 0.066, 5.83)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_01_048" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8111, 0, 0, 0, 0.8111, 0, 0, 0, 0.8111, -23.14, 0.009, -29.82)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="tufo_grama_01_049" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0176, 0, 0, 0, 1.0176, 0, 0, 0, 1.0176, 28.16, -0.034, -10.91)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="grama_alta_02_050" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0764, 0, 0, 0, 1.0764, 0, 0, 0, 1.0764, 29.36, -0.365, -25.49)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="tufo_grama_01_051" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1683, 0, 0, 0, 1.1683, 0, 0, 0, 1.1683, -26.05, -0.184, -10.07)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="tufo_grama_03_052" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9269, 0, 0, 0, 0.9269, 0, 0, 0, 0.9269, 26.14, 0.202, 4.04)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="grama_alta_01_053" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8142, 0, 0, 0, 0.8142, 0, 0, 0, 0.8142, 25.52, -0.145, -25.21)
+mesh = SubResource("QuadMesh_50")
+cast_shadow = 0
+
+[node name="grama_alta_05_054" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9288, 0, 0, 0, 0.9288, 0, 0, 0, 0.9288, -20.67, 0.027, -29.56)
+mesh = SubResource("QuadMesh_64")
+cast_shadow = 0
+
+[node name="grama_alta_02_055" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1408, 0, 0, 0, 1.1408, 0, 0, 0, 1.1408, -23.71, 0.078, -2.96)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="tufo_grama_03_056" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0463, 0, 0, 0, 1.0463, 0, 0, 0, 1.0463, -28.6, -0.01, -6.58)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="grama_alta_06_057" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1611, 0, 0, 0, 1.1611, 0, 0, 0, 1.1611, 24.89, 0.021, -6.77)
+mesh = SubResource("QuadMesh_60")
+cast_shadow = 0
+
+[node name="grama_alta_04_058" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.155, 0, 0, 0, 1.155, 0, 0, 0, 1.155, 25.37, -0.071, -21.93)
+mesh = SubResource("QuadMesh_56")
+cast_shadow = 0
+
+[node name="tufo_grama_06_059" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8353, 0, 0, 0, 0.8353, 0, 0, 0, 0.8353, -21.96, -0.302, -21.14)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="tufo_grama_06_060" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8504, 0, 0, 0, 0.8504, 0, 0, 0, 0.8504, 26.47, 0.015, -9.9)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="tufo_grama_05_061" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.943, 0, 0, 0, 0.943, 0, 0, 0, 0.943, -28.93, -0.471, -22.57)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="grama_alta_04_062" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8738, 0, 0, 0, 0.8738, 0, 0, 0, 0.8738, 24.31, 0.053, -12.19)
+mesh = SubResource("QuadMesh_56")
+cast_shadow = 0
+
+[node name="grama_alta_02_063" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0319, 0, 0, 0, 1.0319, 0, 0, 0, 1.0319, 29.42, 0.274, 4.3)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="grama_alta_02_064" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1059, 0, 0, 0, 1.1059, 0, 0, 0, 1.1059, -21.93, -0.029, -4.8)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="tufo_grama_06_065" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1503, 0, 0, 0, 1.1503, 0, 0, 0, 1.1503, 23.59, 0.011, -0.34)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="tufo_grama_04_066" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0398, 0, 0, 0, 1.0398, 0, 0, 0, 1.0398, 24.52, 0.177, 4.76)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="grama_alta_03_067" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1259, 0, 0, 0, 1.1259, 0, 0, 0, 1.1259, 24.68, 0.034, -2.46)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 0
+
+[node name="tufo_grama_01_068" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1061, 0, 0, 0, 1.1061, 0, 0, 0, 1.1061, 22.79, -0.043, -4.29)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="tufo_grama_02_069" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8403, 0, 0, 0, 0.8403, 0, 0, 0, 0.8403, -25.77, -0.527, -17.36)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="tufo_grama_04_070" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8198, 0, 0, 0, 0.8198, 0, 0, 0, 0.8198, 23.28, 0.202, 6.65)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="tufo_grama_02_071" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0569, 0, 0, 0, 1.0569, 0, 0, 0, 1.0569, -25.39, -0.237, -10.96)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="tufo_grama_04_072" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8432, 0, 0, 0, 0.8432, 0, 0, 0, 0.8432, 28.81, -0.263, -29.16)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="grama_alta_03_073" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9544, 0, 0, 0, 0.9544, 0, 0, 0, 0.9544, 27.32, -0.139, -15.7)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 0
+
+[node name="tufo_grama_03_074" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0445, 0, 0, 0, 1.0445, 0, 0, 0, 1.0445, 28.2, 0.26, 1.66)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_01_075" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9138, 0, 0, 0, 0.9138, 0, 0, 0, 0.9138, -26.49, 0.034, 4.98)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="tufo_grama_04_076" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8171, 0, 0, 0, 0.8171, 0, 0, 0, 0.8171, -28.39, 0.139, -1.42)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="tufo_grama_01_077" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8211, 0, 0, 0, 0.8211, 0, 0, 0, 0.8211, -20.6, -0.044, -2.08)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="tufo_grama_06_078" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1638, 0, 0, 0, 1.1638, 0, 0, 0, 1.1638, -27.27, -0.32, -26.36)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="grama_alta_04_079" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0414, 0, 0, 0, 1.0414, 0, 0, 0, 1.0414, -21.34, -0.087, 5.52)
+mesh = SubResource("QuadMesh_56")
+cast_shadow = 0
+
+[node name="tufo_grama_02_080" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8472, 0, 0, 0, 0.8472, 0, 0, 0, 0.8472, -23.09, -0.053, -6.9)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="grama_alta_03_081" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8497, 0, 0, 0, 0.8497, 0, 0, 0, 0.8497, 21.67, 0.135, -16.8)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 0
+
+[node name="tufo_grama_06_082" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8515, 0, 0, 0, 0.8515, 0, 0, 0, 0.8515, 29.86, 0.259, 5.25)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="tufo_grama_05_083" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1663, 0, 0, 0, 1.1663, 0, 0, 0, 1.1663, 27.11, -0.026, -11.42)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="grama_alta_01_084" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8038, 0, 0, 0, 0.8038, 0, 0, 0, 0.8038, 22.73, -0.117, -28.54)
+mesh = SubResource("QuadMesh_50")
+cast_shadow = 0
+
+[node name="grama_alta_05_085" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.829, 0, 0, 0, 0.829, 0, 0, 0, 0.829, -27.72, -0.519, -21.77)
+mesh = SubResource("QuadMesh_64")
+cast_shadow = 0
+
+[node name="tufo_grama_03_086" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8939, 0, 0, 0, 0.8939, 0, 0, 0, 0.8939, -24.81, 0.06, -4.98)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="grama_alta_06_087" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8843, 0, 0, 0, 0.8843, 0, 0, 0, 0.8843, 28.89, -0.1, -12.09)
+mesh = SubResource("QuadMesh_60")
+cast_shadow = 0
+
+[node name="tufo_grama_04_088" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1352, 0, 0, 0, 1.1352, 0, 0, 0, 1.1352, -22.81, 0.046, -0.06)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="tufo_grama_04_089" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9302, 0, 0, 0, 0.9302, 0, 0, 0, 0.9302, -20.96, -0.118, -24.32)
+mesh = SubResource("QuadMesh_46")
+cast_shadow = 0
+
+[node name="grama_alta_06_090" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0322, 0, 0, 0, 1.0322, 0, 0, 0, 1.0322, 25.25, 0.017, -14.18)
+mesh = SubResource("QuadMesh_60")
+cast_shadow = 0
+
+[node name="tufo_grama_05_091" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0415, 0, 0, 0, 1.0415, 0, 0, 0, 1.0415, -29.44, -0.482, -18.52)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="tufo_grama_05_092" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0904, 0, 0, 0, 1.0904, 0, 0, 0, 1.0904, 22.9, 0.105, -21.91)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="grama_alta_05_093" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9752, 0, 0, 0, 0.9752, 0, 0, 0, 0.9752, 25.11, 0.19, 4.78)
+mesh = SubResource("QuadMesh_64")
+cast_shadow = 0
+
+[node name="grama_alta_04_094" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8337, 0, 0, 0, 0.8337, 0, 0, 0, 0.8337, 26.08, 0.188, 3.1)
+mesh = SubResource("QuadMesh_56")
+cast_shadow = 0
+
+[node name="grama_alta_03_095" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8706, 0, 0, 0, 0.8706, 0, 0, 0, 0.8706, -20.71, -0.086, -8.13)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 0
+
+[node name="tufo_grama_03_096" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8336, 0, 0, 0, 0.8336, 0, 0, 0, 0.8336, -26.16, -0.166, -9.77)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="grama_alta_06_097" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8339, 0, 0, 0, 0.8339, 0, 0, 0, 0.8339, -25.1, 0.124, -2.73)
+mesh = SubResource("QuadMesh_60")
+cast_shadow = 0
+
+[node name="tufo_grama_05_098" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8097, 0, 0, 0, 0.8097, 0, 0, 0, 0.8097, 23.32, 0.16, 5.44)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="grama_alta_03_099" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8983, 0, 0, 0, 0.8983, 0, 0, 0, 0.8983, -23.4, -0.013, 4.17)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 0
+
+[node name="tufo_grama_05_100" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8671, 0, 0, 0, 0.8671, 0, 0, 0, 0.8671, -20.26, -0.064, -6.5)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="grama_alta_02_101" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9214, 0, 0, 0, 0.9214, 0, 0, 0, 0.9214, -26.45, -0.55, -18.59)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="grama_alta_01_102" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1013, 0, 0, 0, 1.1013, 0, 0, 0, 1.1013, -20.67, -0.066, 4.03)
+mesh = SubResource("QuadMesh_50")
+cast_shadow = 0
+
+[node name="grama_alta_01_103" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.925, 0, 0, 0, 0.925, 0, 0, 0, 0.925, -28.97, -0.293, -12.2)
+mesh = SubResource("QuadMesh_50")
+cast_shadow = 0
+
+[node name="tufo_grama_03_104" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9918, 0, 0, 0, 0.9918, 0, 0, 0, 0.9918, 26.24, 0.057, -6.81)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_03_105" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1087, 0, 0, 0, 1.1087, 0, 0, 0, 1.1087, 24.86, 0.032, -17.34)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_01_106" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8199, 0, 0, 0, 0.8199, 0, 0, 0, 0.8199, -24.45, 0.087, 1.92)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="tufo_grama_01_107" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1904, 0, 0, 0, 1.1904, 0, 0, 0, 1.1904, 26.85, 0.18, -0.35)
+mesh = SubResource("QuadMesh_52")
+cast_shadow = 0
+
+[node name="tufo_grama_02_108" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.1621, 0, 0, 0, 1.1621, 0, 0, 0, 1.1621, 25.46, 0.163, 3.01)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="tufo_grama_03_109" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8524, 0, 0, 0, 0.8524, 0, 0, 0, 0.8524, -21.32, -0.059, 3.6)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="grama_alta_06_110" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.908, 0, 0, 0, 0.908, 0, 0, 0, 0.908, -21.06, -0.104, -25.25)
+mesh = SubResource("QuadMesh_60")
+cast_shadow = 0
+
+[node name="tufo_grama_03_111" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9214, 0, 0, 0, 0.9214, 0, 0, 0, 0.9214, 27.33, 0.051, -8.29)
+mesh = SubResource("QuadMesh_42")
+cast_shadow = 0
+
+[node name="tufo_grama_02_112" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8834, 0, 0, 0, 0.8834, 0, 0, 0, 0.8834, 25.01, -0.151, -26.64)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="grama_alta_05_113" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9264, 0, 0, 0, 0.9264, 0, 0, 0, 0.9264, -20.55, -0.048, 0.78)
+mesh = SubResource("QuadMesh_64")
+cast_shadow = 0
+
+[node name="grama_alta_02_114" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9439, 0, 0, 0, 0.9439, 0, 0, 0, 0.9439, 29.84, 0.206, -5.32)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="tufo_grama_05_115" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9781, 0, 0, 0, 0.9781, 0, 0, 0, 0.9781, 28.01, 0.248, 0.7)
+mesh = SubResource("QuadMesh_62")
+cast_shadow = 0
+
+[node name="tufo_grama_02_116" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.895, 0, 0, 0, 0.895, 0, 0, 0, 0.895, 21.82, -0.048, -3.66)
+mesh = SubResource("QuadMesh_58")
+cast_shadow = 0
+
+[node name="tufo_grama_06_117" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.8827, 0, 0, 0, 0.8827, 0, 0, 0, 0.8827, -29.37, 0.019, 6.69)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="tufo_grama_06_118" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0561, 0, 0, 0, 1.0561, 0, 0, 0, 1.0561, 26.7, 0.027, -9.18)
+mesh = SubResource("QuadMesh_44")
+cast_shadow = 0
+
+[node name="grama_alta_03_119" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(1.0711, 0, 0, 0, 1.0711, 0, 0, 0, 1.0711, -23.89, -0.038, -7)
+mesh = SubResource("QuadMesh_54")
+cast_shadow = 0
+
+[node name="grama_alta_02_120" type="MeshInstance3D" parent="Vegetacao2D/Grama"]
+transform = Transform3D(0.9367, 0, 0, 0, 0.9367, 0, 0, 0, 0.9367, -22.55, -0.347, -14.95)
+mesh = SubResource("QuadMesh_48")
+cast_shadow = 0
+
+[node name="destroco_telhas_001" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(1.1177, 0, 0, 0, 1.1177, 0, 0, 0, 1.1177, 14.52, 0, 3.92)
+mesh = SubResource("QuadMesh_66")
+cast_shadow = 0
+
+[node name="destroco_balde_002" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.9771, 0, 0, 0, 0.9771, 0, 0, 0, 0.9771, -13.24, 0, -3.57)
+mesh = SubResource("QuadMesh_68")
+cast_shadow = 0
+
+[node name="destroco_pano_queimado_003" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.9163, 0, 0, 0, 0.9163, 0, 0, 0, 0.9163, -9.66, 0, -6.66)
+mesh = SubResource("QuadMesh_70")
+cast_shadow = 0
+
+[node name="destroco_tijolos_004" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.8757, 0, 0, 0, 0.8757, 0, 0, 0, 0.8757, -0.98, 0, -15.48)
+mesh = SubResource("QuadMesh_72")
+cast_shadow = 0
+
+[node name="destroco_tabuas_queimadas_005" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(1.0038, 0, 0, 0, 1.0038, 0, 0, 0, 1.0038, 7.43, 0, -7.15)
+mesh = SubResource("QuadMesh_74")
+cast_shadow = 0
+
+[node name="destroco_cinzas_brasas_006" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.8673, 0, 0, 0, 0.8673, 0, 0, 0, 0.8673, 8.23, 0, -8.46)
+mesh = SubResource("QuadMesh_76")
+cast_shadow = 0
+
+[node name="destroco_lanca_quebrada_007" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(1.0474, 0, 0, 0, 1.0474, 0, 0, 0, 1.0474, 9.84, 0, -3.63)
+mesh = SubResource("QuadMesh_78")
+cast_shadow = 0
+
+[node name="destroco_telhas_008" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.8757, 0, 0, 0, 0.8757, 0, 0, 0, 0.8757, 5.8, 0, -9.4)
+mesh = SubResource("QuadMesh_66")
+cast_shadow = 0
+
+[node name="destroco_balde_009" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(1.0427, 0, 0, 0, 1.0427, 0, 0, 0, 1.0427, 3.49, 0, -6.6)
+mesh = SubResource("QuadMesh_68")
+cast_shadow = 0
+
+[node name="destroco_pano_queimado_010" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.947, 0, 0, 0, 0.947, 0, 0, 0, 0.947, -9.99, 0, -12.25)
+mesh = SubResource("QuadMesh_70")
+cast_shadow = 0
+
+[node name="destroco_tijolos_011" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.8843, 0, 0, 0, 0.8843, 0, 0, 0, 0.8843, 10.92, 0, -11.89)
+mesh = SubResource("QuadMesh_72")
+cast_shadow = 0
+
+[node name="destroco_tabuas_queimadas_012" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.9327, 0, 0, 0, 0.9327, 0, 0, 0, 0.9327, -12.75, 0, -15.18)
+mesh = SubResource("QuadMesh_74")
+cast_shadow = 0
+
+[node name="destroco_cinzas_brasas_013" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.9365, 0, 0, 0, 0.9365, 0, 0, 0, 0.9365, -5.08, 0, -8.24)
+mesh = SubResource("QuadMesh_76")
+cast_shadow = 0
+
+[node name="destroco_lanca_quebrada_014" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.8821, 0, 0, 0, 0.8821, 0, 0, 0, 0.8821, 2.12, 0, -10.57)
+mesh = SubResource("QuadMesh_78")
+cast_shadow = 0
+
+[node name="destroco_telhas_015" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(1.0986, 0, 0, 0, 1.0986, 0, 0, 0, 1.0986, 9.87, 0, -1.15)
+mesh = SubResource("QuadMesh_66")
+cast_shadow = 0
+
+[node name="destroco_balde_016" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(1.1256, 0, 0, 0, 1.1256, 0, 0, 0, 1.1256, -8.15, 0, -4.54)
+mesh = SubResource("QuadMesh_68")
+cast_shadow = 0
+
+[node name="destroco_pano_queimado_017" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.8668, 0, 0, 0, 0.8668, 0, 0, 0, 0.8668, -10.48, 0, 4.48)
+mesh = SubResource("QuadMesh_70")
+cast_shadow = 0
+
+[node name="destroco_tijolos_018" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(1.0929, 0, 0, 0, 1.0929, 0, 0, 0, 1.0929, -2.26, 0, -15.51)
+mesh = SubResource("QuadMesh_72")
+cast_shadow = 0
+
+[node name="destroco_tabuas_queimadas_019" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(1.0116, 0, 0, 0, 1.0116, 0, 0, 0, 1.0116, 10.56, 0, 3.93)
+mesh = SubResource("QuadMesh_74")
+cast_shadow = 0
+
+[node name="destroco_cinzas_brasas_020" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.9538, 0, 0, 0, 0.9538, 0, 0, 0, 0.9538, 16.61, 0, -0.27)
+mesh = SubResource("QuadMesh_76")
+cast_shadow = 0
+
+[node name="destroco_lanca_quebrada_021" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.908, 0, 0, 0, 0.908, 0, 0, 0, 0.908, 16.15, 0, -8.08)
+mesh = SubResource("QuadMesh_78")
+cast_shadow = 0
+
+[node name="destroco_telhas_022" type="MeshInstance3D" parent="Vegetacao2D/Destrocos"]
+transform = Transform3D(0.909, 0, 0, 0, 0.909, 0, 0, 0, 0.909, -13.5, 0, -6.21)
+mesh = SubResource("QuadMesh_66")
+cast_shadow = 0
+
+[node name="destroco_tabuas_queimadas_001" type="MeshInstance3D" parent="Vegetacao2D/Frente"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, -0.002, 6.4)
+mesh = SubResource("QuadMesh_80")
+cast_shadow = 0
+
+[node name="destroco_telhas_002" type="MeshInstance3D" parent="Vegetacao2D/Frente"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 6.5)
+mesh = SubResource("QuadMesh_82")
+cast_shadow = 0
+
+[node name="destroco_cinzas_brasas_003" type="MeshInstance3D" parent="Vegetacao2D/Frente"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, -0.006, 6.8)
+mesh = SubResource("QuadMesh_84")
+cast_shadow = 0
+
+[node name="destroco_tijolos_004" type="MeshInstance3D" parent="Vegetacao2D/Frente"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, -0.003, 6.9)
+mesh = SubResource("QuadMesh_86")
+cast_shadow = 0
+
+[node name="PocaMar1" type="MeshInstance3D" parent="Cenario3D/Props"]
+transform = Transform3D(0.9848, -0.1736, 0, 0, 0, 1, -0.1736, -0.9848, 0, -5.4, 0.015, 3.6)
+mesh = SubResource("QuadMesh_88")
+cast_shadow = 0
+
+[node name="PocaMar2" type="MeshInstance3D" parent="Cenario3D/Props"]
+transform = Transform3D(0.9063, 0.4226, 0, 0, 0, 1, 0.4226, -0.9063, 0, -8.8, 0.015, 0.9)
+mesh = SubResource("QuadMesh_89")
+cast_shadow = 0
+
+[node name="PocaMar3" type="MeshInstance3D" parent="Cenario3D/Props"]
+transform = Transform3D(0.766, -0.6428, 0, 0, 0, 1, -0.6428, -0.766, 0, -3.2, 0.015, 1.6)
+mesh = SubResource("QuadMesh_90")
+cast_shadow = 0
+
+[node name="MadeiraCaindo" type="Node3D" parent="Vida"]
+script = ExtResource("41")
+origens = Array[Vector3]([Vector3(-20.96, 8.76, -16.88), Vector3(-20.21, 7.19, -19.09), Vector3(-17.86, 7.42, -25.5), Vector3(19.33, 7.39, -27.72), Vector3(20.38, 7.34, -23), Vector3(21.96, 7.42, -17.52)])
+
+[node name="Peca" type="Node3D" parent="Vida/MadeiraCaindo"]
+
+[node name="Tabua" type="Sprite3D" parent="Vida/MadeiraCaindo/Peca"]
+texture = ExtResource("37")
+pixel_size = 0.03
+billboard = 2
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+
+[node name="Chama" type="AnimatedSprite3D" parent="Vida/MadeiraCaindo/Peca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.05)
+pixel_size = 0.022
+billboard = 2
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("19")
+animation = &"chama"
+autoplay = "chama"
+
+[node name="Luz" type="OmniLight3D" parent="Vida/MadeiraCaindo/Peca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.6)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 1.6
+omni_range = 4.0
+
+[node name="Impacto" type="GPUParticles3D" parent="Vida/MadeiraCaindo"]
+emitting = false
+amount = 30
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.95
+visibility_aabb = AABB(-4, -1, -4, 8, 6, 8)
+process_material = SubResource("ParticleProcessMaterial_93")
+draw_pass_1 = SubResource("QuadMesh_95")
+cast_shadow = 0
+
+[node name="Vinheta" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Escurecer" type="ColorRect" parent="Vinheta"]
+material = SubResource("ShaderMaterial_96")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Slot1" type="Marker3D" parent="Combate/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, -0.4)
+
+[node name="TritaoEscaramucador" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 0)
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("43")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.32
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Inimigos/Slot1"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_100")
+cast_shadow = 0
+
+[node name="Slot2" type="Marker3D" parent="Combate/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -2.4)
+
+[node name="TritaoCantoraMares" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 0)
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("44")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.15
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Inimigos/Slot2"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_102")
+cast_shadow = 0
+
+[node name="Slot3" type="Marker3D" parent="Combate/Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 2.2)
+
+[node name="TritaoEscaramucador" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 0)
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("43")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.65
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Inimigos/Slot3"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_104")
+cast_shadow = 0
+
+[node name="Slot1" type="Marker3D" parent="Combate/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2.5)
+
+[node name="Caesar" type="AnimatedSprite3D" parent="Combate/Herois/Slot1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.763, 0)
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("45")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.07
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Herois/Slot1"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_106")
+cast_shadow = 0
+
+[node name="Slot2" type="Marker3D" parent="Combate/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, 0.4)
+
+[node name="Guinaven" type="AnimatedSprite3D" parent="Combate/Herois/Slot2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.875, 0)
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("46")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.54
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Herois/Slot2"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_108")
+cast_shadow = 0
+
+[node name="Slot3" type="Marker3D" parent="Combate/Herois"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0.2)
+
+[node name="Lucratis" type="AnimatedSprite3D" parent="Combate/Herois/Slot3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.413, 0)
+pixel_size = 0.025
+billboard = 2
+shaded = true
+layers = 2
+alpha_cut = 1
+texture_filter = 0
+sprite_frames = ExtResource("47")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.37
+
+[node name="Sombra" type="MeshInstance3D" parent="Combate/Herois/Slot3"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
+mesh = SubResource("QuadMesh_110")
+cast_shadow = 0
