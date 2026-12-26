@@ -43,12 +43,33 @@ var herois := [
 var reserva := {"id": "mikalel", "nome": "Mikalel", "icone": "alaude", "notas": 2}
 var cartoes := []          # nos de cada cartao de heroi
 var ativo := 1             # heroi da vez (Caesar)
-var acoes := [
-	["Lâminas Gêmeas", "0 PA", "Aplica 1 acúmulo de Veneno e recupera 10 PA.", 0],
-	["Disparo da Mini-Besta", "20 PA", "2 acúmulos de Veneno à distância e Lentidão.", 0],
-	["Furacão de Cortes Tóxicos", "40 PA", "Liberada no nível 3.", 1],
-	["Ruptura Venenosa", "todo o PA", "Detona todos os acúmulos de Veneno do alvo.", 2],
-]
+# habilidades de cada heroi: nome, custo, descricao, estilo (0 normal, 2 ultimate), acao do animador
+var acoes_por_heroi := {
+	"caesar": [
+		["Lâminas Gêmeas", "0 PA", "Teleporta até o alvo; aplica 1 acúmulo de Veneno e recupera 10 PA.", 0, "ataque"],
+		["Disparo da Mini-Besta", "20 PA", "2 acúmulos de Veneno à distância e Lentidão.", 0, "hab1"],
+		["Furacão de Cortes Tóxicos", "40 PA", "Giro de lâminas em todo o grupo inimigo.", 0, "hab2"],
+		["Ruptura Venenosa", "ULT", "Tempestade de 40 cortes e corte em X.", 2, "ult"],
+	],
+	"guinaven": [
+		["Chama das Trevas", "0 PA", "Chama roxa lançada da palma até o alvo.", 0, "ataque"],
+		["Chamas de Laucaris", "25 PA", "Carrega e lança uma bola de fogo; causa Queimadura.", 0, "hab1"],
+		["Tempestade Impetuosa", "35 PA", "Raio em cadeia em até 3 alvos; causa Paralisia.", 0, "hab2"],
+		["Sussurro do Vazio", "ULT", "Buraco negro que pulsa três vezes sobre os inimigos.", 2, "ult"],
+	],
+	"lucratis": [
+		["Machadada", "0 PA", "Salta sobre o alvo e crava o machado.", 0, "ataque"],
+		["Provocar", "15 PA", "Atrai os golpes dos inimigos e ganha Proteção.", 0, "hab1"],
+		["Retaliação do Inverno", "30 PA", "Corre até o alvo e explode espinhos de gelo.", 0, "hab2"],
+		["Avalanche da Fortaleza", "ULT", "Salta sobre o grupo e congela o campo.", 2, "ult"],
+	],
+}
+var classes := {"caesar": "Ladino", "guinaven": "Maga", "lucratis": "Berserker"}
+var ordem_turno := ["caesar", "guinaven", "lucratis"]
+var acoes: Array = []
+var animador: Node
+var retrato_vez: TextureRect
+var cartoes_y := 0.0
 var sel := 0
 var itens_menu := []
 var itens_sec := []        # opcoes de baixo: Pergaminhos, Item, Fugir, Auto
@@ -104,6 +125,10 @@ func _ready() -> void:
 	f_texto = load(F + "CrimsonText-SemiBold.ttf")
 	f_italico = load(F + "CrimsonText-Italic.ttf")
 	f_negrito = load(F + "CrimsonText-Bold.ttf")
+	acoes = acoes_por_heroi.get(herois[ativo].id, [])
+	animador = load("res://scripts/animador_batalha.gd").new()
+	animador.hud = self
+	add_child(animador)
 	raiz = Control.new()
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -256,7 +281,7 @@ func _montar_linha_tempo() -> void:
 		tick.default_color = SEPIA
 		raiz.add_child(tick)
 	# quem age: retrato grande na ponta esquerda
-	_retrato(raiz, _rosto(herois[ativo].id), Vector2(x + 92, tl_y), 46)
+	retrato_vez = _retrato(raiz, _rosto(herois[ativo].id), Vector2(x + 92, tl_y), 46)
 	# fichas: herois em cima, inimigos embaixo (sobre mancha vermelha, com letra)
 	var fila := [["guinaven", "h", 0.15], ["B", "e", 0.22], ["A", "e", 0.36], ["lucratis", "h", 0.55], ["C", "e", 0.72], ["D", "e", 0.88]]
 	for f in fila:
@@ -303,7 +328,7 @@ func _montar_menu() -> void:
 	cap.add_theme_color_override("font_outline_color", Color(0.95, 0.8, 0.4))
 	cap.add_theme_constant_override("outline_size", 3)
 	_texto(menu_no, hroi.nome.substr(1), Vector2(170, 38), f_nome, 38, TINTA)
-	sub_menu = _texto(menu_no, "Ladino", Vector2(172, 80), f_italico, 19, SEPIA)
+	sub_menu = _texto(menu_no, classes.get(hroi.id, ""), Vector2(172, 80), f_italico, 19, SEPIA)
 	pincel_menu = _img(menu_no, _tex("barra_dourada"), Vector2(30, 0), Vector2(w - 60, 40))
 	pincel_menu.modulate = Color(1, 1, 1, 0.85)
 	var ym := 128.0
@@ -433,7 +458,21 @@ func _desenhar_linhas(tinta: bool) -> void:
 	seta_baixo.visible = rolagem + itens_menu.size() < lista.size()
 
 func _unhandled_input(e: InputEvent) -> void:
+	if animador and animador.ocupado:
+		return
 	var n_acoes := _lista_atual().size()
+	# testes extras: D = o alvo ataca e o heroi da vez defende; S = o alvo ataca e o heroi toma o golpe
+	if e is InputEventKey and e.pressed and not e.echo and modo == "acoes":
+		if e.keycode == KEY_D:
+			_agir("defesa")
+			return
+		if e.keycode == KEY_S:
+			_agir("dano")
+			return
+		if e.keycode == KEY_E:
+			escala_idx = (escala_idx + 1) % escalas.size()
+			_aplicar_escala(escalas[escala_idx])
+			return
 	if modo != "acoes":
 		# dentro de Pergaminhos / Bolsa: so as linhas da lista (rolando); Esc volta
 		if e.is_action_pressed("ui_down"):
@@ -444,6 +483,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			_trocar_modo("acoes")
 		elif e.is_action_pressed("ui_accept"):
 			_carimbo_linha()
+			if modo == "itens":
+				_trocar_modo("acoes")
+				_agir("item")
 		return
 	var embaixo := sel >= n_acoes
 	if e.is_action_pressed("ui_accept"):
@@ -451,6 +493,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			_trocar_modo("pergaminhos")
 		elif sel == n_acoes + 1:
 			_trocar_modo("itens")
+		elif sel < n_acoes:
+			_carimbo_linha()
+			_agir(String(acoes[sel][4]))
 		else:
 			_carimbo_linha()
 	elif e.is_action_pressed("ui_down"):
@@ -471,6 +516,80 @@ func _unhandled_input(e: InputEvent) -> void:
 			_selecionar(maxi(sel - 1, n_acoes))
 		else:
 			_mudar_alvo(-1)
+
+# o heroi da vez executa a acao (so o visual); o menu se recolhe enquanto ele age
+func _agir(acao: String) -> void:
+	if animador == null or animador.ocupado:
+		return
+	create_tween().tween_property(menu_no, "modulate:a", 0.25, 0.2)
+	animador.executar(herois[ativo].id, acao, alvo)
+
+func indice_heroi(id: String) -> int:
+	for i in herois.size():
+		if herois[i].id == id:
+			return i
+	return 0
+
+# chamado pelo animador ao terminar: volta o idle certo e passa a vez para o proximo heroi
+func fim_da_acao(id: String) -> void:
+	_estado_vida(indice_heroi(id), true)
+	var prox: String = ordem_turno[(ordem_turno.find(id) + 1) % ordem_turno.size()]
+	ativo = indice_heroi(prox)
+	acoes = acoes_por_heroi.get(prox, [])
+	for i in cartoes.size():
+		var no: Control = cartoes[i].no
+		create_tween().tween_property(no, "position:y", cartoes_y - (14.0 if i == ativo else 0.0), 0.25)
+	if retrato_vez:
+		retrato_vez.texture = _rosto(prox)
+	# monta de novo o menu com as habilidades do proximo heroi
+	menu_no.queue_free()
+	itens_menu = []
+	custos_menu = []
+	itens_sec = []
+	modo = "acoes"
+	rolagem = 0
+	sel = 0
+	_montar_menu()
+	_abrir_menu()
+
+# ---------------------------------------------------------------- teste de escala (tecla E)
+var escalas := [1.0, 0.8, 0.65]
+var escala_idx := 0
+var escala_atual := 1.0
+var aviso_escala: Label
+
+## encolhe os sprites (e sombras) e aproxima as formacoes do centro, como no FF Resonance
+func _aplicar_escala(f: float) -> void:
+	escala_atual = f
+	var centro_x := 0.0
+	for grupo_path in [caminho_herois, caminho_inimigos]:
+		var g := get_node_or_null(grupo_path)
+		if g == null:
+			continue
+		for slot in g.get_children():
+			if not slot is Node3D:
+				continue
+			if not slot.has_meta("pos0"):
+				slot.set_meta("pos0", slot.position)
+			var p0: Vector3 = slot.get_meta("pos0")
+			# formacao: quanto menor o sprite, mais perto do centro (os dois lados se aproximam)
+			slot.position = Vector3(centro_x + (p0.x - centro_x) * (0.55 + 0.45 * f), p0.y, p0.z)
+			for filho in slot.get_children():
+				if not filho is Node3D:
+					continue
+				if not filho.has_meta("esc0"):
+					filho.set_meta("esc0", filho.scale)
+					filho.set_meta("y0", filho.position.y)
+				filho.scale = (filho.get_meta("esc0") as Vector3) * f
+				filho.position.y = float(filho.get_meta("y0")) * f
+	if animador:
+		animador.casa = {}
+		animador.escala = f
+	if aviso_escala == null:
+		aviso_escala = _texto(raiz, "", Vector2(get_viewport().get_visible_rect().size.x - 260, 8), f_negrito, 22, Color(1, 0.95, 0.8), true)
+		_contorno(aviso_escala, 6)
+	aviso_escala.text = "Escala %d%%  (E)" % int(round(f * 100))
+	aviso_escala.modulate.a = 1.0
 
 func _lista_atual() -> Array:
 	match modo:
@@ -493,7 +612,7 @@ func _trocar_modo(novo: String) -> void:
 		"itens":
 			sub_menu.text = "Bolsa  ·  Esc volta"
 		_:
-			sub_menu.text = "Ladino"
+			sub_menu.text = classes.get(herois[ativo].id, "")
 	for k in itens_sec.size():
 		(itens_sec[k] as Label).modulate.a = 0.35 if modo != "acoes" else 1.0
 	_selecionar(0 if modo != "acoes" else sel_antes)
@@ -517,6 +636,7 @@ func _montar_cartoes() -> void:
 	for i in herois.size():
 		var hd: Dictionary = herois[i]
 		var c := Control.new()
+		cartoes_y = y0
 		c.position = Vector2(x0 + i * (w + gap), y0 - (14 if i == ativo else 0))
 		c.size = Vector2(w, h)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -939,6 +1059,8 @@ func _estado_vida(i: int, inicial := false) -> void:
 	var spr: AnimatedSprite3D = _sprite_heroi(hd.id)
 	if spr == null or spr.sprite_frames == null or hd.hp <= 0:
 		return
+	if animador and animador.ocupado:
+		return   # o animador devolve o idle certo quando a acao termina
 	var sf: SpriteFrames = spr.sprite_frames
 	if ferido and sf.has_animation("ferido"):
 		if not inicial and sf.has_animation("ferido_inicio"):
@@ -1020,7 +1142,7 @@ func _sobre_personagem(grupo: NodePath, chave: String, padrao: Vector2) -> Vecto
 				if spr.sprite_frames:
 					t = spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
 				if t:
-					alt = t.get_size().y * spr.pixel_size * 0.5
+					alt = t.get_size().y * spr.pixel_size * 0.5 * spr.scale.y
 				return cam.unproject_position(spr.global_position + Vector3(0, -alt * 0.2, 0))
 	return padrao
 
@@ -1093,11 +1215,54 @@ func _numero(pos: Vector2, txt: String, cor: Color, critico: bool, tam := 46) ->
 	tw.parallel().tween_property(n, "modulate:a", 0.0, 0.7).set_delay(1.0)
 	tw.tween_callback(n.queue_free)
 
+# dano total de uma habilidade, mostrado sobre o inimigo depois que a animacao termina
+func mostrar_total(k: int, total: int) -> void:
+	if k >= inimigos.size():
+		return
+	var e: Dictionary = inimigos[k]
+	var p := Vector2(400, 400)
+	for filho in (e.no3d as Node3D).get_children():
+		if filho is AnimatedSprite3D:
+			p = _sobre_personagem(caminho_inimigos, String(filho.name), p)
+			break
+	p.y -= 40
+	var n := Control.new()
+	n.position = p
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(n)
+	var mancha := _img(n, _tex("barra_dourada"), Vector2(-120, -40), Vector2(240, 82))
+	mancha.modulate = Color(1, 1, 1, 0.85)
+	var rot := _texto(n, "TOTAL", Vector2(-120, -62), f_negrito, 22, Color(1, 0.93, 0.7), true, HORIZONTAL_ALIGNMENT_CENTER, 240)
+	rot.add_theme_color_override("font_outline_color", Color(0.25, 0.14, 0.03))
+	rot.add_theme_constant_override("outline_size", 6)
+	var l := _texto(n, _milhar(total), Vector2(-160, -44), f_nome, 64, Color(1, 0.97, 0.88), true, HORIZONTAL_ALIGNMENT_CENTER, 320)
+	l.add_theme_color_override("font_outline_color", Color(0.3, 0.16, 0.02))
+	l.add_theme_constant_override("outline_size", 10)
+	n.scale = Vector2(0.3, 0.3)
+	var tw := create_tween()
+	tw.tween_property(n, "scale", Vector2(1.1, 1.1), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(n, "scale", Vector2.ONE, 0.1)
+	tw.tween_interval(1.4)
+	tw.tween_property(n, "position:y", p.y - 30, 0.6)
+	tw.parallel().tween_property(n, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(n.queue_free)
+
+func _milhar(v: int) -> String:
+	var t := str(v)
+	var r := ""
+	for i in t.length():
+		if i > 0 and (t.length() - i) % 3 == 0:
+			r += "."
+		r += t[i]
+	return r
+
 # ---------------------------------------------------------------- demonstracao
 func _demo() -> void:
 	var passo := 0
 	while is_inside_tree():
 		await get_tree().create_timer(1.6 if passo == 0 else 2.2).timeout
+		if animador and animador.ocupado:
+			continue
 		match passo % 5:
 			0: dano_heroi(1, 58)
 			1:
