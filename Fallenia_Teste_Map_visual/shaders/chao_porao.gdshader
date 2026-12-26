@@ -14,6 +14,12 @@ uniform float usar_bordas = 1.0;     // 0 no labirinto (as paredes ja escurecem)
 uniform vec3 cor_roxa : source_color = vec3(0.62, 0.42, 0.85);
 uniform vec2 faixa_roxa = vec2(9000.0, 9001.0); // x do roxo (padrao: sem roxo)
 uniform float roxo_max = 0.5;
+// causticas (caverna maritima, igual a batalha): linhas de luz da agua desenhadas no chao perto das pocas
+uniform sampler2D mascara_agua : filter_linear, repeat_disable;   // 1 = chao na beira/fundo da agua
+uniform float energia_caustica = 0.0;      // 0 = desligado
+uniform vec4 cor_caustica : source_color = vec4(0.45, 0.78, 1.0, 1.0);
+uniform vec2 agua_origem = vec2(0.0);
+uniform vec2 agua_tamanho = vec2(1.0);
 
 
 // --- recorte em volta do heroi: o que fica entre a camera e o heroi vira "vidro" pontilhado ---
@@ -85,4 +91,14 @@ void fragment() {
 	}
 	ALBEDO = c;
 	ROUGHNESS = 0.92;
+	if (energia_caustica > 0.0) {
+		float perto = texture(mascara_agua, (pw.xz - agua_origem) / agua_tamanho).r;
+		if (perto > 0.01) {
+			vec2 uc = pw.xz * 0.22;
+			float c1 = texture(ruido, uc + TIME * vec2(0.018, 0.011)).r;
+			float c2 = texture(ruido, uc * 1.3 - TIME * vec2(0.013, 0.02) + vec2(0.4)).r;
+			float caus = 1.0 - smoothstep(0.0, 0.045, abs(c1 - c2));
+			EMISSION += cor_caustica.rgb * caus * perto * energia_caustica;
+		}
+	}
 }

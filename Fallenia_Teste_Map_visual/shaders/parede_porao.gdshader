@@ -11,6 +11,13 @@ uniform vec3 cor_topo : source_color = vec3(0.24, 0.16, 0.11);
 uniform vec3 cor_roxa : source_color = vec3(0.62, 0.42, 0.85);
 uniform vec2 faixa_roxa = vec2(-4.0, 22.0); // x onde o roxo comeca e onde chega ao maximo
 uniform float roxo_max = 0.55;
+// veios bioluminescentes (caverna maritima, igual a batalha): linhas ciano finas na rocha, pulsando
+uniform sampler2D ruido_veio : filter_linear_mipmap, repeat_enable;
+uniform float energia_veio = 0.0;          // 0 = desligado (porao, geoda)
+uniform vec4 cor_veio : source_color = vec4(0.45, 0.8, 1.0, 1.0);
+uniform float escala_veio = 0.09;
+uniform float espessura_veio = 0.012;
+uniform float cobertura_veio = 0.5;        // maior = menos parede com veios
 
 
 // --- recorte em volta do heroi: o que fica entre a camera e o heroi vira "vidro" pontilhado ---
@@ -76,4 +83,14 @@ void fragment() {
 	c = mix(c, c * cor_roxa * 1.7, r * (1.0 - topo));
 	ALBEDO = c;
 	ROUGHNESS = 0.95;
+	if (energia_veio > 0.0) {
+		float wx = n.x * n.x, wz = n.z * n.z, wy = n.y * n.y; float ws = wx + wy + wz;
+		float nv = (texture(ruido_veio, pw.zy * escala_veio).r * wx + texture(ruido_veio, pw.xz * escala_veio).r * wy
+				+ texture(ruido_veio, pw.xy * escala_veio).r * wz) / ws;
+		float linha = 1.0 - smoothstep(0.0, espessura_veio, abs(nv - 0.5));
+		float area = smoothstep(cobertura_veio, cobertura_veio + 0.12, texture(ruido_veio, pw.xz * 0.025 + vec2(0.61, 0.13) + pw.y * 0.01).r);
+		float pulso = 0.7 + 0.3 * sin(TIME * 1.3 + pw.x * 0.2 + pw.y * 0.3);
+		EMISSION = cor_veio.rgb * linha * area * energia_veio * pulso * (1.0 - topo);
+		ROUGHNESS = 0.55;   // rocha molhada
+	}
 }
