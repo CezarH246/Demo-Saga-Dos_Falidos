@@ -418,6 +418,9 @@ func executar(id: String, acao: String, alvo: int) -> void:
 		if oclusores.is_empty():
 			_juntar_oclusores()
 		checar_oclusao = true
+	# cutscene com os olhos do heroi antes dos golpes fortes (ultimate completa, Hab. 2 menor)
+	if acao in ["hab2", "ult"] and hud.has_method("cutscene"):
+		await hud.cutscene(id, acao)
 	# golpes fortes (Hab. 2 e ultimate) ganham zoom; a ultimate da Guinaven fica no angulo normal (pega o mapa todo)
 	if acao in ["hab2", "ult"] and not (id == "guinaven" and acao == "ult") and not vivos.is_empty():
 		var foco := _pos_inimigo(alvo)
