@@ -1,4 +1,4 @@
-[gd_scene load_steps=275 format=3]
+[gd_scene load_steps=281 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_chao_geoda.jpg" id="1"]
 [ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_parede_geoda.jpg" id="2"]
@@ -117,15 +117,16 @@
 [ext_resource type="SpriteFrames" path="res://assets/inimigos/aranha/aranha_frames.tres" id="115"]
 [ext_resource type="Script" path="res://scripts/voo_passaro.gd" id="116"]
 [ext_resource type="SpriteFrames" path="res://assets/fauna/caverna/morcego_escuro.tres" id="117"]
-[ext_resource type="SpriteFrames" path="res://assets/herois/caesar/exploracao/caesar_exploracao.tres" id="118"]
-[ext_resource type="Script" path="res://scripts/heroi_exploracao.gd" id="119"]
-[ext_resource type="Script" path="res://scripts/camera_exploracao.gd" id="120"]
-[ext_resource type="Shader" path="res://shaders/vinheta.gdshader" id="121"]
-[ext_resource type="Script" path="res://scripts/troca_lider.gd" id="122"]
-[ext_resource type="SpriteFrames" path="res://assets/herois/guinaven/exploracao/guinaven_exploracao.tres" id="123"]
-[ext_resource type="SpriteFrames" path="res://assets/herois/lucratis/exploracao/lucratis_exploracao.tres" id="124"]
-[ext_resource type="SpriteFrames" path="res://assets/herois/mikalel/exploracao/mikalel_exploracao.tres" id="125"]
-[ext_resource type="Script" path="res://scripts/habilidades_exploracao.gd" id="126"]
+[ext_resource type="SpriteFrames" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_frames.tres" id="118"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/caesar/exploracao/caesar_exploracao.tres" id="119"]
+[ext_resource type="Script" path="res://scripts/heroi_exploracao.gd" id="120"]
+[ext_resource type="Script" path="res://scripts/camera_exploracao.gd" id="121"]
+[ext_resource type="Shader" path="res://shaders/vinheta.gdshader" id="122"]
+[ext_resource type="Script" path="res://scripts/troca_lider.gd" id="123"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/guinaven/exploracao/guinaven_exploracao.tres" id="124"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/lucratis/exploracao/lucratis_exploracao.tres" id="125"]
+[ext_resource type="SpriteFrames" path="res://assets/herois/mikalel/exploracao/mikalel_exploracao.tres" id="126"]
+[ext_resource type="Script" path="res://scripts/habilidades_exploracao.gd" id="127"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -880,31 +881,57 @@ scale_max = 1.5
 color_ramp = SubResource("GradientTexture1D_136")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_140"]
-radius = 0.35
-height = 1.6
+radius = 1.4
+height = 3.6
 
 [sub_resource type="Gradient" id="Gradient_141"]
-offsets = PackedFloat32Array(0, 1)
-colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0, 0, 0, 0.9, 0, 0, 0, 0.5, 0, 0, 0, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_142"]
 gradient = SubResource("Gradient_141")
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
-width = 64
-height = 64
+width = 128
+height = 128
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_143"]
 transparency = 1
 shading_mode = 0
 albedo_texture = SubResource("GradientTexture2D_142")
+disable_receive_shadows = true
 
 [sub_resource type="QuadMesh" id="QuadMesh_144"]
 material = SubResource("StandardMaterial3D_143")
+size = Vector2(5.0, 2.6)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_145"]
+radius = 0.35
+height = 1.6
+
+[sub_resource type="Gradient" id="Gradient_146"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_147"]
+gradient = SubResource("Gradient_146")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+width = 64
+height = 64
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_148"]
+transparency = 1
+shading_mode = 0
+albedo_texture = SubResource("GradientTexture2D_147")
+
+[sub_resource type="QuadMesh" id="QuadMesh_149"]
+material = SubResource("StandardMaterial3D_148")
 size = Vector2(1.2, 0.8)
 
-[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_145"]
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_150"]
 dof_blur_far_enabled = true
 dof_blur_far_distance = 20.0
 dof_blur_far_transition = 10.0
@@ -913,11 +940,11 @@ dof_blur_near_distance = 16.0
 dof_blur_near_transition = 3.0
 dof_blur_amount = 0.1
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_146"]
-shader = ExtResource("121")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_151"]
+shader = ExtResource("122")
 shader_parameter/intensidade = 0.55
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_147"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_152"]
 bg_color = Color(0.08, 0.06, 0.05, 0.78)
 border_width_left = 2
 border_width_top = 2
@@ -933,7 +960,7 @@ content_margin_right = 14.0
 content_margin_top = 6.0
 content_margin_bottom = 6.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_148"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_153"]
 bg_color = Color(0.08, 0.06, 0.05, 0.7)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
@@ -4346,6 +4373,39 @@ process_material = SubResource("ParticleProcessMaterial_139")
 draw_pass_1 = SubResource("QuadMesh_138")
 cast_shadow = 0
 
+[node name="Matriarca" type="StaticBody3D" parent="Personagens" groups=["chefe"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.65, 0, 3.6)
+metadata/npc = "matriarca_cristalina"
+metadata/batalha = "Matriarca"
+
+[node name="Forma" type="CollisionShape3D" parent="Personagens/Matriarca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+shape = SubResource("CapsuleShape3D_140")
+
+[node name="Sprite" type="AnimatedSprite3D" parent="Personagens/Matriarca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.772, 0)
+pixel_size = 0.0264
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+flip_h = true
+sprite_frames = ExtResource("118")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="LuzMatriarca" type="OmniLight3D" parent="Personagens/Matriarca"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 3.2)
+light_color = Color(0.85, 0.75, 1, 1)
+light_energy = 1.6
+omni_range = 7.0
+light_volumetric_fog_energy = 0.4
+
+[node name="Sombra" type="MeshInstance3D" parent="Personagens/Matriarca"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.04, 0)
+mesh = SubResource("QuadMesh_144")
+cast_shadow = 0
+
 [node name="Entrada_DaBrechaDo04B" type="Marker3D" parent="Conexoes"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.95, 0, -21.45)
 
@@ -4357,11 +4417,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 0, -7.15)
 
 [node name="Lider" type="CharacterBody3D" parent="Personagens/Herois"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.2, 0.05, -19.525)
-script = ExtResource("119")
+script = ExtResource("120")
 
 [node name="Colisao" type="CollisionShape3D" parent="Personagens/Herois/Lider"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
-shape = SubResource("CapsuleShape3D_140")
+shape = SubResource("CapsuleShape3D_145")
 
 [node name="Sprite" type="AnimatedSprite3D" parent="Personagens/Herois/Lider"]
 pixel_size = 0.028
@@ -4370,13 +4430,13 @@ billboard = 2
 shaded = true
 alpha_cut = 1
 texture_filter = 0
-sprite_frames = ExtResource("118")
+sprite_frames = ExtResource("119")
 animation = &"idle_0"
 autoplay = "idle_0"
 
 [node name="Sombra" type="MeshInstance3D" parent="Personagens/Herois/Lider"]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
-mesh = SubResource("QuadMesh_144")
+mesh = SubResource("QuadMesh_149")
 cast_shadow = 0
 
 [node name="LuzHeroi" type="OmniLight3D" parent="Personagens/Herois/Lider"]
@@ -4389,8 +4449,8 @@ light_volumetric_fog_energy = 0.0
 [node name="Camera" type="Camera3D" parent="."]
 fov = 34.0
 current = true
-attributes = SubResource("CameraAttributesPractical_145")
-script = ExtResource("120")
+attributes = SubResource("CameraAttributesPractical_150")
+script = ExtResource("121")
 alvo = NodePath("../Personagens/Herois/Lider")
 distancia = 18.0
 inclinacao = 44.0
@@ -4400,7 +4460,7 @@ limites_max = Vector2(46.8, 26.7)
 [node name="Interface" type="CanvasLayer" parent="."]
 
 [node name="Vinheta" type="ColorRect" parent="Interface"]
-material = SubResource("ShaderMaterial_146")
+material = SubResource("ShaderMaterial_151")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -4416,12 +4476,12 @@ offset_right = 300.0
 offset_bottom = -24.0
 theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
 theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_147")
-theme_override_styles/hover = SubResource("StyleBoxFlat_147")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_147")
-script = ExtResource("122")
+theme_override_styles/normal = SubResource("StyleBoxFlat_152")
+theme_override_styles/hover = SubResource("StyleBoxFlat_152")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_152")
+script = ExtResource("123")
 lider = NodePath("../../Personagens/Herois/Lider")
-animacoes = Array[SpriteFrames]([ExtResource("118"), ExtResource("123"), ExtResource("124"), ExtResource("125")])
+animacoes = Array[SpriteFrames]([ExtResource("119"), ExtResource("124"), ExtResource("125"), ExtResource("126")])
 
 [node name="Dica" type="Label" parent="Interface"]
 visible = false
@@ -4437,11 +4497,11 @@ offset_bottom = -90.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
 theme_override_font_sizes/font_size = 22
-theme_override_styles/normal = SubResource("StyleBoxFlat_148")
+theme_override_styles/normal = SubResource("StyleBoxFlat_153")
 text = "E"
 horizontal_alignment = 1
 
 [node name="Habilidades" type="Node" parent="Personagens"]
-script = ExtResource("126")
+script = ExtResource("127")
 lider = NodePath("../Herois/Lider")
 dica = NodePath("../../Interface/Dica")
