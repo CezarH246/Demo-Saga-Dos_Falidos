@@ -1,4 +1,4 @@
-[gd_scene load_steps=249 format=3]
+[gd_scene load_steps=250 format=3]
 
 [ext_resource type="Shader" path="res://shaders/chao_estrada.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_grama.png" id="2"]
@@ -95,6 +95,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/personagens/caesar/caesar_idle.tres" id="93"]
 [ext_resource type="SpriteFrames" path="res://assets/personagens/guinaven/guinaven_idle.tres" id="94"]
 [ext_resource type="SpriteFrames" path="res://assets/personagens/lucratis/lucratis_idle.tres" id="95"]
+[ext_resource type="PackedScene" path="res://cenas/interface/HudBatalha.tscn" id="hud_1"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.36, 0.58, 0.85, 1)
@@ -4437,3 +4438,5 @@ sprite_frames = ExtResource("95")
 animation = &"idle"
 autoplay = "idle"
 frame_progress = 0.79
+
+[node name="HudBatalha" parent="." instance=ExtResource("hud_1")]

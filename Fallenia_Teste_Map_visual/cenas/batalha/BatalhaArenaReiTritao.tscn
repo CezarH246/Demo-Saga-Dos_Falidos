@@ -1,4 +1,4 @@
-[gd_scene load_steps=190 format=3]
+[gd_scene load_steps=191 format=3]
 
 [ext_resource type="Shader" path="res://shaders/chao_caverna.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_lajes_templo_afundado.jpg" id="2"]
@@ -45,6 +45,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/herois/caesar/batalha/caesar_batalha.tres" id="43"]
 [ext_resource type="SpriteFrames" path="res://assets/herois/guinaven/batalha/guinaven_batalha.tres" id="44"]
 [ext_resource type="SpriteFrames" path="res://assets/herois/lucratis/batalha/lucratis_batalha.tres" id="45"]
+[ext_resource type="PackedScene" path="res://cenas/interface/HudBatalha.tscn" id="hud_1"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -2043,3 +2044,5 @@ frame_progress = 0.94
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.08, 0)
 mesh = SubResource("QuadMesh_144")
 cast_shadow = 0
+
+[node name="HudBatalha" parent="." instance=ExtResource("hud_1")]

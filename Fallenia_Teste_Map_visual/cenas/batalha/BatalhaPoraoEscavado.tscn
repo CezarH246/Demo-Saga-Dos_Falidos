@@ -1,4 +1,4 @@
-[gd_scene load_steps=169 format=3]
+[gd_scene load_steps=170 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/floresta/texturas/Textura_chao_porao.jpg" id="1"]
 [ext_resource type="Shader" path="res://shaders/chao_porao.gdshader" id="2"]
@@ -54,6 +54,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/herois/caesar/batalha/caesar_batalha.tres" id="52"]
 [ext_resource type="SpriteFrames" path="res://assets/herois/guinaven/batalha/guinaven_batalha.tres" id="53"]
 [ext_resource type="SpriteFrames" path="res://assets/herois/lucratis/batalha/lucratis_batalha.tres" id="54"]
+[ext_resource type="PackedScene" path="res://cenas/interface/HudBatalha.tscn" id="hud_1"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -2042,3 +2043,5 @@ frame_progress = 0.06
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
 mesh = SubResource("QuadMesh_114")
 cast_shadow = 0
+
+[node name="HudBatalha" parent="." instance=ExtResource("hud_1")]
