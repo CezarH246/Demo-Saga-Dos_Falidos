@@ -1,0 +1,24 @@
+// Fallenia: Retaliacao do Inverno (Lucratis). O machado bate no chao e espinhos de gelo explodem para os dois
+// lados do alvo, com uma nova de gelo no centro. Transformado e combinado de espinhos e nova de gelo.
+import { chain } from "../../core/index.js";
+import * as spikes from "../ice/ice-spikes.js";
+import * as nova from "../ice/frost-nova.js";
+
+const GELO = ["#0c1430", "#162c5c", "#1f4f94", "#2f7fcc", "#58b4ec", "#9bdcff", "#d8f4ff", "#ffffff"];
+export const meta = {
+  name: "Espinhos do inverno (Fallenia)",
+  desc: "The axe hits the ground: ice spikes burst out to both sides of the target with a frost nova at the centre.",
+  tags: ["fallenia", "ice", "spikes", "one-shot"],
+  size: [300, 200],
+  origin: [150, 160],
+  duration: 3.4,
+  loop: false,
+  fps: 30,
+  bg: "ground",
+  options: { seed: 13 },
+};
+export const create = chain([
+  { fx: nova, t: 0, palette: GELO },
+  { fx: spikes, t: 0.02, palette: GELO, reach: 120, height: 50, x: -10 },
+  { fx: spikes, t: 0.06, palette: GELO, reach: 120, height: 44, x: 10, flip: true },
+]);

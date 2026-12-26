@@ -1,0 +1,18 @@
+// Fallenia: Chama das Trevas (Guinaven). A chama roxa que sai da palma e voa ate o alvo: cabeca branco-lilas,
+// coroa de chama violeta, cauda rasgada que esfria em fumaca escura. Transformada da bola de fogo da biblioteca.
+import * as fb from "../fire/fireball.js";
+
+export const meta = {
+  ...fb.meta,
+  name: "Chama das Trevas (Fallenia)",
+  desc: "A violet flame flying right: white-lilac head, a corona of violet flame, a torn tail cooling into dark smoke.",
+  tags: ["fallenia", "shadow", "projectile", "magic", "directional", "loop"],
+  options: {
+    palette: ["#0e0518", "#24093e", "#3e1470", "#5c22a6", "#7c34d8", "#a058f4", "#c690ff", "#e8ccff", "#ffffff"],
+    radius: 4,
+    speed: 140,
+    seed: 9,
+  },
+};
+export function draw(p, t, o) { return fb.draw(p, t, o); }
+export function drawBack(p, t, o) { return fb.drawBack ? fb.drawBack(p, t, o) : undefined; }

@@ -1,0 +1,886 @@
+{
+  "arcane/arcane_burst": {
+    "desc": "An arcane burst: a violet impact flash, star flare and sparks over a rune circle that flares and fades.",
+    "tags": [
+      "arcane",
+      "burst",
+      "magic",
+      "impact",
+      "runes"
+    ],
+    "techniques": [
+      "star_flare",
+      "rune_decal",
+      "hit_stop"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:impact_3d, maneki:magic/summoning_circle_3d"
+  },
+  "arcane/magic_missile": {
+    "desc": "An arcane missile: cast flash, an arcing ribbon-trailed missile, impact flash, ring and sparks.",
+    "tags": [
+      "arcane",
+      "magic",
+      "missile",
+      "projectile",
+      "spell"
+    ],
+    "techniques": [
+      "projectile_path",
+      "ribbon_trail",
+      "impact_ring"
+    ],
+    "anchor": "right_hand",
+    "mode": "one_shot",
+    "based_on": "maneki:combat/magic_missile_3d"
+  },
+  "arcane/summon_circle": {
+    "desc": "A summoning circle draws itself on the ground, then fires a pillar of light.",
+    "tags": [
+      "arcane",
+      "summon",
+      "circle",
+      "runes",
+      "pillar"
+    ],
+    "techniques": [
+      "rune_decal_draw",
+      "light_pillar"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/summoning_circle_3d"
+  },
+  "arcane/teleport": {
+    "desc": "A teleport: a rune circle lights under the feet, arcane energy gathers into a point and blinks out with a flash and a ring, leaving motes.",
+    "tags": [
+      "arcane",
+      "teleport",
+      "blink",
+      "vanish",
+      "magic"
+    ],
+    "techniques": [
+      "gather_particles",
+      "rune_decal",
+      "release_flash"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:feedback/charge_up_3d, maneki:magic/summoning_circle_3d"
+  },
+  "environment/dust_motes": {
+    "desc": "Dust motes floating in the air.",
+    "tags": [
+      "dust",
+      "motes",
+      "ambient",
+      "loop"
+    ],
+    "techniques": [
+      "drifting_motes"
+    ],
+    "anchor": "root",
+    "mode": "loop",
+    "based_on": "maneki:environment/dust_motes_3d"
+  },
+  "environment/fireflies": {
+    "desc": "Fireflies drifting and blinking at night.",
+    "tags": [
+      "fireflies",
+      "night",
+      "ambient",
+      "loop"
+    ],
+    "techniques": [
+      "blink",
+      "wander"
+    ],
+    "anchor": "root",
+    "mode": "loop",
+    "based_on": "maneki:nature/fireflies_3d"
+  },
+  "environment/rain": {
+    "desc": "Heavy rain with splashes on the ground.",
+    "tags": [
+      "rain",
+      "weather",
+      "loop",
+      "ambient"
+    ],
+    "techniques": [
+      "rain_streaks",
+      "splashes"
+    ],
+    "anchor": "root",
+    "mode": "loop",
+    "based_on": "maneki:environment/rain_3d"
+  },
+  "environment/snow": {
+    "desc": "Gentle falling snow.",
+    "tags": [
+      "snow",
+      "weather",
+      "winter",
+      "loop"
+    ],
+    "techniques": [
+      "falling_flakes"
+    ],
+    "anchor": "root",
+    "mode": "loop",
+    "based_on": "maneki:environment/snow_3d"
+  },
+  "explosion/big_explosion": {
+    "desc": "A meteor strike: it falls, slams into the ground and leaves a burning crater.",
+    "tags": [
+      "explosion",
+      "meteor",
+      "crater",
+      "big",
+      "impact"
+    ],
+    "techniques": [
+      "falling_projectile",
+      "crater_decal",
+      "shockwave",
+      "hit_stop"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:combat/meteor_crater_3d"
+  },
+  "explosion/small_explosion": {
+    "desc": "An explosion: flash, fireball, debris, sparks and a smoke column.",
+    "tags": [
+      "explosion",
+      "blast",
+      "fire",
+      "smoke"
+    ],
+    "techniques": [
+      "fireball",
+      "debris",
+      "smoke_column",
+      "hit_stop"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:combat/explosion_3d"
+  },
+  "explosion/smoke_puff": {
+    "desc": "A puff of smoke: a soft pop and a grey cloud that billows and thins (poof, vanish, landing).",
+    "tags": [
+      "smoke",
+      "puff",
+      "poof",
+      "vanish",
+      "cloud"
+    ],
+    "techniques": [
+      "smoke_column",
+      "dust"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:combat/explosion_3d"
+  },
+  "fire/burning_hands": {
+    "desc": "A looping hand-sized fire for a fist, weapon or torch head: out-of-step flipbook flames, glow, embers and a flickering light.",
+    "tags": [
+      "fire",
+      "hand",
+      "fist",
+      "weapon",
+      "torch",
+      "buff",
+      "loop"
+    ],
+    "techniques": [
+      "flipbook_fire",
+      "prewarm",
+      "flicker_light",
+      "attach_to_bone"
+    ],
+    "anchor": "right_hand",
+    "mode": "loop",
+    "based_on": "maneki:environment/torch_3d"
+  },
+  "fire/campfire": {
+    "desc": "A campfire that is lit, burns (held loop) and is put out on release().",
+    "tags": [
+      "fire",
+      "campfire",
+      "camp",
+      "night",
+      "loop"
+    ],
+    "techniques": [
+      "flipbook_fire",
+      "sustain_loop",
+      "flicker_light",
+      "embers"
+    ],
+    "anchor": "root",
+    "mode": "sustain",
+    "based_on": "maneki:environment/campfire_3d"
+  },
+  "fire/fire_beam": {
+    "desc": "A held beam of fire (sustain) in a painterly style: it ignites, burns while the game holds it and cuts off on release().",
+    "tags": [
+      "fire",
+      "beam",
+      "breath",
+      "sustain"
+    ],
+    "techniques": [
+      "held_beam",
+      "sustain_loop",
+      "style_painterly"
+    ],
+    "anchor": "right_hand",
+    "mode": "sustain",
+    "based_on": "maneki:energy/held_beam_3d"
+  },
+  "fire/fire_explosion": {
+    "desc": "An anime-style fire explosion: a hard flash, a banded fireball, flying debris, sparks and a smoke column.",
+    "tags": [
+      "fire",
+      "explosion",
+      "anime",
+      "spell",
+      "impact"
+    ],
+    "techniques": [
+      "style_anime",
+      "fireball",
+      "debris",
+      "smoke_column",
+      "hit_stop"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:combat/explosion_3d"
+  },
+  "fire/fireball": {
+    "desc": "A fireball cast from the hand, arcing onto its target with a ribbon trail, then a fiery impact with sparks, a ring and a scorch.",
+    "tags": [
+      "fire",
+      "fireball",
+      "projectile",
+      "spell"
+    ],
+    "techniques": [
+      "projectile_path",
+      "ribbon_trail",
+      "impact_ring",
+      "hit_stop"
+    ],
+    "anchor": "right_hand",
+    "mode": "one_shot",
+    "based_on": "maneki:combat/magic_missile_3d"
+  },
+  "holy/heal_pulse": {
+    "desc": "A healing aura: soft green-gold light rises around the body with motes and a ground glow.",
+    "tags": [
+      "heal",
+      "holy",
+      "aura",
+      "buff",
+      "support"
+    ],
+    "techniques": [
+      "rising_motes",
+      "ground_glow",
+      "aura_pillar"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:feedback/heal_aura_3d"
+  },
+  "holy/holy_pillar": {
+    "desc": "A pillar of holy light drops from the sky onto a golden circle, with a flash, a ring and rising motes.",
+    "tags": [
+      "holy",
+      "pillar",
+      "light",
+      "smite",
+      "heal"
+    ],
+    "techniques": [
+      "light_pillar",
+      "rune_decal_draw",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/summoning_circle_3d"
+  },
+  "holy/resurrect": {
+    "desc": "A resurrection blessing: a column of holy golden light, rings and rising sparkles.",
+    "tags": [
+      "holy",
+      "resurrect",
+      "revive",
+      "blessing"
+    ],
+    "techniques": [
+      "light_column",
+      "rising_sparkles",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/level_up_3d"
+  },
+  "holy/shield_bubble": {
+    "desc": "A held golden shield bubble: forms, holds while the game wants, breaks on release().",
+    "tags": [
+      "shield",
+      "bubble",
+      "barrier",
+      "holy",
+      "defense",
+      "sustain"
+    ],
+    "techniques": [
+      "fresnel_shell",
+      "sustain_loop",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "sustain",
+    "based_on": "maneki:energy/shield_3d"
+  },
+  "ice/blizzard": {
+    "desc": "A looping blizzard: wind-driven snow streaks and grains over falling flakes, no full-screen haze.",
+    "tags": [
+      "ice",
+      "blizzard",
+      "snow",
+      "storm",
+      "weather",
+      "loop"
+    ],
+    "techniques": [
+      "wind_volume",
+      "falling_flakes",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "loop",
+    "based_on": "maneki:environment/snow_3d, maneki:nature/sandstorm_3d"
+  },
+  "ice/freeze_aura": {
+    "desc": "A cold buff: icy spirals wind up around the body and fade, leaving glints.",
+    "tags": [
+      "ice",
+      "aura",
+      "buff",
+      "freeze",
+      "spirals"
+    ],
+    "techniques": [
+      "spiral_ribbons",
+      "rising_motes",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/buff_spirals_3d"
+  },
+  "ice/frost_nova": {
+    "desc": "An ice burst: shards erupt out of the ground with a cold flash, frost and mist.",
+    "tags": [
+      "ice",
+      "frost",
+      "nova",
+      "spikes",
+      "spell",
+      "aoe"
+    ],
+    "techniques": [
+      "ground_shards",
+      "frost_decal",
+      "mist"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/ice_burst_3d"
+  },
+  "ice/ice_shards": {
+    "desc": "A line of ice crystals bursts out of the ground one after another along -Z, then cracks apart into chips.",
+    "tags": [
+      "ice",
+      "spikes",
+      "line",
+      "attack",
+      "ground"
+    ],
+    "techniques": [
+      "staggered_crystals",
+      "shatter_chips",
+      "mist"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/ice_burst_3d"
+  },
+  "impact/critical_hit": {
+    "desc": "A showy anime-style critical hit in gold: hard flash, star flare, rays, sparks and a shock ring.",
+    "tags": [
+      "critical",
+      "crit",
+      "hit",
+      "anime",
+      "finisher"
+    ],
+    "techniques": [
+      "style_anime",
+      "star_flare",
+      "rays",
+      "hit_stop"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:impact_3d"
+  },
+  "impact/dust_landing": {
+    "desc": "Dust kicked up by a step or a landing.",
+    "tags": [
+      "dust",
+      "footstep",
+      "landing",
+      "ground"
+    ],
+    "techniques": [
+      "dust_puffs"
+    ],
+    "anchor": "right_foot",
+    "mode": "one_shot",
+    "based_on": "maneki:nature/footstep_dust_3d"
+  },
+  "impact/heavy_impact": {
+    "desc": "A heavy ground slam: shockwave, a line of fire cracking through the ground, debris and dust.",
+    "tags": [
+      "impact",
+      "slam",
+      "ground",
+      "heavy",
+      "earth"
+    ],
+    "techniques": [
+      "shockwave",
+      "ground_crack_fire",
+      "debris",
+      "dust",
+      "hit_stop"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:combat/ground_slam_3d"
+  },
+  "impact/hit_spark": {
+    "desc": "The basic hit: a hot flash, a star flare, sparks and a small shock ring.",
+    "tags": [
+      "hit",
+      "impact",
+      "spark",
+      "melee"
+    ],
+    "techniques": [
+      "flash",
+      "star_flare",
+      "sparks",
+      "hit_stop"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:impact_3d"
+  },
+  "impact/shockwave_ring": {
+    "desc": "An energy shockwave: a flash, a ring and a distortion wave racing out over the ground, dust and grit.",
+    "tags": [
+      "shockwave",
+      "wave",
+      "ring",
+      "pulse",
+      "aoe"
+    ],
+    "techniques": [
+      "ring_shell",
+      "distortion_wave",
+      "dust_wall"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:combat/ground_slam_3d"
+  },
+  "lightning/chain_spark": {
+    "desc": "Chain lightning jumping from the caster through several targets.",
+    "tags": [
+      "lightning",
+      "chain",
+      "arc",
+      "electric",
+      "spell"
+    ],
+    "techniques": [
+      "beam_points",
+      "chained_beams",
+      "flicker"
+    ],
+    "anchor": "right_hand",
+    "mode": "one_shot",
+    "based_on": "maneki:energy/chain_lightning_3d"
+  },
+  "lightning/electric_aura": {
+    "desc": "An electric power-up: crackling cyan spirals wind around the body in a cyberpunk style.",
+    "tags": [
+      "lightning",
+      "electric",
+      "aura",
+      "buff",
+      "power"
+    ],
+    "techniques": [
+      "spiral_ribbons",
+      "style_cyberpunk",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/buff_spirals_3d"
+  },
+  "lightning/lightning_strike": {
+    "desc": "A lightning bolt strikes the ground: a jagged flickering bolt, flash, scorch and sparks.",
+    "tags": [
+      "lightning",
+      "bolt",
+      "strike",
+      "storm",
+      "electric"
+    ],
+    "techniques": [
+      "beam_bolt",
+      "flicker",
+      "scorch_decal",
+      "hit_stop"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:energy/lightning_strike_3d"
+  },
+  "lightning/thunder_dash": {
+    "desc": "A lightning lance: energy gathers, then a crackling electric beam fires across and scorches the ground.",
+    "tags": [
+      "lightning",
+      "beam",
+      "lance",
+      "dash",
+      "electric"
+    ],
+    "techniques": [
+      "beam",
+      "charge_up",
+      "style_cyberpunk"
+    ],
+    "anchor": "right_hand",
+    "mode": "one_shot",
+    "based_on": "maneki:energy/laser_3d"
+  },
+  "nature/leaf_swirl": {
+    "desc": "Leaves drifting and tumbling in the wind.",
+    "tags": [
+      "nature",
+      "leaves",
+      "wind",
+      "ambient",
+      "loop"
+    ],
+    "techniques": [
+      "tumbling_cards",
+      "wind_volume"
+    ],
+    "anchor": "root",
+    "mode": "loop",
+    "based_on": "maneki:environment/leaves_3d"
+  },
+  "nature/poison_cloud": {
+    "desc": "A low toxic green cloud that drifts and curls.",
+    "tags": [
+      "poison",
+      "cloud",
+      "gas",
+      "toxic",
+      "loop"
+    ],
+    "techniques": [
+      "fog_volume",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "loop",
+    "based_on": "maneki:environment/fog_bank_3d"
+  },
+  "nature/rock_spikes": {
+    "desc": "Rock spikes erupt from the ground in a ring with dust and grit, then crumble.",
+    "tags": [
+      "earth",
+      "rock",
+      "spikes",
+      "ground",
+      "nature"
+    ],
+    "techniques": [
+      "ground_shards",
+      "dust",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/ice_burst_3d, maneki:combat/ground_slam_3d"
+  },
+  "nature/vine_burst": {
+    "desc": "Thorny green spikes burst out of the ground in a ring and wither, with leaves and spores.",
+    "tags": [
+      "nature",
+      "vines",
+      "thorns",
+      "spikes",
+      "root"
+    ],
+    "techniques": [
+      "ground_shards",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/ice_burst_3d"
+  },
+  "pickups/chest_open": {
+    "desc": "A treasure chest opens: a golden glow, a column of light and a burst of coins and sparkles.",
+    "tags": [
+      "chest",
+      "treasure",
+      "loot",
+      "reward",
+      "gold"
+    ],
+    "techniques": [
+      "light_column",
+      "bouncing_coins",
+      "sparkles"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/level_up_3d, maneki:feedback/coin_burst_3d"
+  },
+  "pickups/coin_sparkle": {
+    "desc": "A burst of coins and sparkles for a pickup or reward.",
+    "tags": [
+      "coin",
+      "pickup",
+      "reward",
+      "gold",
+      "ui"
+    ],
+    "techniques": [
+      "bouncing_coins",
+      "sparkles"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:feedback/coin_burst_3d"
+  },
+  "pickups/level_up": {
+    "desc": "A level up: a column of light, rings and rising sparkles.",
+    "tags": [
+      "level up",
+      "reward",
+      "buff",
+      "light"
+    ],
+    "techniques": [
+      "light_column",
+      "rising_sparkles"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/level_up_3d"
+  },
+  "pickups/power_up_orb": {
+    "desc": "A charge-up: energy gathers into an orb, then releases.",
+    "tags": [
+      "power",
+      "charge",
+      "orb",
+      "pickup"
+    ],
+    "techniques": [
+      "gather_particles",
+      "orb_core"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:feedback/charge_up_3d"
+  },
+  "shadow/curse_aura": {
+    "desc": "A curse: dark violet spirals wind around the body.",
+    "tags": [
+      "shadow",
+      "curse",
+      "debuff",
+      "aura",
+      "dark"
+    ],
+    "techniques": [
+      "spiral_ribbons",
+      "recolor",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:magic/buff_spirals_3d"
+  },
+  "shadow/shadow_burst": {
+    "desc": "A burst of dark energy: violet flash, black-purple fireball, debris and smoke.",
+    "tags": [
+      "shadow",
+      "burst",
+      "explosion",
+      "dark"
+    ],
+    "techniques": [
+      "fireball",
+      "recolor",
+      "hit_stop",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:combat/explosion_3d"
+  },
+  "shadow/soul_drain": {
+    "desc": "A soul drain (sustain): a dark violet beam pulls energy out of the target for as long as the game holds it.",
+    "tags": [
+      "shadow",
+      "drain",
+      "beam",
+      "life steal",
+      "sustain"
+    ],
+    "techniques": [
+      "held_beam",
+      "sustain_loop",
+      "recolor"
+    ],
+    "anchor": "right_hand",
+    "mode": "sustain",
+    "based_on": "maneki:energy/held_beam_3d"
+  },
+  "shadow/void_portal": {
+    "desc": "A swirling void portal in shadow colours.",
+    "tags": [
+      "shadow",
+      "portal",
+      "void",
+      "loop"
+    ],
+    "techniques": [
+      "swirl_disc",
+      "rim_glow",
+      "recolor"
+    ],
+    "anchor": "root",
+    "mode": "loop",
+    "based_on": "maneki:energy/portal_3d"
+  },
+  "slash/blade_trail": {
+    "desc": "A heavy overhead sword swing in anime gold: a wide 240-degree trail from above to the ground.",
+    "tags": [
+      "slash",
+      "sword",
+      "overhead",
+      "trail",
+      "melee",
+      "anime"
+    ],
+    "techniques": [
+      "slash_arc",
+      "style_anime"
+    ],
+    "anchor": "right_hand",
+    "mode": "one_shot",
+    "based_on": "maneki:slash_3d"
+  },
+  "slash/claw_swipe": {
+    "desc": "A claw swipe: three thin parallel crescent slashes, a beat apart, in blood red.",
+    "tags": [
+      "claw",
+      "swipe",
+      "beast",
+      "slash",
+      "melee"
+    ],
+    "techniques": [
+      "parallel_arcs",
+      "slash_arc"
+    ],
+    "anchor": "right_hand",
+    "mode": "one_shot",
+    "based_on": "maneki:slash_3d, maneki:slash_3d, maneki:slash_3d"
+  },
+  "slash/dash_slash": {
+    "desc": "A dash slash: a long, nearly straight cut drawn in a flash across the screen, with sparks along it.",
+    "tags": [
+      "slash",
+      "dash",
+      "iaido",
+      "fast",
+      "melee"
+    ],
+    "techniques": [
+      "slash_arc",
+      "long_cut"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:slash_3d"
+  },
+  "slash/spin_slash": {
+    "desc": "A spinning slash: a flat 340-degree arc sweeps around the body with sparks flung from its edge.",
+    "tags": [
+      "slash",
+      "spin",
+      "whirlwind",
+      "melee",
+      "aoe"
+    ],
+    "techniques": [
+      "slash_arc",
+      "emit_sweep"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:slash_3d"
+  },
+  "slash/sword_slash": {
+    "desc": "A sword slash: a sharp crescent smear with sparks and a glint.",
+    "tags": [
+      "slash",
+      "sword",
+      "melee",
+      "attack"
+    ],
+    "techniques": [
+      "slash_arc",
+      "sparks",
+      "hit_stop"
+    ],
+    "anchor": "root",
+    "mode": "one_shot",
+    "based_on": "maneki:slash_3d"
+  }
+}

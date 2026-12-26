@@ -1,0 +1,68 @@
+// Fallenia: rastro de velocidade do teleporte (Caesar). Linhas que riscam o ar de uma ponta a outra num piscar,
+// um nucleo branco quente, depois se recolhem para a ponta de chegada e se desfazem em fiapos e particulas.
+import { Particles, P, Rng, fit, clamp, smooth, ease } from "../../core/index.js";
+
+export const meta = {
+  name: "Rastro (Fallenia)",
+  desc: "Speed streak left by a teleport: bright lines snap across, then pull towards the arrival point and fray out.",
+  tags: ["fallenia", "dash", "trail", "one-shot", "directional"],
+  size: [260, 64],
+  origin: [240, 54],
+  duration: 0.62,
+  loop: false,
+  fps: 30,
+  bg: "ground",
+  options: { palette: ["#2a2a35", "#55566a", "#8a8ca0", "#c0c2d4", "#e4e6f0", "#f6f7fc", "#ffffff"], len: 220, drips: 0, seed: 3 },
+};
+
+const SNAP = 0.05, HOLD = 0.1, PULL = 0.34;
+
+export function create(o) {
+  const C = fit(o.palette, 7), R = new Rng(o.seed), L = o.len;
+  const ps = new Particles({ rng: R, ground: () => 0, sparks: [C[6], C[5], C[4], C[3]] });
+  // as linhas: altura (corpo inteiro, -36..-4), espessura, atraso, comprimento relativo
+  const lines = [];
+  for (let i = 0; i < 9; i++) {
+    const y = -6 - R.range(0, 30), core = i < 2;
+    lines.push({ y: core ? -18 - i * 6 : y, w: core ? 2 : R.int(1, 2) - (R.next() < 0.5 ? 1 : 0) + 1, d: R.range(0, 0.04), k: R.range(0.55, 1), core });
+  }
+  let t = 0, spawned = false;
+  return {
+    update(dt) {
+      t += dt;
+      if (!spawned && t >= SNAP) {
+        spawned = true;
+        for (let i = 0; i < 22; i++) {
+          const x = -R.range(0, L), y = -R.range(4, 36);
+          ps.spawn(P.MOTE, x, y, R.range(40, 160), R.range(-20, 20), R.range(0.15, 0.4), C[4 + R.int(0, 2)], 0.6);
+        }
+        for (let i = 0; i < 8; i++) ps.spawn(P.SPARK, 0, -R.range(8, 30), R.range(80, 220), R.range(-90, 40), R.range(0.1, 0.25));
+        for (let i = 0; i < o.drips; i++) {
+          const x = -R.range(0, L * 0.9);
+          ps.spawn(P.SPARK, x, -R.range(10, 30), R.range(-10, 10), R.range(10, 60), R.range(0.3, 0.6));
+        }
+      }
+      ps.update(dt);
+    },
+    draw(p) {
+      for (const ln of lines) {
+        const u = t - ln.d;
+        if (u <= 0) continue;
+        const head = ease.outExpo(clamp(u / SNAP));                 // risca de -L ate 0
+        const tail = ease.inQuad ? ease.inQuad(smooth(HOLD, HOLD + PULL, u)) : smooth(HOLD, HOLD + PULL, u);
+        const x0 = -L * ln.k * (1 - tail), x1 = -L * ln.k + (L * ln.k) * head;
+        if (x1 - x0 < 1) continue;
+        const age = clamp(u / (HOLD + PULL));
+        for (let x = Math.floor(x0); x <= x1; x++) {
+          const v = (x - x0) / Math.max(1, x1 - x0);                  // 0 cauda .. 1 ponta
+          const step = clamp(Math.round(6 - (1 - v) * 4 - age * 3 - (ln.core ? 0 : 1)), 0, 6);
+          const a = clamp(v * 1.6) * (1 - age * 0.6);
+          for (let w = 0; w < ln.w; w++) p.dot(x, ln.y + w, C[step], a);
+        }
+        if (ln.core) p.glowLine(x0, ln.y, x1, ln.y, 4, C[4], 0.25 * (1 - age));
+      }
+      if (t < 0.08) p.glow(0, -20, 18, C[5], 0.5 * (1 - t / 0.08));
+      ps.draw(p);
+    },
+  };
+}

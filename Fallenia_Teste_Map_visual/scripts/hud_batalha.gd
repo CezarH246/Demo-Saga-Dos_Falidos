@@ -663,6 +663,7 @@ func _montar_inimigos() -> void:
 		if slot.get_child_count() > 0:
 			nome = String(slot.get_child(0).name)
 		inimigos.append({"no3d": slot, "barra": b, "m": m, "m_br": m_br, "hp": hp, "letra": letra, "nome": _nome_bonito(nome), "etiqueta": etiqueta, "l_letra": l_letra})
+		inimigos[inimigos.size() - 1]["cabeca"] = _tex("cristal_ficha")   # sem sprite (cristais da Geoda): icone de cristal
 		# retrato do inimigo na linha do tempo: primeiro quadro do idle
 		var spr: AnimatedSprite3D = null
 		if slot.get_child_count() > 0:
@@ -695,6 +696,9 @@ func _montar_inimigos() -> void:
 		if f.has_meta("retrato"):
 			var r: TextureRect = f.get_meta("retrato")
 			f.visible = usadas.has(String(r.get_meta("letra")))
+			if f.visible and r.texture == null:
+				r.texture = _tex("cristal_ficha")
+				r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	nome_alvo = _criar_info()
 	if info_todos:
 		for e in inimigos:

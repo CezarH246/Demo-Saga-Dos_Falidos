@@ -17,6 +17,13 @@ var cam_base := Vector2.ZERO
 var tremor_tw: Tween
 var totais := {}             # inimigo -> [dano somado, golpes] da acao atual
 
+## Momentos de efeito (quadros de impacto do documento efeitos_3d_pendentes.md). Quem desenha os efeitos
+## escuta este sinal (efeitos_batalha.gd); sem ninguem ouvindo, nada muda na batalha.
+signal momento(id: String, acao: String, nome: String, dados: Dictionary)
+var acao_atual := ""
+func _m(id: String, nome: String, dados := {}) -> void:
+	momento.emit(id, acao_atual, nome, dados)
+
 # ---------------------------------------------------------------- acesso aos nos
 func _slot_heroi(id: String) -> Node3D:
 	var spr := _spr_heroi(id)
@@ -396,6 +403,7 @@ func executar(id: String, acao: String, alvo: int) -> void:
 	if spr == null:
 		return
 	ocupado = true
+	acao_atual = acao
 	var slot := spr.get_parent() as Node3D
 	if not casa.has(id):
 		casa[id] = slot.global_position
@@ -454,6 +462,7 @@ func executar(id: String, acao: String, alvo: int) -> void:
 		spr.speed_scale = 1.0
 		spr.visible = true
 		_tocar(spr, "idle")
+	_m(id, "fim")
 	ocupado = false
 	hud.fim_da_acao(id)
 
@@ -461,7 +470,8 @@ func executar(id: String, acao: String, alvo: int) -> void:
 func _teleporte(spr: AnimatedSprite3D, destino: Vector3) -> void:
 	await _anim(spr, "dash_saida")
 	_zoom_se_pendente()
-	spr.visible = false                       # rastro de velocidade (efeito 3D na parte 2)
+	_m("caesar", "teleporte", {"de": (spr.get_parent() as Node3D).global_position, "para": destino})
+	spr.visible = false                       # rastro de velocidade
 	await get_tree().create_timer(2 * QUADRO).timeout
 	(spr.get_parent() as Node3D).global_position = destino
 	spr.visible = true
@@ -475,6 +485,7 @@ func _caesar(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			await _teleporte(spr, frente)
 			_tocar(spr, "ataque")
 			await _ate_frame(spr, "ataque", 4)
+			_m("caesar", "golpe", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(120))
 			tremer(3, 10)
 			await _ate_fim(spr, "ataque")
@@ -535,6 +546,7 @@ func _caesar_ult(spr: AnimatedSprite3D, alvo: int) -> void:
 			spr.visible = false
 			await get_tree().create_timer((2 if rep == 2 else 1) * QUADRO).timeout
 			slot.global_position = centro + Vector3(-1.4 if na_esq else 1.4, 0, 0.4)
+			_m("caesar", "passagem", {"pos": centro, "esq": na_esq, "i": i})
 			spr.visible = true
 			if _tem(spr, anim):
 				var total := spr.sprite_frames.get_frame_count(anim)
@@ -553,6 +565,7 @@ func _caesar_ult(spr: AnimatedSprite3D, alvo: int) -> void:
 	await _anim(spr, "dash_chegada")
 	_tocar(spr, "ult_x")
 	await _ate_frame(spr, "ult_x", 5)
+	_m("caesar", "x", {"pos": centro, "alvo": alvo})
 	_golpear(alvo, _dano_aleatorio(620), true, Color(1.6, 2.6, 1.4))
 	tremer(6, 24)
 	_mostrar_totais()
@@ -584,7 +597,10 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 		"ataque":   # Chama das Trevas
 			_tocar(spr, "ataque")
 			await _ate_frame(spr, "ataque", 11)
+			var base_g := (spr.get_parent() as Node3D).global_position
+			_m("guinaven", "lancar", {"de": base_g + Vector3(-28 * PX * escala, 48 * PX * escala, 0.1), "para": _pos_inimigo(alvo) + Vector3(0, 1.2 * escala, 0.3), "dur": 0.35})
 			await get_tree().create_timer(0.35).timeout   # chama roxa voando
+			_m("guinaven", "impacto", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(110), false, ROXO)
 			tremer(3, 10)
 			await _ate_fim(spr, "ataque")
@@ -627,9 +643,11 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_tocar(spr, "ult_inicio")
 			await _ate_frame(spr, "ult_inicio", 14)
 			await _ate_fim(spr, "ult_inicio")
+			_m("guinaven", "abrir", {"pos": _centro_grupo(), "alvos": _vivos()})
 			for pulso in 2:
 				_tocar(spr, "ult_pulso")
 				await _ate_frame(spr, "ult_pulso", 21)
+				_m("guinaven", "pulso", {"pos": _centro_grupo(), "n": pulso})
 				for k in _vivos():
 					_golpear(k, _dano_aleatorio(150), false, ROXO)
 				tremer(4, 14)
@@ -637,6 +655,11 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 				await _loop(spr, "ult_vazio", 0.8)
 			_tocar(spr, "ult_final")
 			await _ate_frame(spr, "ult_final", 15)
+			var alvos_f := _vivos()
+			var pos_f := []
+			for k in alvos_f:
+				pos_f.append(_pos_inimigo(k))
+			_m("guinaven", "final", {"pos": _centro_grupo(), "alvos_pos": pos_f})
 			for k in _vivos():
 				_golpear(k, _dano_aleatorio(420), true, ROXO)
 			tremer(6, 24)
@@ -684,9 +707,11 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			await tw.finished
 			_tocar(spr, "hab2_erguer")
 			await _ate_frame(spr, "hab2_erguer", 6)
+			_m("lucratis", "erguer", {"pos": slot.global_position})
 			await _ate_fim(spr, "hab2_erguer")
 			_tocar(spr, "hab2_golpe")
 			await _ate_frame(spr, "hab2_golpe", 3)
+			_m("lucratis", "golpe", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(240), false, Color(1.6, 2.2, 2.8))
 			tremer(4, 12)
 			_zoom_volta()

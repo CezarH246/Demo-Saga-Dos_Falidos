@@ -1,0 +1,19 @@
+// Fallenia: nevoa e cristais de gelo no machado do Lucratis ao erguer (Retaliacao do Inverno).
+// Flocos estouram em volta do machado e um cristal brilha no topo.
+import { chain } from "../../core/index.js";
+import * as flakes from "../ice/snowflake-burst.js";
+
+const GELO = ["#0c1430", "#162c5c", "#1f4f94", "#2f7fcc", "#58b4ec", "#9bdcff", "#d8f4ff", "#ffffff"];
+export const meta = {
+  name: "Nevoa do machado (Fallenia)",
+  desc: "Frost mist and ice crystals burst around the raised axe.",
+  tags: ["fallenia", "ice", "one-shot"],
+  size: [140, 140],
+  origin: [70, 110],
+  duration: 1.6,
+  loop: false,
+  fps: 30,
+  bg: "dark",
+  options: { seed: 14 },
+};
+export const create = chain([{ fx: flakes, t: 0, palette: GELO, count: 7, y: 20 }]);

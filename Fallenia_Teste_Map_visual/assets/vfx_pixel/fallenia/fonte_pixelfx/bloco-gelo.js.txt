@@ -1,0 +1,56 @@
+// Fallenia: Congelamento. Um bloco de gelo translucido sobe em volta do alvo, cristais nas pontas,
+// brilho na aresta; segura e no fim racha e cai em lascas.
+import { Bits, B, Particles, P, Rng, fit, crystal, clamp, smooth, ease } from "../../core/index.js";
+
+export const meta = {
+  name: "Bloco de gelo (Fallenia)",
+  desc: "A translucent ice block grows round the target with crystals at the corners, holds, then cracks and falls apart in chips.",
+  tags: ["fallenia", "ice", "freeze", "status", "one-shot"],
+  size: [110, 120],
+  origin: [55, 104],
+  duration: 2.2,
+  loop: false,
+  fps: 30,
+  bg: "ground",
+  options: { palette: ["#0c1430", "#162c5c", "#1f4f94", "#2f7fcc", "#58b4ec", "#9bdcff", "#d8f4ff", "#ffffff"], w: 34, h: 70, seed: 15 },
+};
+
+const GROW = 0.22, BREAK = 1.6;
+
+export function create(o) {
+  const C = fit(o.palette, 8), R = new Rng(o.seed), W = o.w, H = o.h;
+  const bits = new Bits({ ground: () => 0 }), ps = new Particles({ rng: R, ground: () => 0, sparks: [C[7], C[6], C[5], C[4]] });
+  const cr = [];
+  for (let i = 0; i < 7; i++) cr.push({ x: R.range(-W, W), h: R.range(10, 26), w: R.range(3, 6), lean: R.range(-0.4, 0.4), d: R.range(0, 0.12) });
+  let t = 0, broke = false;
+  return {
+    update(dt) {
+      t += dt;
+      if (!broke && t >= BREAK) {
+        broke = true;
+        for (let i = 0; i < 26; i++) bits.add({ kind: B.SHARD, x: R.range(-W, W), y: -R.range(4, H), vx: R.range(-90, 90), vy: R.range(-160, 0), a: R.range(0, 6), va: R.range(-12, 12), s: R.range(1.5, 3.5), ramp: C.slice(3), life: R.range(0.5, 1.0) });
+        for (let i = 0; i < 14; i++) ps.spawn(P.SPARK, R.range(-W, W), -R.range(10, H), R.range(-120, 120), R.range(-160, 20), R.range(0.15, 0.35));
+      }
+      bits.update(dt); ps.update(dt);
+    },
+    draw(p) {
+      if (!broke) {
+        const g = ease.outQuart(clamp(t / GROW)), top = -H * g;
+        const shiver = t > BREAK - 0.2 ? (Math.floor(t * 40) % 2 ? 1 : -1) : 0;
+        // corpo translucido do bloco
+        for (let y = Math.ceil(top); y <= 0; y++)
+          for (let x = -W; x <= W; x++) {
+            const edge = Math.min(x + W, W - x, y - top, -y);
+            if (edge < 1) p.px(x + shiver, y, C[6]);
+            else if (edge < 2) p.blend(x + shiver, y, C[5], 0.85);
+            else p.blend(x + shiver, y, C[3 + (((x + y) >> 4) & 1)], 0.32);
+          }
+        // brilho diagonal na face
+        p.line(-W + 6 + shiver, top + 6, -W + 6 + H * g * 0.35 + shiver, top + 6 + H * g * 0.5, C[7], 0.7);
+        p.glow(0, top * 0.5, W + 10, C[5], 0.25 * g);
+        for (const c of cr) if (t > c.d) crystal(p, c.x + shiver, top + 2, c.h * ease.outQuart(clamp((t - c.d) / GROW)), c.w, c.lean, C.slice(2), { a: 0.95, glint: true });
+      }
+      bits.draw(p); ps.draw(p);
+    },
+  };
+}

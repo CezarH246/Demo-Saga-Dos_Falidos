@@ -1,0 +1,28 @@
+// Fallenia: laminas retas (cortes em diagonal) desenhadas a mao: a ponta risca rapido, a cauda vem atras,
+// nucleo branco, bordas na cor da rampa, luz ao longo do corte. Arquivos com _ sao ajudantes.
+import { clamp, smooth, ease } from "../../core/index.js";
+
+/** Um corte de (x0,y0) a (x1,y1) que comeca em t0. W = meia largura maxima. C = rampa escura -> clara (7+). */
+export function corte(p, c, t, C) {
+  const u = t - c.t0;
+  if (u <= 0) return;
+  const head = ease.outExpo(clamp(u / (c.risca ?? 0.06)));
+  const tail = ease.inQuad(smooth(c.segura ?? 0.08, (c.segura ?? 0.08) + (c.some ?? 0.26), u));
+  if (tail >= 1) return;
+  const dx = c.x1 - c.x0, dy = c.y1 - c.y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+  const n = C.length, age = clamp(u / ((c.segura ?? 0.08) + (c.some ?? 0.26)));
+  for (let s = tail * L; s <= head * L; s += 0.5) {
+    const v = (s - tail * L) / Math.max(1, (head - tail) * L);            // 0 cauda .. 1 ponta
+    const hw = c.W * Math.pow(Math.sin(Math.PI * Math.pow(clamp(v), 1.6)), 0.7) * (1 - tail * 0.6);
+    if (hw < 0.3) continue;
+    const x = c.x0 + (dx * s) / L, y = c.y0 + (dy * s) / L;
+    for (let d = -hw; d <= hw; d += 0.5) {
+      const q = Math.abs(d) / hw;                                           // 0 centro .. 1 borda
+      let k = q < 0.3 ? n - 1 : q < 0.6 ? n - 2 : q < 0.85 ? n - 4 : n - 5;
+      k = clamp(Math.round(k - age * 3 - (1 - v) * 1.5), 1, n - 1);
+      p.dot(x + nx * d, y + ny * d, C[k], clamp(v * 3) * (1 - age * 0.3));
+    }
+  }
+  const xa = c.x0 + dx * tail, ya = c.y0 + dy * tail, xb = c.x0 + dx * head, yb = c.y0 + dy * head;
+  p.glowLine(xa, ya, xb, yb, 5 + c.W, C[n - 3], 0.3 * (1 - age));
+}

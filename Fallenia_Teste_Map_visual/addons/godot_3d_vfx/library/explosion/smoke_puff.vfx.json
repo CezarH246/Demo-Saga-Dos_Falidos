@@ -1,0 +1,275 @@
+{
+  "format": "maneki-vfx/0",
+  "space": "3d",
+  "duration": 2.0,
+  "palette": {
+    "core": "#fff6e0",
+    "primary": "#ffa630",
+    "secondary": "#ff4a14",
+    "accent": "#ffd870",
+    "dark": "#2a0c06"
+  },
+  "assets": {
+    "puff": {
+      "path": "res://addons/maneki_vfx/textures/flipbooks/smoke_puff_8x8.png",
+      "tiles": "none"
+    }
+  },
+  "glow": {
+    "intensity": 0.9,
+    "bloom": 0.04,
+    "threshold": 1.0
+  },
+  "preview": {
+    "extent": 3.0,
+    "ground": 0,
+    "center": [
+      0,
+      1.1,
+      0
+    ]
+  },
+  "events": [
+    {
+      "type": "cue",
+      "at": 0.045,
+      "name": "boom"
+    },
+    {
+      "type": "shake",
+      "at": 0.045,
+      "amplitude": 0.32,
+      "duration": 0.55,
+      "frequency": 26
+    },
+    {
+      "type": "hit_stop",
+      "at": 0.078,
+      "duration": 0.05
+    }
+  ],
+  "name": "smoke_puff",
+  "comment": "A puff of smoke: a soft pop and a grey cloud that billows and thins (poof, vanish, landing).  (Composed from maneki-vfx examples: combat/explosion_3d; MIT.)",
+  "layers": [
+    {
+      "id": "pinch",
+      "type": "sprite",
+      "role": "glow",
+      "start": 0.0,
+      "life": 0.045,
+      "comment": "Anticipation: a small white point swelling for 3 frames before the blast.",
+      "position": [
+        0,
+        0.5,
+        0
+      ],
+      "size": {
+        "curve": [
+          [
+            0,
+            0.15
+          ],
+          [
+            1,
+            0.7
+          ]
+        ],
+        "ease": "in"
+      },
+      "material": {
+        "nodes": [
+          {
+            "id": "g",
+            "op": "shape",
+            "shape": "glow",
+            "radius": 1,
+            "thickness": 0.8
+          }
+        ],
+        "color": "$core",
+        "alpha": "g",
+        "emission": {
+          "curve": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "smoke",
+      "type": "burst",
+      "role": "smoke",
+      "start": 0.4,
+      "life": 0.3,
+      "count": 16,
+      "seed": 42,
+      "comment": "Tertiary: the smoke the fireball leaves, drawn behind it so the fire stays in front while it burns; dark soot that grays as it rises, spreads and fades to the end.",
+      "position": [
+        0,
+        1.9,
+        0
+      ],
+      "emit_shape": "sphere",
+      "emit_size": [
+        0.8,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "spread": 0.5,
+      "speed": [
+        0.4,
+        1.1
+      ],
+      "drag": 1.2,
+      "gravity": 0.5,
+      "turbulence": 0.3,
+      "spin": [
+        -25,
+        25
+      ],
+      "lifetime": [
+        1.25,
+        1.6
+      ],
+      "size": [
+        1.5,
+        2.4
+      ],
+      "size_over_life": [
+        [
+          0,
+          0.7
+        ],
+        [
+          1,
+          1.6
+        ]
+      ],
+      "alpha_over_life": [
+        [
+          0,
+          0
+        ],
+        [
+          0.18,
+          0.8
+        ],
+        [
+          0.6,
+          0.55
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "shape": "texture",
+      "texture": "kit:smoke",
+      "blend": "mix",
+      "emission": 1,
+      "color": [
+        [
+          0,
+          "#3a302b"
+        ],
+        [
+          0.5,
+          "#4a4440"
+        ],
+        [
+          1,
+          "#58524e"
+        ]
+      ]
+    },
+    {
+      "id": "dust",
+      "type": "burst",
+      "role": "smoke",
+      "start": 0.06,
+      "life": 0.05,
+      "count": 16,
+      "seed": 41,
+      "comment": "Tertiary: a ring of dust kicked out along the ground by the shockwave (hex grays, so no style turns it neon).",
+      "position": [
+        0,
+        0.2,
+        0
+      ],
+      "emit_shape": "ring",
+      "emit_size": [
+        0.5,
+        0,
+        0
+      ],
+      "radial": 1,
+      "speed": [
+        3,
+        5.5
+      ],
+      "drag": 3,
+      "gravity": 0.3,
+      "lifetime": [
+        0.8,
+        1.2
+      ],
+      "size": [
+        0.6,
+        1.0
+      ],
+      "size_over_life": [
+        [
+          0,
+          0.5
+        ],
+        [
+          1,
+          1.5
+        ]
+      ],
+      "alpha_over_life": [
+        [
+          0,
+          0
+        ],
+        [
+          0.12,
+          0.55
+        ],
+        [
+          0.5,
+          0.35
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "shape": "smoke",
+      "blend": "mix",
+      "emission": 1,
+      "color": [
+        [
+          0,
+          "#8a7c70"
+        ],
+        [
+          1,
+          "#4a443e"
+        ]
+      ]
+    }
+  ]
+}

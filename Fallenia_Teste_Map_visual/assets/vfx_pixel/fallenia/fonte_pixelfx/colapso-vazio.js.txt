@@ -1,0 +1,14 @@
+// Fallenia: colapso final do Sussurro do Vazio. Transformado da explosao sombria: o vazio implode e estoura
+// em violeta e magenta.
+import * as de from "../shadow/dark-explosion.js";
+
+export const meta = {
+  ...de.meta,
+  name: "Colapso do vazio (Fallenia)",
+  desc: "The void collapses and bursts in violet and magenta for the third, strongest pulse.",
+  tags: ["fallenia", "shadow", "explosion", "one-shot"],
+  options: { palette: ["#030106", "#0c0414", "#1c0830", "#3a0f58", "#6a1a8a", "#a02cb8", "#e070e0", "#ffd0ff"], seed: 12 },
+};
+export const create = de.create;
+export const draw = de.draw;
+export const drawBack = de.drawBack;
