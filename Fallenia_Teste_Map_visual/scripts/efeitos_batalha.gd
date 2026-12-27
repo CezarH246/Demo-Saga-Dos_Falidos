@@ -195,13 +195,12 @@ func _passagem(d: Dictionary) -> void:
 
 func _corte_x(d: Dictionary) -> void:
 	var c: Vector3 = d.pos
-	if d.has("alvo"):
-		envenenar(int(d.alvo), 5)   # a Ruptura enche os acumulos
+	var k_x: int = int(d.get("alvo", -1))
 	_fechar_close()
 	_estourar_teia()
 	if versao != "pixel":
 		_estouro_tela(c + Vector3(0, 1.3, 0))
-		_ruptura.call_deferred(c)
+		_ruptura.call_deferred(c, k_x)
 		_hit_stop.call_deferred(0.16)
 	if versao == "pixel":
 		_px("fallenia/corte_x_veneno", c + Vector3(0, 0, 0.5), 2.0, false)
@@ -752,8 +751,13 @@ func _textura_radial(pontos: Array) -> GradientTexture2D:
 	return t
 
 # ruptura: meio segundo depois do X o veneno explode de dentro do alvo numa coluna verde
-func _ruptura(c: Vector3) -> void:
+# a Ruptura detona todos os acumulos do alvo: quanto mais acumulos, maior a explosao
+func _ruptura(c: Vector3, k := -1) -> void:
 	await get_tree().create_timer(0.5).timeout
+	var n_acum: int = veneno[k].n if veneno.has(k) else 0
+	if k >= 0:
+		curar_veneno(k)
+	var f := 1.0 + 0.15 * n_acum   # 5 acumulos: explosao 75% maior
 	var alt := 14.0
 	var no := Node3D.new()
 	cena.add_child(no)
@@ -776,18 +780,18 @@ func _ruptura(c: Vector3) -> void:
 		m.rotation.z = PI * 0.5   # o risco longo em pe
 		m.position.y = alt * 0.5
 		no.add_child(m)
-	no.scale = Vector3(1.0, 0.02, 1.0)
+	no.scale = Vector3(f, 0.02, 1.0)
 	var tw := no.create_tween()
-	tw.tween_property(no, "scale", Vector3(1.0, 1.0, 1.0), 0.12).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tw.tween_property(no, "scale", Vector3(1.8, 1.0, 1.0), 0.25)
+	tw.tween_property(no, "scale", Vector3(f, 1.0, 1.0), 0.12).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(no, "scale", Vector3(1.8 * f, 1.0, 1.0), 0.25)
 	tw.tween_property(no, "scale", Vector3(0.0, 1.1, 1.0), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(no.queue_free)
-	_fx3_tempo("nuvem_veneno", c + Vector3(0, 0, 0.3), {"scale": 1.6}, 1.4)
-	_fx3("impacto_virote", c + Vector3(0, 1.0, 0.6), {"scale": 1.6})
-	_bolhas_corte(c + Vector3(0, 0.1, 0.6), c + Vector3(0, 5.0, 0.6), 30, 1.0)
-	_luz(c + Vector3(0, 2.0, 1.0), VERDE, 16.0, 10.0, 0.5)
-	_clarao(Color(0.6, 1.0, 0.45), 0.4, 0.25)
-	anim.tremer(7, 20)
+	_fx3_tempo("nuvem_veneno", c + Vector3(0, 0, 0.3), {"scale": 1.6 * f}, 1.4)
+	_fx3("impacto_virote", c + Vector3(0, 1.0, 0.6), {"scale": 1.6 * f})
+	_bolhas_corte(c + Vector3(0, 0.1, 0.6), c + Vector3(0, 5.0, 0.6), 30 + 8 * n_acum, 1.0)
+	_luz(c + Vector3(0, 2.0, 1.0), VERDE, 16.0 * f, 10.0, 0.5)
+	_clarao(Color(0.6, 1.0, 0.45), 0.4 + 0.06 * n_acum, 0.25)
+	anim.tremer(7 + n_acum, 20)
 
 # faixas pretas de cinema em cima e embaixo, como numa cutscene
 var faixas: Array = []
@@ -1007,10 +1011,78 @@ func _virote_impacto(d: Dictionary) -> void:
 	_clarao(Color(0.7, 1.0, 0.5), 0.15, 0.12)
 
 # Furacao de Cortes Toxicos: nuvem no grupo + um giro de corte a cada volta
+# Furacao de Cortes Toxicos (manual: 3 a 4 golpes em area; espalha o Veneno de um infectado)
+# - um tornado verde gira no centro do grupo durante a habilidade;
+# - a cada volta: corte em anel no centro, meia-lua em cada inimigo, e o veneno de quem ja
+#   esta infectado salta (rastro verde) para os outros; o ultimo golpe fecha com um X.
+var furacao_tornado: Node3D
+var _tex_espiral: ImageTexture
+
 func _furacao_inicio(d: Dictionary) -> void:
 	var c: Vector3 = d.pos
+	furacao_tornado = _tornado(c + Vector3(0, 0, 0.3))
 	furacao_nuvem = await _fx3("nuvem_veneno", c + Vector3(0, 0.2, 0.3), {"scale": 1.3, "_fica": true})
 	_luz(c + Vector3(0, 1.2, 1.0), VERDE, 5.0, 6.0, 0.4)
+
+func _espiral() -> ImageTexture:
+	if _tex_espiral:
+		return _tex_espiral
+	var tam := 256
+	var img := Image.create(tam, tam, false, Image.FORMAT_RGBA8)
+	for y in tam:
+		for x in tam:
+			var dx := (x - tam * 0.5) / (tam * 0.5)
+			var dy := (y - tam * 0.5) / (tam * 0.5)
+			var r := sqrt(dx * dx + dy * dy)
+			if r > 1.0 or r < 0.18:
+				continue
+			var ang := atan2(dy, dx)
+			# 3 bracos de espiral que afinam para fora
+			var braco := pow(0.5 + 0.5 * cos(3.0 * ang + r * 7.0), 6.0)
+			var borda := smoothstep(1.0, 0.75, r) * smoothstep(0.18, 0.35, r)
+			var a := clampf(braco * borda, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	_tex_espiral = ImageTexture.create_from_image(img)
+	return _tex_espiral
+
+# tornado: tres espirais deitadas, empilhadas, girando rapido e ficando maiores para cima
+func _tornado(base: Vector3) -> Node3D:
+	var no := Node3D.new()
+	cena.add_child(no)
+	no.global_position = base
+	for k in 4:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		var raio := 1.2 + 0.55 * k
+		q.size = Vector2(raio * 2.0, raio * 2.0)
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mt.albedo_texture = _espiral()
+		mt.albedo_color = Color(0.6, 1.8, 0.45, 0.55 - 0.08 * k)
+		q.material = mt
+		m.mesh = q
+		m.rotation.x = -PI * 0.5   # deitada no chao
+		m.position.y = 0.25 + 0.6 * k
+		no.add_child(m)
+		var tw := m.create_tween().set_loops()
+		tw.tween_property(m, "rotation:y", (-1.0 if k % 2 else 1.0) * TAU, 0.45 + 0.1 * k).as_relative()
+	# entra crescendo
+	no.scale = Vector3(0.2, 0.2, 0.2)
+	no.create_tween().tween_property(no, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return no
+
+func _fechar_tornado() -> void:
+	if furacao_tornado and is_instance_valid(furacao_tornado):
+		var no := furacao_tornado
+		var tw := no.create_tween().set_parallel()
+		tw.tween_property(no, "scale", Vector3(1.8, 0.4, 1.8), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		for g in _geometrias(no):
+			tw.tween_property(g, "transparency", 1.0, 0.5)
+		tw.chain().tween_callback(no.queue_free)
+	furacao_tornado = null
 
 func _furacao_giro(d: Dictionary) -> void:
 	var c: Vector3 = d.pos
@@ -1019,6 +1091,11 @@ func _furacao_giro(d: Dictionary) -> void:
 	var tam := 3.2 if ultimo else 2.4
 	# corte em anel no centro do grupo, cada volta numa inclinacao
 	_fx3("giro_veneno", c + Vector3(0, 1.1, 0.4), {"scale": tam, "seed": n}, 0.0, Vector3(0.25 * sin(n * 1.7), n * 1.1, 0.2 * cos(n * 2.3)))
+	# o tornado da um pulo a cada volta
+	if furacao_tornado and is_instance_valid(furacao_tornado):
+		var tw := furacao_tornado.create_tween()
+		tw.tween_property(furacao_tornado, "scale", Vector3(1.25, 1.1, 1.25), 0.06)
+		tw.tween_property(furacao_tornado, "scale", Vector3.ONE, 0.2)
 	# um corte verde em cada inimigo vivo, alternando o lado
 	var lado := 1.0 if n % 2 == 0 else -1.0
 	for a in d.alvos_pos:
@@ -1026,19 +1103,69 @@ func _furacao_giro(d: Dictionary) -> void:
 		var giro := 0.0 if lado > 0 else PI
 		_fx3("corte_veneno", ap + Vector3(0, 1.2, 0.5), {"scale": 1.3, "seed": n}, 0.04, Vector3(0, giro, 0.5 * lado))
 		_bolhas_corte(ap + Vector3(-0.8, 1.2 + 0.15 * lado, 0.6), ap + Vector3(0.8, 1.2 - 0.15 * lado, 0.6), 5)
+	# espalha o veneno: de cada infectado, um rastro verde salta para quem ainda nao tem
+	_espalhar_veneno(d.alvos_pos)
 	_luz(c + Vector3(0, 1.2, 1.0), VERDE, 8.0 if ultimo else 5.0, 6.0, 0.15)
 	if ultimo:
-		for a in d.alvos_pos:
-			var k_a := _inimigo_em(a)
-			if k_a >= 0:
-				envenenar(k_a, 1)
 		_fx3("x_veneno", c + Vector3(0, 1.1, 0.5), {"scale": 1.4})
 		_clarao(Color(0.7, 1.0, 0.5), 0.3, 0.2)
+		_fechar_tornado()
 		if furacao_nuvem:
 			get_tree().create_timer(0.8).timeout.connect(_encerrar.bind(furacao_nuvem))
 			furacao_nuvem = null
 	else:
 		_clarao(Color(0.7, 1.0, 0.5), 0.06, 0.08)
+
+func _espalhar_veneno(alvos_pos: Array) -> void:
+	var ks: Array = []
+	for a in alvos_pos:
+		var k := _inimigo_em(a)
+		if k >= 0:
+			ks.append(k)
+	var fontes: Array = []
+	for k in ks:
+		if veneno.has(k):
+			fontes.append(k)
+	if fontes.is_empty():
+		return
+	for k in ks:
+		if veneno.has(k):
+			continue
+		# a fonte mais perto passa o veneno
+		var melhor: int = fontes[0]
+		for f in fontes:
+			if anim._pos_inimigo(f).distance_to(anim._pos_inimigo(k)) < anim._pos_inimigo(melhor).distance_to(anim._pos_inimigo(k)):
+				melhor = f
+		var de: Vector3 = anim._pos_inimigo(melhor) + Vector3(0, 1.3, 0.5)
+		var para: Vector3 = anim._pos_inimigo(k) + Vector3(0, 1.3, 0.5)
+		_salto_veneno(de, para, k)
+
+# gota de veneno que pula em arco de um inimigo para o outro e contamina na chegada
+func _salto_veneno(de: Vector3, para: Vector3, k: int) -> void:
+	var gota := Node3D.new()
+	cena.add_child(gota)
+	gota.global_position = de
+	var halo := MeshInstance3D.new()
+	halo.mesh = _quad_brilho(0.35)
+	(halo.mesh as QuadMesh).material = (halo.mesh as QuadMesh).material.duplicate()
+	((halo.mesh as QuadMesh).material as StandardMaterial3D).albedo_color = Color(0.7, 2.0, 0.5)
+	gota.add_child(halo)
+	_rastro_particulas(gota, VERDE, 0.1, Color(0.7, 1.0, 0.5, 0.8))
+	var meio := (de + para) * 0.5 + Vector3(0, 1.2, 0)
+	var tw := gota.create_tween()
+	tw.tween_method(_arco_gota.bind(gota, de, meio, para), 0.0, 1.0, 0.35)
+	tw.tween_callback(_chegou_gota.bind(k, halo))
+	tw.tween_interval(0.4)
+	tw.tween_callback(gota.queue_free)
+
+func _arco_gota(t: float, gota: Node3D, de: Vector3, meio: Vector3, para: Vector3) -> void:
+	if is_instance_valid(gota):
+		gota.global_position = de.lerp(meio, t).lerp(meio.lerp(para, t), t)
+
+func _chegou_gota(k: int, halo: Node) -> void:
+	envenenar(k, 1)
+	if is_instance_valid(halo):
+		halo.queue_free()
 
 # QTE aparar: faisca de metal na lamina
 func _aparar(d: Dictionary) -> void:

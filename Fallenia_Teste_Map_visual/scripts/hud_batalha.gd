@@ -1659,7 +1659,11 @@ func _montar_menu() -> void:
 	seta_baixo.visible = false
 	# opcoes de baixo e descricao
 	var ay2 := 4.0 + 4 * 46
-	_bloco(menu_no, 84, ay2 + 2, 380, 32, 10, Color(PRETO_HUD, 0.72))
+	var faixa_sec := _bloco(menu_no, 84, ay2 + 2, 380, 32, 10, Color(PRETO_HUD, 0.72))
+	# o pincel de selecao fica por cima da faixa escura (senao a opcao marcada some, texto preto no preto)
+	# (a faixa vai para tras do pincel; os textos, criados depois do pincel, continuam por cima de tudo)
+	if pincel_menu.get_parent() == menu_no:
+		menu_no.move_child(faixa_sec, pincel_menu.get_index())
 	var xs := 108.0
 	for n in ["Pergaminhos", "Item", "Fugir", "Auto"]:
 		var l := _rotulo(menu_no, n, Vector2(xs, ay2 + 1), f_nome, 19, CREME)
@@ -1744,6 +1748,8 @@ func _selecionar(i: int, animar := true) -> void:
 		pincel_menu.scale.x = alvo_x
 	cursor_x0 = pincel_menu.position.x - 48
 	cursor.position = Vector2(cursor_x0 + 18, pincel_menu.position.y + (0.0 if sel < n else -6.0))
+	# na linha de baixo as opcoes sao coladas: a seta tamparia a vizinha, o pincel ja marca
+	cursor.visible = sel < n
 
 # escreve nas 4 linhas as opcoes a partir de "rolagem"
 func _desenhar_linhas(tinta: bool) -> void:

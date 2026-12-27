@@ -155,12 +155,28 @@ func _golpear(k: int, valor: int, critico := false, cor_flash := Color(2.2, 2.2,
 		return
 	_recuo(spr)
 	if float(hud.inimigos[k].hp) <= 0.001:
-		hud.inimigos[k].cair = true   # so cai quando a acao do heroi terminar
+		_marcar_queda(k)
 	if String(spr.animation) != "dano" and _tem(spr, "dano"):
 		_tocar(spr, "dano")
 		await _ate_fim(spr, "dano")
 		if is_instance_valid(spr) and not hud.inimigos[k].get("morto", false) and String(spr.animation) == "dano":
 			_tocar(spr, "idle")
+
+# ---------------------------------------------------------------- queda no ultimo hit
+# Sem HP, o inimigo fica de pe ate o ULTIMO hit da habilidade; ai todos os que morreram caem
+# juntos (_queda_final, chamado logo depois do ultimo golpe de cada acao). Na ult do Caesar
+# isso acontece na pose final logo apos o X (quadro 17 de ult_x).
+
+func _marcar_queda(k: int) -> void:
+	hud.inimigos[k].cair = true
+
+func _queda_final(atraso := 0.2) -> void:
+	if atraso > 0.0:
+		await get_tree().create_timer(atraso).timeout
+	for k in hud.inimigos.size():
+		if hud.inimigos[k].get("cair", false):
+			hud.inimigos[k].cair = false
+			_derrubar(k)
 
 # inimigo cai; para o teste ele volta depois de alguns segundos com a vida cheia
 func _derrubar(k: int) -> void:
@@ -454,7 +470,7 @@ func executar(id: String, acao: String, alvo: int) -> void:
 	checar_oclusao = false   # o cenario volta aos poucos no _process
 	zoom_pendente = null
 	await _zoom_volta()
-	# quem ficou sem HP cai agora
+	# seguranca: quem ainda ficou sem HP cai agora
 	for k in hud.inimigos.size():
 		if hud.inimigos[k].get("cair", false):
 			hud.inimigos[k].cair = false
@@ -491,6 +507,7 @@ func _caesar(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_m("caesar", "golpe", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(120))
 			tremer(3, 10)
+			_queda_final()
 			await _ate_fim(spr, "ataque")
 			await _teleporte(spr, casa_pos)
 			await _anim(spr, "levantar_retorno")
@@ -502,6 +519,7 @@ func _caesar(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_m("caesar", "virote", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(180))
 			tremer(3, 10)
+			_queda_final()
 			await _ate_fim(spr, "besta")
 		"hab2":   # furacao no centro do grupo
 			await _teleporte(spr, _centro_grupo() + Vector3(1.8, 0, 0.6))
@@ -519,6 +537,7 @@ func _caesar(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 					_golpear(k, _dano_aleatorio(55), false, Color(1.6, 2.2, 1.4))
 				tremer(2, 6)
 				f += 6
+			_queda_final()
 			_mostrar_totais()
 			_zoom_volta()   # ultimo golpe: a camera ja volta e pega o retorno dele
 			await _ate_fim(spr, "furacao")
@@ -655,6 +674,8 @@ func _caesar_ult(spr: AnimatedSprite3D, alvo: int) -> void:
 	tremer(6, 24)
 	_mostrar_totais()
 	await _ate_frame(spr, "ult_x", 17)
+	# pose final logo apos o X (quadro 17): quem morreu cai aqui
+	_queda_final(0.0)
 	sem_soco = false
 	if cam_tw_ult:
 		cam_tw_ult.kill()
@@ -682,6 +703,7 @@ func _caesar_aparar(spr: AnimatedSprite3D, atacante: int) -> void:
 	await get_tree().create_timer(0.15).timeout
 	_m("caesar", "virote", {"pos": _pos_inimigo(atacante), "alvo": atacante})
 	_golpear(atacante, _dano_aleatorio(90))
+	_queda_final()
 	await _ate_fim(spr, "contra_besta")
 	await _anim(spr, "aparar_fim")
 
@@ -699,6 +721,7 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_m("guinaven", "impacto", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(110), false, ROXO)
 			tremer(3, 10)
+			_queda_final()
 			await _ate_fim(spr, "ataque")
 		"hab1":     # Chamas de Laucaris: inicio -> carga (loop) -> lancar
 			await _anim(spr, "hab1_inicio")
@@ -711,6 +734,7 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 				if k != alvo:
 					_golpear(k, _dano_aleatorio(70), false, Color(2.2, 1.6, 1.1))
 			tremer(4, 12)
+			_queda_final()
 			await _ate_fim(spr, "hab1_lancar")
 		"hab2":     # Tempestade Impetuosa: raio em cadeia, ticks a cada ~5 quadros
 			_tocar(spr, "hab2_inicio")
@@ -732,6 +756,7 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			for k in cadeia:
 				_golpear(k, _dano_aleatorio(90), false, Color(1.8, 1.6, 2.6))
 			tremer(3, 10)
+			_queda_final()
 			_mostrar_totais()
 			_zoom_volta()
 			await _ate_fim(spr, "hab2_fim")
@@ -759,6 +784,7 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			for k in _vivos():
 				_golpear(k, _dano_aleatorio(420), true, ROXO)
 			tremer(6, 24)
+			_queda_final()
 			_mostrar_totais()
 			await _ate_frame(spr, "ult_final", 22)
 			await _ate_fim(spr, "ult_final")
@@ -783,6 +809,7 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			await _ate_frame(spr, "salto", 20)
 			_golpear(alvo, _dano_aleatorio(170))
 			tremer(3, 10)
+			_queda_final()
 			await _ate_fim(spr, "salto")
 			_tocar(spr, "salto_volta")
 			_no_ar(spr, "salto_volta", 3, 19, casa_pos, 0.6)
@@ -810,6 +837,7 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_m("lucratis", "golpe", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(240), false, Color(1.6, 2.2, 2.8))
 			tremer(4, 12)
+			_queda_final()
 			_zoom_volta()
 			await _ate_fim(spr, "hab2_golpe")
 			_tocar(spr, "salto_volta")
@@ -848,6 +876,7 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 				for k in _vivos():
 					_golpear(k, _dano_aleatorio(90), false, Color(1.6, 2.2, 2.8))
 				tremer(3, 8)
+			_queda_final()
 			_mostrar_totais()
 			await _anim(spr, "ult_grito_fim")
 			_tocar(spr, "ult_fim")
@@ -871,6 +900,7 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_tocar(spr, "contra_ataque")
 			await _ate_frame(spr, "contra_ataque", 4)
 			_golpear(alvo, _dano_aleatorio(100))
+			_queda_final()
 			await _ate_fim(spr, "contra_ataque")
 
 # --------------------------------------------------------------- comuns
