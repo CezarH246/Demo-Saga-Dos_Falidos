@@ -101,6 +101,9 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "guinaven:raio_fim": _raio_fim(d)
 	elif k == "guinaven:barreira": _barreira(d)
 	elif nome == "cura": _cura(d)
+	elif k == "lucratis:machadada": _machadada(d)
+	elif k == "lucratis:cravar": _quadro_impacto("lucratis", (d.pos as Vector3) + Vector3(0, 1.0, 0.5))
+	elif k == "lucratis:contra": _quadro_impacto("lucratis", (d.pos as Vector3) + Vector3(0, 1.0, 0.5))
 	elif k == "lucratis:erguer" and acao == "hab2": _machado(d)
 	elif k == "lucratis:golpe" and acao == "hab2": _inverno(d)
 
@@ -742,6 +745,18 @@ func _fechar_close() -> void:
 		close_no.get_parent().queue_free()
 	close_no = null
 
+# quadro de impacto (tela escura com raios claros, na cor do heroi) no golpe principal das habilidades
+# e no bloqueio perfeito; nunca nos ataques basicos
+func _quadro_impacto(heroi: String, pos: Vector3) -> void:
+	_fx3("quadro_impacto_" + heroi, pos, {"scale": 1.0})
+	_hit_stop_no_quadro(0.095, 0.22)
+
+# o quadro de impacto dos efeitos 3D dura 1-2 quadros (~0,085 s depois do efeito nascer); com o jogo
+# lento ele pode cair entre dois quadros e sumir. Este hit-stop espera ate dentro dele e segura a tela ali.
+func _hit_stop_no_quadro(atraso: float, dur: float) -> void:
+	await get_tree().create_timer(atraso).timeout
+	_hit_stop(dur)
+
 # congela tudo um instante no impacto (o golpe "trava" antes de estourar)
 func _hit_stop(dur: float) -> void:
 	var antes := Engine.time_scale
@@ -1016,6 +1031,22 @@ func _textura_redonda() -> Texture2D:
 	t.width = 32
 	t.height = 32
 	return t
+
+var _gotas_cor := {}
+func _tex_gota(nome: String, p: String, y: String, o: String, r: String) -> Texture2D:
+	if _gotas_cor.has(nome):
+		return _gotas_cor[nome]
+	var cores := {"P": Color(p), "Y": Color(y), "O": Color(o), "R": Color(r)}
+	var linhas := [".P.", "YPY", "YYY", "OYO", ".O.", ".R.", ".R."]
+	var img := Image.create(3, 7, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for yy in linhas.size():
+		for x in 3:
+			var ch: String = linhas[yy][x]
+			if cores.has(ch):
+				img.set_pixel(x, yy, cores[ch])
+	_gotas_cor[nome] = ImageTexture.create_from_image(img)
+	return _gotas_cor[nome]
 
 var _faiscas_pixel := {}
 func _tex_faisca_pixel(negra := false) -> Texture2D:
@@ -1300,7 +1331,7 @@ func _explosao_fogo(d: Dictionary) -> void:
 	_luz(c + Vector3(0, 0.3, 0.5), Color(1.0, 0.45, 0.1), 14.0, 8.0, 0.4)
 	_clarao(Color(1.0, 0.7, 0.3), 0.35, 0.16)
 	# peso do impacto: congela um instante, a camera da um soco e a tela treme
-	_hit_stop(0.1)
+	_quadro_impacto("guinaven", c)
 	anim.tremer(7, 9)
 	var k_alvo: int = d.get("alvo", -1)
 	if randf() < 0.5 or true:   # teste: sempre aplica para dar para ver; a regra (50%) e do sistema de batalha
@@ -1452,7 +1483,7 @@ func _raio_fim(d: Dictionary) -> void:
 		_estrela_raios(raio_pontos[i])
 	_estalos_residuais(raio_pontos.duplicate())
 	_clarao(Color(0.8, 0.55, 1.0), 0.28, 0.14)
-	_hit_stop(0.08)
+	_quadro_impacto("guinaven", raio_pontos[1])
 	anim.tremer(5, 7)
 	raio_pontos = []
 
@@ -1570,6 +1601,8 @@ shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
 uniform float vida = 0.0;
 uniform float aspecto = 2.4;
+uniform vec3 cor_borda = vec3(0.776, 0.141, 0.949);
+uniform vec3 cor_miolo = vec3(1.0, 0.85, 1.0);
 void fragment(){
 	vec2 p = UV * 2.0 - 1.0;
 	p.x *= aspecto;   // 2.4 = elipse em pe (escudo); 1 = circulo (o quad ja da a forma)
@@ -1578,7 +1611,7 @@ void fragment(){
 	float d = abs(length(p) - r);
 	float a = (1.0 - smoothstep(0.0, esp, d)) * (1.0 - vida);
 	float miolo = (1.0 - smoothstep(0.0, esp * 0.35, d)) * (1.0 - vida);
-	ALBEDO = vec3(0.776, 0.141, 0.949) * a * 2.2 + vec3(1.0, 0.85, 1.0) * miolo * 2.5;
+	ALBEDO = cor_borda * a * 2.2 + cor_miolo * miolo * 2.5;
 }
 """
 var sh_onda_escudo: Shader
@@ -1612,7 +1645,7 @@ func _barreira(d: Dictionary) -> void:
 	_estilhacos_escudo(p + Vector3(-0.2, 0, 0.3), esc)
 	_luz(p + Vector3(0, 0, 0.6), ROXO, 9.0, 4.5, 0.3)
 	_clarao(Color(0.85, 0.6, 1.0), 0.2, 0.1)
-	_hit_stop(0.08)
+	_quadro_impacto("guinaven", p)
 	anim.tremer(4, 6)
 
 # faiscas em gota (pixel art) espirrando para o lado de onde veio o golpe
@@ -1885,13 +1918,13 @@ func _virote_impacto(d: Dictionary) -> void:
 		envenenar(int(d.alvo), 2)
 		anim.hud.status_inimigo(int(d.alvo), "lentidao", 2)
 	var c := p + Vector3(0, 1.1, 0.5)
-	_fx3("impacto_virote", c, {"scale": 0.8})
+	_fx3("impacto_virote", c, {"scale": 1.5})   # mesmo porte do impacto do aparar
 	_luz(c + Vector3(0, 0, 0.4), VERDE, 9.0, 5.0, 0.25)
 	_bolhas_corte(c + Vector3(-0.5, 0.1, 0.1), c + Vector3(0.5, -0.1, 0.1), 10, 0.8)
 	# peso do impacto: clarao verde forte, um congelamento curto e tremor
 	_clarao(Color(0.75, 1.0, 0.55), 0.38, 0.2)
 	_luz(c + Vector3(0, 0, 0.8), Color(0.7, 1.0, 0.5), 14.0, 7.0, 0.18)
-	_hit_stop(0.07)
+	_hit_stop_no_quadro(0.095, 0.22)   # congela dentro do quadro de impacto: aparece mesmo com o jogo lento
 	anim.tremer(5, 10)
 
 # Furacao de Cortes Toxicos: nuvem no grupo + um giro de corte a cada volta
@@ -1991,6 +2024,7 @@ func _furacao_giro(d: Dictionary) -> void:
 	_espalhar_veneno(d.alvos_pos)
 	_luz(c + Vector3(0, 1.2, 1.0), VERDE, 8.0 if ultimo else 5.0, 6.0, 0.15)
 	if ultimo:
+		_quadro_impacto("caesar", c)
 		_fx3("x_veneno", c + Vector3(0, 1.1, 0.5), {"scale": 1.4})
 		_clarao(Color(0.7, 1.0, 0.5), 0.3, 0.2)
 		_fechar_tornado()
@@ -2055,6 +2089,7 @@ func _chegou_gota(k: int, halo: Node) -> void:
 func _aparar(d: Dictionary) -> void:
 	var p: Vector3 = d.pos
 	_fx3("faisca_aparar", p, {"scale": 0.55})
+	_hit_stop_no_quadro(0.095, 0.22)
 	_luz(p + Vector3(0, 0, 0.4), OURO, 10.0, 4.0, 0.2)
 	_clarao(Color(1, 0.95, 0.8), 0.25, 0.1)
 
@@ -2352,7 +2387,7 @@ func _pulsar(forca: float, colapsa := false) -> void:
 		tw.tween_property(buraco_3d, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 # onda de choque (aspecto 1 = circulo de frente; < 1 = elipse deitada, no chao)
-func _onda(c: Vector3, tam: float, aspecto: float, dur: float) -> void:
+func _onda(c: Vector3, tam: float, aspecto: float, dur: float, cor_borda := Color(0.776, 0.141, 0.949), cor_miolo := Color(1.0, 0.85, 1.0)) -> void:
 	if sh_onda_escudo == null:
 		sh_onda_escudo = Shader.new()
 		sh_onda_escudo.code = SH_ONDA_ESCUDO
@@ -2363,6 +2398,8 @@ func _onda(c: Vector3, tam: float, aspecto: float, dur: float) -> void:
 	var mt := ShaderMaterial.new()
 	mt.shader = sh_onda_escudo
 	mt.set_shader_parameter("aspecto", 1.0)
+	mt.set_shader_parameter("cor_borda", Vector3(cor_borda.r, cor_borda.g, cor_borda.b))
+	mt.set_shader_parameter("cor_miolo", Vector3(cor_miolo.r, cor_miolo.g, cor_miolo.b))
 	m.material_override = mt
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cena.add_child(m)
@@ -2505,6 +2542,69 @@ func _rajada_buraco(n: int, forte: bool) -> void:
 				_desenhar_raio(pts, vida, 0.9 if forte else 0.6, forte, false)
 	if forte:
 		_luz(c + Vector3(0, 0, 1.0), Color(0.8, 0.35, 1.0), 10.0, 7.0, 0.18)
+
+# ---------------------------------------------------------------- kit do Lucratis
+# Machadada: o machado crava no chao do alvo (o sprite ja traz o rastro branco e a terra).
+# Pixel art: poeira e terra na paleta do chao do sprite. 3D: impacto pesado (poeira, onda, rachadura, clarao).
+func _paleta_poeira(mt: ShaderMaterial) -> void:
+	mt.set_shader_parameter("k0", Vector3(0.20, 0.13, 0.10))   # #33211a terra escura
+	mt.set_shader_parameter("k1", Vector3(0.29, 0.18, 0.14))   # #4a2e23
+	mt.set_shader_parameter("k2", Vector3(0.44, 0.47, 0.51))   # #707883 pedra
+	mt.set_shader_parameter("k3", Vector3(0.62, 0.66, 0.69))   # #9da8b0
+	mt.set_shader_parameter("k4", Vector3(0.75, 0.85, 0.89))   # #bed9e3 aco frio
+	mt.set_shader_parameter("k5", Vector3(0.91, 0.95, 0.96))   # #e8f2f6
+	mt.set_shader_parameter("ganho", 0.95)
+
+func _machadada(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	var esc: float = anim.escala
+	var chao := p + Vector3(0, 0.05, 0.45)
+	# poeira em pixel art subindo do ponto do golpe
+	if sh_explosao == null:
+		sh_explosao = Shader.new()
+		sh_explosao.code = SH_EXPLOSAO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(5.6, 5.6) * 0.75 * esc
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_explosao
+	mt.set_shader_parameter("pixels", 224.0 * 0.75)
+	mt.set_shader_parameter("semente", randf() * 40.0)
+	_paleta_poeira(mt)
+	mt.render_priority = 10
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = chao + Vector3(0, 0.9 * esc, 0)
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, 0.65)
+	tw.tween_callback(m.queue_free)
+	# terra e lascas em pixel art espirrando para os lados
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("terra", "#e8f2f6", "#9da8b0", "#4a2e23", "#33211a")
+	cena.add_child(pt)
+	pt.global_position = chao + Vector3(0, 0.2, 0)
+	pt.one_shot = true
+	pt.explosiveness = 0.95
+	pt.amount = 26
+	pt.lifetime = 0.8
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 70.0
+	pt.initial_velocity_min = 3.0 * esc
+	pt.initial_velocity_max = 6.0 * esc
+	pt.gravity = Vector3(0, -12.0, 0)
+	pt.damping_min = 1.0
+	pt.damping_max = 2.0
+	pt.emission_sphere_radius = 0.3 * esc
+	pt.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(pt.queue_free)
+	# 3D: impacto pesado no chao + onda deitada
+	_fx3("machadada_impacto", chao, {"scale": 0.9})
+	_onda(chao + Vector3(0, 0.1, 0), 2.2 * esc, 0.3, 0.45, Color(0.75, 0.85, 0.89), Color(0.95, 0.98, 1.0))
+	_luz(chao + Vector3(0, 0.8, 0.6), Color(0.85, 0.92, 1.0), 9.0, 5.0, 0.2)
+	_clarao(Color(0.9, 0.95, 1.0), 0.22, 0.12)
+	_hit_stop(0.08)   # ataque basico: sem quadro de impacto
 
 # ---- destrocos do chao (pedrinhas e folhas escuras) arrancados e sugados pelo buraco
 func _destrocos_sugados(alto: Vector3, chao: Vector3) -> void:
@@ -2791,6 +2891,7 @@ func _inverno(d: Dictionary) -> void:
 	if _usa_3d():
 		_luz(p + Vector3(0, 1.2, 1.2), AZUL, 14.0, 8.0, 0.5)
 	_clarao(Color(0.85, 0.95, 1.0), 0.45, 0.25)
+	_quadro_impacto("lucratis", p + Vector3(0, 1.0, 0.5))
 	anim.tremer(6, 18)
 
 # ---------------------------------------------------------------- pecas

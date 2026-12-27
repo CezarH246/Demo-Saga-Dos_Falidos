@@ -829,6 +829,7 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_tocar(spr, "salto")
 			_no_ar(spr, "salto", 6, 19, chegada, 0.6)
 			await _ate_frame(spr, "salto", 20)
+			_m("lucratis", "machadada", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(170))
 			tremer(3, 10)
 			_queda_final()
@@ -886,6 +887,7 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			var tw_q := create_tween()
 			tw_q.tween_property(slot_u, "global_position", pouso, _dur_frames(spr, "ult_queda", 0, 12)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			await _ate_frame(spr, "ult_queda", 13)
+			_m("lucratis", "cravar", {"pos": _centro_grupo()})
 			spr.sorting_offset = -50.0      # o lago de gelo do sprite fica atras dos inimigos
 			for k in _vivos():
 				_golpear(k, _dano_aleatorio(120), false, Color(1.6, 2.2, 2.8))
@@ -921,6 +923,7 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			await _loop(spr, "bloqueio_segura", 0.4)
 			_tocar(spr, "contra_ataque")
 			await _ate_frame(spr, "contra_ataque", 4)
+			_m("lucratis", "contra", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(100))
 			_queda_final()
 			await _ate_fim(spr, "contra_ataque")
