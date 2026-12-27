@@ -1,0 +1,254 @@
+{
+  "idle": {
+    "n": 26,
+    "w": 160,
+    "h": 160,
+    "fps": 9.0,
+    "loop": true
+  },
+  "ataque": {
+    "n": 29,
+    "w": 160,
+    "h": 160,
+    "fps": 12.0,
+    "loop": false,
+    "impacto": 11
+  },
+  "dano": {
+    "n": 17,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "hab1_inicio": {
+    "n": 22,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "hab1_carga": {
+    "n": 21,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": true
+  },
+  "hab1_lancar": {
+    "n": 20,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false,
+    "impacto": 4
+  },
+  "hab2_inicio": {
+    "n": 15,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false,
+    "impacto": 14
+  },
+  "hab2_raio": {
+    "n": 24,
+    "w": 160,
+    "h": 160,
+    "fps": 12.0,
+    "loop": true
+  },
+  "hab2_fim": {
+    "n": 23,
+    "w": 160,
+    "h": 160,
+    "fps": 11.0,
+    "loop": false,
+    "impacto": 1
+  },
+  "ult_inicio": {
+    "n": 15,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false,
+    "impacto": 14
+  },
+  "ult_vazio": {
+    "n": 8,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": true
+  },
+  "ult_fim": {
+    "n": 14,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "ult_pulso": {
+    "n": 34,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false,
+    "impacto": 21
+  },
+  "ult_final": {
+    "n": 31,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false,
+    "dur": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "impacto": 15,
+    "reacao": 22
+  },
+  "barreira": {
+    "n": 11,
+    "w": 160,
+    "h": 160,
+    "fps": 12.0,
+    "loop": false,
+    "impacto": 6
+  },
+  "barreira_segura": {
+    "n": 6,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": true
+  },
+  "barreira_fim": {
+    "n": 7,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "item_inicio": {
+    "n": 17,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "item_beber": {
+    "n": 19,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": true
+  },
+  "item_fim": {
+    "n": 13,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "provocacao_chama": {
+    "n": 41,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "provocacao_tedio": {
+    "n": 41,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "agradecer": {
+    "n": 33,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "agradecer_aceno": {
+    "n": 33,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "ferido_inicio": {
+    "n": 10,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "ferido": {
+    "n": 14,
+    "w": 160,
+    "h": 160,
+    "fps": 8.0,
+    "loop": true
+  },
+  "derrota": {
+    "n": 15,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "caido": {
+    "n": 2,
+    "w": 160,
+    "h": 160,
+    "fps": 1.0,
+    "loop": true
+  },
+  "vitoria": {
+    "n": 35,
+    "w": 160,
+    "h": 160,
+    "fps": 10.0,
+    "loop": false
+  },
+  "vitoria_pose": {
+    "n": 2,
+    "w": 160,
+    "h": 160,
+    "fps": 1.0,
+    "loop": true
+  }
+}

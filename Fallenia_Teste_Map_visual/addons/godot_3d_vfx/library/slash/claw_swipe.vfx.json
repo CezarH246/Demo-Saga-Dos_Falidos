@@ -1,0 +1,1085 @@
+{
+  "format": "maneki-vfx/0",
+  "space": "3d",
+  "duration": 0.4,
+  "palette": {
+    "core": "#ffe4e0",
+    "primary": "#ff5a4a",
+    "secondary": "#b3122a",
+    "accent": "#ff9a7a",
+    "dark": "#2e0408"
+  },
+  "glow": {
+    "intensity": 0.9,
+    "bloom": 0.03,
+    "threshold": 1.0
+  },
+  "preview": {
+    "extent": 1.8,
+    "ground": -1.3,
+    "center": [
+      0,
+      0.2,
+      0
+    ]
+  },
+  "name": "claw_swipe",
+  "comment": "A claw swipe: three thin parallel crescent slashes, a beat apart, in blood red.  (Composed from maneki-vfx examples: slash_3d; MIT.)",
+  "layers": [
+    {
+      "id": "c0_body",
+      "type": "mesh_shell",
+      "role": "core",
+      "start": 0.0,
+      "life": 0.34,
+      "comment": "The primary shape: a swept arc, blue through the body with its hottest values only at the outer edge near the head. One erode node both cuts the crescent (thick at the head, thin at the tail) and dissolves it at the end.",
+      "mesh": {
+        "shape": "arc",
+        "angle": 180,
+        "inner": 1.25,
+        "outer": 1.55,
+        "taper": 0.9,
+        "bow": 0.12
+      },
+      "rotation": [
+        50,
+        0,
+        -40
+      ],
+      "material": {
+        "nodes": [
+          {
+            "id": "streaks",
+            "op": "noise",
+            "scale": [
+              2,
+              10
+            ],
+            "speed": [
+              -3,
+              0
+            ],
+            "octaves": 3
+          },
+          {
+            "id": "sweep",
+            "op": "mask",
+            "axis": "u",
+            "start": {
+              "curve": [
+                [
+                  0,
+                  -0.9
+                ],
+                [
+                  0.42,
+                  -0.2
+                ],
+                [
+                  1,
+                  0.5
+                ]
+              ]
+            },
+            "end": {
+              "curve": [
+                [
+                  0,
+                  0.03
+                ],
+                [
+                  0.42,
+                  1.04
+                ]
+              ],
+              "ease": "out"
+            },
+            "feather_start": 0.8,
+            "feather_end": 0.02
+          },
+          {
+            "id": "rim",
+            "op": "mask",
+            "axis": "v",
+            "start": 0.0,
+            "end": 1.0,
+            "feather_start": 1.0,
+            "feather_end": 0.04
+          },
+          {
+            "id": "shape",
+            "op": "math",
+            "fn": "multiply",
+            "a": "sweep",
+            "b": "rim"
+          },
+          {
+            "id": "detail",
+            "op": "remap",
+            "in": "streaks",
+            "from": [
+              0.3,
+              0.7
+            ],
+            "to": [
+              0.3,
+              0.92
+            ]
+          },
+          {
+            "id": "field",
+            "op": "math",
+            "fn": "multiply",
+            "a": "shape",
+            "b": "detail"
+          },
+          {
+            "id": "cut",
+            "op": "erode",
+            "in": "field",
+            "amount": {
+              "curve": [
+                [
+                  0,
+                  0.18
+                ],
+                [
+                  0.45,
+                  0.24
+                ],
+                [
+                  1,
+                  0.9
+                ]
+              ],
+              "ease": "in"
+            },
+            "softness": 0.08
+          },
+          {
+            "id": "heat",
+            "op": "gradient_map",
+            "in": "field",
+            "gradient": [
+              [
+                0.0,
+                "$dark"
+              ],
+              [
+                0.3,
+                "$secondary"
+              ],
+              [
+                0.68,
+                "$primary"
+              ],
+              [
+                0.88,
+                "$accent"
+              ],
+              [
+                1.0,
+                "$core"
+              ]
+            ]
+          }
+        ],
+        "color": "heat",
+        "alpha": "cut",
+        "emission": {
+          "curve": [
+            [
+              0,
+              1.6
+            ],
+            [
+              0.45,
+              1.6
+            ],
+            [
+              1,
+              1.1
+            ]
+          ]
+        }
+      },
+      "position": [
+        -0.168,
+        -0.28,
+        0
+      ]
+    },
+    {
+      "id": "c0_edge",
+      "type": "mesh_shell",
+      "role": "core",
+      "start": 0.0,
+      "life": 0.24,
+      "comment": "The leading-edge highlight: a thin white line on the blade's path with a short tail, slightly ahead of the body.",
+      "mesh": {
+        "shape": "arc",
+        "angle": 180,
+        "inner": 1.5,
+        "outer": 1.58,
+        "bow": 0.12
+      },
+      "rotation": [
+        50,
+        0,
+        -40
+      ],
+      "material": {
+        "nodes": [
+          {
+            "id": "sweep",
+            "op": "mask",
+            "axis": "u",
+            "start": {
+              "curve": [
+                [
+                  0,
+                  -0.4
+                ],
+                [
+                  0.6,
+                  0.6
+                ],
+                [
+                  1,
+                  1.05
+                ]
+              ]
+            },
+            "end": {
+              "curve": [
+                [
+                  0,
+                  0.05
+                ],
+                [
+                  0.6,
+                  1.04
+                ]
+              ],
+              "ease": "out"
+            },
+            "feather_start": 0.4,
+            "feather_end": 0.02
+          },
+          {
+            "id": "line",
+            "op": "mask",
+            "axis": "v",
+            "start": 0.0,
+            "end": 1.0,
+            "feather_start": 0.55,
+            "feather_end": 0.45
+          },
+          {
+            "id": "alpha",
+            "op": "math",
+            "fn": "multiply",
+            "a": "sweep",
+            "b": "line"
+          }
+        ],
+        "color": "$core",
+        "alpha": "alpha",
+        "emission": 3.5
+      },
+      "position": [
+        -0.168,
+        -0.28,
+        0
+      ]
+    },
+    {
+      "id": "c1_body",
+      "type": "mesh_shell",
+      "role": "core",
+      "start": 0.025,
+      "life": 0.34,
+      "comment": "The primary shape: a swept arc, blue through the body with its hottest values only at the outer edge near the head. One erode node both cuts the crescent (thick at the head, thin at the tail) and dissolves it at the end.",
+      "mesh": {
+        "shape": "arc",
+        "angle": 180,
+        "inner": 1.25,
+        "outer": 1.55,
+        "taper": 0.9,
+        "bow": 0.12
+      },
+      "rotation": [
+        50,
+        0,
+        -40
+      ],
+      "material": {
+        "nodes": [
+          {
+            "id": "streaks",
+            "op": "noise",
+            "scale": [
+              2,
+              10
+            ],
+            "speed": [
+              -3,
+              0
+            ],
+            "octaves": 3
+          },
+          {
+            "id": "sweep",
+            "op": "mask",
+            "axis": "u",
+            "start": {
+              "curve": [
+                [
+                  0,
+                  -0.9
+                ],
+                [
+                  0.42,
+                  -0.2
+                ],
+                [
+                  1,
+                  0.5
+                ]
+              ]
+            },
+            "end": {
+              "curve": [
+                [
+                  0,
+                  0.03
+                ],
+                [
+                  0.42,
+                  1.04
+                ]
+              ],
+              "ease": "out"
+            },
+            "feather_start": 0.8,
+            "feather_end": 0.02
+          },
+          {
+            "id": "rim",
+            "op": "mask",
+            "axis": "v",
+            "start": 0.0,
+            "end": 1.0,
+            "feather_start": 1.0,
+            "feather_end": 0.04
+          },
+          {
+            "id": "shape",
+            "op": "math",
+            "fn": "multiply",
+            "a": "sweep",
+            "b": "rim"
+          },
+          {
+            "id": "detail",
+            "op": "remap",
+            "in": "streaks",
+            "from": [
+              0.3,
+              0.7
+            ],
+            "to": [
+              0.3,
+              0.92
+            ]
+          },
+          {
+            "id": "field",
+            "op": "math",
+            "fn": "multiply",
+            "a": "shape",
+            "b": "detail"
+          },
+          {
+            "id": "cut",
+            "op": "erode",
+            "in": "field",
+            "amount": {
+              "curve": [
+                [
+                  0,
+                  0.18
+                ],
+                [
+                  0.45,
+                  0.24
+                ],
+                [
+                  1,
+                  0.9
+                ]
+              ],
+              "ease": "in"
+            },
+            "softness": 0.08
+          },
+          {
+            "id": "heat",
+            "op": "gradient_map",
+            "in": "field",
+            "gradient": [
+              [
+                0.0,
+                "$dark"
+              ],
+              [
+                0.3,
+                "$secondary"
+              ],
+              [
+                0.68,
+                "$primary"
+              ],
+              [
+                0.88,
+                "$accent"
+              ],
+              [
+                1.0,
+                "$core"
+              ]
+            ]
+          }
+        ],
+        "color": "heat",
+        "alpha": "cut",
+        "emission": {
+          "curve": [
+            [
+              0,
+              1.6
+            ],
+            [
+              0.45,
+              1.6
+            ],
+            [
+              1,
+              1.1
+            ]
+          ]
+        }
+      },
+      "position": [
+        0.0,
+        0.0,
+        0
+      ]
+    },
+    {
+      "id": "c1_edge",
+      "type": "mesh_shell",
+      "role": "core",
+      "start": 0.025,
+      "life": 0.24,
+      "comment": "The leading-edge highlight: a thin white line on the blade's path with a short tail, slightly ahead of the body.",
+      "mesh": {
+        "shape": "arc",
+        "angle": 180,
+        "inner": 1.5,
+        "outer": 1.58,
+        "bow": 0.12
+      },
+      "rotation": [
+        50,
+        0,
+        -40
+      ],
+      "material": {
+        "nodes": [
+          {
+            "id": "sweep",
+            "op": "mask",
+            "axis": "u",
+            "start": {
+              "curve": [
+                [
+                  0,
+                  -0.4
+                ],
+                [
+                  0.6,
+                  0.6
+                ],
+                [
+                  1,
+                  1.05
+                ]
+              ]
+            },
+            "end": {
+              "curve": [
+                [
+                  0,
+                  0.05
+                ],
+                [
+                  0.6,
+                  1.04
+                ]
+              ],
+              "ease": "out"
+            },
+            "feather_start": 0.4,
+            "feather_end": 0.02
+          },
+          {
+            "id": "line",
+            "op": "mask",
+            "axis": "v",
+            "start": 0.0,
+            "end": 1.0,
+            "feather_start": 0.55,
+            "feather_end": 0.45
+          },
+          {
+            "id": "alpha",
+            "op": "math",
+            "fn": "multiply",
+            "a": "sweep",
+            "b": "line"
+          }
+        ],
+        "color": "$core",
+        "alpha": "alpha",
+        "emission": 3.5
+      },
+      "position": [
+        0.0,
+        0.0,
+        0
+      ]
+    },
+    {
+      "id": "c1_afterimage",
+      "type": "mesh_shell",
+      "role": "core",
+      "start": 0.055,
+      "life": 0.37,
+      "comment": "Secondary: a wider, fainter arc that lags the swing, drifts outward and breaks into wisps.",
+      "mesh": {
+        "shape": "arc",
+        "angle": 180,
+        "inner": 1.2,
+        "outer": 1.65,
+        "taper": 0.8,
+        "bow": 0.12
+      },
+      "rotation": [
+        50,
+        0,
+        -40
+      ],
+      "scale": {
+        "curve": [
+          [
+            0,
+            1.0
+          ],
+          [
+            1,
+            1.12
+          ]
+        ],
+        "ease": "out"
+      },
+      "material": {
+        "nodes": [
+          {
+            "id": "flow",
+            "op": "noise",
+            "scale": [
+              3,
+              6
+            ],
+            "speed": [
+              -1.5,
+              0
+            ],
+            "octaves": 2,
+            "seed": 7
+          },
+          {
+            "id": "warp",
+            "op": "distort",
+            "by": "flow",
+            "amount": 0.25
+          },
+          {
+            "id": "wisps",
+            "op": "noise",
+            "uv": "warp",
+            "scale": [
+              3,
+              10
+            ],
+            "speed": [
+              -2,
+              0
+            ],
+            "octaves": 3,
+            "seed": 2
+          },
+          {
+            "id": "sweep",
+            "op": "mask",
+            "axis": "u",
+            "start": {
+              "curve": [
+                [
+                  0,
+                  -0.9
+                ],
+                [
+                  1,
+                  0.7
+                ]
+              ]
+            },
+            "end": {
+              "curve": [
+                [
+                  0,
+                  0.0
+                ],
+                [
+                  0.3,
+                  1.02
+                ]
+              ],
+              "ease": "out"
+            },
+            "feather_start": 0.8,
+            "feather_end": 0.1
+          },
+          {
+            "id": "band",
+            "op": "mask",
+            "axis": "v",
+            "start": 0.0,
+            "end": 1.0,
+            "feather_start": 0.6,
+            "feather_end": 0.3
+          },
+          {
+            "id": "shape",
+            "op": "math",
+            "fn": "multiply",
+            "a": "sweep",
+            "b": "band"
+          },
+          {
+            "id": "cut",
+            "op": "erode",
+            "in": "wisps",
+            "amount": {
+              "curve": [
+                [
+                  0,
+                  0.3
+                ],
+                [
+                  1,
+                  0.95
+                ]
+              ]
+            },
+            "softness": 0.2
+          },
+          {
+            "id": "alpha",
+            "op": "math",
+            "fn": "multiply",
+            "a": "shape",
+            "b": "cut"
+          },
+          {
+            "id": "tint",
+            "op": "gradient_map",
+            "in": "alpha",
+            "gradient": [
+              [
+                0.0,
+                "$secondary"
+              ],
+              [
+                0.7,
+                "$primary"
+              ],
+              [
+                1.0,
+                "$accent"
+              ]
+            ]
+          }
+        ],
+        "color": "tint",
+        "alpha": "alpha",
+        "emission": {
+          "curve": [
+            [
+              0,
+              1.0
+            ],
+            [
+              1,
+              0.5
+            ]
+          ]
+        }
+      },
+      "position": [
+        0.0,
+        0.0,
+        0
+      ]
+    },
+    {
+      "id": "c1_sparks",
+      "type": "burst",
+      "role": "sparks",
+      "start": 0.025,
+      "life": 0.095,
+      "count": 28,
+      "comment": "Sparks leave the blade as it passes: a ring emitter laid like the arc (same rotation, emit_angle = the arc's angle), with emit_sweep moving the births along it through the 0.095 s window. They fly out from the edge, hang on drag and fall.",
+      "rotation": [
+        50,
+        0,
+        -40
+      ],
+      "emit_shape": "ring",
+      "emit_size": [
+        1.56,
+        0,
+        0
+      ],
+      "emit_angle": 180,
+      "emit_sweep": true,
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "spread": 0.6,
+      "radial": 0.6,
+      "speed": [
+        2,
+        11
+      ],
+      "drag": 5,
+      "gravity": -4,
+      "lifetime": [
+        0.16,
+        0.36
+      ],
+      "size": [
+        0.02,
+        0.06
+      ],
+      "stretch": 0.04,
+      "shape": "spark",
+      "emission": 5,
+      "color": [
+        [
+          0,
+          "$core"
+        ],
+        [
+          0.3,
+          "$accent"
+        ],
+        [
+          0.7,
+          "$primary"
+        ],
+        [
+          1,
+          "$secondary"
+        ]
+      ],
+      "seed": 11,
+      "position": [
+        0.0,
+        0.0,
+        0
+      ]
+    },
+    {
+      "id": "c2_body",
+      "type": "mesh_shell",
+      "role": "core",
+      "start": 0.05,
+      "life": 0.34,
+      "comment": "The primary shape: a swept arc, blue through the body with its hottest values only at the outer edge near the head. One erode node both cuts the crescent (thick at the head, thin at the tail) and dissolves it at the end.",
+      "mesh": {
+        "shape": "arc",
+        "angle": 180,
+        "inner": 1.25,
+        "outer": 1.55,
+        "taper": 0.9,
+        "bow": 0.12
+      },
+      "rotation": [
+        50,
+        0,
+        -40
+      ],
+      "material": {
+        "nodes": [
+          {
+            "id": "streaks",
+            "op": "noise",
+            "scale": [
+              2,
+              10
+            ],
+            "speed": [
+              -3,
+              0
+            ],
+            "octaves": 3
+          },
+          {
+            "id": "sweep",
+            "op": "mask",
+            "axis": "u",
+            "start": {
+              "curve": [
+                [
+                  0,
+                  -0.9
+                ],
+                [
+                  0.42,
+                  -0.2
+                ],
+                [
+                  1,
+                  0.5
+                ]
+              ]
+            },
+            "end": {
+              "curve": [
+                [
+                  0,
+                  0.03
+                ],
+                [
+                  0.42,
+                  1.04
+                ]
+              ],
+              "ease": "out"
+            },
+            "feather_start": 0.8,
+            "feather_end": 0.02
+          },
+          {
+            "id": "rim",
+            "op": "mask",
+            "axis": "v",
+            "start": 0.0,
+            "end": 1.0,
+            "feather_start": 1.0,
+            "feather_end": 0.04
+          },
+          {
+            "id": "shape",
+            "op": "math",
+            "fn": "multiply",
+            "a": "sweep",
+            "b": "rim"
+          },
+          {
+            "id": "detail",
+            "op": "remap",
+            "in": "streaks",
+            "from": [
+              0.3,
+              0.7
+            ],
+            "to": [
+              0.3,
+              0.92
+            ]
+          },
+          {
+            "id": "field",
+            "op": "math",
+            "fn": "multiply",
+            "a": "shape",
+            "b": "detail"
+          },
+          {
+            "id": "cut",
+            "op": "erode",
+            "in": "field",
+            "amount": {
+              "curve": [
+                [
+                  0,
+                  0.18
+                ],
+                [
+                  0.45,
+                  0.24
+                ],
+                [
+                  1,
+                  0.9
+                ]
+              ],
+              "ease": "in"
+            },
+            "softness": 0.08
+          },
+          {
+            "id": "heat",
+            "op": "gradient_map",
+            "in": "field",
+            "gradient": [
+              [
+                0.0,
+                "$dark"
+              ],
+              [
+                0.3,
+                "$secondary"
+              ],
+              [
+                0.68,
+                "$primary"
+              ],
+              [
+                0.88,
+                "$accent"
+              ],
+              [
+                1.0,
+                "$core"
+              ]
+            ]
+          }
+        ],
+        "color": "heat",
+        "alpha": "cut",
+        "emission": {
+          "curve": [
+            [
+              0,
+              1.6
+            ],
+            [
+              0.45,
+              1.6
+            ],
+            [
+              1,
+              1.1
+            ]
+          ]
+        }
+      },
+      "position": [
+        0.168,
+        0.28,
+        0
+      ]
+    },
+    {
+      "id": "c2_edge",
+      "type": "mesh_shell",
+      "role": "core",
+      "start": 0.05,
+      "life": 0.24,
+      "comment": "The leading-edge highlight: a thin white line on the blade's path with a short tail, slightly ahead of the body.",
+      "mesh": {
+        "shape": "arc",
+        "angle": 180,
+        "inner": 1.5,
+        "outer": 1.58,
+        "bow": 0.12
+      },
+      "rotation": [
+        50,
+        0,
+        -40
+      ],
+      "material": {
+        "nodes": [
+          {
+            "id": "sweep",
+            "op": "mask",
+            "axis": "u",
+            "start": {
+              "curve": [
+                [
+                  0,
+                  -0.4
+                ],
+                [
+                  0.6,
+                  0.6
+                ],
+                [
+                  1,
+                  1.05
+                ]
+              ]
+            },
+            "end": {
+              "curve": [
+                [
+                  0,
+                  0.05
+                ],
+                [
+                  0.6,
+                  1.04
+                ]
+              ],
+              "ease": "out"
+            },
+            "feather_start": 0.4,
+            "feather_end": 0.02
+          },
+          {
+            "id": "line",
+            "op": "mask",
+            "axis": "v",
+            "start": 0.0,
+            "end": 1.0,
+            "feather_start": 0.55,
+            "feather_end": 0.45
+          },
+          {
+            "id": "alpha",
+            "op": "math",
+            "fn": "multiply",
+            "a": "sweep",
+            "b": "line"
+          }
+        ],
+        "color": "$core",
+        "alpha": "alpha",
+        "emission": 3.5
+      },
+      "position": [
+        0.168,
+        0.28,
+        0
+      ]
+    }
+  ]
+}

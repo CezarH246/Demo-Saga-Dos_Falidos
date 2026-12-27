@@ -1,0 +1,194 @@
+[
+ {
+  "id": "fallenia/rastro_branco",
+  "nome": "Rastro (Fallenia)",
+  "fps": 30,
+  "loop": false,
+  "quadros": 20,
+  "tam": [
+   260,
+   64
+  ],
+  "pivo": [
+   240,
+   54
+  ],
+  "colunas": 3
+ },
+ {
+  "id": "fallenia/rastro_veneno",
+  "nome": "Rastro (Fallenia)",
+  "fps": 30,
+  "loop": false,
+  "quadros": 20,
+  "tam": [
+   260,
+   64
+  ],
+  "pivo": [
+   240,
+   54
+  ],
+  "colunas": 3
+ },
+ {
+  "id": "fallenia/corte_gemeo",
+  "nome": "Corte gemeo (Fallenia)",
+  "fps": 30,
+  "loop": false,
+  "quadros": 25,
+  "tam": [
+   150,
+   110
+  ],
+  "pivo": [
+   70,
+   96
+  ],
+  "colunas": 5
+ },
+ {
+  "id": "fallenia/corte_veneno",
+  "nome": "Corte veneno (Fallenia)",
+  "fps": 30,
+  "loop": false,
+  "quadros": 19,
+  "tam": [
+   140,
+   96
+  ],
+  "pivo": [
+   70,
+   84
+  ],
+  "colunas": 4
+ },
+ {
+  "id": "fallenia/corte_x_veneno",
+  "nome": "Corte X veneno (Fallenia)",
+  "fps": 30,
+  "loop": false,
+  "quadros": 70,
+  "tam": [
+   220,
+   170
+  ],
+  "pivo": [
+   110,
+   140
+  ],
+  "colunas": 8
+ },
+ {
+  "id": "fallenia/chama_trevas",
+  "nome": "Chama das Trevas (Fallenia)",
+  "fps": 30,
+  "loop": true,
+  "quadros": 36,
+  "tam": [
+   136,
+   56
+  ],
+  "pivo": [
+   112,
+   28
+  ],
+  "colunas": 4
+ },
+ {
+  "id": "fallenia/explosao_roxa",
+  "nome": "Explosao roxa (Fallenia)",
+  "fps": 30,
+  "loop": false,
+  "quadros": 58,
+  "tam": [
+   180,
+   150
+  ],
+  "pivo": [
+   90,
+   126
+  ],
+  "colunas": 7
+ },
+ {
+  "id": "fallenia/buraco_negro",
+  "nome": "Buraco negro de Nihil (Fallenia)",
+  "fps": 30,
+  "loop": true,
+  "quadros": 120,
+  "tam": [
+   184,
+   132
+  ],
+  "pivo": [
+   92,
+   124
+  ],
+  "colunas": 10
+ },
+ {
+  "id": "fallenia/colapso_vazio",
+  "nome": "Colapso do vazio (Fallenia)",
+  "fps": 30,
+  "loop": false,
+  "quadros": 115,
+  "tam": [
+   280,
+   248
+  ],
+  "pivo": [
+   140,
+   206
+  ],
+  "colunas": 11
+ },
+ {
+  "id": "fallenia/espinhos_inverno",
+  "nome": "Espinhos do inverno (Fallenia)",
+  "fps": 30,
+  "loop": false,
+  "quadros": 103,
+  "tam": [
+   300,
+   200
+  ],
+  "pivo": [
+   150,
+   160
+  ],
+  "colunas": 9
+ },
+ {
+  "id": "fallenia/nevoa_machado",
+  "nome": "Nevoa do machado (Fallenia)",
+  "fps": 30,
+  "loop": false,
+  "quadros": 49,
+  "tam": [
+   140,
+   140
+  ],
+  "pivo": [
+   70,
+   110
+  ],
+  "colunas": 7
+ },
+ {
+  "id": "fallenia/bloco_gelo",
+  "nome": "Bloco de gelo (Fallenia)",
+  "fps": 30,
+  "loop": false,
+  "quadros": 67,
+  "tam": [
+   110,
+   120
+  ],
+  "pivo": [
+   55,
+   104
+  ],
+  "colunas": 9
+ }
+]

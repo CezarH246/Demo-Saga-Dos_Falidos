@@ -1,0 +1,105 @@
+{
+ "nome": "Ultimate v2: tempestade de cortes + corte em X",
+ "duracao_total_s": 18.6,
+ "sequencia": [
+  {
+   "anim": "dash_saida",
+   "pos": "casa"
+  },
+  {
+   "passagens": {
+    "ordem": "alterna: esquerda (corte_esq_a / corte_esq_d) e direita (corte_dir_1..5)",
+    "rastro": "verde veneno, atravessa o inimigo, 2 frames (1 frame nas rapidas)",
+    "aparicao_esq": "lado esquerdo do inimigo, virado para a esquerda",
+    "aparicao_dir": "lado direito do inimigo, virado para a direita",
+    "fases": [
+     {
+      "nome": "lenta",
+      "passagens": 10,
+      "frames_por_aparicao": [
+       9,
+       9,
+       9,
+       8,
+       8,
+       8,
+       8,
+       7,
+       7,
+       7
+      ],
+      "repete_cada_frame": 2
+     },
+     {
+      "nome": "media",
+      "passagens": 10,
+      "frames_por_aparicao": [
+       6,
+       6,
+       5,
+       5,
+       5,
+       5,
+       4,
+       4,
+       4,
+       4
+      ],
+      "repete_cada_frame": 1
+     },
+     {
+      "nome": "frenetica",
+      "passagens": 20,
+      "frames_por_aparicao": [
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ],
+      "repete_cada_frame": 1
+     }
+    ],
+    "por_passagem": "dano + flash + recuo no inimigo, efeito 3D de corte verde"
+   }
+  },
+  {
+   "anim": "dash_chegada",
+   "pos": "centro do inimigo (na frente dele, desenhado por cima)"
+  },
+  {
+   "anim": "ult_x",
+   "pos": "centro do inimigo: o X ja vem desenhado na animacao, centralizado no personagem, e cai no centro do alvo",
+   "morte_do_alvo": "frame 17 de ult_x (metadata/reacao_ult_x), quando o X se desfaz: se o alvo MORRER toca 'derrota' -> 'caido'; se QUEBRAR (break) toca a animacao de quebra. O Caesar segura a pose com a capa balançando."
+  },
+  {
+   "anim": "dash_saida",
+   "pos": "centro do inimigo"
+  },
+  {
+   "anim": "dash_chegada",
+   "pos": "casa"
+  },
+  {
+   "anim": "levantar_retorno",
+   "pos": "casa"
+  }
+ ],
+ "video_base": "30 fps (repete_cada_frame conta em quadros de 30 fps)",
+ "alternativa_guardada": "ultimate (combo antigo) + ultimate_a/b/c"
+}

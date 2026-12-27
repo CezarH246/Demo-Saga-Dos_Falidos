@@ -1,0 +1,322 @@
+[
+ {
+  "id": "lightning_strike",
+  "nome": "Lightning strike",
+  "fps": 30,
+  "loop": false,
+  "quadros": 91,
+  "tam": [
+   240,
+   264
+  ],
+  "pivo": [
+   120,
+   228
+  ],
+  "colunas": 11
+ },
+ {
+  "id": "chain_lightning",
+  "nome": "Chain lightning",
+  "fps": 30,
+  "loop": false,
+  "quadros": 55,
+  "tam": [
+   248,
+   104
+  ],
+  "pivo": [
+   40,
+   82
+  ],
+  "colunas": 5
+ },
+ {
+  "id": "zap_hit",
+  "nome": "Zap hit",
+  "fps": 30,
+  "loop": false,
+  "quadros": 28,
+  "tam": [
+   144,
+   112
+  ],
+  "pivo": [
+   76,
+   56
+  ],
+  "colunas": 5
+ },
+ {
+  "id": "black_hole",
+  "nome": "Black hole",
+  "fps": 30,
+  "loop": true,
+  "quadros": 120,
+  "tam": [
+   184,
+   132
+  ],
+  "pivo": [
+   92,
+   124
+  ],
+  "colunas": 10
+ },
+ {
+  "id": "dark_explosion",
+  "nome": "Dark explosion",
+  "fps": 30,
+  "loop": false,
+  "quadros": 115,
+  "tam": [
+   280,
+   248
+  ],
+  "pivo": [
+   140,
+   206
+  ],
+  "colunas": 11
+ },
+ {
+  "id": "shadow_flames",
+  "nome": "Shadow flames",
+  "fps": 30,
+  "loop": true,
+  "quadros": 72,
+  "tam": [
+   104,
+   112
+  ],
+  "pivo": [
+   52,
+   102
+  ],
+  "colunas": 9
+ },
+ {
+  "id": "soul_drain",
+  "nome": "Soul drain",
+  "fps": 30,
+  "loop": true,
+  "quadros": 96,
+  "tam": [
+   208,
+   120
+  ],
+  "pivo": [
+   40,
+   110
+  ],
+  "colunas": 8
+ },
+ {
+  "id": "arcane_missiles",
+  "nome": "Arcane missiles",
+  "fps": 30,
+  "loop": false,
+  "quadros": 54,
+  "tam": [
+   240,
+   116
+  ],
+  "pivo": [
+   26,
+   88
+  ],
+  "colunas": 6
+ },
+ {
+  "id": "frost_nova",
+  "nome": "Frost nova",
+  "fps": 30,
+  "loop": false,
+  "quadros": 103,
+  "tam": [
+   288,
+   192
+  ],
+  "pivo": [
+   144,
+   150
+  ],
+  "colunas": 9
+ },
+ {
+  "id": "ice_spikes",
+  "nome": "Ice spikes",
+  "fps": 30,
+  "loop": false,
+  "quadros": 91,
+  "tam": [
+   264,
+   112
+  ],
+  "pivo": [
+   24,
+   96
+  ],
+  "colunas": 7
+ },
+ {
+  "id": "dagger_flurry",
+  "nome": "Dagger flurry",
+  "fps": 30,
+  "loop": false,
+  "quadros": 30,
+  "tam": [
+   148,
+   104
+  ],
+  "pivo": [
+   36,
+   86
+  ],
+  "colunas": 5
+ },
+ {
+  "id": "double_slash",
+  "nome": "Double slash",
+  "fps": 30,
+  "loop": false,
+  "quadros": 25,
+  "tam": [
+   164,
+   108
+  ],
+  "pivo": [
+   44,
+   92
+  ],
+  "colunas": 5
+ },
+ {
+  "id": "heavy_cleave",
+  "nome": "Heavy cleave",
+  "fps": 30,
+  "loop": false,
+  "quadros": 58,
+  "tam": [
+   208,
+   116
+  ],
+  "pivo": [
+   68,
+   96
+  ],
+  "colunas": 6
+ },
+ {
+  "id": "crit_hit",
+  "nome": "Critical hit",
+  "fps": 30,
+  "loop": false,
+  "quadros": 28,
+  "tam": [
+   216,
+   136
+  ],
+  "pivo": [
+   84,
+   106
+  ],
+  "colunas": 5
+ },
+ {
+  "id": "ground_slam",
+  "nome": "Ground slam",
+  "fps": 30,
+  "loop": false,
+  "quadros": 97,
+  "tam": [
+   288,
+   208
+  ],
+  "pivo": [
+   144,
+   164
+  ],
+  "colunas": 9
+ },
+ {
+  "id": "hit_spark",
+  "nome": "Hit spark",
+  "fps": 30,
+  "loop": false,
+  "quadros": 16,
+  "tam": [
+   136,
+   80
+  ],
+  "pivo": [
+   44,
+   64
+  ],
+  "colunas": 4
+ },
+ {
+  "id": "poison_cloud",
+  "nome": "Poison cloud",
+  "fps": 30,
+  "loop": true,
+  "quadros": 120,
+  "tam": [
+   256,
+   100
+  ],
+  "pivo": [
+   128,
+   86
+  ],
+  "colunas": 7
+ },
+ {
+  "id": "poisoned",
+  "nome": "Poisoned",
+  "fps": 30,
+  "loop": true,
+  "quadros": 48,
+  "tam": [
+   72,
+   64
+  ],
+  "pivo": [
+   36,
+   54
+  ],
+  "colunas": 7
+ },
+ {
+  "id": "heal",
+  "nome": "Heal",
+  "fps": 30,
+  "loop": false,
+  "quadros": 58,
+  "tam": [
+   80,
+   104
+  ],
+  "pivo": [
+   40,
+   92
+  ],
+  "colunas": 9
+ },
+ {
+  "id": "arrow",
+  "nome": "Arrow",
+  "fps": 30,
+  "loop": true,
+  "quadros": 18,
+  "tam": [
+   112,
+   32
+  ],
+  "pivo": [
+   92,
+   16
+  ],
+  "colunas": 3
+ }
+]

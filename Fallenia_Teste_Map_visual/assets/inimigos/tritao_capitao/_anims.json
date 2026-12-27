@@ -1,0 +1,51 @@
+{
+  "idle": {
+    "n": 12,
+    "w": 168,
+    "fps": 7.69,
+    "loop": true
+  },
+  "ataque": {
+    "n": 13,
+    "w": 342,
+    "h": 168,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 5
+  },
+  "derrota": {
+    "n": 13,
+    "w": 342,
+    "h": 168,
+    "fps": 7.69,
+    "loop": false
+  },
+  "caido": {
+    "n": 1,
+    "w": 342,
+    "h": 168,
+    "fps": 1,
+    "loop": true
+  },
+  "dano": {
+    "n": 6,
+    "w": 174,
+    "h": 168,
+    "fps": 7.69,
+    "loop": false
+  },
+  "break_inicio": {
+    "n": 7,
+    "w": 174,
+    "h": 168,
+    "fps": 7.69,
+    "loop": false
+  },
+  "break": {
+    "n": 12,
+    "w": 174,
+    "h": 168,
+    "fps": 7.69,
+    "loop": true
+  }
+}

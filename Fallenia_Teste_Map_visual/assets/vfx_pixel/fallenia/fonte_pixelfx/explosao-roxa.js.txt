@@ -1,0 +1,56 @@
+// Fallenia: explosao roxa no acerto da Chama das Trevas. Um clarao branco-lilas, bola de chama violeta que
+// incha e se rasga, anel no chao, faiscas lilas e fumaca escura que sobe e se desfaz.
+import { Particles, P, Lights, Rng, fit, sparkle, flare, clamp, ease, band } from "../../core/index.js";
+
+export const meta = {
+  name: "Explosao roxa (Fallenia)",
+  desc: "A violet blast: white-lilac flash, a swelling ball of violet flame, a floor ring, lilac sparks and dark smoke.",
+  tags: ["fallenia", "shadow", "explosion", "impact", "one-shot"],
+  size: [180, 150],
+  origin: [90, 126],
+  duration: 1.9,
+  loop: false,
+  fps: 30,
+  bg: "ground",
+  options: { palette: ["#0e0518", "#24093e", "#3e1470", "#5c22a6", "#7c34d8", "#a058f4", "#c690ff", "#e8ccff", "#ffffff"], seed: 7 },
+};
+
+const Y = -34;
+export function create(o) {
+  const C = fit(o.palette, 9), R = new Rng(o.seed);
+  const ps = new Particles({ rng: R, ground: () => 0, sparks: [C[8], C[7], C[6], C[5]], haze: C[4] });
+  const lights = new Lights();
+  const blobs = [];
+  for (let i = 0; i < 14; i++) {
+    const a = R.range(0, Math.PI * 2), d = R.range(4, 22);
+    blobs.push({ x: Math.cos(a) * d, y: Y + Math.sin(a) * d * 0.8, r: R.range(7, 15), d: R.range(0, 0.06), l: R.range(0.35, 0.6) });
+  }
+  lights.add(0, Y, 70, C[6], 1.0, 0.5);
+  for (let i = 0; i < 34; i++) {
+    const a = R.range(0, Math.PI * 2), sp = R.range(120, 360);
+    ps.spawn(P.SPARK, 0, Y, Math.cos(a) * sp, Math.sin(a) * sp - 80, R.range(0.2, 0.55));
+  }
+  for (let i = 0; i < 10; i++) ps.spawn(P.SMOKE, R.range(-14, 14), Y + R.range(-8, 8), R.range(-20, 20), R.range(-40, -15), R.range(0.9, 1.5), 0, R.range(0.8, 1.3), R.range(0.15, 0.35));
+  for (let i = 0; i < 12; i++) ps.spawn(P.EMBER, R.range(-20, 20), Y + R.range(-10, 10), R.range(-30, 30), R.range(-60, -20), R.range(0.6, 1.2), C[6]);
+  let t = 0;
+  return {
+    update(dt) { t += dt; ps.update(dt); lights.update(dt); },
+    drawBack(p) { ps.draw(p, "back"); },
+    draw(p) {
+      if (t < 0.05) p.glow(0, Y, 60, C[8], 1);
+      if (t < 0.12) sparkle(p, 0, Y, 22 * (1 - t / 0.12), C[8], C[6]);
+      if (t < 0.25) flare(p, 0, Y, 34 * (1 - t / 0.25), 0.7, C);
+      const rr = ease.outQuart(clamp(t / 0.4)) * 60, ra = 1 - clamp(t / 0.5);
+      if (ra > 0) band(p, 0, 0, rr, 0.18, 2, ra, C.slice(3), () => true, true);
+      for (const b of blobs) {
+        const u = (t - b.d) / b.l;
+        if (u <= 0 || u >= 1) continue;
+        const r = b.r * (0.4 + ease.outQuart(clamp(u * 2)) * 0.8) * (1 - u * 0.3);
+        const k = Math.min(8, Math.max(2, Math.round(8 - u * 7)));
+        p.disc(b.x, b.y - u * 10, r, (d) => C[Math.max(2, k - Math.round(d * 3))], 1 - u * u);
+      }
+      ps.draw(p);
+      lights.draw(p);
+    },
+  };
+}

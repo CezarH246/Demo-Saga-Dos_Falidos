@@ -1,0 +1,37 @@
+{
+  "idle": {
+    "n": 13,
+    "w": 96,
+    "fps": 7.69,
+    "loop": true
+  },
+  "ataque": {
+    "n": 13,
+    "w": 100,
+    "h": 96,
+    "fps": 7.69,
+    "loop": false,
+    "impacto": 10
+  },
+  "dano": {
+    "n": 7,
+    "w": 100,
+    "h": 96,
+    "fps": 7.69,
+    "loop": false
+  },
+  "derrota": {
+    "n": 13,
+    "w": 148,
+    "h": 96,
+    "fps": 7.69,
+    "loop": false
+  },
+  "caido": {
+    "n": 1,
+    "w": 148,
+    "h": 96,
+    "fps": 1,
+    "loop": true
+  }
+}

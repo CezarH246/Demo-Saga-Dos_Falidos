@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://jgcw1rc3kmju"
+path="res://.godot/imported/chao_02_02.obj-e54f5486ac90cc2f4e5cea47ff1930de.mesh"
+
+[deps]
+
+files=["res://.godot/imported/chao_02_02.obj-e54f5486ac90cc2f4e5cea47ff1930de.mesh"]
+
+source_file="res://assets/dungeons/04C/paredes/chao_02_02.obj"
+dest_files=["res://.godot/imported/chao_02_02.obj-e54f5486ac90cc2f4e5cea47ff1930de.mesh", "res://.godot/imported/chao_02_02.obj-e54f5486ac90cc2f4e5cea47ff1930de.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

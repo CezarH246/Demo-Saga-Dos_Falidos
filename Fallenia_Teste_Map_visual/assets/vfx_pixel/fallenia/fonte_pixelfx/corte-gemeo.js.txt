@@ -1,0 +1,51 @@
+// Fallenia: Laminas Gemeas (Caesar). Duas laminas prateadas cruzam o alvo uma logo apos a outra, em X,
+// com um brilho no cruzamento e faiscas brancas que voam para tras do alvo.
+import { Particles, P, Rng, fit, sparkle, clamp } from "../../core/index.js";
+import { corte } from "./_cortes.js";
+
+export const meta = {
+  name: "Corte gemeo (Fallenia)",
+  desc: "Two silver blades cross the target a beat apart in an X, a glint where they meet and white sparks.",
+  tags: ["fallenia", "melee", "slash", "one-shot", "directional"],
+  size: [150, 110],
+  origin: [70, 96],
+  duration: 0.8,
+  loop: false,
+  fps: 30,
+  bg: "ground",
+  options: { palette: ["#1b1d2c", "#2f3550", "#58627f", "#8e98b4", "#c4cce0", "#e8eef8", "#ffffff"], W: 4, seed: 2 },
+};
+
+export function create(o) {
+  const C = fit(o.palette, 7), R = new Rng(o.seed);
+  const ps = new Particles({ rng: R, ground: () => 0, sparks: [C[6], C[5], C[4], C[3]] });
+  const A = { x0: -34, y0: -62, x1: 34, y1: -4, t0: 0, W: o.W };
+  const B = { x0: -36, y0: -8, x1: 32, y1: -60, t0: 0.09, W: o.W * 0.85 };
+  const X = -1, Y = -33;
+  let t = 0, hit = [false, false];
+  const burst = (n) => {
+    for (let i = 0; i < n; i++) {
+      const a = R.range(-1.2, 1.2), sp = R.range(120, 330);
+      ps.spawn(P.SPARK, X, Y, Math.cos(a) * sp, Math.sin(a) * sp - 40, R.range(0.12, 0.35));
+    }
+    for (let i = 0; i < 10; i++) ps.spawn(P.MOTE, X + R.range(-20, 20), Y + R.range(-14, 14), R.range(20, 90), R.range(-40, 20), R.range(0.2, 0.45), C[4 + R.int(0, 2)], 0.6);
+  };
+  return {
+    update(dt) {
+      t += dt;
+      if (!hit[0] && t >= 0.04) { hit[0] = true; burst(8); }
+      if (!hit[1] && t >= 0.13) { hit[1] = true; burst(12); }
+      ps.update(dt);
+    },
+    draw(p) {
+      corte(p, A, t, C);
+      corte(p, B, t, C);
+      const g = t - 0.13;
+      if (g > 0 && g < 0.16) {
+        sparkle(p, X, Y, 14 * (1 - g / 0.16), C[6], C[4]);
+        p.glow(X, Y, 22, C[5], 0.6 * (1 - g / 0.16));
+      }
+      ps.draw(p);
+    },
+  };
+}

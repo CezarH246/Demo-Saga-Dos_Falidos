@@ -1,0 +1,18 @@
+// Fallenia: buraco negro de Nihil (Sussurro do Vazio, Guinaven). Transformado do buraco negro da biblioteca:
+// disco mais escuro e magenta, rochas puxadas em tons de cinza-roxo.
+import * as bh from "../shadow/black-hole.js";
+
+export const meta = {
+  ...bh.meta,
+  name: "Buraco negro de Nihil (Fallenia)",
+  desc: "Nihil's black hole over the enemies: a darker, magenta-rimmed accretion disk pulling grey-violet rubble.",
+  tags: ["fallenia", "shadow", "void", "loop"],
+  options: {
+    palette: ["#030106", "#0c0414", "#1c0830", "#3a0f58", "#6a1a8a", "#a02cb8", "#e070e0", "#ffd0ff"],
+    rock: ["#0e0a14", "#262030", "#4a4058", "#76688a"],
+    seed: 11,
+  },
+};
+export const create = bh.create;
+export const draw = bh.draw;
+export const drawBack = bh.drawBack;

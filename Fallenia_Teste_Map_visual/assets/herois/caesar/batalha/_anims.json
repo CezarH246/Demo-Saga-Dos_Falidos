@@ -1,0 +1,280 @@
+{
+  "idle": {
+    "n": 8,
+    "w": 149,
+    "h": 149,
+    "fps": 8.0,
+    "loop": true
+  },
+  "ataque": {
+    "n": 11,
+    "w": 149,
+    "h": 149,
+    "fps": 8.0,
+    "loop": false,
+    "impacto": 4
+  },
+  "avanco": {
+    "n": 7,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false
+  },
+  "dash_saida": {
+    "n": 9,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false
+  },
+  "dash_chegada": {
+    "n": 11,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false
+  },
+  "levantar_retorno": {
+    "n": 9,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false
+  },
+  "dano": {
+    "n": 11,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false
+  },
+  "aparar": {
+    "n": 6,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false,
+    "impacto": 2
+  },
+  "aparar_fim": {
+    "n": 3,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false
+  },
+  "contra_besta": {
+    "n": 29,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false,
+    "impacto": 10
+  },
+  "besta": {
+    "n": 39,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false,
+    "impacto": 32
+  },
+  "furacao": {
+    "n": 53,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false,
+    "impacto": 6
+  },
+  "ultimate": {
+    "n": 64,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false,
+    "impacto": 41
+  },
+  "ultimate_b": {
+    "n": 29,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false,
+    "impacto": 11
+  },
+  "ultimate_a": {
+    "n": 36,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false,
+    "impacto": 19
+  },
+  "ultimate_c": {
+    "n": 38,
+    "w": 149,
+    "h": 149,
+    "fps": 12.0,
+    "loop": false,
+    "impacto": 15
+  },
+  "item": {
+    "n": 21,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false,
+    "impacto": 11
+  },
+  "item_inicio": {
+    "n": 11,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false
+  },
+  "item_beber": {
+    "n": 12,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": true
+  },
+  "item_fim": {
+    "n": 7,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false
+  },
+  "ferido": {
+    "n": 8,
+    "w": 149,
+    "h": 149,
+    "fps": 7.0,
+    "loop": true
+  },
+  "ferido_inicio": {
+    "n": 2,
+    "w": 149,
+    "h": 149,
+    "fps": 7.0,
+    "loop": false
+  },
+  "derrota": {
+    "n": 18,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false
+  },
+  "caido": {
+    "n": 2,
+    "w": 149,
+    "h": 149,
+    "fps": 1.0,
+    "loop": true
+  },
+  "vitoria": {
+    "n": 30,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false
+  },
+  "vitoria_pose": {
+    "n": 2,
+    "w": 149,
+    "h": 149,
+    "fps": 1.0,
+    "loop": true
+  },
+  "provocacao_moeda": {
+    "n": 39,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false
+  },
+  "provocacao_onda": {
+    "n": 38,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false
+  },
+  "agradecer": {
+    "n": 26,
+    "w": 149,
+    "h": 149,
+    "fps": 10.0,
+    "loop": false
+  },
+  "ult_x": {
+    "n": 49,
+    "w": 149,
+    "h": 149,
+    "fps": 14.0,
+    "loop": false,
+    "impacto": 5,
+    "reacao": 17
+  },
+  "corte_esq_a": {
+    "n": 9,
+    "w": 149,
+    "h": 149,
+    "fps": 15.0,
+    "loop": false,
+    "impacto": 0
+  },
+  "corte_esq_d": {
+    "n": 9,
+    "w": 149,
+    "h": 149,
+    "fps": 15.0,
+    "loop": false,
+    "impacto": 0
+  },
+  "corte_dir_1": {
+    "n": 9,
+    "w": 149,
+    "h": 149,
+    "fps": 15.0,
+    "loop": false,
+    "impacto": 0
+  },
+  "corte_dir_2": {
+    "n": 9,
+    "w": 149,
+    "h": 149,
+    "fps": 15.0,
+    "loop": false,
+    "impacto": 0
+  },
+  "corte_dir_3": {
+    "n": 9,
+    "w": 149,
+    "h": 149,
+    "fps": 15.0,
+    "loop": false,
+    "impacto": 0
+  },
+  "corte_dir_4": {
+    "n": 9,
+    "w": 149,
+    "h": 149,
+    "fps": 15.0,
+    "loop": false,
+    "impacto": 0
+  },
+  "corte_dir_5": {
+    "n": 9,
+    "w": 149,
+    "h": 149,
+    "fps": 15.0,
+    "loop": false,
+    "impacto": 0
+  }
+}
