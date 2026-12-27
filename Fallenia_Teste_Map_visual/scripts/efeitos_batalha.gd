@@ -92,6 +92,13 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "caesar:pausa": _pausa_ult(d)
 	elif k == "caesar:x_fim": _ult_caesar_fim()
 	elif k == "caesar:fim" and acao == "ult": _ult_caesar_fim()
+	elif k == "guinaven:carga": _fogo_carga(d)
+	elif k == "guinaven:bola_fogo": _bola_fogo(d)
+	elif k == "guinaven:explosao_fogo": _explosao_fogo(d)
+	elif k == "guinaven:raio_inicio": _raio_inicio(d)
+	elif k == "guinaven:raio_tick": _raio_tick(d)
+	elif k == "guinaven:raio_fim": _raio_fim(d)
+	elif k == "guinaven:barreira": _barreira(d)
 	elif nome == "cura": _cura(d)
 	elif k == "lucratis:erguer" and acao == "hab2": _machado(d)
 	elif k == "lucratis:golpe" and acao == "hab2": _inverno(d)
@@ -222,47 +229,54 @@ func _corte_x(d: Dictionary) -> void:
 	anim.tremer(8, 26)
 
 # ---------------------------------------------------------------- Chama das Trevas (Guinaven)
+# Chama das Trevas (ataque basico): chama NEGRA. Sai da chama do sprite no quadro 12, do mesmo
+# tamanho; corpo preto-violeta com contorno magenta (paleta do sprite), pixel art; impacto 3D.
+func _paleta_negra(mt: ShaderMaterial) -> void:
+	# de fora (pouco calor) para dentro: borda violeta, contorno magenta, brilho claro, e o centro vai escurecendo
+	mt.set_shader_parameter("k0", Vector3(0.541, 0.141, 0.765))   # #8a24c3
+	mt.set_shader_parameter("k1", Vector3(0.800, 0.298, 0.925))   # #cc4cec
+	mt.set_shader_parameter("k2", Vector3(0.227, 0.055, 0.361))   # #3a0e5c
+	mt.set_shader_parameter("k3", Vector3(0.122, 0.027, 0.188))   # #1f0730
+	mt.set_shader_parameter("k4", Vector3(0.071, 0.016, 0.110))   # #12041c
+	mt.set_shader_parameter("k5", Vector3(0.039, 0.008, 0.059))   # #0a020f
+	mt.set_shader_parameter("ganho", 1.0)
+
 func _chama(d: Dictionary) -> void:
 	var de: Vector3 = d.de
 	var para: Vector3 = d.para
 	var dur: float = d.dur
-	var no := Node3D.new()
-	cena.add_child(no)
-	no.global_position = de
-	if versao == "pixel" or versao == "mescla":
-		var s := EfeitoPixel.tocar(no, "fallenia/chama_trevas", de, 1.8, true, dur + 0.2)
-		if s:
-			s.position = Vector3.ZERO
-	if versao == "3d":
-		_bola_3d(no, ROXO)
-	if _usa_3d():
-		_rastro_particulas(no, ROXO)
-		var l := OmniLight3D.new()
-		l.light_color = ROXO
-		l.light_energy = 5.0
-		l.omni_range = 4.0
-		no.add_child(l)
-	if _usa_3d():
-		_luz(de, ROXO, 6.0, 3.0, 0.2)
-	var tw := no.create_tween()
-	tw.tween_property(no, "global_position", para, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tw.tween_interval(0.5)
-	tw.tween_callback(no.queue_free)
+	var bola := _criar_bola_fogo(de, d.get("escala", 1.0), true)
+	var mt: ShaderMaterial = bola.get_node("Chama").material_override
+	mt.set_shader_parameter("raio", 0.13)
+	var dir := Vector2(de.x - para.x, de.y - para.y).normalized()
+	mt.set_shader_parameter("cauda", dir)
+	mt.set_shader_parameter("comp_cauda", 0.32)
+	mt.set_shader_parameter("vel", 1.8)
+	(bola.get_node("Luz") as OmniLight3D).light_energy = 1.2
+	var brasas := bola.get_node("Brasas") as CPUParticles3D
+	brasas.amount = 24
+	brasas.emission_sphere_radius = 0.12
+	brasas.direction = Vector3(dir.x, dir.y + 0.3, 0)
+	brasas.emitting = true
+	var tw := bola.create_tween()
+	tw.tween_property(bola, "global_position", para, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_bola_fogo_chegou.bind(bola))
 
 func _explosao_roxa(d: Dictionary) -> void:
 	var p: Vector3 = d.pos
-	if versao == "pixel" or versao == "mescla":
-		_px("fallenia/explosao_roxa", p + Vector3(0, 0, 0.5), 1.8, false)
-	if versao == "3d":
-		_fx3("explosao_roxa", p + Vector3(0, 0.4, 0.5), {"scale": 0.9})
-	if _usa_3d():
-		_luz(p + Vector3(0, 1.0, 1.0), ROXO, 10.0, 6.0, 0.35)
-	_clarao(Color(0.8, 0.5, 1.0), 0.2, 0.15)
+	var c := p + Vector3(0, 1.1, 0.5)
+	var esc: float = anim.escala
+	_explosao_pixel(c, 0.6, 0.7, esc, true)
+	_fx3("trevas_impacto", c, {"scale": 0.75})
+	_luz(c + Vector3(0, 0.2, 0.5), Color(0.7, 0.25, 1.0), 8.0, 5.0, 0.3)
+	_clarao(Color(0.6, 0.3, 0.9), 0.2, 0.12)
+	_hit_stop(0.06)
 
-# corte longo horizontal: risco verde que se estende no sentido da passagem e some afinando
+# ---------------------------------------------------------------- ultimate do Caesar: corte longo e teia
+const TEIA_DESDE := 28   # a partir desta passagem o corte fica no ar formando a teia que estoura no X
 var _tex_corte: GradientTexture2D
-const TEIA_DESDE := 28        # das 40 passagens, as ultimas 12 deixam o corte no ar
 var teia: Array = []
+
 func _corte_longo(centro: Vector3, lado: float, incl := 0.0, comp := 5.5, fica := false) -> void:
 	if _tex_corte == null:
 		_tex_corte = GradientTexture2D.new()
@@ -827,6 +841,697 @@ func _ult_caesar_fim() -> void:
 			no.queue_free()
 	teia.clear()
 
+# ---------------------------------------------------------------- kit da Guinaven (base 3D)
+const LARANJA := Color(1.0, 0.55, 0.15)
+const ELETRICO := Color(0.75, 0.55, 1.0)
+
+# Chamas de Laucaris: bola de fogo de verdade (shader de chama), nao uma luz.
+# Na carga a chama sobe da mao e cresce; no voo as linguas de fogo viram cauda, com brasas e fumaca.
+const SH_BOLA_FOGO := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform vec2 cauda = vec2(0.0, 1.0);
+uniform float comp_cauda = 0.35;
+uniform float raio = 0.2;
+uniform float vel = 1.0;
+uniform float semente = 0.0;
+uniform float brilho = 1.0;
+uniform float pixels = 168.0;   // quad de 4.2 m / 0.025 m por pixel do sprite
+uniform vec3 k0 = vec3(0.929, 0.027, 0.016);
+uniform vec3 k1 = vec3(0.992, 0.325, 0.008);
+uniform vec3 k2 = vec3(0.988, 0.490, 0.114);
+uniform vec3 k3 = vec3(0.984, 0.655, 0.220);
+uniform vec3 k4 = vec3(0.996, 0.961, 0.200);
+uniform vec3 k5 = vec3(0.976, 0.984, 0.431);
+uniform float ganho = 0.82;
+
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p){ float v = 0.0; float a = 0.5; for (int i = 0; i < 5; i++){ v += a * ruido(p); p *= 2.03; a *= 0.5; } return v; }
+void fragment(){
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0 + vec2(0.0007, 0.0013); p.y = -p.y;
+	vec2 d = normalize(cauda); vec2 n = vec2(-d.y, d.x);
+	float ao_longo = dot(p, d); float lado = dot(p, n);
+	float t = floor(TIME * 12.0) / 12.0 * vel + semente;
+	float k = clamp(ao_longo / max(comp_cauda, 0.001), 0.0, 1.0);
+	float largura = mix(raio, raio * 0.12, pow(k, 0.75));
+	float corpo = (ao_longo > 0.0 && ao_longo < comp_cauda) ? abs(lado) / largura : 99.0;
+	float dist = min(length(p) / raio, corpo);
+	vec2 q = vec2(ao_longo * 5.0 - t * 6.0, lado * 5.0);
+	float nz = fbm(q + vec2(semente));
+	float nz2 = fbm(p * 9.0 + vec2(t * 2.0, -t * 3.0));
+	dist += (nz - 0.5) * (0.6 + 1.2 * k) + (nz2 - 0.5) * 0.35;
+	float calor = 1.0 - dist - k * 0.35;
+	calor = clamp(calor * 1.05, 0.0, 1.0);
+	// mesma paleta e faixas duras da chama em pixel art da animacao (vermelho > laranja > amarelo)
+	vec3 c = k0;
+	c = mix(c, k1, step(0.22, calor));
+	c = mix(c, k2, step(0.45, calor));
+	c = mix(c, k3, step(0.62, calor));
+	c = mix(c, k4, step(0.78, calor));
+	c = mix(c, k5, step(0.93, calor));
+	ALBEDO = c * brilho * ganho;   // compensa o glow da cena para bater com a cor do sprite
+	ALPHA = step(0.1, calor);
+}
+"""
+var sh_bola_fogo: Shader
+var fogo_mao: Node3D
+
+func _criar_bola_fogo(p: Vector3, esc := 1.0, negra := false) -> Node3D:
+	if sh_bola_fogo == null:
+		sh_bola_fogo = Shader.new()
+		sh_bola_fogo.code = SH_BOLA_FOGO
+	var no := Node3D.new()
+	cena.add_child(no)
+	no.global_position = p
+	var m := MeshInstance3D.new()
+	m.name = "Chama"
+	var q := QuadMesh.new()
+	q.size = Vector2(4.2, 4.2) * esc
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_bola_fogo
+	mt.set_shader_parameter("semente", randf() * 50.0)
+	mt.set_shader_parameter("raio", 0.03)
+	mt.render_priority = 10   # a chama sempre por cima da propria fumaca
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	no.add_child(m)
+	var l := OmniLight3D.new()
+	l.name = "Luz"
+	l.light_color = Color(1.0, 0.5, 0.15)
+	l.light_energy = 0.4
+	l.omni_range = 3.5
+	l.position = Vector3(0, 0, 0.6)
+	no.add_child(l)
+	no.add_child(_particulas_fogo("Brasas", negra))
+	no.add_child(_particulas_fogo("Fumaca"))
+	if negra:
+		_paleta_negra(mt)
+		l.light_color = Color(0.7, 0.25, 1.0)
+	return no
+
+func _textura_redonda() -> Texture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 32
+	t.height = 32
+	return t
+
+var _faiscas_pixel := {}
+func _tex_faisca_pixel(negra := false) -> Texture2D:
+	if _faiscas_pixel.has(negra):
+		return _faiscas_pixel[negra]
+	var cores := {"P": Color("#f9fb6e"), "Y": Color("#fef533"), "O": Color("#fd5302"), "R": Color("#ed0704")}
+	if negra:   # chama negra: centro escuro com contorno magenta
+		cores = {"P": Color("#e280e8"), "Y": Color("#cc4cec"), "O": Color("#3a0e5c"), "R": Color("#1a0628")}
+	var linhas := [".P.", "YPY", "YYY", "OYO", ".O.", ".R.", ".R."]
+	var img := Image.create(3, 7, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in linhas.size():
+		for x in 3:
+			var ch: String = linhas[y][x]
+			if cores.has(ch):
+				img.set_pixel(x, y, cores[ch])
+	_faiscas_pixel[negra] = ImageTexture.create_from_image(img)
+	return _faiscas_pixel[negra]
+
+func _particulas_fogo(tipo: String, negra := false) -> CPUParticles3D:
+	var pt := CPUParticles3D.new()
+	pt.name = tipo
+	pt.emitting = false
+	pt.local_coords = false
+	var q := QuadMesh.new()
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mt.vertex_color_use_as_albedo = true
+	mt.albedo_texture = _textura_redonda()
+	var g := Gradient.new()
+	mt.render_priority = 11 if tipo == "Brasas" else -2
+	if tipo == "Brasas":
+		# faisca em gota de pixel art (3x7 px do sprite), alinhada ao movimento: cabeca clara, rabo vermelho
+		q.size = Vector2(0.075, 0.175)
+		mt.albedo_texture = _tex_faisca_pixel(negra)
+		mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mt.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		pt.particle_flag_align_y = true
+		pt.amount = 40
+		pt.lifetime = 0.8
+		pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		pt.emission_sphere_radius = 0.4
+		pt.direction = Vector3(0, 1, 0)
+		pt.spread = 70.0
+		pt.initial_velocity_min = 0.3
+		pt.initial_velocity_max = 1.2
+		pt.gravity = Vector3(0, 0.8, 0)
+		pt.scale_amount_min = 0.4
+		pt.scale_amount_max = 1.3
+		# a cor ja vem da textura; aqui so escurece para o vermelho e some no fim (em degraus, como pixel art)
+		g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.5, Color(1.0, 0.7, 0.5, 1))
+		g.add_point(0.8, Color(1.0, 0.35, 0.3, 1))
+		pt.scale_amount_min = 0.6
+		pt.scale_amount_max = 1.2
+	else:
+		q.size = Vector2(0.8, 0.8)
+		pt.amount = 26
+		pt.lifetime = 1.1
+		pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		pt.emission_sphere_radius = 0.3
+		pt.direction = Vector3(0, 1, 0)
+		pt.spread = 40.0
+		pt.initial_velocity_min = 0.1
+		pt.initial_velocity_max = 0.4
+		pt.gravity = Vector3(0, 0.5, 0)
+		pt.scale_amount_min = 0.6
+		pt.scale_amount_max = 1.2
+		var cv := Curve.new()
+		cv.add_point(Vector2(0, 0.4))
+		cv.add_point(Vector2(1, 1.6))
+		pt.scale_amount_curve = cv
+		g.set_color(0, Color(0.15, 0.08, 0.06, 0.0))
+		g.set_color(1, Color(0.08, 0.07, 0.07, 0))
+		g.add_point(0.15, Color(0.12, 0.07, 0.06, 0.55))
+	pt.color_ramp = g
+	q.material = mt
+	pt.mesh = q
+	return pt
+
+# na carga a chama e a do proprio sprite (pixel art); aqui so brasas e o brilho na mao
+func _fogo_carga(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	var dur: float = d.dur
+	if fogo_mao and is_instance_valid(fogo_mao):
+		fogo_mao.queue_free()
+	fogo_mao = _criar_bola_fogo(p, d.get("escala", 1.0))
+	fogo_mao.get_node("Chama").visible = false
+	(fogo_mao.get_node("Brasas") as CPUParticles3D).emitting = true
+	var tw := fogo_mao.create_tween()
+	tw.tween_property(fogo_mao.get_node("Luz"), "light_energy", 2.0, dur)
+
+func _param_raio(v: float, mt: ShaderMaterial) -> void:
+	mt.set_shader_parameter("raio", v)
+
+# a bola sai da mao (do tamanho que a carga chegou) e voa ate o alvo, com a cauda de fogo para tras
+func _bola_fogo(d: Dictionary) -> void:
+	var de: Vector3 = d.de
+	var para: Vector3 = d.para
+	var dur: float = d.dur
+	var bola := fogo_mao if (fogo_mao and is_instance_valid(fogo_mao)) else _criar_bola_fogo(de, d.get("escala", 1.0))
+	fogo_mao = null
+	bola.global_position = de
+	var mt: ShaderMaterial = bola.get_node("Chama").material_override
+	bola.get_node("Chama").visible = true
+	mt.set_shader_parameter("raio", 0.26)
+	(bola.get_node("Fumaca") as Node3D).position = Vector3(0, 0, -0.15)
+	var dir := Vector2(de.x - para.x, de.y - para.y).normalized()
+	mt.set_shader_parameter("cauda", dir)
+	mt.set_shader_parameter("comp_cauda", 0.6)
+	mt.set_shader_parameter("vel", 1.8)
+	var brasas := bola.get_node("Brasas") as CPUParticles3D
+	brasas.emitting = true
+	brasas.amount = 60
+	brasas.direction = Vector3(dir.x, dir.y + 0.3, 0)
+	var tw := bola.create_tween()
+	tw.tween_property(bola, "global_position", para, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_bola_fogo_chegou.bind(bola))
+
+# some no impacto; brasas e fumaca ja soltas terminam a vida antes de liberar
+func _bola_fogo_chegou(bola: Node3D) -> void:
+	bola.get_node("Chama").visible = false
+	(bola.get_node("Luz") as OmniLight3D).visible = false
+	for n in ["Brasas", "Fumaca"]:
+		(bola.get_node(n) as CPUParticles3D).emitting = false
+	get_tree().create_timer(1.3).timeout.connect(bola.queue_free)
+
+# explosao no alvo no mesmo estilo da bola: paleta do sprite, grade de pixels, 12 fps.
+# Estoura rapido, abre em labaredas que sobem e se apaga em buracos. Pequenas nos vizinhos.
+const SH_EXPLOSAO := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float vida = 0.0;
+uniform float pixels = 224.0;
+uniform float vies = 0.0;   // chama negra: empurra o miolo para as faixas escuras
+uniform vec3 k0 = vec3(0.929, 0.027, 0.016);
+uniform vec3 k1 = vec3(0.992, 0.325, 0.008);
+uniform vec3 k2 = vec3(0.988, 0.490, 0.114);
+uniform vec3 k3 = vec3(0.984, 0.655, 0.220);
+uniform vec3 k4 = vec3(0.996, 0.961, 0.200);
+uniform vec3 k5 = vec3(0.976, 0.984, 0.431);
+uniform float ganho = 0.82;
+uniform float semente = 0.0;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p){ float v = 0.0; float a = 0.5; for (int i = 0; i < 5; i++){ v += a * ruido(p); p *= 2.03; a *= 0.5; } return v; }
+void fragment(){
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0; p.y = -p.y;
+	float v = floor(vida * 14.0) / 14.0;
+	float abre = 1.0 - pow(1.0 - clamp(v * 3.5, 0.0, 1.0), 3.0);
+	float r = mix(0.08, 0.62, abre);
+	// labaredas sobem e a massa achata embaixo com o tempo
+	vec2 q = p - vec2(0.0, v * 0.35);
+	q.y *= mix(1.0, 0.75, v);
+	float d = length(q) / r;
+	float n = fbm(p * 4.5 + vec2(semente, -v * 3.0));
+	float n2 = fbm(p * 11.0 + vec2(-semente, -v * 6.0));
+	d += (n - 0.5) * (0.7 + v) + (n2 - 0.5) * 0.4;
+	// linguas de fogo para cima
+	d -= smoothstep(0.0, 0.9, q.y / r) * (n2 * 0.5) * v * 1.4;
+	float calor = 1.0 - d - v * 1.15;
+	calor = clamp(calor * 1.1 + (1.0 - abre) * 0.6 + vies * step(0.08, calor), 0.0, 1.0);
+	vec3 c = k0;
+	c = mix(c, k1, step(0.22, calor));
+	c = mix(c, k2, step(0.42, calor));
+	c = mix(c, k3, step(0.58, calor));
+	c = mix(c, k4, step(0.74, calor));
+	c = mix(c, k5, step(0.9, calor));
+	ALBEDO = c * ganho;
+	ALPHA = step(0.1, calor);
+}
+"""
+var sh_explosao: Shader
+# onda de choque em pixel art: anel que abre rapido e afina, com as mesmas faixas de cor
+const SH_ANEL_FOGO := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform float vida = 0.0;
+uniform float pixels = 320.0;
+void fragment(){
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0;
+	p.y *= 1.8;   // anel um pouco deitado
+	float v = floor(vida * 14.0) / 14.0;
+	float r = mix(0.15, 0.98, 1.0 - pow(1.0 - v, 3.0));
+	float esp = mix(0.12, 0.015, v);
+	float d = abs(length(p) - r) / esp;
+	float calor = (1.0 - d) * (1.0 - v * 0.8);
+	vec3 c = vec3(0.929, 0.027, 0.016);
+	c = mix(c, vec3(0.992, 0.325, 0.008), step(0.2, calor));
+	c = mix(c, vec3(0.984, 0.655, 0.220), step(0.45, calor));
+	c = mix(c, vec3(0.976, 0.984, 0.431), step(0.7, calor));
+	ALBEDO = c * 0.85;
+	ALPHA = step(0.05, calor);
+}
+"""
+var sh_anel_fogo: Shader
+
+func _anel_fogo(c: Vector3, esc: float) -> void:
+	if sh_anel_fogo == null:
+		sh_anel_fogo = Shader.new()
+		sh_anel_fogo.code = SH_ANEL_FOGO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(6.0, 6.0) * esc
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_anel_fogo
+	mt.set_shader_parameter("pixels", 240.0)
+	mt.render_priority = 9
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = c
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, 0.45)
+	tw.tween_callback(m.queue_free)
+
+func _explosao_pixel(c: Vector3, tam: float, dur: float, esc := 1.0, negra := false) -> void:
+	if sh_explosao == null:
+		sh_explosao = Shader.new()
+		sh_explosao.code = SH_EXPLOSAO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(5.6, 5.6) * tam * esc
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_explosao
+	mt.set_shader_parameter("pixels", 224.0 * tam)   # mantem 1 pixel do efeito = 1 pixel do sprite
+	mt.set_shader_parameter("semente", randf() * 40.0)
+	mt.render_priority = 10
+	if negra:
+		_paleta_negra(mt)
+		mt.set_shader_parameter("vies", 0.5)
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = c
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, dur)
+	tw.tween_callback(m.queue_free)
+	_estilhacos_fogo(c, int(26 * tam), tam * esc, negra)
+
+func _vida_explosao(v: float, mt: ShaderMaterial) -> void:
+	mt.set_shader_parameter("vida", v)
+
+# brasas quadradinhas que voam para fora e caem
+func _estilhacos_fogo(c: Vector3, n: int, tam: float, negra := false) -> void:
+	var pt := _particulas_fogo("Brasas", negra)
+	cena.add_child(pt)
+	pt.global_position = c
+	pt.one_shot = true
+	pt.explosiveness = 0.95
+	pt.amount = maxi(n, 6)
+	pt.lifetime = 0.9
+	pt.spread = 180.0
+	pt.direction = Vector3(0, 1, 0)
+	pt.initial_velocity_min = 2.0 * tam
+	pt.initial_velocity_max = 5.0 * tam
+	pt.gravity = Vector3(0, -6.0, 0)
+	pt.damping_min = 2.0
+	pt.damping_max = 4.0
+	pt.emission_sphere_radius = 0.3 * tam
+	pt.emitting = true
+	get_tree().create_timer(1.4).timeout.connect(pt.queue_free)
+
+func _explosao_fogo(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	var c := p + Vector3(0, 1.0, 0.5)
+	var esc: float = anim.escala
+	_explosao_pixel(c, 1.0, 0.9, esc)
+	_fx3("fogo_impacto", c, {"scale": 1.2})   # mistura: corpo do fogo em pixel art + impacto 3D (onda, faiscas, estilhacos, fumaca, chao queimado)
+	_luz(c + Vector3(0, 0.3, 0.5), Color(1.0, 0.45, 0.1), 14.0, 8.0, 0.4)
+	_clarao(Color(1.0, 0.7, 0.3), 0.35, 0.16)
+	# peso do impacto: congela um instante, a camera da um soco e a tela treme
+	_hit_stop(0.1)
+	anim.tremer(7, 9)
+	var k_alvo: int = d.get("alvo", -1)
+	if randf() < 0.5 or true:   # teste: sempre aplica para dar para ver; a regra (50%) e do sistema de batalha
+		aplicar_status(k_alvo, "queimadura", 3)
+	for i in d.vizinhos_pos.size():
+		var vp: Vector3 = d.vizinhos_pos[i]
+		_explosao_vizinho(vp + Vector3(0, 0.9, 0.5), esc)
+
+func _explosao_vizinho(c: Vector3, esc: float) -> void:
+	await get_tree().create_timer(0.1).timeout
+	_explosao_pixel(c, 0.5, 0.7, esc)
+	_fx3("fogo_impacto", c, {"scale": 0.55})
+	_luz(c + Vector3(0, 0.2, 0.4), Color(1.0, 0.45, 0.1), 4.0, 3.5, 0.25)
+
+# Tempestade Impetuosa: raio em 3D que continua o raio em pixel art que o sprite segura (mesma cor),
+# sai da ponta dele e salta de alvo em alvo, com um fio secundario mais fino; impacto 3D em cada alvo.
+const SH_RAIO := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform vec4 segs[96];
+uniform float intensidade = 1.0;
+uniform int n_segs = 0;
+uniform vec2 origem = vec2(0.0);
+uniform vec2 tamanho = vec2(1.0);
+uniform float px = 0.025;
+uniform float largura = 1.0;
+float dist_seg(vec2 p, vec2 a, vec2 b){
+	vec2 ab = b - a; float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+	return length(p - (a + ab * t));
+}
+void fragment(){
+	vec2 w = origem + vec2(UV.x, 1.0 - UV.y) * tamanho;
+	float d = 1e9;
+	for (int i = 0; i < 96; i++){
+		if (i >= n_segs) break;
+		d = min(d, dist_seg(w, segs[i].xy, segs[i].zw));
+	}
+	d = d / px / largura;   // distancia em pixels do sprite
+	if (d > 14.0) discard;
+	// raio em 3D: nucleo quase branco, corpo magenta e um brilho largo que alimenta o bloom
+	float nucleo = 1.0 - smoothstep(0.25, 1.0, d);
+	float corpo = 1.0 - smoothstep(0.8, 2.8, d);
+	float brilho = exp(-d * 0.42);
+	vec3 c = vec3(0.776, 0.141, 0.949) * (corpo * 1.8 + brilho * 1.1) + vec3(1.0, 0.85, 1.0) * nucleo * 3.2;
+	ALBEDO = c * intensidade;
+}
+"""
+var sh_raio: Shader
+# mesma geometria do raio, mas em pixel art (grade do sprite, faixas duras da paleta) para os detalhes
+const SH_RAIO_PIXEL := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform vec4 segs[96];
+uniform float intensidade = 1.0;
+uniform int n_segs = 0;
+uniform vec2 origem = vec2(0.0);
+uniform vec2 tamanho = vec2(1.0);
+uniform float px = 0.025;
+uniform float largura = 1.0;
+float dist_seg(vec2 p, vec2 a, vec2 b){
+	vec2 ab = b - a; float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+	return length(p - (a + ab * t));
+}
+void fragment(){
+	vec2 w = origem + vec2(UV.x, 1.0 - UV.y) * tamanho;
+	w = (floor(w / px) + 0.5) * px;
+	float d = 1e9;
+	for (int i = 0; i < 96; i++){
+		if (i >= n_segs) break;
+		d = min(d, dist_seg(w, segs[i].xy, segs[i].zw));
+	}
+	d = d / px / largura;
+	if (d > 2.2) discard;
+	vec3 c = vec3(0.541, 0.141, 0.765);
+	c = mix(c, vec3(0.776, 0.141, 0.949), step(d, 1.4));
+	c = mix(c, vec3(0.890, 0.690, 0.898), step(d, 0.6));
+	ALBEDO = c * 0.9;
+}
+"""
+var sh_raio_pixel: Shader
+var raio_pontos: Array = []
+var raio_esc := 1.0
+
+func _raio_inicio(d: Dictionary) -> void:
+	var de: Vector3 = d.de
+	raio_esc = d.get("escala", 1.0)
+	raio_pontos = [de]
+	for p in d.cadeia_pos:
+		raio_pontos.append((p as Vector3) + Vector3(0, 1.0 * raio_esc, 0.4))
+	# salta de alvo em alvo (um apos o outro), cada chegada com impacto 3D
+	for i in range(1, raio_pontos.size()):
+		_desenhar_raio(raio_pontos.slice(0, i + 1), 0.12)
+		_impacto_raio(raio_pontos[i], 0.8)
+		_arcos_no_corpo(raio_pontos[i], 3)
+		aplicar_status(d.cadeia[i - 1], "paralisia", 2)
+		await get_tree().create_timer(0.09).timeout
+
+func _raio_tick(d: Dictionary) -> void:
+	if raio_pontos.size() < 2:
+		return
+	_desenhar_raio(raio_pontos, 0.13)
+	# cabeca do cajado: brilho pulsando e estalos
+	var ponta: Vector3 = raio_pontos[0]
+	_desenhar_raio([ponta, ponta], 0.13, randf_range(2.2, 3.4), false)
+	_luz(ponta + Vector3(0, 0, 0.4), Color(0.8, 0.35, 1.0), randf_range(2.0, 4.0), 2.5, 0.12)
+	if randf() < 0.5:
+		_faiscas(ponta, ELETRICO, 2)
+	for i in range(1, raio_pontos.size()):
+		var alvo: Vector3 = raio_pontos[i]
+		_arcos_no_corpo(alvo, 2)
+		if randf() < 0.6:
+			_faiscas(alvo, ELETRICO, 3)
+		# luz roxa piscando no chao embaixo do alvo
+		_luz(Vector3(alvo.x, 0.25 * raio_esc, alvo.z + 0.3), Color(0.7, 0.25, 1.0), randf_range(3.0, 6.0), 3.0, 0.1)
+
+# arcos curtos correndo pelo corpo do alvo (fica na profundidade dele)
+func _arcos_no_corpo(c: Vector3, n: int) -> void:
+	for _i in n:
+		var a := c + Vector3(randf_range(-0.5, 0.5), randf_range(-0.8, 0.7), 0.15) * raio_esc
+		var b := a + Vector3(randf_range(-0.6, 0.6), randf_range(-0.5, 0.5), 0) * raio_esc
+		_desenhar_raio([a, b], randf_range(0.08, 0.16), 1.0, false, true)   # detalhe em pixel art
+
+# golpe final: raios em estrela estourando de cada alvo
+func _estrela_raios(c: Vector3) -> void:
+	var n := 6
+	var giro := randf() * TAU
+	for i in n:
+		var ang := giro + TAU * i / n + randf_range(-0.25, 0.25)
+		var comp := randf_range(0.9, 1.6) * raio_esc
+		var fim := c + Vector3(cos(ang), sin(ang), 0) * comp
+		_desenhar_raio([c, fim], 0.25, 1.3, false, true)   # estrela em pixel art
+
+# estalos que sobram depois que o raio some
+func _estalos_residuais(pontos: Array) -> void:
+	for _t in 5:
+		await get_tree().create_timer(randf_range(0.08, 0.16)).timeout
+		for i in range(1, pontos.size()):
+			if randf() < 0.55:
+				_arcos_no_corpo(pontos[i], 1)
+				_faiscas(pontos[i], ELETRICO, 2)
+
+func _raio_fim(d: Dictionary) -> void:
+	if raio_pontos.size() < 2:
+		return
+	_desenhar_raio(raio_pontos, 0.25, 1.8)
+	_desenhar_raio([raio_pontos[0], raio_pontos[0]], 0.25, 5.0, false)
+	for i in range(1, raio_pontos.size()):
+		_impacto_raio(raio_pontos[i], 1.2)
+		_estrela_raios(raio_pontos[i])
+	_estalos_residuais(raio_pontos.duplicate())
+	_clarao(Color(0.8, 0.55, 1.0), 0.28, 0.14)
+	_hit_stop(0.08)
+	anim.tremer(5, 7)
+	raio_pontos = []
+
+func _impacto_raio(p: Vector3, f: float) -> void:
+	_fx3("raio_faisca", p, {"scale": 0.8 * f})
+	_luz(p + Vector3(0, 0, 0.4), Color(0.75, 0.3, 1.0), 8.0 * f, 4.0, 0.15)
+
+# monta o raio: trechos em zigue-zague (pontas duras, como pixel art) e alguns galhos curtos
+func _segmentos_raio(pontos: Array) -> Array:
+	var segs: Array = []
+	var passo := 0.32 * raio_esc
+	for i in range(pontos.size() - 1):
+		var a: Vector3 = pontos[i]
+		var b: Vector3 = pontos[i + 1]
+		var a2 := Vector2(a.x, a.y)
+		var b2 := Vector2(b.x, b.y)
+		var dir := (b2 - a2)
+		var n := maxi(3, int(dir.length() / passo))
+		var normal := Vector2(-dir.y, dir.x).normalized()
+		var ant := a2
+		var deriva := 0.0   # caminhada aleatoria: o raio serpenteia em vez de virar uma mola
+		for j in range(1, n + 1):
+			var t := float(j) / n
+			deriva = clampf(deriva + randf_range(-0.18, 0.18) * raio_esc, -0.45 * raio_esc, 0.45 * raio_esc)
+			var quebra := randf_range(-0.06, 0.06) * raio_esc
+			var desvio := 0.0 if j == n else (deriva + quebra) * sin(PI * t)
+			var p := a2.lerp(b2, t) + normal * desvio
+			segs.append(Vector4(ant.x, ant.y, p.x, p.y))
+			if j < n and randf() < 0.22:
+				var g := p
+				var gdir := (dir.normalized() * 0.6 + normal * randf_range(-1.0, 1.0)).normalized()
+				for _k in 2:
+					var g2 := g + gdir.rotated(randf_range(-0.6, 0.6)) * randf_range(0.12, 0.22) * raio_esc
+					segs.append(Vector4(g.x, g.y, g2.x, g2.y))
+					g = g2
+			ant = p
+	return segs.slice(0, 96)
+
+func _desenhar_raio(pontos: Array, vida: float, largura := 1.0, secundario := true, pixel := false) -> void:
+	if sh_raio == null:
+		sh_raio = Shader.new()
+		sh_raio.code = SH_RAIO
+		sh_raio_pixel = Shader.new()
+		sh_raio_pixel.code = SH_RAIO_PIXEL
+	# o raio e desenhado num plano so; cada ponto e levado para esse plano pela linha de visao da camera,
+	# assim ele chega certinho em cada alvo mesmo com os inimigos em profundidades diferentes
+	# plano do raio logo a frente da Guinaven: quem esta mais perto da camera (Caesar) fica na frente do raio
+	var zs: float = (pontos[0] as Vector3).z + 0.1
+	var cam := get_viewport().get_camera_3d()
+	var plano: Array = []
+	for p in pontos:
+		var v: Vector3 = p
+		if cam:
+			var o3 := cam.global_position
+			var t := (zs - o3.z) / (v.z - o3.z) if absf(v.z - o3.z) > 0.001 else 1.0
+			v = o3 + (v - o3) * t
+		plano.append(Vector3(v.x, v.y, zs))
+	pontos = plano
+	var segs := _segmentos_raio(pontos)
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	for p in pontos:
+		mn = mn.min(Vector2(p.x, p.y))
+		mx = mx.max(Vector2(p.x, p.y))
+	var margem := Vector2.ONE * (0.4 + 14.0 * 0.025 * largura) * raio_esc   # cabe o brilho inteiro, sem cortar em quadrado
+	mn -= margem
+	mx += margem
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = mx - mn
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_raio_pixel if pixel else sh_raio
+	var arr := PackedVector4Array()
+	for sgm in segs:
+		arr.append(sgm)
+	while arr.size() < 96:
+		arr.append(Vector4.ZERO)
+	mt.set_shader_parameter("segs", arr)
+	mt.set_shader_parameter("n_segs", segs.size())
+	mt.set_shader_parameter("origem", mn)
+	mt.set_shader_parameter("tamanho", mx - mn)
+	mt.set_shader_parameter("px", 0.025 * raio_esc)
+	mt.set_shader_parameter("largura", largura)
+	mt.render_priority = 0   # ordena pela profundidade junto com os sprites
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = Vector3((mn.x + mx.x) * 0.5, (mn.y + mx.y) * 0.5, zs)
+	get_tree().create_timer(vida).timeout.connect(m.queue_free)
+	if secundario:
+		# fio mais fino com outro caminho, para o raio ter volume e nao parecer uma linha so
+		var m2 := m.duplicate() as MeshInstance3D
+		var mt2 := mt.duplicate() as ShaderMaterial
+		var segs2 := _segmentos_raio(pontos)
+		var arr2 := PackedVector4Array()
+		for sgm in segs2:
+			arr2.append(sgm)
+		while arr2.size() < 96:
+			arr2.append(Vector4.ZERO)
+		mt2.set_shader_parameter("segs", arr2)
+		mt2.set_shader_parameter("n_segs", segs2.size())
+		mt2.set_shader_parameter("largura", largura * 0.45)
+		mt2.set_shader_parameter("intensidade", 0.6)
+		m2.material_override = mt2
+		cena.add_child(m2)
+		m2.global_position = m.global_position
+		get_tree().create_timer(vida * 0.7).timeout.connect(m2.queue_free)
+
+# Barreira Arcana: escudo roxo surge e ondula no bloqueio
+func _barreira(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	_fx3_tempo("barreira_arcana", p, {"scale": 0.5}, 0.9)
+	_fx3("barreira_impacto", p + Vector3(-0.7, 0, 0.6), {"scale": 0.7}, 0.05)
+	_luz(p + Vector3(0, 0, 0.4), ROXO, 8.0, 4.0, 0.25)
+	_clarao(Color(0.85, 0.75, 1.0), 0.18, 0.1)
+
+# ---------------------------------------------------------------- status visuais (Queimadura, Paralisia)
+# Efeito continuo no inimigo enquanto o status dura. O sistema de batalha chama aplicar_status /
+# tirar_status; o icone e os turnos vao na HUD. (O Veneno tem o proprio sistema, acima.)
+var status_fx := {}   # k -> {id: node}
+func aplicar_status(k: int, id: String, turnos: int) -> void:
+	var hud = anim.hud
+	if k < 0 or k >= hud.inimigos.size() or hud.inimigos[k].get("morto", false):
+		return
+	hud.status_inimigo(k, id, turnos)
+	var mapa: Dictionary = status_fx.get(k, {})
+	if mapa.has(id) and is_instance_valid(mapa[id]):
+		return   # ja tem: so renova os turnos
+	var base: Vector3 = anim._pos_inimigo(k)
+	var no: Node = null
+	if id == "queimadura":
+		no = await _fx3("queimadura", base + Vector3(0, 0.6, 0.3), {"scale": 0.4, "_fica": true})
+	elif id == "paralisia":
+		no = Node3D.new()   # sem aura: so marca o status (o tremor de choque vem no _process_status)
+		cena.add_child(no)
+	if no:
+		mapa[id] = no
+		status_fx[k] = mapa
+
+func tirar_status(k: int, id: String) -> void:
+	anim.hud.status_inimigo(k, id, 0)
+	var mapa: Dictionary = status_fx.get(k, {})
+	if mapa.has(id):
+		if is_instance_valid(mapa[id]):
+			_dispersar(mapa[id], 0.8)
+		mapa.erase(id)
+
 # ---------------------------------------------------------------- envenenamento (status Veneno)
 # Visual do Veneno no inimigo, de 1 a 5 acumulos: bolhas verdes subindo do corpo, gotas pingando,
 # tom verde pulsando no sprite e, com 5, uma nevoa no chao. O icone com o numero vai na HUD.
@@ -940,8 +1645,32 @@ func _inimigo_em(pos: Vector3) -> int:
 			return k
 	return -1
 
+func _process_status() -> void:
+	if status_fx.is_empty():
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	for k in status_fx.keys():
+		var e: Dictionary = anim.hud.inimigos[k]
+		var spr = anim._spr_inimigo(k)
+		var mapa: Dictionary = status_fx[k]
+		if e.get("morto", false) or spr == null:
+			for id in mapa.keys():
+				tirar_status(k, id)
+			status_fx.erase(k)
+			continue
+		if veneno.has(k) or spr.modulate.r > 1.01 or spr.modulate.g > 1.01:
+			continue   # o veneno ja pinta / flash de dano acontecendo
+		if mapa.has("queimadura"):
+			var f := (0.5 + 0.5 * sin(t * 7.0 + k)) * 0.22
+			spr.modulate = Color(1.0, 1.0 - f, 1.0 - f * 1.6)
+		elif mapa.has("paralisia"):
+			# choque: pisca amarelo e treme de vez em quando
+			var choque := fmod(t * 1.7 + k * 0.37, 1.0) < 0.08
+			spr.position.x = randf_range(-2.0, 2.0) * 0.025 if choque else 0.0
+
 # tom verde pulsando nos envenenados (mais forte com mais acumulos); o flash de dano passa por cima
 func _process(_delta: float) -> void:
+	_process_status()
 	if veneno.is_empty():
 		return
 	var t := Time.get_ticks_msec() / 1000.0

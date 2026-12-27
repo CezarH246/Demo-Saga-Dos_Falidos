@@ -501,6 +501,10 @@ func _agir(acao: String) -> void:
 		var tw := create_tween().set_parallel()
 		tw.tween_property(menu_no, "modulate:a", 0.0, 0.2)
 		tw.tween_property(menu_no, "position:x", menu_no.position.x + 60, 0.2)
+		# os cards dos outros herois somem durante a animacao (voltam quando o painel remonta na proxima vez)
+		for i in cartoes.size():
+			if i != ativo and cartoes[i] is Dictionary and cartoes[i].has("no"):
+				tw.tween_property(cartoes[i].no, "modulate:a", 0.0, 0.2)
 	animador.executar(herois[ativo].id, acao, alvo)
 
 func indice_heroi(id: String) -> int:

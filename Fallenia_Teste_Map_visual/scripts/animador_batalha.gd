@@ -449,7 +449,8 @@ func executar(id: String, acao: String, alvo: int) -> void:
 	if acao in ["hab2", "ult"] and hud.has_method("cutscene"):
 		await hud.cutscene(id, acao)
 	# golpes fortes (Hab. 2 e ultimate) ganham zoom; a ultimate da Guinaven fica no angulo normal (pega o mapa todo)
-	if acao in ["hab2", "ult"] and not (id == "guinaven" and acao == "ult") and not vivos.is_empty():
+	# (a Tempestade da Guinaven tambem fica no angulo normal: ela tem a animacao segurando o raio)
+	if acao in ["hab2", "ult"] and id != "guinaven" and not vivos.is_empty():
 		var foco := _pos_inimigo(alvo)
 		if acao == "ult" and id == "lucratis" or acao == "hab2" and id == "caesar":
 			foco = _centro_grupo()
@@ -714,9 +715,8 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 	match acao:
 		"ataque":   # Chama das Trevas
 			_tocar(spr, "ataque")
-			await _ate_frame(spr, "ataque", 11)
-			var base_g := (spr.get_parent() as Node3D).global_position
-			_m("guinaven", "lancar", {"de": base_g + Vector3(-28 * PX * escala, 48 * PX * escala, 0.1), "para": _pos_inimigo(alvo) + Vector3(0, 1.2 * escala, 0.3), "dur": 0.35})
+			await _ate_frame(spr, "ataque", 12)   # quadro em que a chama negra do sprite ja saiu da mao
+			_m("guinaven", "lancar", {"escala": escala, "de": _ponto_guinaven(spr, Vector2(-35, -29)), "para": _pos_inimigo(alvo) + Vector3(0, 1.1 * escala, 0.3), "dur": 0.35})
 			await get_tree().create_timer(0.35).timeout   # chama roxa voando
 			_m("guinaven", "impacto", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(110), false, ROXO)
@@ -725,10 +725,19 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			await _ate_fim(spr, "ataque")
 		"hab1":     # Chamas de Laucaris: inicio -> carga (loop) -> lancar
 			await _anim(spr, "hab1_inicio")
+			_m("guinaven", "carga", {"pos": _ponto_guinaven(spr, Vector2(15, -70)), "dur": 1.6, "escala": escala})
 			await _loop(spr, "hab1_carga", 1.6)
 			_tocar(spr, "hab1_lancar")
-			await _ate_frame(spr, "hab1_lancar", 4)
+			await _ate_frame(spr, "hab1_lancar", 5)   # quadro em que a chama do sprite esta deitada, pronta para sair
+			_m("guinaven", "bola_fogo", {"escala": escala, "de": _ponto_guinaven(spr, Vector2(-22, -55)), "para": _pos_inimigo(alvo) + Vector3(0, 1.1 * escala, 0.3), "dur": 0.4})
 			await get_tree().create_timer(0.4).timeout    # bola de fogo voando
+			var viz_pos: Array = []
+			var viz_k: Array = []
+			for k in _vivos():
+				if k != alvo:
+					viz_pos.append(_pos_inimigo(k))
+					viz_k.append(k)
+			_m("guinaven", "explosao_fogo", {"pos": _pos_inimigo(alvo), "alvo": alvo, "vizinhos_pos": viz_pos, "vizinhos": viz_k})
 			_golpear(alvo, _dano_aleatorio(260), false, Color(2.4, 1.6, 1.0))
 			for k in _vivos():
 				if k != alvo:
@@ -744,15 +753,21 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 				if cadeia.size() < 3 and not cadeia.has(k):
 					cadeia.append(k)
 			await _ate_fim(spr, "hab2_inicio")
+			var cadeia_pos: Array = []
+			for k in cadeia:
+				cadeia_pos.append(_pos_inimigo(k))
+			_m("guinaven", "raio_inicio", {"escala": escala, "de": _ponto_guinaven(spr, Vector2(-35, -26)), "cadeia": cadeia, "cadeia_pos": cadeia_pos})
 			_tocar(spr, "hab2_raio")
 			var t := 0.0
 			while t < 2.0:
+				_m("guinaven", "raio_tick", {"cadeia": cadeia})
 				for k in cadeia:
 					_golpear(k, _dano_aleatorio(18), false, Color(1.8, 1.6, 2.6), true)
 				await get_tree().create_timer(5 * QUADRO).timeout
 				t += 5 * QUADRO
 			_tocar(spr, "hab2_fim")
 			await _ate_frame(spr, "hab2_fim", 1)
+			_m("guinaven", "raio_fim", {"cadeia": cadeia})
 			for k in cadeia:
 				_golpear(k, _dano_aleatorio(90), false, Color(1.8, 1.6, 2.6))
 			tremer(3, 10)
@@ -794,9 +809,14 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			await _inimigo_ataca(alvo, "guinaven")
 			_tocar(spr, "barreira")
 			await _ate_frame(spr, "barreira", 6)
+			_m("guinaven", "barreira", {"pos": (spr.get_parent() as Node3D).global_position + Vector3(-0.1 * escala, 1.0 * escala, -0.25)})
 			await _ate_fim(spr, "barreira")
 			await _loop(spr, "barreira_segura", 0.6)
 			await _anim(spr, "barreira_fim")
+
+# ponto do sprite da Guinaven em pixels do jogo (documento: centro da celula, pes na base; y negativo = para cima)
+func _ponto_guinaven(spr: AnimatedSprite3D, px: Vector2) -> Vector3:
+	return (spr.get_parent() as Node3D).global_position + Vector3(px.x * PX * escala, -px.y * PX * escala, 0.12)
 
 # --------------------------------------------------------------- LUCRATIS (berserker, salta/corre)
 func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
