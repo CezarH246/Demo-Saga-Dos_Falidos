@@ -178,6 +178,7 @@ func _montar_velocidade() -> void:
 var modo_teste := false
 var botao_teste: Button
 var botao_heroi: Button
+var botao_defesa: Button
 var legenda_teste: Label
 
 func _botao_dev(texto: String, pos: Vector2, larg: float) -> Button:
@@ -206,6 +207,9 @@ func _montar_modo_teste() -> void:
 	botao_heroi = _botao_dev("Herói ▸", Vector2(tela.x - 360, 6), 100)
 	botao_heroi.tooltip_text = "Troca o heroi testado (Tab)"
 	botao_heroi.pressed.connect(_proximo_heroi_teste)
+	botao_defesa = _botao_dev("Defesa ▸", Vector2(tela.x - 470, 6), 100)
+	botao_defesa.tooltip_text = "Um inimigo ataca o heroi da vez e ele usa a defesa (D)"
+	botao_defesa.pressed.connect(_testar_defesa)
 	# legenda para a equipe entender os atalhos
 	legenda_teste = _texto(raiz, "", Vector2(tela.x - 620, 46), f_negrito, 17, Color(0.97, 0.92, 0.82, 0.85), true, HORIZONTAL_ALIGNMENT_RIGHT, 600)
 	_contorno(legenda_teste, 5)
@@ -219,11 +223,19 @@ func _atualizar_modo_teste() -> void:
 	botao_teste.text = "TESTE: " + ("ON" if modo_teste else "OFF")
 	botao_teste.modulate = Color(0.6, 1.0, 0.5) if modo_teste else Color.WHITE
 	botao_heroi.visible = modo_teste
+	botao_defesa.visible = modo_teste
+	(botao_defesa.get_parent().get_child(botao_defesa.get_index() - 1) as CanvasItem).visible = modo_teste
 	if modo_teste:
-		legenda_teste.text = "MODO TESTE ligado: o herói continua na vez  ·  T desliga  ·  Tab troca o herói"
+		legenda_teste.text = "MODO TESTE ligado: o herói continua na vez  ·  T desliga  ·  Tab troca o herói  ·  D testa a defesa"
 	else:
 		legenda_teste.text = "T = modo teste (o herói não passa a vez, para testar habilidades em sequência)"
 	(botao_heroi.get_parent().get_child(botao_heroi.get_index() - 1) as CanvasItem).visible = modo_teste
+
+# um inimigo ataca o heroi da vez e ele responde com a defesa dele (Caesar apara, Guinaven barreira, Lucratis bloqueio)
+func _testar_defesa() -> void:
+	if animador == null or animador.ocupado:
+		return
+	_agir("defesa")
 
 func _proximo_heroi_teste() -> void:
 	if animador and animador.ocupado:
@@ -442,6 +454,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.keycode == KEY_TAB and modo_teste:
 			_proximo_heroi_teste()
 			return
+		if e.keycode == KEY_D and modo_teste:
+			_testar_defesa()
+			return
 		if e.keycode == KEY_E:
 			escala_idx = (escala_idx + 1) % escalas.size()
 			_aplicar_escala(escalas[escala_idx])
@@ -494,18 +509,29 @@ func _unhandled_input(e: InputEvent) -> void:
 func _agir(acao: String) -> void:
 	if animador == null or animador.ocupado:
 		return
-	if acao == "defesa" or acao == "dano":
+	if acao == "dano":
 		_mudar_estado_painel("inimigo")   # turno do inimigo: os 3 herois em cards iguais
 	elif menu_no:
-		# as acoes se recolhem enquanto o heroi age; fica so a faixa dele
+		# as acoes se recolhem enquanto o heroi age (defesa inclusive); fica so a faixa dele
 		var tw := create_tween().set_parallel()
 		tw.tween_property(menu_no, "modulate:a", 0.0, 0.2)
 		tw.tween_property(menu_no, "position:x", menu_no.position.x + 60, 0.2)
-		# os cards dos outros herois somem durante a animacao (voltam quando o painel remonta na proxima vez)
-		for i in cartoes.size():
-			if i != ativo and cartoes[i] is Dictionary and cartoes[i].has("no"):
-				tw.tween_property(cartoes[i].no, "modulate:a", 0.0, 0.2)
+		cards_em_acao([herois[ativo].id])
 	animador.executar(herois[ativo].id, acao, alvo)
+
+## Regra dos cards durante uma animacao: so ficam os cards dos herois que estao agindo/defendendo.
+## Ataque em area de inimigo com os 3 defendendo ao mesmo tempo: passe os 3 ids e todos aparecem.
+## Os cards voltam ao normal quando o painel remonta (fim_da_acao).
+func cards_em_acao(ids: Array) -> void:
+	var tw := create_tween().set_parallel()
+	for i in cartoes.size():
+		if not (cartoes[i] is Dictionary and cartoes[i].has("no")):
+			continue
+		var no: Control = cartoes[i].no
+		if herois[i].id in ids:
+			tw.tween_property(no, "modulate:a", 1.0, 0.2)
+		else:
+			tw.tween_property(no, "modulate:a", 0.0, 0.2)
 
 func indice_heroi(id: String) -> int:
 	for i in herois.size():

@@ -776,6 +776,7 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_zoom_volta()
 			await _ate_fim(spr, "hab2_fim")
 		"ult":      # Sussurro do Vazio
+			_m("guinaven", "inicio", {})   # cutscene: cor some, HUD sai, silhueta do Nihil ao fundo
 			_tocar(spr, "ult_inicio")
 			await _ate_frame(spr, "ult_inicio", 14)
 			await _ate_fim(spr, "ult_inicio")
@@ -803,13 +804,14 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_mostrar_totais()
 			await _ate_frame(spr, "ult_final", 22)
 			await _ate_fim(spr, "ult_final")
+			await get_tree().create_timer(3.1).timeout   # espera o close da Guinaven com a frase
 		"item":
 			await _item(spr, 2)
 		"defesa":   # Barreira Arcana
 			await _inimigo_ataca(alvo, "guinaven")
 			_tocar(spr, "barreira")
 			await _ate_frame(spr, "barreira", 6)
-			_m("guinaven", "barreira", {"pos": (spr.get_parent() as Node3D).global_position + Vector3(-0.1 * escala, 1.0 * escala, -0.25)})
+			_m("guinaven", "barreira", {"pos": _ponto_guinaven(spr, Vector2(-30, -50)) + Vector3(0, 0, 0.2)})   # centro do escudo do sprite
 			await _ate_fim(spr, "barreira")
 			await _loop(spr, "barreira_segura", 0.6)
 			await _anim(spr, "barreira_fim")

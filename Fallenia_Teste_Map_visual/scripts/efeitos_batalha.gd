@@ -20,7 +20,7 @@ const PADRAO := {
 	"caesar:ataque": "3d",       # Laminas Gemeas
 	"caesar:ult": "3d",          # Ruptura Venenosa
 	"guinaven:ataque": "3d",     # Chama das Trevas
-	"guinaven:ult": "3d",        # Sussurro do Vazio
+	"guinaven:ult": "mescla",    # Sussurro do Vazio (raios do buraco: V compara 3D / pixel / mescla)
 	"lucratis:hab2": "3d",       # Retaliacao do Inverno
 }
 var anim: Node
@@ -80,6 +80,7 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "caesar:x": _corte_x(d)
 	elif k == "guinaven:lancar" and acao == "ataque": _chama(d)
 	elif k == "guinaven:impacto" and acao == "ataque": _explosao_roxa(d)
+	elif k == "guinaven:inicio" and acao == "ult": _vazio_inicio(d)
 	elif k == "guinaven:abrir": _vazio_abrir(d)
 	elif k == "guinaven:pulso": _vazio_pulso(d)
 	elif k == "guinaven:final": _vazio_final(d)
@@ -667,6 +668,74 @@ func _pausa_ult(d: Dictionary) -> void:
 	risco.position = Vector2(-tam.x * 0.1, 0)
 	faixa.add_child(risco)
 	tw.parallel().tween_property(risco, "position:x", tam.x * 1.05, 0.35).set_delay(1.15)
+
+# fim da ultimate da Guinaven: close nos olhos dela com a frase, em roxo, e some sozinho
+func _close_guinaven(frase_txt: String) -> void:
+	var hud = anim.hud
+	var tam := get_viewport().get_visible_rect().size
+	_camada_tela()
+	_fechar_close()
+	var camada := CanvasLayer.new()
+	camada.layer = 20
+	add_child(camada)
+	close_no = Control.new()
+	close_no.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	close_no.size = tam
+	camada.add_child(close_no)
+	var alt := tam.y * 0.42
+	var faixa := Control.new()
+	faixa.clip_contents = true
+	faixa.position = Vector2(0, tam.y * 0.5 - alt * 0.5)
+	faixa.size = Vector2(tam.x, alt)
+	close_no.add_child(faixa)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.02, 0.0, 0.04, 0.96)
+	fundo.size = faixa.size
+	faixa.add_child(fundo)
+	var olhos := TextureRect.new()
+	olhos.texture = hud._tex("corte_guinaven_vazio")   # olhos roxos do Vazio, como na animacao da ultimate
+	olhos.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	olhos.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	olhos.size = Vector2(tam.x * 1.15, alt * 1.15)
+	olhos.position = Vector2(-tam.x * 0.075, -alt * 0.075)
+	olhos.pivot_offset = olhos.size * 0.5
+	olhos.modulate = Color(0.95, 0.85, 1.1)
+	faixa.add_child(olhos)
+	for y in [0.0, alt - 6.0]:
+		var b := ColorRect.new()
+		b.color = Color(0.78, 0.3, 1.0)
+		b.position = Vector2(0, y)
+		b.size = Vector2(tam.x, 6)
+		faixa.add_child(b)
+	var frase := Label.new()
+	frase.text = frase_txt
+	frase.add_theme_font_override("font", hud.f_italico)
+	frase.add_theme_font_size_override("font_size", 46)
+	frase.add_theme_color_override("font_color", Color(0.95, 0.88, 1.0))
+	frase.add_theme_color_override("font_outline_color", Color(0.04, 0.0, 0.08))
+	frase.add_theme_constant_override("outline_size", 10)
+	frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	frase.size = Vector2(tam.x, 60)
+	frase.position = Vector2(0, tam.y * 0.5 + alt * 0.5 + 24)
+	frase.modulate.a = 0.0
+	close_no.add_child(frase)
+	# entra da direita (lado dela), aproxima devagar, a frase aparece; um brilho roxo varre os olhos
+	faixa.position.x = tam.x
+	var tw := close_no.create_tween()
+	tw.tween_property(faixa, "position:x", 0.0, 0.18).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(olhos, "scale", Vector2(1.08, 1.08), 1.4)
+	tw.parallel().tween_property(frase, "modulate:a", 1.0, 0.35).set_delay(0.3)
+	var risco := ColorRect.new()
+	risco.material = mat_add
+	risco.color = Color(0.7, 0.3, 1.0, 0.7)
+	risco.size = Vector2(tam.x * 0.08, alt)
+	risco.position = Vector2(tam.x * 1.05, 0)
+	faixa.add_child(risco)
+	tw.parallel().tween_property(risco, "position:x", -tam.x * 0.1, 0.4).set_delay(0.9)
+	# segura e some
+	tw.tween_interval(0.5)
+	tw.tween_property(close_no, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(_fechar_close)
 
 func _fechar_close() -> void:
 	if close_no and is_instance_valid(close_no):
@@ -1493,13 +1562,95 @@ func _desenhar_raio(pontos: Array, vida: float, largura := 1.0, secundario := tr
 		m2.global_position = m.global_position
 		get_tree().create_timer(vida * 0.7).timeout.connect(m2.queue_free)
 
-# Barreira Arcana: escudo roxo surge e ondula no bloqueio
+# Barreira Arcana: o escudo e o do proprio sprite (parede magenta em pixel art com runa).
+# Aqui so o impacto 3D no bloqueio: onda ondulando na superficie do escudo, faiscas para o lado do golpe,
+# clarao roxo e um tranco curto.
+const SH_ONDA_ESCUDO := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform float vida = 0.0;
+uniform float aspecto = 2.4;
+void fragment(){
+	vec2 p = UV * 2.0 - 1.0;
+	p.x *= aspecto;   // 2.4 = elipse em pe (escudo); 1 = circulo (o quad ja da a forma)
+	float r = mix(0.1, 1.0, 1.0 - pow(1.0 - vida, 2.5));
+	float esp = mix(0.16, 0.03, vida);
+	float d = abs(length(p) - r);
+	float a = (1.0 - smoothstep(0.0, esp, d)) * (1.0 - vida);
+	float miolo = (1.0 - smoothstep(0.0, esp * 0.35, d)) * (1.0 - vida);
+	ALBEDO = vec3(0.776, 0.141, 0.949) * a * 2.2 + vec3(1.0, 0.85, 1.0) * miolo * 2.5;
+}
+"""
+var sh_onda_escudo: Shader
+
+func _onda_escudo(c: Vector3, esc: float, atraso := 0.0, dur := 0.45) -> void:
+	if atraso > 0.0:
+		await get_tree().create_timer(atraso).timeout
+	if sh_onda_escudo == null:
+		sh_onda_escudo = Shader.new()
+		sh_onda_escudo.code = SH_ONDA_ESCUDO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.6, 3.2) * esc
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_onda_escudo
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = c
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, dur)
+	tw.tween_callback(m.queue_free)
+
 func _barreira(d: Dictionary) -> void:
 	var p: Vector3 = d.pos
-	_fx3_tempo("barreira_arcana", p, {"scale": 0.5}, 0.9)
-	_fx3("barreira_impacto", p + Vector3(-0.7, 0, 0.6), {"scale": 0.7}, 0.05)
-	_luz(p + Vector3(0, 0, 0.4), ROXO, 8.0, 4.0, 0.25)
-	_clarao(Color(0.85, 0.75, 1.0), 0.18, 0.1)
+	var esc: float = anim.escala
+	_onda_escudo(p, esc)
+	_onda_escudo(p, esc, 0.12, 0.5)
+	_fx3("barreira_impacto", p + Vector3(-0.25, 0, 0.3), {"scale": 0.4})
+	_estilhacos_escudo(p + Vector3(-0.2, 0, 0.3), esc)
+	_luz(p + Vector3(0, 0, 0.6), ROXO, 9.0, 4.5, 0.3)
+	_clarao(Color(0.85, 0.6, 1.0), 0.2, 0.1)
+	_hit_stop(0.08)
+	anim.tremer(4, 6)
+
+# faiscas em gota (pixel art) espirrando para o lado de onde veio o golpe
+func _estilhacos_escudo(c: Vector3, esc: float) -> void:
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_faisca_escudo()
+	cena.add_child(pt)
+	pt.global_position = c
+	pt.one_shot = true
+	pt.explosiveness = 0.95
+	pt.amount = 18
+	pt.lifetime = 0.6
+	pt.direction = Vector3(-1, 0.2, 0)
+	pt.spread = 55.0
+	pt.initial_velocity_min = 2.5 * esc
+	pt.initial_velocity_max = 5.5 * esc
+	pt.gravity = Vector3(0, -5.0, 0)
+	pt.damping_min = 3.0
+	pt.damping_max = 5.0
+	pt.emission_sphere_radius = 0.5 * esc
+	pt.emitting = true
+	get_tree().create_timer(1.0).timeout.connect(pt.queue_free)
+
+var _faisca_escudo: ImageTexture
+func _tex_faisca_escudo() -> Texture2D:
+	if _faisca_escudo:
+		return _faisca_escudo
+	var cores := {"P": Color("#f4e8f6"), "Y": Color("#e280e8"), "O": Color("#cc4cec"), "R": Color("#8a24c3")}
+	var linhas := [".P.", "YPY", "YYY", "OYO", ".O.", ".R.", ".R."]
+	var img := Image.create(3, 7, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in linhas.size():
+		for x in 3:
+			var ch: String = linhas[y][x]
+			if cores.has(ch):
+				img.set_pixel(x, y, cores[ch])
+	_faisca_escudo = ImageTexture.create_from_image(img)
+	return _faisca_escudo
 
 # ---------------------------------------------------------------- status visuais (Queimadura, Paralisia)
 # Efeito continuo no inimigo enquanto o status dura. O sistema de batalha chama aplicar_status /
@@ -1910,89 +2061,695 @@ func _cura(d: Dictionary) -> void:
 	_luz(p + Vector3(0, 1.0, 0.8), Color(0.5, 1.0, 0.6), 4.0, 4.0, 0.8)
 
 # ---------------------------------------------------------------- Sussurro do Vazio (ult Guinaven)
+# ---------------------------------------------------------------- ultimate da Guinaven: Sussurro do Vazio
+# Cutscene: a cor some (cinza e roxo), HUD sai, faixas de cinema, Caesar e Lucratis em terceiro plano.
+# Buraco negro 3D sobre os inimigos sugando particulas negras em pixel art; 2 pulsos e o colapso final.
+# Ao fundo, a silhueta do Nihil (so a forma e o sorriso) fica mais nitida a cada pulso.
+const SH_BURACO := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float nucleo = 0.26;
+uniform float brilho = 1.0;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void fragment(){
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float a = atan(p.y, p.x);
+	// disco de acrecao girando: faixas em espiral que correm para dentro
+	float giro = a * 3.0 + r * 9.0 - TIME * 3.2;
+	float n = ruido(vec2(giro, r * 5.0)) * 0.6 + ruido(vec2(giro * 2.1, r * 11.0 - TIME)) * 0.4;
+	float anel = exp(-max(r - nucleo, 0.0) * 7.0) * step(nucleo, r);
+	float halo = exp(-max(r - nucleo, 0.0) * 2.2) * 0.35;
+	float luz = (anel * (0.8 + 1.6 * n) + halo) * brilho;
+	float borda = exp(-abs(r - nucleo) * 60.0) * 2.5 * brilho;   // linha fina de luz no horizonte
+	vec3 c = vec3(0.776, 0.141, 0.949) * luz * 2.2 + vec3(1.0, 0.86, 1.0) * borda;
+	float preto = 1.0 - smoothstep(nucleo - 0.012, nucleo, r);
+	ALBEDO = mix(c, vec3(0.0), preto);
+	ALPHA = clamp(max(preto, luz * 1.3 + borda), 0.0, 1.0) * (1.0 - smoothstep(0.85, 1.0, r));
+}
+"""
+var sh_buraco: Shader
+# o Nihil surgindo do alem: borda em degrade, brilho roxo esfumacado, base que vira fumaca subindo,
+# tremular leve; so o sorriso fica nitido
+const SH_NIHIL := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D forma : source_color, filter_linear, repeat_disable;
+uniform float opac = 0.0;
+uniform float quadros = 9.0;     // idle do Nihil: os quadros lado a lado na textura
+uniform float fps = 7.0;
+uniform float chao_y = 0.0;      // altura do chao no mundo
+uniform float faixa = 3.5;       // distancia acima do chao em que ja sumiu tudo
+varying float mundo_y;
+void vertex(){ mundo_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y; }
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p){ float v = 0.0; float a = 0.5; for (int i = 0; i < 5; i++){ v += a * ruido(p); p *= 2.03; a *= 0.5; } return v; }
+vec2 no_quadro(vec2 uv){
+	float q = mod(floor(TIME * fps), quadros);
+	return vec2((clamp(uv.x, 0.0, 1.0) + q) / quadros, uv.y);
+}
+float borrado(vec2 uv, float r){
+	float a = 0.0;
+	for (int i = 0; i < 16; i++){
+		float ang = float(i) * 0.3927;
+		float rr = r * (0.5 + 0.5 * float(i % 2));
+		a += texture(forma, no_quadro(uv + vec2(cos(ang), sin(ang)) * rr)).a;
+	}
+	return a / 16.0;
+}
+void fragment(){
+	vec2 uv = UV;
+	float t = TIME;
+	// tremula como se fosse feito de fumaca (mais forte embaixo)
+	float onda = (fbm(vec2(uv.y * 5.0, t * 0.5)) - 0.5) * 0.03 * (0.3 + uv.y);
+	uv.x += onda;
+	float nitido = texture(forma, no_quadro(uv)).a;
+	float suave = borrado(uv, 0.018) * 0.55 + borrado(uv, 0.045) * 0.45;
+	// fumaca subindo que come a forma e solta fiapos na borda
+	float fum = fbm(uv * vec2(5.0, 3.5) + vec2(0.0, t * 0.22));
+	float fum2 = fbm(uv * vec2(11.0, 7.0) + vec2(t * 0.05, t * 0.4));
+	float corpo = smoothstep(0.2, 0.75, suave + (fum - 0.5) * 0.45);
+	float borda = smoothstep(0.02, 0.35, suave) * (1.0 - corpo) * (0.6 + 0.8 * fum2);
+	// some de baixo para cima: o vulto surge do alem
+	float base = smoothstep(0.98, 0.5, uv.y + (fum - 0.5) * 0.25);
+	vec3 escuro = vec3(0.008, 0.0, 0.015);
+	vec3 fumo = vec3(0.01, 0.0, 0.018);   // fiapos de fumaca tao escuros quanto o corpo
+	vec3 c = mix(fumo, escuro, corpo);
+	float a = (corpo * 0.92 + borda * 0.55) * base;
+	// o sorriso: unico detalhe nitido, brilhando
+	vec4 tx = texture(forma, no_quadro(UV));
+	float sorriso = step(0.5, tx.r) * nitido;
+	c = mix(c, vec3(1.0, 0.65, 1.0) * 1.3, sorriso);   // o sorriso e o elemento mais nitido
+
+	ALBEDO = c;
+	float solo = smoothstep(chao_y + 0.3, chao_y + faixa, mundo_y);   // nunca encosta no chao: sem linha reta
+	ALPHA = max(clamp(a * opac + borda * opac * 0.35, 0.0, 1.0) * solo, sorriso * min(opac * 2.2, 0.95));
+}
+"""
+var sh_nihil: Shader
+const SH_HALO := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform vec3 cor = vec3(0.012, 0.0, 0.02);
+uniform float opac = 0.0;
+uniform float chao_y = 0.0;
+uniform float faixa = 4.0;
+varying float mundo_y;
+void vertex(){ mundo_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y; }
+void fragment(){
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float a = pow(max(1.0 - r, 0.0), 1.6);
+	float solo = smoothstep(chao_y + 0.3, chao_y + faixa, mundo_y);
+	ALBEDO = cor;
+	ALPHA = a * opac * solo * 0.8;
+}
+"""
+var sh_halo: Shader
+var buraco_mt: ShaderMaterial
+var nihil: MeshInstance3D
+var puxados := {}      # no3d do inimigo -> posicao original
+var vazio_fov := 0.0
+var herois_atras: Array = []
+
+func _vazio_inicio(_d: Dictionary) -> void:
+	_rasgo_escuridao()
+	_hud_foco(true)
+	_grade_vazio(1)
+	_herois_ao_fundo(true)
+	_nihil_aparece(0.12, 1.2)
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		vazio_fov = cam.fov
+		cam.create_tween().tween_property(cam, "fov", vazio_fov * 0.93, 3.0).set_trans(Tween.TRANS_SINE)
+
 func _vazio_abrir(d: Dictionary) -> void:
 	var c: Vector3 = d.pos
-	_cinza(true)
-	var alto := c + Vector3(0, 2.3, -0.6)
-	if versao == "pixel" or versao == "mescla":
-		buraco_pixel = EfeitoPixel.tocar(cena, "fallenia/buraco_negro", c + Vector3(0, -0.9, -0.6), 2.4, false, 30.0)
-		if buraco_pixel:
-			buraco_pixel.scale = Vector3.ONE * 0.05
-			buraco_pixel.create_tween().tween_property(buraco_pixel, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if versao == "3d":
-		buraco_3d = Node3D.new()
-		cena.add_child(buraco_3d)
-		buraco_3d.global_position = alto
-		var portal = VFX.spawn("fallenia/buraco_negro", buraco_3d, {"scale": 2.4})
-		if portal is Node3D:
-			(portal as Node3D).position = Vector3.ZERO
-		buraco_3d.scale = Vector3.ONE * 0.05
-		buraco_3d.create_tween().tween_property(buraco_3d, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if _usa_3d():
-		var l := OmniLight3D.new()
-		l.light_color = ROXO
-		l.light_energy = 0.0
-		l.omni_range = 9.0
-		cena.add_child(l)
-		l.global_position = alto + Vector3(0, 0, 1.5)
-		l.create_tween().tween_property(l, "light_energy", 6.0, 0.5)
-		vazio.append(l)
-	_clarao(Color(0.7, 0.4, 1.0), 0.45, 0.25)
+	var alto := c + Vector3(0, 2.6, -0.8)
+	if sh_buraco == null:
+		sh_buraco = Shader.new()
+		sh_buraco.code = SH_BURACO
+	buraco_3d = Node3D.new()
+	cena.add_child(buraco_3d)
+	buraco_3d.global_position = alto
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(4.4, 4.4)
+	m.mesh = q
+	buraco_mt = ShaderMaterial.new()
+	buraco_mt.shader = sh_buraco
+	m.material_override = buraco_mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	buraco_3d.add_child(m)
+	# particulas negras em pixel art sendo sugadas em espiral
+	var pt := _particulas_fogo("Brasas", true)
+	pt.local_coords = true
+	pt.amount = 70
+	pt.lifetime = 1.1
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	pt.emission_sphere_radius = 3.2
+	pt.gravity = Vector3.ZERO
+	pt.initial_velocity_min = 0.0
+	pt.initial_velocity_max = 0.2
+	pt.radial_accel_min = -9.0
+	pt.radial_accel_max = -6.0
+	pt.tangential_accel_min = 3.0
+	pt.tangential_accel_max = 5.0
+	pt.scale_amount_min = 1.0
+	pt.scale_amount_max = 1.8
+	buraco_3d.add_child(pt)
+	pt.emitting = true
+	var l := OmniLight3D.new()
+	l.light_color = ROXO
+	l.light_energy = 0.0
+	l.omni_range = 9.0
+	l.position = Vector3(0, 0, 1.5)
+	buraco_3d.add_child(l)
+	l.create_tween().tween_property(l, "light_energy", 5.0, 0.6)
+	buraco_3d.scale = Vector3.ONE * 0.05
+	buraco_3d.create_tween().tween_property(buraco_3d, "scale", Vector3.ONE, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_onda(alto + Vector3(0, 0, 0.3), 1.0, 1.0, 0.6)
+	_clarao(Color(0.7, 0.4, 1.0), 0.4, 0.22)
+	_puxar_inimigos(alto, 0.35)
+	_grade_vazio(2)
+	_raios_do_buraco()
+	_escurecer(true, alto)          # bordas da tela escurecem, puxando o olhar para o buraco
+	if vin_tw:
+		vin_tw.kill()
+	vin_tw = create_tween()
+	vin_tw.tween_property(vinheta.material, "shader_parameter/forca", 0.5, 0.6)   # mais leve: a Guinaven continua visivel
+	_destrocos_sugados(alto, c)
 
 func _vazio_pulso(d: Dictionary) -> void:
-	var c: Vector3 = d.pos
-	_pulsar(1.35)
-	if _usa_3d():
-		_fx3("anel_vazio", c + Vector3(0, 0.1, 0), {"scale": 2.4})
-		_luz(c + Vector3(0, 2.0, 1.5), ROXO, 14.0, 10.0, 0.3)
-	_clarao(Color(0.7, 0.4, 1.0), 0.35, 0.2)
+	var n: int = d.get("n", 0)
+	_pulsar(1.45)
+	var c: Vector3 = buraco_3d.global_position if is_instance_valid(buraco_3d) else (d.pos as Vector3) + Vector3(0, 2.6, -0.8)
+	_onda(c + Vector3(0, 0, 0.3), 1.6 + n * 0.4, 1.0, 0.55)
+	_onda((d.pos as Vector3) + Vector3(0, 0.15, 0.6), 2.4 + n * 0.8, 0.32, 0.6)   # anel no chao (maior no 2o pulso)
+	_tranco_camera(-1.0 if n == 0 else 1.0)
+	_rajada_buraco(7 + n * 3, true)
+	for k in anim._vivos():
+		var p: Vector3 = anim._pos_inimigo(k)
+		_estilhacos_fogo(p + Vector3(0, 1.0, 0.4), 12, 0.8, true)
+		_arcos_negros(p + Vector3(0, 1.0, 0.3), 2)
+	_luz(c + Vector3(0, 0, 1.5), ROXO, 16.0, 10.0, 0.3)
+	_clarao(Color(0.75, 0.45, 1.0), 0.35, 0.18)
+	_hit_stop(0.1)
 	anim.tremer(5, 16)
+	_puxar_inimigos(c, 0.2 + n * 0.12)
+	_grade_vazio(3 + n)
+	_nihil_aparece(0.3 + n * 0.12, 0.4)
 
 func _vazio_final(d: Dictionary) -> void:
-	var c: Vector3 = d.pos
-	_pulsar(1.7, true)
-	if versao == "pixel" or versao == "mescla":
-		_px("fallenia/colapso_vazio", c + Vector3(0, -0.6, -0.2), 2.2, false)
-	if versao == "3d":
-		_fx3("colapso_vazio", c + Vector3(0, 1.2, 0), {"scale": 2.8})
-		_fx3("anel_vazio", c + Vector3(0, 0.1, 0), {"scale": 3.6})
+	var c: Vector3 = buraco_3d.global_position if is_instance_valid(buraco_3d) else (d.pos as Vector3) + Vector3(0, 2.6, -0.8)
+	# colapsa num ponto e explode
+	_pulsar(1.8, true)
+	_nihil_aparece(0.5, 0.15)
+	await get_tree().create_timer(0.3).timeout
+	await _silencio_sorriso(0.55)
+	_grade_vazio(5)
+	_nihil_revela()
+	_linhas_radiais(c)
+	_nihil_contraluz(c)
+	_cinzas(d.get("alvos_pos", []))
+	_onda(c + Vector3(0, 0, 0.3), 4.5, 1.0, 0.8)
+	_onda((d.pos as Vector3) + Vector3(0, 0.15, 0.6), 5.5, 0.3, 0.9)
 	for pe in d.get("alvos_pos", []):
 		var p: Vector3 = pe
-		if versao == "pixel":
-			_px("fallenia/explosao_roxa", p + Vector3(0, 0, 0.5), 1.6, false)
-		else:
-			_fx3("explosao_roxa", p + Vector3(0, 0.4, 0.5), {"scale": 0.8})
-	if _usa_3d():
-		_luz(c + Vector3(0, 2.0, 2.0), Color(0.85, 0.5, 1.0), 24.0, 14.0, 0.6)
-	_clarao(Color(1, 0.85, 1), 0.8, 0.45)
+		_explosao_pixel(p + Vector3(0, 1.1, 0.5), 0.8, 0.8, anim.escala, true)
+		_fx3("trevas_impacto", p + Vector3(0, 1.1, 0.5), {"scale": 1.0})
+		_arcos_negros(p + Vector3(0, 1.0, 0.3), 5)
+		_estrela_raios(p + Vector3(0, 1.0, 0.4))
+	_luz(c + Vector3(0, -1.0, 2.0), Color(0.85, 0.5, 1.0), 26.0, 14.0, 0.6)
+	_clarao(Color(1, 0.88, 1), 0.85, 0.4)
+	_hit_stop(0.18)
 	anim.tremer(10, 30)
-
-func _pulsar(forca: float, colapsa := false) -> void:
-	for n in [buraco_pixel, buraco_3d]:
-		if n == null or not is_instance_valid(n):
-			continue
-		var tw := (n as Node3D).create_tween()
-		tw.tween_property(n, "scale", Vector3.ONE * forca, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		if colapsa:
-			tw.tween_property(n, "scale", Vector3.ONE * 0.02, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-			tw.tween_callback(n.queue_free)
-		else:
-			tw.tween_property(n, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	var cam := get_viewport().get_camera_3d()
+	if cam and vazio_fov > 0.0:
+		var tw := cam.create_tween()
+		tw.tween_property(cam, "fov", vazio_fov * 0.8, 0.06)
+		tw.tween_property(cam, "fov", vazio_fov * 0.95, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_soltar_inimigos(0.5)
+	await get_tree().create_timer(0.25).timeout
+	_grade_vazio(2)
+	await get_tree().create_timer(0.85).timeout
+	_close_guinaven("— O nada também escuta.")
 
 func _vazio_fim() -> void:
-	_cinza(false)
+	_escurecer(false)
+	for n in vazio:
+		if n is CPUParticles3D and is_instance_valid(n):
+			(n as CPUParticles3D).emitting = false
+	_hud_foco(false)
+	_grade(0)
+	_herois_ao_fundo(false)
+	_soltar_inimigos(0.4)
+	if is_instance_valid(nihil):
+		var tw := nihil.create_tween().set_parallel()
+		tw.tween_property(nihil.material_override, "shader_parameter/opac", 0.0, 1.2)
+		tw.tween_property((nihil.get_node("Halo") as MeshInstance3D).material_override, "shader_parameter/opac", 0.0, 1.2)
+		tw.chain().tween_callback(nihil.queue_free)
+	nihil = null
+	var cam := get_viewport().get_camera_3d()
+	if cam and vazio_fov > 0.0:
+		cam.create_tween().tween_property(cam, "fov", vazio_fov, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		vazio_fov = 0.0
 	for n in vazio:
 		if is_instance_valid(n):
-			var tw := (n as Node).create_tween()
-			if n is OmniLight3D:
-				tw.tween_property(n, "light_energy", 0.0, 0.4)
-			tw.tween_callback(n.queue_free)
+			get_tree().create_timer(3.5).timeout.connect(n.queue_free)   # cinzas terminam de cair
 	vazio.clear()
-	for n in [buraco_pixel, buraco_3d]:
-		if n != null and is_instance_valid(n):
-			n.queue_free()
-	buraco_pixel = null
+	for f in fissuras_vivas:
+		if is_instance_valid(f):
+			var tf := (f as Node).create_tween()
+			tf.tween_property(f, "transparency", 1.0, 1.0)
+			tf.tween_callback(f.queue_free)
+	fissuras_vivas.clear()
+	if buraco_3d and is_instance_valid(buraco_3d):
+		buraco_3d.queue_free()
 	buraco_3d = null
+
+func _pulsar(forca: float, colapsa := false) -> void:
+	if buraco_3d == null or not is_instance_valid(buraco_3d):
+		return
+	var tw := buraco_3d.create_tween()
+	tw.tween_property(buraco_3d, "scale", Vector3.ONE * forca, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if colapsa:
+		tw.tween_property(buraco_3d, "scale", Vector3.ONE * 0.02, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tw.tween_callback(buraco_3d.queue_free)
+	else:
+		tw.tween_property(buraco_3d, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+# onda de choque (aspecto 1 = circulo de frente; < 1 = elipse deitada, no chao)
+func _onda(c: Vector3, tam: float, aspecto: float, dur: float) -> void:
+	if sh_onda_escudo == null:
+		sh_onda_escudo = Shader.new()
+		sh_onda_escudo.code = SH_ONDA_ESCUDO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam * 2.0, tam * 2.0 * aspecto)
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_onda_escudo
+	mt.set_shader_parameter("aspecto", 1.0)
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = c
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, dur)
+	tw.tween_callback(m.queue_free)
+
+# arcos de raio negro em pixel art no corpo
+func _arcos_negros(c: Vector3, n: int) -> void:
+	raio_esc = anim.escala
+	for _i in n:
+		var a := c + Vector3(randf_range(-0.5, 0.5), randf_range(-0.8, 0.7), 0.15)
+		var b := a + Vector3(randf_range(-0.7, 0.7), randf_range(-0.6, 0.6), 0)
+		_desenhar_raio([a, b], randf_range(0.1, 0.2), 1.1, false, true)
+
+# a silhueta do Nihil no fundo: so a forma e o sorriso, bem apagada
+func _nihil_aparece(opacidade: float, dur: float) -> void:
+	if nihil == null or not is_instance_valid(nihil):
+		var tex: Texture2D = load("res://assets/efeitos/nihil_silhueta.png")
+		if tex == null:
+			return
+		if sh_nihil == null:
+			sh_nihil = Shader.new()
+			sh_nihil.code = SH_NIHIL
+		nihil = MeshInstance3D.new()
+		var larg := 17.0
+		var q := QuadMesh.new()
+		q.size = Vector2(larg, larg * float(tex.get_height()) / (float(tex.get_width()) / 9.0))
+		nihil.mesh = q
+		var mt := ShaderMaterial.new()
+		mt.shader = sh_nihil
+		mt.set_shader_parameter("forma", tex)
+		mt.set_shader_parameter("opac", 0.0)
+		nihil.material_override = mt
+		nihil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cena.add_child(nihil)
+		# alinhado com o buraco negro na tela: o buraco fica na altura do peito dele, como se ele o segurasse
+		var alto: Vector3 = anim._centro_grupo() + Vector3(0, 2.6, -0.8)
+		var cam := get_viewport().get_camera_3d()
+		var fundo := Vector3(alto.x, alto.y, -9.0)
+		if cam:
+			var o3 := cam.global_position
+			var t := (-9.0 - o3.z) / (alto.z - o3.z)
+			fundo = o3 + (alto - o3) * t
+		nihil.global_position = fundo + Vector3(0, q.size.y * 0.1, 0)
+		# luz roxa atras dele (contraluz), sumindo antes do chao
+		if sh_halo == null:
+			sh_halo = Shader.new()
+			sh_halo.code = SH_HALO
+		var halo := MeshInstance3D.new()
+		halo.name = "Halo"
+		var qh := QuadMesh.new()
+		qh.size = Vector2(19.0, 19.0)
+		halo.mesh = qh
+		var mh := ShaderMaterial.new()
+		mh.shader = sh_halo
+		mh.set_shader_parameter("opac", 0.0)
+		halo.material_override = mh
+		halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		nihil.add_child(halo)
+		halo.position = Vector3(0, 0.2, -0.3)
+		# vem se aproximando aos poucos durante toda a ultimate (cresce devagar e avanca um pouco)
+		nihil.scale = Vector3.ONE * 0.7
+		var perto := nihil.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		perto.tween_property(nihil, "scale", Vector3.ONE * 1.2, 10.0)
+		perto.tween_property(nihil, "global_position", nihil.global_position + Vector3(0, -0.6, 1.5), 10.0)
+	var tw := nihil.create_tween().set_parallel()
+	tw.tween_property(nihil.material_override, "shader_parameter/opac", opacidade, dur)   # bem discreto
+	tw.tween_property((nihil.get_node("Halo") as MeshInstance3D).material_override, "shader_parameter/opac", opacidade, dur)
+
+# ---- entrada: tudo preto e a escuridao rasga do centro para fora, revelando a cena sem cor
+func _rasgo_escuridao() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 11
+	add_child(camada)
+	var r := ColorRect.new()
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform float abre = 0.0;
+uniform float aspecto = 1.777;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+void fragment(){
+	vec2 p = (UV - 0.5) * vec2(aspecto, 1.0);
+	float a = atan(p.y, p.x);
+	float borda = abre * 1.3 + (ruido(vec2(a * 4.0, abre * 3.0)) - 0.5) * 0.35 * abre + (ruido(vec2(a * 13.0, 0.0)) - 0.5) * 0.12;
+	float d = length(p);
+	float preto = smoothstep(borda - 0.02, borda + 0.02, d);
+	float fio = (1.0 - smoothstep(0.0, 0.025, abs(d - borda))) * step(0.02, abre) * (1.0 - abre);
+	COLOR = vec4(vec3(0.6, 0.2, 0.9) * fio * 2.0, max(preto, fio * 0.8));
+}"""
+	sm.shader = sh
+	sm.set_shader_parameter("abre", 0.0)
+	var tam := get_viewport().get_visible_rect().size
+	sm.set_shader_parameter("aspecto", tam.x / tam.y)
+	r.material = sm
+	camada.add_child(r)
+	var tw := r.create_tween()
+	tw.tween_interval(0.3)
+	tw.tween_property(sm, "shader_parameter/abre", 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(camada.queue_free)
+
+# ---- raios saindo do proprio buraco negro: estalos o tempo todo e rajadas nos pulsos
+# versao "3d" = raio com brilho; "pixel" = raio em pixel art; "mescla" = grandes em 3D, estalos em pixel
+func _raios_do_buraco() -> void:
+	while buraco_3d != null and is_instance_valid(buraco_3d):
+		await get_tree().create_timer(randf_range(0.18, 0.4)).timeout
+		if buraco_3d == null or not is_instance_valid(buraco_3d) or buraco_3d.scale.x < 0.3:
+			continue
+		_rajada_buraco(randi_range(1, 2), false)
+
+func _rajada_buraco(n: int, forte: bool) -> void:
+	if buraco_3d == null or not is_instance_valid(buraco_3d):
+		return
+	raio_esc = anim.escala
+	var c: Vector3 = buraco_3d.global_position + Vector3(0, 0, 0.35)
+	var borda: float = 4.4 * 0.5 * 0.26 * buraco_3d.scale.x   # raio do horizonte (nucleo do shader)
+	for _i in n:
+		var ang := randf() * TAU
+		var dir := Vector3(cos(ang), sin(ang), 0)
+		var comp := randf_range(2.2, 3.8) if forte else randf_range(0.9, 2.0)
+		var a := c + dir * borda
+		var b := a + dir * comp + Vector3(0, randf_range(-0.3, 0.3), 0)
+		var pts := [a, a.lerp(b, 0.5) + Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3), 0), b]
+		var vida := randf_range(0.12, 0.2) if not forte else randf_range(0.2, 0.32)
+		match versao:
+			"pixel":
+				_desenhar_raio(pts, vida, 1.4 if forte else 1.0, false, true)
+			"mescla":
+				if forte or randf() < 0.35:
+					_desenhar_raio(pts, vida, 0.9 if forte else 0.6, forte, false)
+				else:
+					_desenhar_raio(pts, vida, 1.0, false, true)
+			_:
+				_desenhar_raio(pts, vida, 0.9 if forte else 0.6, forte, false)
+	if forte:
+		_luz(c + Vector3(0, 0, 1.0), Color(0.8, 0.35, 1.0), 10.0, 7.0, 0.18)
+
+# ---- destrocos do chao (pedrinhas e folhas escuras) arrancados e sugados pelo buraco
+func _destrocos_sugados(alto: Vector3, chao: Vector3) -> void:
+	var pt := _particulas_fogo("Brasas", true)
+	pt.local_coords = false
+	pt.amount = 40
+	pt.lifetime = 1.4
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(5.0, 0.1, 1.5)
+	pt.gravity = (alto - chao).normalized() * 9.0
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 25.0
+	pt.initial_velocity_min = 0.5
+	pt.initial_velocity_max = 1.5
+	pt.scale_amount_min = 0.8
+	pt.scale_amount_max = 1.6
+	cena.add_child(pt)
+	pt.global_position = Vector3(chao.x, 0.1, chao.z + 0.3)
+	pt.emitting = true
+	vazio.append(pt)
+
+# ---- 2o pulso: fissuras roxas no chao (pixel art) que ficam acesas ate o fim
+var fissuras_vivas: Array = []
+func _fissuras(c: Vector3) -> void:
+	raio_esc = anim.escala
+	for i in 6:
+		var ang := PI * (0.05 + 0.9 * float(i) / 5.0) + randf_range(-0.12, 0.12)
+		var dir := Vector3(cos(ang) * 1.0, 0, sin(ang) * 1.3)   # espalha em leque no chao (perspectiva)
+		var pts: Array = [Vector3(c.x, 0.06, c.z + 0.5)]
+		var p := pts[0] as Vector3
+		for _k in 4:
+			p = p + dir * randf_range(0.6, 1.1) + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.1, 0.1))
+			pts.append(p)
+		var antes := cena.get_child_count()
+		_desenhar_raio(pts, 6.0, 0.7, false, false)   # brilho 3D: fica aceso mesmo com a cena sem cor
+		if cena.get_child_count() > antes:
+			fissuras_vivas.append(cena.get_child(cena.get_child_count() - 1))
+	_luz(Vector3(c.x, 0.4, c.z + 1.0), Color(0.7, 0.25, 1.0), 8.0, 6.0, 0.4)
+
+func _tranco_camera(lado: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var tw := cam.create_tween()
+	tw.tween_property(cam, "h_offset", 0.45 * lado, 0.05)
+	tw.tween_property(cam, "h_offset", 0.0, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+# ---- final, 1a batida: silencio; tudo some no preto e so o sorriso do Nihil fica
+func _silencio_sorriso(dur: float) -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 11
+	add_child(camada)
+	var preto := ColorRect.new()
+	preto.color = Color(0, 0, 0, 0)
+	preto.set_anchors_preset(Control.PRESET_FULL_RECT)
+	preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	camada.add_child(preto)
+	var cam := get_viewport().get_camera_3d()
+	if nihil and is_instance_valid(nihil) and cam:
+		var q := nihil.mesh as QuadMesh
+		var sz: Vector2 = q.size * nihil.scale.x
+		# posicao do sorriso na textura (centro do quadro, um pouco acima do meio)
+		var w3 := nihil.global_position + Vector3((0.51 - 0.5) * sz.x, (0.5 - 0.42) * sz.y, 0)
+		var lado := cam.unproject_position(w3 + Vector3(sz.x * 0.03, 0, 0)).distance_to(cam.unproject_position(w3))
+		var sorriso := _sorriso_tela(maxf(lado * 2.0, 30.0))
+		sorriso.position = cam.unproject_position(w3) - sorriso.size * 0.5
+		sorriso.modulate.a = 0.0
+		camada.add_child(sorriso)
+		var ts := sorriso.create_tween()
+		ts.tween_property(sorriso, "modulate:a", 1.0, 0.12)
+	var tw := preto.create_tween()
+	tw.tween_property(preto, "color:a", 0.96, 0.08)
+	await get_tree().create_timer(dur, true, false, true).timeout
+	var tf := camada.create_tween()
+	tf.tween_property(preto, "color:a", 0.0, 0.08)
+	tf.tween_callback(camada.queue_free)
+	for f in camada.get_children():
+		if f is TextureRect:
+			tf.parallel().tween_property(f, "modulate:a", 0.0, 0.08)
+
+func _sorriso_tela(larg: float) -> TextureRect:
+	var img := Image.create(21, 7, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for x in 21:
+		var t := (x - 10.0) / 10.0
+		var yc := int(round(4.0 * (1.0 - t * t)))
+		var esp := 2 if absf(t) > 0.7 else 3
+		for dy in esp:
+			if yc + dy < 7:
+				img.set_pixel(x, yc + dy, Color(1.0, 0.78, 1.0) if dy == 0 else Color(0.85, 0.45, 1.0))
+	var tr := TextureRect.new()
+	tr.texture = ImageTexture.create_from_image(img)
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.size = Vector2(larg, larg * 7.0 / 21.0)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
+
+# ---- final, 2a batida: linhas radiais roxas e brancas tomando a tela inteira
+func _linhas_radiais(c3d: Vector3) -> void:
+	var cam3 := get_viewport().get_camera_3d()
+	var camada := _camada_tela()
+	var tam := get_viewport().get_visible_rect().size
+	var centro := cam3.unproject_position(c3d) if cam3 else tam * 0.5
+	var raio := tam.length()
+	for i in 34:
+		var ang := TAU * float(i) / 34.0 + randf_range(-0.06, 0.06)
+		var l := ColorRect.new()
+		l.material = mat_add
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var branco := i % 3 == 0
+		l.color = Color(1.0, 0.85, 1.0, 0.9) if branco else Color(0.7, 0.25, 1.0, 0.8)
+		var esp := randf_range(4.0, 14.0) * (1.6 if branco else 1.0)
+		l.size = Vector2(raio, esp)
+		l.pivot_offset = Vector2(0, esp * 0.5)
+		l.position = centro - Vector2(0, esp * 0.5)
+		l.rotation = ang
+		l.scale = Vector2(0.05, 1.0)
+		camada.add_child(l)
+		var tw := l.create_tween()
+		tw.tween_property(l, "scale:x", 1.0, randf_range(0.12, 0.22)).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.15)
+		tw.tween_callback(l.queue_free)
+
+# ---- no clarao da explosao: o Nihil de corpo inteiro, recortado contra a luz, so por um instante
+func _nihil_contraluz(c3d: Vector3) -> void:
+	var tex: Texture2D = load("res://assets/efeitos/nihil_contraluz.png")
+	var cam := get_viewport().get_camera_3d()
+	if tex == null or cam == null:
+		return
+	var tam := get_viewport().get_visible_rect().size
+	var camada := CanvasLayer.new()
+	camada.layer = 26   # acima do clarao (25): fica recortado contra a luz
+	add_child(camada)
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var alt := tam.y * 0.95
+	tr.size = Vector2(alt, alt)
+	tr.pivot_offset = tr.size * 0.5
+	var centro := cam.unproject_position(c3d)
+	# o buraco fica na altura do peito dele
+	tr.position = Vector2(centro.x - alt * 0.5, centro.y - alt * 0.42)
+	tr.modulate.a = 0.0
+	tr.scale = Vector2.ONE * 0.96
+	camada.add_child(tr)
+	var tw := tr.create_tween()
+	tw.tween_property(tr, "modulate:a", 0.6, 0.05)   # mais transparente
+	tw.parallel().tween_property(tr, "scale", Vector2.ONE * 1.02, 0.7)
+	tw.tween_interval(0.25)
+	tw.tween_property(tr, "modulate:a", 0.0, 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(camada.queue_free)
+
+# ---- saida: cinzas negras caindo devagar sobre os inimigos enquanto a cor volta
+func _cinzas(alvos_pos: Array) -> void:
+	var c: Vector3 = anim._centro_grupo()
+	var pt := _particulas_fogo("Brasas", true)
+	pt.local_coords = false
+	pt.amount = 60
+	pt.lifetime = 3.2
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(5.0, 0.2, 1.8)
+	pt.gravity = Vector3(0, -0.6, 0)
+	pt.direction = Vector3(0.3, -1, 0)
+	pt.spread = 30.0
+	pt.initial_velocity_min = 0.1
+	pt.initial_velocity_max = 0.4
+	pt.particle_flag_align_y = false
+	pt.angular_velocity_min = -90.0
+	pt.angular_velocity_max = 90.0
+	pt.scale_amount_min = 0.7
+	pt.scale_amount_max = 1.4
+	cena.add_child(pt)
+	pt.global_position = Vector3(c.x, 5.0, c.z + 0.3)
+	pt.emitting = true
+	vazio.append(pt)
+
+# na explosao final o Nihil fica mais nitido por um instante e depois some na escuridao
+func _nihil_revela() -> void:
+	if nihil == null or not is_instance_valid(nihil):
+		return
+	var mt := nihil.material_override as ShaderMaterial
+	var mh := (nihil.get_node("Halo") as MeshInstance3D).material_override as ShaderMaterial
+	var tw := nihil.create_tween()
+	tw.tween_property(mt, "shader_parameter/opac", 0.7, 0.08)
+	tw.parallel().tween_property(mh, "shader_parameter/opac", 0.8, 0.08)
+	tw.tween_interval(0.7)
+	tw.tween_property(mt, "shader_parameter/opac", 0.0, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(mh, "shader_parameter/opac", 0.0, 1.4)
+
+# Caesar e Lucratis vao para terceiro plano durante a cutscene
+func _herois_ao_fundo(ligar: bool) -> void:
+	if ligar:
+		herois_atras.clear()
+		for id in ["caesar", "lucratis"]:
+			var spr = anim._spr_heroi(id)
+			if spr:
+				herois_atras.append(spr.get_parent())
+	var tw := create_tween().set_parallel()
+	for no in herois_atras:
+		if is_instance_valid(no):
+			for g in _geometrias(no):
+				tw.tween_property(g, "transparency", 0.85 if ligar else 0.0, 0.4)
+	if not ligar:
+		herois_atras.clear()
+
+# o buraco puxa os inimigos um pouco na direcao dele; voltam no fim
+func _puxar_inimigos(centro: Vector3, forca: float) -> void:
+	var hud = anim.hud
+	for k in hud.inimigos.size():
+		var no := hud.inimigos[k].no3d as Node3D
+		if no == null or hud.inimigos[k].get("morto", false):
+			continue
+		if not puxados.has(no):
+			puxados[no] = no.global_position
+		var orig: Vector3 = puxados[no]
+		var dir := Vector3(centro.x - orig.x, 0, 0)
+		var alvo := orig + dir.normalized() * minf(dir.length(), 1.0) * forca
+		no.create_tween().tween_property(no, "global_position", alvo, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func _soltar_inimigos(dur: float) -> void:
+	for no in puxados.keys():
+		if is_instance_valid(no):
+			(no as Node3D).create_tween().tween_property(no, "global_position", puxados[no], dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	puxados.clear()
+
+# cor da cena no vazio: perde a cor em degraus (cinza e roxo), 5 = estouro claro
+func _grade_vazio(fase: int) -> void:
+	if tinta == null:
+		_grade(0)
+	var tab := {
+		1: [Color(0.02, 0.0, 0.04, 1), 0.8, 0.6, 1.1, 0.5],
+		2: [Color(0.04, 0.0, 0.07, 1), 0.74, 0.45, 1.15, 0.5],
+		3: [Color(0.05, 0.0, 0.09, 1), 0.68, 0.36, 1.2, 0.3],
+		4: [Color(0.06, 0.0, 0.11, 1), 0.62, 0.28, 1.25, 0.3],
+		5: [Color(0.4, 0.25, 0.5, 1), 1.9, 0.2, 1.1, 0.05],
+	}
+	var v: Array = tab[fase]
+	if grade_tw:
+		grade_tw.kill()
+	grade_tw = create_tween().set_parallel()
+	grade_tw.tween_property(tinta, "color", v[0], v[4])
+	if env:
+		env.adjustment_enabled = true
+		grade_tw.tween_property(env, "adjustment_brightness", v[1], v[4])
+		grade_tw.tween_property(env, "adjustment_saturation", v[2], v[4])
+		grade_tw.tween_property(env, "adjustment_contrast", v[3], v[4])
 
 # o cenario perde a cor (cinza e roxo) enquanto o vazio esta aberto
 func _cinza(ligar: bool) -> void:
