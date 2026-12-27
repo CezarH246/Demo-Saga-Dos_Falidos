@@ -867,13 +867,20 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			var tw := create_tween()
 			tw.tween_property(slot, "global_position", chegada, 1.2)
 			await tw.finished
+			# carga: a camera fecha nele, a tela escurece e o frio se junta no machado
+			var foco_golpe := (casa["lucratis"] as Vector3).lerp(_pos_inimigo(alvo), 0.7)
+			_zoom(slot.global_position + Vector3(0, 0.55 * escala, 0), 0.55, 0.6)
 			_tocar(spr, "hab2_erguer")
+			await _ate_frame(spr, "hab2_erguer", 3)
+			_m("lucratis", "carga", {"pos": slot.global_position, "topo": _ponto_quadro(spr, Vector2(140, 78))})
 			await _ate_frame(spr, "hab2_erguer", 6)
-			_m("lucratis", "erguer", {"pos": slot.global_position})
+			_m("lucratis", "erguer", {"pos": slot.global_position, "topo": _ponto_quadro(spr, Vector2(138, 78))})
 			await _ate_fim(spr, "hab2_erguer")
+			await get_tree().create_timer(0.35).timeout   # segura no alto: o golpe se anuncia
+			_zoom(foco_golpe, 0.8, 0.12)                   # a camera abre de uma vez com o golpe
 			_tocar(spr, "hab2_golpe")
 			await _ate_frame(spr, "hab2_golpe", 3)
-			_m("lucratis", "golpe", {"pos": _pos_inimigo(alvo), "alvo": alvo})
+			_m("lucratis", "golpe", {"pos": _pos_inimigo(alvo), "alvo": alvo, "chao": _ponto_quadro(spr, Vector2(45, 203))})
 			_golpear(alvo, _dano_aleatorio(240), false, Color(1.6, 2.2, 2.8))
 			tremer(4, 12)
 			_queda_final()

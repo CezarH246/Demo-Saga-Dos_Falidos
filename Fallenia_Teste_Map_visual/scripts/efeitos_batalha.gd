@@ -106,8 +106,9 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "lucratis:grito": _grito_provocar(d)
 	elif k == "lucratis:cravar": _quadro_impacto("lucratis", (d.pos as Vector3) + Vector3(0, 1.0, 0.5))
 	elif k == "lucratis:contra": _quadro_impacto("lucratis", (d.pos as Vector3) + Vector3(0, 1.0, 0.5))
-	elif k == "lucratis:erguer" and acao == "hab2": _machado(d)
-	elif k == "lucratis:golpe" and acao == "hab2": _inverno(d)
+	elif k == "lucratis:carga" and acao == "hab2": _retaliacao_carga(d)
+	elif k == "lucratis:erguer" and acao == "hab2": _retaliacao_erguer(d)
+	elif k == "lucratis:golpe" and acao == "hab2": _retaliacao_golpe(d)
 
 func _usa_pixel() -> bool:
 	return versao != "3d"
@@ -749,9 +750,46 @@ func _fechar_close() -> void:
 
 # quadro de impacto (tela escura com raios claros, na cor do heroi) no golpe principal das habilidades
 # e no bloqueio perfeito; nunca nos ataques basicos
+# mesma tecnica do Disparo da Mini-Besta e da defesa do Caesar: o efeito de impacto 3D completo
+# (linhas se fechando, estrela de luz, quadro de impacto, choque, distorcao, faiscas) na cor do heroi
 func _quadro_impacto(heroi: String, pos: Vector3) -> void:
-	_fx3("quadro_impacto_" + heroi, pos, {"scale": 1.0})
-	_hit_stop_no_quadro(0.095, 0.22)
+	var n = await _fx3("quadro_impacto_" + heroi, pos, {"scale": 1.5})
+	_hit_stop_quando_quadro(n, 0.22)
+
+# espera o quadro de impacto aparecer de verdade na tela e so entao congela. Em PC lento (5 fps)
+# cada quadro do jogo pula ~0,2 s e a janela do quadro (0,16 s) passava inteira entre dois quadros;
+# por isso, ate ele aparecer, o tempo do jogo anda no maximo ~0,04 s por quadro (uma camera lenta
+# curtinha antes do golpe, que tambem ajuda a sentir o peso).
+func _hit_stop_quando_quadro(n, dur: float) -> void:
+	var orig := Engine.time_scale
+	var t0 := Time.get_ticks_msec()
+	var antes := t0
+	var tempo_fx := 0.0   # quanto o efeito ja andou (tempo do jogo)
+	while Time.get_ticks_msec() - t0 < 1500:
+		if not is_instance_valid(n):
+			break
+		# congela so quando o quadro ja esta na tela E a estrela do golpe ja cresceu (~0,14 s do efeito;
+		# o quadro vai de 0,085 a 0,245): antes disso o recorte por brilho fica vazio, so com as linhas
+		if tempo_fx >= 0.14:
+			for c in (n as Node).find_children("impact_frame", "CanvasLayer", true, false):
+				var r := c.get_child(0) as ColorRect
+				var amt = r.material.get_shader_parameter("u_amount") if r and r.material else null
+				if amt != null and float(amt) > 0.3:
+					Engine.time_scale = orig
+					await _hit_stop(dur)
+					# o quadro sai junto com o fim do congelamento; se ficasse, a cena voltava a andar
+					# por baixo e o recorte por brilho mostrava so as linhas brancas
+					if is_instance_valid(r):
+						r.hide()
+					return
+		await get_tree().process_frame
+		var agora := Time.get_ticks_msec()
+		var passo := maxf((agora - antes) / 1000.0, 0.001)
+		antes = agora
+		tempo_fx += passo * Engine.time_scale
+		Engine.time_scale = clampf(0.035 / passo, 0.05, orig) if orig > 0.1 else orig
+	Engine.time_scale = orig
+	_hit_stop(dur)
 
 # o quadro de impacto dos efeitos 3D dura 1-2 quadros (~0,085 s depois do efeito nascer); com o jogo
 # lento ele pode cair entre dois quadros e sumir. Este hit-stop espera ate dentro dele e segura a tela ali.
@@ -3024,6 +3062,187 @@ func _inverno(d: Dictionary) -> void:
 	_clarao(Color(0.85, 0.95, 1.0), 0.45, 0.25)
 	_quadro_impacto("lucratis", p + Vector3(0, 1.0, 0.5))
 	anim.tremer(6, 18)
+
+# Retaliacao do Inverno (receita nova): a nevoa, a estrela no machado, o arco e os espinhos ja estao
+# em pixel art no sprite; aqui entra o peso. Erguer: luz fria no machado e o chao congelando.
+# Golpe: estouro de gelo em pixel art e lascas no ponto onde o machado bate, gelo 3D, onda,
+# quadro de impacto azul, tranco de camera e o alvo jogado para tras.
+func _paleta_gelo(mt: ShaderMaterial) -> void:
+	mt.set_shader_parameter("k0", Vector3(0.12, 0.43, 0.54))   # #1f6f8a
+	mt.set_shader_parameter("k1", Vector3(0.18, 0.76, 0.86))   # #2ec3dc
+	mt.set_shader_parameter("k2", Vector3(0.23, 0.89, 0.97))   # #3be2f8
+	mt.set_shader_parameter("k3", Vector3(0.55, 0.93, 1.0))
+	mt.set_shader_parameter("k4", Vector3(0.80, 0.97, 1.0))   # #ccf7ff
+	mt.set_shader_parameter("k5", Vector3(0.95, 0.99, 1.0))
+	mt.set_shader_parameter("ganho", 0.95)
+
+# carga: a tela escurece em volta dele, uma luz fria cresce pulsando no machado e cristais de gelo
+# em pixel art sao puxados de todo lado para a lamina; tudo some no golpe
+var carga_nos: Array = []
+func _retaliacao_carga(d: Dictionary) -> void:
+	var topo: Vector3 = d.topo
+	var esc: float = anim.escala
+	_escurecer(true, topo)
+	get_tree().create_timer(0.55).timeout.connect(_mirar_foco.bind(topo))   # a camera ainda esta fechando
+	var luz := OmniLight3D.new()
+	luz.light_color = GELO
+	luz.omni_range = 5.0
+	luz.light_energy = 0.0
+	cena.add_child(luz)
+	luz.global_position = topo + Vector3(0, 0, 0.5)
+	var tl := luz.create_tween()
+	tl.tween_property(luz, "light_energy", 6.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tl.tween_property(luz, "light_energy", 3.5, 0.15)
+	tl.tween_property(luz, "light_energy", 8.0, 0.15)
+	carga_nos.append(luz)
+	# cristais sendo sugados para o machado
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("gelo", "#e8fbff", "#3be2f8", "#2ec3dc", "#1f6f8a")
+	cena.add_child(pt)
+	pt.global_position = topo
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	pt.emission_sphere_radius = 1.6 * esc
+	pt.amount = 46
+	pt.lifetime = 0.45
+	pt.explosiveness = 0.0
+	pt.direction = Vector3.ZERO
+	pt.spread = 0.0
+	pt.initial_velocity_min = 0.0
+	pt.initial_velocity_max = 0.0
+	pt.gravity = Vector3.ZERO
+	pt.radial_accel_min = -22.0 * esc
+	pt.radial_accel_max = -16.0 * esc
+	pt.damping_min = 0.0
+	pt.damping_max = 0.0
+	pt.emitting = true
+	carga_nos.append(pt)
+	# aneis de gelo fechando no machado, cada vez mais rapidos
+	for i in 4:
+		get_tree().create_timer(0.1 + i * 0.28 - i * i * 0.03).timeout.connect(_anel_fechando.bind(topo, 3.2 * esc - i * 0.3 * esc))
+
+func _anel_fechando(c: Vector3, tam: float) -> void:
+	if carga_nos.is_empty():
+		return
+	_luz(c + Vector3(0, 0, 0.5), GELO, 3.0, 3.0, 0.15)
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam, tam)
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	if sh_anel_fogo == null:
+		sh_anel_fogo = Shader.new()
+		sh_anel_fogo.code = SH_ANEL_FOGO
+	mt.shader = sh_anel_fogo
+	mt.set_shader_parameter("pixels", tam / (0.025 * anim.escala))
+	mt.set_shader_parameter("deitado", 1.0)
+	mt.set_shader_parameter("a0", Vector3(0.12, 0.43, 0.54))
+	mt.set_shader_parameter("a1", Vector3(0.18, 0.76, 0.86))
+	mt.set_shader_parameter("a2", Vector3(0.23, 0.89, 0.97))
+	mt.set_shader_parameter("a3", Vector3(0.80, 0.97, 1.0))
+	mt.render_priority = 9
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = c + Vector3(0, 0, 0.3)
+	# o anel nasce grande e encolhe ate o machado (vida do anel parada no meio, escala diminuindo)
+	_vida_explosao(0.35, mt)
+	var tw := m.create_tween()
+	tw.tween_property(m, "scale", Vector3.ONE * 0.08, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(m.queue_free)
+
+func _fim_carga() -> void:
+	for n in carga_nos:
+		if is_instance_valid(n):
+			if n is CPUParticles3D:
+				(n as CPUParticles3D).emitting = false
+				get_tree().create_timer(0.5).timeout.connect(n.queue_free)
+			else:
+				n.queue_free()
+	carga_nos.clear()
+	# o escuro da carga sai na hora: se ficasse esmaecendo, apagava a cena justo no quadro de impacto
+	# (o quadro recorta pelo brilho e so sobravam as linhas brancas)
+	if vin_tw:
+		vin_tw.kill()
+	if vinheta:
+		vinheta.material.set_shader_parameter("forca", 0.0)
+
+func _retaliacao_erguer(d: Dictionary) -> void:
+	var topo: Vector3 = d.get("topo", (d.pos as Vector3) + Vector3(0.2, 2.6, 0.3))
+	var pe: Vector3 = d.pos
+	# a estrela no machado: o frio "trava" um instante e estoura de luz
+	_luz(topo + Vector3(0, 0, 0.4), Color(0.85, 0.98, 1.0), 10.0, 4.0, 0.3)
+	_anel_gelo(topo + Vector3(0, 0, 0.3), 3.0 * anim.escala, 1.0, 0.3)
+	_onda(pe + Vector3(0, 0.1, 0.3), 2.4 * anim.escala, 0.3, 0.7, Color(0.18, 0.76, 0.86), Color(0.8, 0.97, 1.0))
+	_clarao(Color(0.8, 0.95, 1.0), 0.15, 0.1)
+	_hit_stop(0.1)
+	anim.tremer(3, 8)
+
+func _retaliacao_golpe(d: Dictionary) -> void:
+	_fim_carga()
+	var esc: float = anim.escala
+	var chao: Vector3 = d.get("chao", d.pos)
+	chao += Vector3(0, 0.05, 0.45)
+	# estouro de gelo em pixel art subindo de onde o machado bate
+	if sh_explosao == null:
+		sh_explosao = Shader.new()
+		sh_explosao.code = SH_EXPLOSAO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(5.6, 5.6) * 0.6 * esc
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_explosao
+	mt.set_shader_parameter("pixels", 224.0 * 0.6)
+	mt.set_shader_parameter("semente", randf() * 40.0)
+	_paleta_gelo(mt)
+	mt.render_priority = 10
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = chao + Vector3(0, 0.9 * esc, 0)
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, 0.55)
+	tw.tween_callback(m.queue_free)
+	# lascas de gelo em gota voando para cima e para os lados
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("gelo", "#e8fbff", "#3be2f8", "#2ec3dc", "#1f6f8a")
+	cena.add_child(pt)
+	pt.global_position = chao + Vector3(0, 0.2, 0)
+	pt.one_shot = true
+	pt.explosiveness = 0.95
+	pt.amount = 34
+	pt.lifetime = 0.9
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 75.0
+	pt.initial_velocity_min = 3.5 * esc
+	pt.initial_velocity_max = 7.5 * esc
+	pt.gravity = Vector3(0, -12.0, 0)
+	pt.damping_min = 1.0
+	pt.damping_max = 2.0
+	pt.emission_sphere_radius = 0.3 * esc
+	pt.emitting = true
+	get_tree().create_timer(1.3).timeout.connect(pt.queue_free)
+	# anel de gelo em pixel art deitado no chao
+	_anel_gelo(chao + Vector3(0, 0.15, 0), 7.0 * esc, 3.2, 0.4)
+	# 3D: gelo rachando o chao, onda, luz e clarao
+	_fx3("provocar_gelo", chao, {"scale": 0.9})
+	_onda(chao + Vector3(0, 0.1, 0), 3.0 * esc, 0.3, 0.5, Color(0.18, 0.76, 0.86), Color(0.85, 0.98, 1.0))
+	_luz(chao + Vector3(0, 1.0, 0.8), GELO, 10.0, 7.0, 0.35)
+	_clarao(Color(0.8, 0.95, 1.0), 0.35, 0.2)
+	# peso: quadro de impacto (com hit-stop), tranco para o lado do golpe, tremor forte, alvo jogado para tras
+	_quadro_impacto("lucratis", chao + Vector3(0, 1.0, 0.1))
+	_tranco_camera(-1.0)
+	anim.tremer(10, 18)
+	var k: int = d.get("alvo", -1)
+	if k >= 0 and k < anim.hud.inimigos.size():
+		var no := anim.hud.inimigos[k].no3d as Node3D
+		if no:
+			var orig := no.global_position
+			var tr := no.create_tween()
+			tr.tween_interval(0.12)
+			tr.tween_property(no, "global_position", orig + Vector3(-0.5, 0, 0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tr.tween_interval(0.35)
+			tr.tween_property(no, "global_position", orig, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 # ---------------------------------------------------------------- pecas
 func _px(id: String, pos: Vector3, escala: float, virado: bool, dur_loop := 2.5, atraso := 0.0) -> void:
