@@ -74,7 +74,8 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 		versao = PADRAO.get(id + ":" + acao, "3d")
 	else:
 		versao = modo
-	if k == "caesar:teleporte": _teleporte(d, acao)
+	if k == "TritaoEscaramucador:ataque": _ataque_escaramucador(d)
+	elif k == "caesar:teleporte": _teleporte(d, acao)
 	elif k == "caesar:golpe": _laminas_gemeas(d)
 	elif k == "caesar:passagem": _passagem(d)
 	elif k == "caesar:x": _corte_x(d)
@@ -4018,6 +4019,107 @@ func _contra_lucratis(d: Dictionary) -> void:
 func _rastro_contra(p: Vector3) -> void:
 	_gelo_pixel(p, 0.22, 0.3)
 	_lascas_gelo(p + Vector3(0, 0.1, 0), 5, 4.0, 35.0)
+
+# ================================================================ INIMIGOS
+# Mesma receita dos herois (docs/guia_estilo_efeitos.md): o que sai do inimigo em pixel art na paleta
+# dele, o impacto no heroi em 3D e peso no golpe. Ataque de inimigo nao tem quadro de impacto.
+
+func _paleta_agua(mt: ShaderMaterial) -> void:
+	# de fora para dentro: azul fundo, azul, ciano, espuma clara
+	mt.set_shader_parameter("k0", Vector3(0.11, 0.30, 0.56))   # #1d4d8f
+	mt.set_shader_parameter("k1", Vector3(0.18, 0.50, 0.82))   # #2f7fd0
+	mt.set_shader_parameter("k2", Vector3(0.37, 0.72, 0.94))   # #5fb8f0
+	mt.set_shader_parameter("k3", Vector3(0.66, 0.89, 1.0))    # #a9e4ff
+	mt.set_shader_parameter("k4", Vector3(0.91, 0.98, 1.0))    # #e8fbff
+	mt.set_shader_parameter("k5", Vector3(1.0, 1.0, 1.0))
+	mt.set_shader_parameter("ganho", 1.0)
+
+func _respingo_agua(c: Vector3, tam: float, dur: float, qtd: int, vel: float, abre: float) -> void:
+	if sh_explosao == null:
+		sh_explosao = Shader.new()
+		sh_explosao.code = SH_EXPLOSAO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(5.6, 5.6) * tam * anim.escala
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_explosao
+	mt.set_shader_parameter("pixels", 224.0 * tam)
+	mt.set_shader_parameter("semente", randf() * 40.0)
+	_paleta_agua(mt)
+	mt.render_priority = 10
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = c
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, dur)
+	tw.tween_callback(m.queue_free)
+	if qtd > 0:
+		var pt := _particulas_fogo("Brasas")
+		pt.mesh.material.albedo_texture = _tex_gota("agua", "#e8fbff", "#5fb8f0", "#2f7fd0", "#1d4d8f")
+		cena.add_child(pt)
+		pt.global_position = c
+		pt.one_shot = true
+		pt.explosiveness = 0.95
+		pt.amount = qtd
+		pt.lifetime = 0.7
+		pt.direction = Vector3(0, 1, 0)
+		pt.spread = abre
+		pt.initial_velocity_min = vel * 0.5 * anim.escala
+		pt.initial_velocity_max = vel * anim.escala
+		pt.gravity = Vector3(0, -14.0, 0)
+		pt.damping_min = 1.0
+		pt.damping_max = 2.0
+		pt.emission_sphere_radius = 0.2 * anim.escala
+		pt.emitting = true
+		get_tree().create_timer(1.1).timeout.connect(pt.queue_free)
+
+# Tritao Escaramucador (Ladino, Agua, emboscada): a estocada da lanca (quadro 4) dispara um jato de agua
+# em pixel art que voa reto ate o heroi e estoura nele (respingo, gotas, impacto 3D azul, tranco).
+func _ataque_escaramucador(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var ponta: Vector3 = anim._ponto_quadro(spr, Vector2(148, 52))
+	var alvo: Vector3 = d.alvo + Vector3(0, -0.2, 0.3)
+	_respingo_agua(ponta + Vector3(0, 0, 0.2), 0.18, 0.3, 8, 4.0, 50.0)
+	var jato := _criar_bola_fogo(ponta, 0.55)
+	var mt: ShaderMaterial = jato.get_node("Chama").material_override
+	_paleta_agua(mt)
+	(jato.get_node("Luz") as OmniLight3D).light_color = Color(0.4, 0.75, 1.0)
+	(jato.get_node("Fumaca") as CPUParticles3D).emitting = false
+	var gotas := jato.get_node("Brasas") as CPUParticles3D
+	gotas.mesh.material.albedo_texture = _tex_gota("agua", "#e8fbff", "#5fb8f0", "#2f7fd0", "#1d4d8f")
+	gotas.emitting = true
+	gotas.amount = 30
+	var dir := Vector2(ponta.x - alvo.x, ponta.y - alvo.y).normalized()
+	mt.set_shader_parameter("raio", 0.2)
+	mt.set_shader_parameter("cauda", dir)
+	mt.set_shader_parameter("comp_cauda", 0.9)   # jato comprido, como uma lanca de agua
+	mt.set_shader_parameter("vel", 2.5)
+	gotas.direction = Vector3(dir.x, dir.y + 0.2, 0)
+	var tw := jato.create_tween()
+	tw.tween_property(jato, "global_position", alvo, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_bola_fogo_chegou.bind(jato))
+	tw.tween_callback(_impacto_agua.bind(alvo, d.get("heroi", ""), 1.0))
+
+func _impacto_agua(c: Vector3, heroi: String, forca: float) -> void:
+	_respingo_agua(c, 0.35 * forca, 0.4, int(22 * forca), 6.0, 70.0)
+	_fx3("agua_impacto", c, {"scale": 0.6 * forca})
+	_luz(c + Vector3(0, 0, 0.6), Color(0.5, 0.8, 1.0), 6.0 * forca, 4.0, 0.2)
+	_hit_stop(0.05 * forca)
+	anim.tremer(3 * forca, 6)
+	_recuo_heroi(heroi, 0.25 * forca)
+
+# o heroi atingido e empurrado para tras (para a direita) e volta
+func _recuo_heroi(heroi: String, dist: float) -> void:
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh == null:
+		return
+	var no := (sh as Node3D).get_parent() as Node3D
+	var base := no.global_position
+	var tw := no.create_tween()
+	tw.tween_property(no, "global_position", base + Vector3(dist * anim.escala, 0, 0), 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(no, "global_position", base, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
 # ---------------------------------------------------------------- pecas
 func _px(id: String, pos: Vector3, escala: float, virado: bool, dur_loop := 2.5, atraso := 0.0) -> void:

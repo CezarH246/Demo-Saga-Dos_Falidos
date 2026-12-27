@@ -14,13 +14,32 @@ Cena de teste do visual de batalha (HD-2D) da demo **Saga dos Falidos**: HUD, an
 5. **Importar** — no gerenciador de projetos do Godot: `Importar` → selecione
    `Fallenia_Teste_Map_visual/project.godot` (o desta pasta, **não** o da raiz do repositório) → `Importar e editar`.
 6. **Primeira abertura** — o Godot reimporta todos os arquivos; pode levar alguns minutos. Avisos no console nessa hora são normais.
-7. **Rodar** — abra `cenas/batalha/TesteEfeitos.tscn` e aperte **F6** (roda a cena aberta).
+7. **Rodar** — abra `cenas/batalha/TesteEfeitos.tscn` (ou `TesteInimigos.tscn`) e aperte **F6** (roda a cena aberta).
 
 ### Atualizar depois
 
 No GitHub Desktop, com a branch `Visual_Teste` selecionada: `Fetch origin` → `Pull origin`.
 
-## Controles do teste
+## Cenas de teste
+
+| Cena | Para quê |
+|---|---|
+| `cenas/batalha/TesteEfeitos.tscn` | Habilidades, defesas e ultimates dos heróis |
+| `cenas/batalha/TesteInimigos.tscn` | Ataques dos inimigos contra os heróis, um inimigo por vez |
+
+### Controles da cena de inimigos
+
+Um inimigo por vez na luta (18 inimigos comuns; os chefes entram depois).
+
+| Tecla | O que faz |
+|---|---|
+| **Z / X** | Inimigo anterior / próximo |
+| **1** ou **Espaço** | O inimigo ataca o herói alvo |
+| **H** | Troca o herói alvo (Caesar, Guinaven, Lucratis) |
+| **D / S** | (da HUD) o inimigo ataca e o herói da vez defende / toma o golpe |
+| **L** | Modo leve |
+
+## Controles da cena de efeitos dos heróis
 
 | Tecla | O que faz |
 |---|---|
@@ -34,8 +53,11 @@ No GitHub Desktop, com a branch `Visual_Teste` selecionada: `Fetch origin` → `
 
 ## Documentação
 
+> ⚠️ Regra do projeto: **qualquer mudança** (mapas, efeitos, personagens, HUD, batalha, tudo) atualiza a documentação no **mesmo commit**. Se a mudança não tem onde ser registrada, crie um arquivo em `docs/` e liste ele aqui.
+
 - `docs/guia_estilo_efeitos.md`: o estilo aprovado dos efeitos (pixel art + 3D, quadros de impacto, cutscene das ultimates) e o que cada kit tem. Toda habilidade nova segue esse guia.
 - `docs/efeitos_3d_pendentes.md`: a especificação original, com os quadros de cada animação.
+- `docs/ataques_e_efeitos.pdf`: acompanhamento dos ataques e efeitos de heróis, inimigos comuns e chefes (o que está feito e o que falta, com os quadros de cada ataque).
 
 ## Observações
 

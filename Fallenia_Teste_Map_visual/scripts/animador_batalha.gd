@@ -1006,6 +1006,10 @@ func _inimigo_ataca(k: int, _id_heroi: String) -> void:
 	_tocar(spr, "ataque")
 	var imp: int = int(spr.sprite_frames.get_meta("impacto_ataque", 4))
 	await _ate_frame(spr, "ataque", imp)
+	# efeito do ataque de cada inimigo: chave "<NomeDoNo>:ataque" em efeitos_batalha.gd
+	var sh := _spr_heroi(_id_heroi)
+	_m(String(spr.name), "ataque", {"k": k, "spr": spr, "heroi": _id_heroi,
+		"alvo": sh.global_position if sh else spr.global_position + Vector3(6, 0, 0)})
 	# o resto do ataque do inimigo termina sozinho e ele volta para o lugar
 	_volta_inimigo(spr, slot, base)
 

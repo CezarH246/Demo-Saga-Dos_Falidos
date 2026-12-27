@@ -1,6 +1,6 @@
 # Fallenia: guia de estilo dos efeitos de batalha
 
-Estilo aprovado em 27/12/2026, depois dos kits completos de Caesar, Guinaven e Lucratis. Toda habilidade nova segue esta receita. O código fica em `scripts/efeitos_batalha.gd` (efeitos) e `scripts/animador_batalha.gd` (momentos de cada animação). Os efeitos 3D ficam em `vfx/fallenia/*.vfx.json`.
+Estilo aprovado em 27/12/2026, depois dos kits completos de Caesar, Guinaven e Lucratis. Toda habilidade nova segue esta receita. Toda mudança nos efeitos atualiza este guia no mesmo commit (regra do projeto, no `LEIAME.md`: qualquer mudança atualiza a documentação junto). O código fica em `scripts/efeitos_batalha.gd` (efeitos) e `scripts/animador_batalha.gd` (momentos de cada animação). Os efeitos 3D ficam em `vfx/fallenia/*.vfx.json`.
 
 ## A receita: pixel art + 3D
 
@@ -65,6 +65,17 @@ Estilo aprovado em 27/12/2026, depois dos kits completos de Caesar, Guinaven e L
 - Retaliação do Inverno: carga com câmera fechada, tela escura, cristais sugados para o machado; golpe com estouro de gelo, quadro de impacto e alvo jogado para trás.
 - Avalanche da Fortaleza: borda de gelo quebrado (3D, animada) que cresce durante a ultimate; queda com riscos de velocidade; avalanche de neve rolando até o último inimigo; espinhos sob cada inimigo; casulos de cristal; close com a frase; casulos e borda estilhaçam em muitas lascas; escudo de gelo nos heróis (Proteção).
 - Bloqueio de Ferro: faíscas de aço e gelo com quadro de impacto, escudo de gelo no machado, ele arrasta para trás; contra-ataque manda uma onda de gelo pelo chão até o inimigo.
+
+## Ataques dos inimigos
+
+- Mesma receita: o que sai do inimigo é pixel art na paleta dele; o impacto no herói é 3D; peso com hit-stop curto, tremor e o herói empurrado para trás. **Ataque de inimigo não tem quadro de impacto.**
+- Testados um por vez na cena `cenas/batalha/TesteInimigos.tscn`. Primeiro todos os inimigos comuns; os chefes (Rei Tritão, Tritão Capitão, Chefe dos Bandidos, Matriarca Cristalina) ficam para depois.
+- No quadro de impacto do ataque, o animador emite o momento `<NomeDoNo>:ataque` (ex.: `TritaoEscaramucador:ataque`) com o sprite do inimigo, o herói e a posição dele. Cada inimigo tem sua função em `efeitos_batalha.gd`.
+- Tritões são de Água (manual de combate): paleta `_paleta_agua`, impacto 3D `agua_impacto`.
+
+| Inimigo | Classe / elemento | Ataque | Situação |
+|---|---|---|---|
+| Tritão Escaramuçador | Ladino / Água | A estocada da lança dispara um jato de água em pixel art que voa até o herói e estoura (respingo, gotas, impacto 3D azul, herói empurrado) | feito, em teste |
 
 ## Cuidados técnicos
 
