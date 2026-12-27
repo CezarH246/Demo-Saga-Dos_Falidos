@@ -74,7 +74,7 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 		versao = PADRAO.get(id + ":" + acao, "3d")
 	else:
 		versao = modo
-	if k == "caesar:teleporte": _teleporte(d)
+	if k == "caesar:teleporte": _teleporte(d, acao)
 	elif k == "caesar:golpe": _laminas_gemeas(d)
 	elif k == "caesar:passagem": _passagem(d)
 	elif k == "caesar:x": _corte_x(d)
@@ -103,29 +103,36 @@ func _usa_3d() -> bool:
 	return versao != "pixel"
 
 # ---------------------------------------------------------------- Laminas Gemeas (Caesar)
-func _teleporte(d: Dictionary) -> void:
+func _teleporte(d: Dictionary, acao := "") -> void:
 	var de: Vector3 = d.de
 	var para: Vector3 = d.para
+	# no ataque basico o rastro e verde: cada golpe aplica veneno (passiva do Caesar)
+	var verde := acao == "ataque"
+	var cor := VERDE if verde else BRANCO
 	if versao == "3d":
-		_rastro_3d(de, para, BRANCO, 1.0)
+		_rastro_3d(de, para, cor, 1.0)
 	else:
-		_rastro_pixel(de, para, "fallenia/rastro_branco")
+		_rastro_pixel(de, para, "fallenia/rastro_veneno" if verde else "fallenia/rastro_branco")
 	if _usa_3d():
-		_luz(para + Vector3(0, 1.0, 0.4), BRANCO, 6.0, 4.0, 0.25)
+		_luz(para + Vector3(0, 1.0, 0.4), cor, 6.0, 4.0, 0.25)
 
 func _laminas_gemeas(d: Dictionary) -> void:
 	var p: Vector3 = d.pos
+	# lâminas verdes de veneno (passiva: cada golpe aplica 1 acumulo)
 	if versao == "pixel":
-		_px("fallenia/corte_gemeo", p, 1.8, true)
+		_px("fallenia/corte_veneno", p, 1.8, true)
 	elif versao == "3d":
-		_fx3("corte_prata", p + Vector3(0, 1.3, 0.5), {"scale": 2.2})
-		_fx3("corte_prata", p + Vector3(0.2, 1.1, 0.5), {"scale": 1.8, "seed": 7}, 0.09, Vector3(0, 0, 1.2))
+		_fx3("corte_veneno", p + Vector3(0, 1.3, 0.5), {"scale": 2.2})
+		_fx3("corte_veneno", p + Vector3(0.2, 1.1, 0.5), {"scale": 1.8, "seed": 7}, 0.09, Vector3(0, 0, 1.2))
+		_bolhas_corte(p + Vector3(-0.7, 1.4, 0.6), p + Vector3(0.7, 1.0, 0.6), 8)
 	else:
-		_px("fallenia/corte_gemeo", p, 1.8, true)
-		_fx3("corte_prata", p + Vector3(0, 1.3, 0.5), {"scale": 1.6})
+		_px("fallenia/corte_veneno", p, 1.8, true)
+		_fx3("corte_veneno", p + Vector3(0, 1.3, 0.5), {"scale": 1.6})
 	if _usa_3d():
-		_luz(p + Vector3(0, 1.3, 0.8), BRANCO, 8.0, 5.0, 0.2)
-	_clarao(Color(1, 1, 1), 0.25, 0.12)
+		_luz(p + Vector3(0, 1.3, 0.8), VERDE, 8.0, 5.0, 0.2)
+	_clarao(Color(0.7, 1.0, 0.5), 0.22, 0.12)
+	if d.has("alvo"):
+		envenenar(int(d.alvo), 1)
 
 # ---------------------------------------------------------------- Ruptura Venenosa (ult Caesar)
 func _passagem(d: Dictionary) -> void:
@@ -188,6 +195,8 @@ func _passagem(d: Dictionary) -> void:
 
 func _corte_x(d: Dictionary) -> void:
 	var c: Vector3 = d.pos
+	if d.has("alvo"):
+		envenenar(int(d.alvo), 5)   # a Ruptura enche os acumulos
 	_fechar_close()
 	_estourar_teia()
 	if versao != "pixel":
@@ -814,6 +823,136 @@ func _ult_caesar_fim() -> void:
 			no.queue_free()
 	teia.clear()
 
+# ---------------------------------------------------------------- envenenamento (status Veneno)
+# Visual do Veneno no inimigo, de 1 a 5 acumulos: bolhas verdes subindo do corpo, gotas pingando,
+# tom verde pulsando no sprite e, com 5, uma nevoa no chao. O icone com o numero vai na HUD.
+# A regra (quanto dura, dano por turno) e do sistema de batalha: ele chama envenenar() / curar_veneno().
+# Enquanto esse sistema nao existe, as habilidades do Caesar chamam aqui direto (so para o teste).
+const MAX_VENENO := 5
+var veneno := {}   # k -> {n, bolhas, gotas, nevoa}
+
+func envenenar(k: int, n := 1) -> void:
+	var hud = anim.hud
+	if k < 0 or k >= hud.inimigos.size() or hud.inimigos[k].get("morto", false):
+		return
+	var spr = anim._spr_inimigo(k)
+	if spr == null:
+		return
+	var v: Dictionary = veneno.get(k, {"n": 0})
+	var antes: int = v.n
+	v.n = mini(MAX_VENENO, antes + n)
+	veneno[k] = v
+	hud.status_inimigo(k, "veneno", v.n)
+	var no := hud.inimigos[k].no3d as Node3D
+	var corpo: Vector3 = anim._pos_inimigo(k) + Vector3(0, 1.1, 0.4)
+	# respingo de aplicacao
+	_bolhas_corte(corpo + Vector3(-0.4, 0.2, 0), corpo + Vector3(0.4, -0.2, 0), 6 + 2 * n, 0.6)
+	_luz(corpo + Vector3(0, 0, 0.4), VERDE, 3.0 + v.n, 3.0, 0.25)
+	# emissores continuos presos no inimigo (crescem com os acumulos)
+	if not v.has("bolhas") or not is_instance_valid(v.bolhas):
+		v.bolhas = _emissor_veneno(no, true)
+		v.gotas = _emissor_veneno(no, false)
+	(v.bolhas as CPUParticles3D).amount = 3 + 3 * v.n
+	(v.gotas as CPUParticles3D).amount = 1 + v.n
+	if v.n >= MAX_VENENO and not (v.has("nevoa") and is_instance_valid(v.nevoa)):
+		v.nevoa = await _fx3("nuvem_veneno", anim._pos_inimigo(k) + Vector3(0, 0, 0.3), {"scale": 0.3, "_fica": true})
+
+func curar_veneno(k: int) -> void:
+	if not veneno.has(k):
+		return
+	var v: Dictionary = veneno[k]
+	for chave in ["bolhas", "gotas"]:
+		if v.has(chave) and is_instance_valid(v[chave]):
+			var e: CPUParticles3D = v[chave]
+			e.emitting = false
+			get_tree().create_timer(e.lifetime + 0.2).timeout.connect(e.queue_free)
+	if v.has("nevoa") and is_instance_valid(v.nevoa):
+		_dispersar(v.nevoa)
+	var spr = anim._spr_inimigo(k)
+	if spr:
+		spr.modulate = Color.WHITE
+	veneno.erase(k)
+	anim.hud.status_inimigo(k, "veneno", 0)
+
+func _emissor_veneno(no: Node3D, bolhas: bool) -> CPUParticles3D:
+	if _tex_bolha == null:
+		_bolhas_corte(Vector3(0, -100, 0), Vector3(0, -100, 0), 1)   # cria a textura da bolha
+	var p := CPUParticles3D.new()
+	p.emitting = false
+	p.amount = 6
+	p.lifetime = 1.6 if bolhas else 0.9
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(0.45, 0.7, 0.1)
+	if bolhas:
+		p.direction = Vector3(0, 1, 0)
+		p.spread = 20.0
+		p.initial_velocity_min = 0.2
+		p.initial_velocity_max = 0.5
+		p.gravity = Vector3(0, 0.25, 0)
+		p.scale_amount_min = 0.7
+		p.scale_amount_max = 1.3
+	else:
+		# gotas pingando do corpo
+		p.direction = Vector3(0, -1, 0)
+		p.spread = 5.0
+		p.initial_velocity_min = 0.0
+		p.initial_velocity_max = 0.2
+		p.gravity = Vector3(0, -4.0, 0)
+		p.scale_amount_min = 0.5
+		p.scale_amount_max = 0.8
+	var curva := Curve.new()
+	curva.add_point(Vector2(0, 0.3))
+	curva.add_point(Vector2(0.2, 1.0))
+	curva.add_point(Vector2(0.85, 1.0))
+	curva.add_point(Vector2(1, 1.5 if bolhas else 0.4))
+	p.scale_amount_curve = curva
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0))
+	g.add_point(0.15, Color(1, 1, 1, 0.9))
+	g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = g
+	var q := QuadMesh.new()
+	q.size = Vector2(0.11, 0.11) if bolhas else Vector2(0.06, 0.09)
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mt.vertex_color_use_as_albedo = true
+	mt.albedo_texture = _tex_bolha if bolhas else _textura_radial([[0.0, Color(1, 1, 1, 1)], [1.0, Color(1, 1, 1, 0)]])
+	mt.albedo_color = Color(1.4, 2.0, 1.0) if bolhas else Color(0.8, 1.8, 0.5)
+	q.material = mt
+	p.mesh = q
+	no.add_child(p)
+	p.position = Vector3(0, 1.1, 0.35)
+	p.emitting = true
+	return p
+
+func _inimigo_em(pos: Vector3) -> int:
+	var hud = anim.hud
+	for k in hud.inimigos.size():
+		if (hud.inimigos[k].no3d as Node3D).global_position.distance_to(pos) < 0.3:
+			return k
+	return -1
+
+# tom verde pulsando nos envenenados (mais forte com mais acumulos); o flash de dano passa por cima
+func _process(_delta: float) -> void:
+	if veneno.is_empty():
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	for k in veneno.keys():
+		var e: Dictionary = anim.hud.inimigos[k]
+		var spr = anim._spr_inimigo(k)
+		if e.get("morto", false) or spr == null:
+			curar_veneno(k)
+			continue
+		if spr.modulate.r > 1.01 or spr.modulate.g > 1.01:
+			continue   # flash de dano acontecendo
+		var n: int = veneno[k].n
+		var f := (0.5 + 0.5 * sin(t * 3.2 + k)) * (0.12 + 0.05 * n)
+		spr.modulate = Color(1.0 - f, 1.0, 1.0 - f * 1.3)
+
 # ---------------------------------------------------------------- kit do Caesar (base 3D)
 const OURO := Color(1.0, 0.85, 0.45)
 var furacao_nuvem: Node
@@ -858,6 +997,9 @@ func _virote_voo(d: Dictionary) -> void:
 
 func _virote_impacto(d: Dictionary) -> void:
 	var p: Vector3 = d.pos
+	if d.has("alvo"):
+		envenenar(int(d.alvo), 2)
+		anim.hud.status_inimigo(int(d.alvo), "lentidao", 2)
 	var c := p + Vector3(0, 1.1, 0.5)
 	_fx3("impacto_virote", c, {"scale": 0.8})
 	_luz(c + Vector3(0, 0, 0.4), VERDE, 9.0, 5.0, 0.25)
@@ -886,6 +1028,10 @@ func _furacao_giro(d: Dictionary) -> void:
 		_bolhas_corte(ap + Vector3(-0.8, 1.2 + 0.15 * lado, 0.6), ap + Vector3(0.8, 1.2 - 0.15 * lado, 0.6), 5)
 	_luz(c + Vector3(0, 1.2, 1.0), VERDE, 8.0 if ultimo else 5.0, 6.0, 0.15)
 	if ultimo:
+		for a in d.alvos_pos:
+			var k_a := _inimigo_em(a)
+			if k_a >= 0:
+				envenenar(k_a, 1)
 		_fx3("x_veneno", c + Vector3(0, 1.1, 0.5), {"scale": 1.4})
 		_clarao(Color(0.7, 1.0, 0.5), 0.3, 0.2)
 		if furacao_nuvem:

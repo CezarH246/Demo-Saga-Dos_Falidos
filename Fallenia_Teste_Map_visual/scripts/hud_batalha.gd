@@ -794,7 +794,7 @@ func _montar_inimigos() -> void:
 	nome_alvo = _criar_info()
 	if info_todos:
 		for e in inimigos:
-			e.info = _criar_info_compacta(e.barra, e.nome)
+			e.info = _criar_info_compacta(e.barra, e.nome, e)
 		nome_alvo.visible = false
 	_mudar_alvo(0)
 
@@ -812,15 +812,107 @@ func _criar_info() -> Control:
 	return info
 
 # versao compacta presa na barra de vida: nome em cima, fraquezas a direita
-func _criar_info_compacta(barra: Control, nome: String) -> Control:
+func _criar_info_compacta(barra: Control, nome: String, e := {}) -> Control:
 	var info := Control.new()
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	barra.add_child(info)
 	_contorno(_texto(info, nome, Vector2(-72, -30), f_nome, 22, Color(0.98, 0.94, 0.86), true, HORIZONTAL_ALIGNMENT_LEFT, 320), 7)
-	_img(info, _tex("barra_dourada"), Vector2(78, -3), Vector2(22, 19))
-	for j in 2:
-		_contorno(_texto(info, "?", Vector2(106 + j * 20, -10), f_negrito, 22, Color(0.97, 0.92, 0.82), true), 6)
+	# classe (escudo) e fraquezas (losangos): icone quando descoberto, "?" enquanto nao
+	var slots := Control.new()
+	slots.name = "slots"
+	slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info.add_child(slots)
+	_montar_slots(slots, e)
 	return info
+
+# ---------------------------------------------------------------- classe, fraquezas e status dos inimigos
+# icones em res://assets/interface/hud/status|elemento|classe/<id>.png (provisorios; trocar pelos pintados
+# com o mesmo nome). Classe e fraqueza: "?" ate serem descobertas (manual de combate, 26/12).
+const TAM_SLOT := 30.0
+const TAM_STATUS := 38.0
+func _icone(pasta: String, id: String) -> Texture2D:
+	var cam := H + pasta + "/" + id + ".png"
+	return load(cam) if ResourceLoader.exists(cam) else null
+
+func _slot(pai: Control, x: float, pasta: String, id: String) -> void:
+	var tex: Texture2D = _icone(pasta, id) if id != "?" else null
+	if tex:
+		_img(pai, tex, Vector2(x, -9), Vector2(TAM_SLOT, TAM_SLOT))
+	else:
+		_contorno(_texto(pai, "?", Vector2(x + 6, -10), f_negrito, 22, Color(0.97, 0.92, 0.82), true), 6)
+
+func _montar_slots(slots: Control, e: Dictionary) -> void:
+	for f in slots.get_children():
+		f.queue_free()
+	var x := 78.0
+	_slot(slots, x, "classe", String(e.get("classe", "?")))
+	x += TAM_SLOT + 4
+	for fz in e.get("fraquezas", ["?", "?"]):
+		_slot(slots, x, "elemento", String(fz))
+		x += TAM_SLOT + 2
+
+func _atualizar_slots(k: int) -> void:
+	var e: Dictionary = inimigos[k]
+	if e.has("info") and is_instance_valid(e.info):
+		var sl = e.info.get_node_or_null("slots")
+		if sl:
+			_montar_slots(sl, e)
+
+## revela a classe do inimigo (ex.: "ladino"); "?" volta a esconder
+func revelar_classe(k: int, classe: String) -> void:
+	if k < 0 or k >= inimigos.size():
+		return
+	inimigos[k].classe = classe
+	_atualizar_slots(k)
+
+## define as fraquezas de elemento: lista com o id de cada descoberta ou "?" (ex.: ["fogo", "?"])
+func definir_fraquezas(k: int, lista: Array) -> void:
+	if k < 0 or k >= inimigos.size():
+		return
+	inimigos[k].fraquezas = lista
+	_atualizar_slots(k)
+
+## status no inimigo: id = veneno, queimadura, congelamento, paralisia, silencio, hipnose, lentidao,
+## protecao, aceleracao. valor = acumulos (Veneno) ou turnos restantes (os outros). 0 tira o status.
+func status_inimigo(k: int, id: String, valor: int) -> void:
+	if k < 0 or k >= inimigos.size():
+		return
+	var e: Dictionary = inimigos[k]
+	if not e.has("status"):
+		e.status = {}
+	var novo: bool = not e.status.has(id) and valor > 0
+	if valor <= 0:
+		e.status.erase(id)
+	else:
+		e.status[id] = valor
+	_montar_status(k, id if novo else "")
+
+func _montar_status(k: int, destaque := "") -> void:
+	var e: Dictionary = inimigos[k]
+	var linha = e.barra.get_node_or_null("status")
+	if linha == null:
+		linha = Control.new()
+		linha.name = "status"
+		linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		e.barra.add_child(linha)
+	for f in linha.get_children():
+		f.queue_free()
+	# logo abaixo da barra (e da tira de Break, quando tem)
+	linha.position = Vector2(-70, 30 if e.get("m_br") != null else 18)
+	var x := 0.0
+	for id in e.status:
+		var tex := _icone("status", id)
+		var ic := _img(linha, tex if tex else _tex("barra_dourada"), Vector2(x, 0), Vector2(TAM_STATUS, TAM_STATUS))
+		var n: int = e.status[id]
+		var cor := Color(0.62, 1.0, 0.4) if id == "veneno" else Color(0.98, 0.94, 0.86)
+		_rotulo(linha, str(n), Vector2(x + TAM_STATUS - 12, TAM_STATUS - 20), f_negrito, 20, cor, 5)
+		if id == destaque:
+			# status novo: entra grande e assenta
+			ic.pivot_offset = Vector2(TAM_STATUS, TAM_STATUS) * 0.5
+			ic.scale = Vector2(1.8, 1.8)
+			var tw := ic.create_tween()
+			tw.tween_property(ic, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		x += TAM_STATUS + 6.0
 
 # acha a cabeca do sprite e devolve um recorte quadrado centrado no rosto.
 # A cabeca e a primeira faixa larga de pintura (ignora pontas finas de cajado, lanca, coral);
