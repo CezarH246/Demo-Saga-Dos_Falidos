@@ -31,6 +31,19 @@ const CAMINHO_EFEITOS := "res://data/sprites/efeitos.tres"
 ## Altura (no mundo) onde nascem efeitos, acima do chão.
 const ALTURA_EFEITO := 0.7
 
+## O ataque do inimigo é encenado: a arte dele só tem "idle", então o corpo
+## se arma (recua, cresce e clareia) antes de dar o bote no grupo.
+## Segundos da armação do golpe.
+const CARGA_INIMIGO := 0.24
+## Segundos do bote até o alvo.
+const BOTE_INIMIGO := 0.16
+## Quantos pixels de referência o inimigo recua ao se armar.
+const RECUO_INIMIGO := 26.0
+## Quantos pixels de referência ele avança ao dar o bote.
+const AVANCO_INIMIGO := 60.0
+## Cor da armação (um clarão frio, de quem puxa água/magia).
+const COR_CARGA_INIMIGO := Color(1.5, 1.8, 2.1)
+
 ## Multiplica o tempo da barra ATB (2.0 = luta duas vezes mais rápida).
 @export var velocidade_jogo: float = 1.0
 ## Multiplica a velocidade de todas as animações (2.0 = metade do tempo).
@@ -471,9 +484,24 @@ func _apresentar_inimigo(ev: Evento, ator: AtorBatalha, alvo: AtorBatalha, gerac
 		return
 	var efeito: StringName = (ev.ator as Enemy).dados.efeito_ataque
 	var lado := signf(alvo.position.x - ator.position.x)
-	var investida := create_tween()
-	var avanco := Vector3(lado * 60.0 * AtorBatalha.ESCALA_LATERAL, 0.0, 0.0)
-	investida.tween_property(ator, "position", ator.pos_base + avanco, _t(0.18)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var corpo := ator.corpo
+	var escala_corpo := corpo.scale
+	# 1) Armação: o inimigo recua, cresce e clareia (é o "ataque" dele).
+	var recuo := ator.pos_base + Vector3(-lado * RECUO_INIMIGO * AtorBatalha.ESCALA_LATERAL, 0.0, 0.0)
+	var preparo := create_tween().set_parallel(true)
+	preparo.tween_property(ator, "position", recuo, _t(CARGA_INIMIGO))
+	preparo.tween_property(corpo, "scale", escala_corpo * 1.12, _t(CARGA_INIMIGO))
+	preparo.tween_property(corpo, "modulate", COR_CARGA_INIMIGO, _t(CARGA_INIMIGO))
+	await preparo.finished
+	if geracao != _geracao:
+		return
+	# 2) O bote até a frente.
+	var investida := create_tween().set_parallel(true)
+	var avanco := Vector3(lado * AVANCO_INIMIGO * AtorBatalha.ESCALA_LATERAL, 0.0, 0.0)
+	investida.tween_property(ator, "position", ator.pos_base + avanco, _t(BOTE_INIMIGO)) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	investida.tween_property(corpo, "scale", escala_corpo, _t(BOTE_INIMIGO))
+	investida.tween_property(corpo, "modulate", Color.WHITE, _t(BOTE_INIMIGO))
 	await investida.finished
 	if geracao != _geracao:
 		return

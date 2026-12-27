@@ -1,5 +1,5 @@
 @tool
-extends McpTestSuite
+extends SuiteTeste
 ## Etapa 7: opções, AudioManager (equivale ao Musicas.py) e menu inicial.
 
 const REGRAS := "res://data/combat_rules.tres"
@@ -195,13 +195,13 @@ func test_tecla_m_esta_configurada() -> void:
 
 # --- Menu ---------------------------------------------------------------------
 
-func test_menu_principal_tem_os_seis_botoes() -> void:
+func test_menu_principal_tem_os_cinco_botoes() -> void:
 	_isolar()
 	var ps := _party()
 	var am := _audio()
 	var m := _menu(ps, am)
-	assert_eq(m.textos_dos_botoes(), ["NOVO JOGO", "CONTINUAR", "EXPLORAR", "OPÇÕES", "CRÉDITOS", "SAIR"])
-	assert_false(m.botao_por_texto("EXPLORAR").disabled, "explorar sempre liberado")
+	assert_eq(m.textos_dos_botoes(), ["NOVO JOGO", "CONTINUAR", "OPÇÕES", "CRÉDITOS", "SAIR"])
+	assert_true(m.botao_por_texto("EXPLORAR") == null, "EXPLORAR saiu do menu: a aventura começa em NOVO JOGO")
 	m.free()
 	ps.free()
 	_liberar_audio(am)

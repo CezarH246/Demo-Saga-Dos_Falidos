@@ -2,21 +2,21 @@
 
 [resource]
 background_mode = 1
-background_color = Color(0.61960787, 0.7607843, 0.92156863, 1)
+background_color = Color(0.043137256, 0.078431375, 0.11764706, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.72156864, 0.78039217, 0.9490196, 1)
-ambient_light_energy = 0.5
+ambient_light_color = Color(0.3137255, 0.44313726, 0.5568628, 1)
+ambient_light_energy = 0.7
 tonemap_mode = 3
 ssao_enabled = true
-ssao_intensity = 1.5
+ssao_intensity = 1.2
 glow_enabled = true
-glow_intensity = 0.9
-glow_bloom = 0.15
-glow_hdr_threshold = 0.9
+glow_intensity = 0.5
+glow_bloom = 0.1
+glow_hdr_threshold = 1.1
 fog_enabled = true
-fog_light_color = Color(0.7490196, 0.81960785, 0.92156863, 1)
-fog_density = 0.005
-fog_sky_affect = 0.5
+fog_light_color = Color(0.22352941, 0.3764706, 0.4745098, 1)
+fog_density = 0.004
+fog_sky_affect = 0.35
 adjustment_enabled = true
-adjustment_contrast = 1.1
-adjustment_saturation = 1.2
+adjustment_contrast = 1.14
+adjustment_saturation = 1.1

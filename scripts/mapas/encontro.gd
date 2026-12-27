@@ -31,7 +31,7 @@ var ignorado: String = ""
 var mensagem: String = ""
 
 
-## Começa do zero (menu > EXPLORAR): todos os inimigos de volta.
+## Começa do zero (menu > NOVO JOGO): todos os inimigos de volta.
 func reiniciar() -> void:
 	ativo = false
 	voltando = false

@@ -9,6 +9,13 @@ extends Sprite3D
 		faixa_superior = valor
 		_ajustar()
 
+## Em que altura da imagem a faixa começa (0 = topo). Serve para escolher o
+## pedaço certo da pintura: o céu, a linha do mar, as estátuas...
+@export_range(0.0, 0.95, 0.01) var faixa_inicio: float = 0.0:
+	set(valor):
+		faixa_inicio = valor
+		_ajustar()
+
 
 func _ready() -> void:
 	texture_changed.connect(_ajustar)
@@ -19,8 +26,9 @@ func _ajustar() -> void:
 	if texture == null:
 		return
 	var largura := float(texture.get_width())
-	var altura_regiao := float(texture.get_height()) * faixa_superior
+	var altura_imagem := float(texture.get_height())
+	var altura_regiao := altura_imagem * faixa_superior
 	region_enabled = true
-	region_rect = Rect2(0.0, 0.0, largura, altura_regiao)
+	region_rect = Rect2(0.0, altura_imagem * faixa_inicio, largura, altura_regiao)
 	# A base do painel encosta no chão.
 	offset = Vector2(0.0, altura_regiao * 0.5)

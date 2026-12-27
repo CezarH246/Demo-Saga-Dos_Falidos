@@ -1,5 +1,5 @@
 @tool
-extends McpTestSuite
+extends SuiteTeste
 ## Etapa 6: progressao (XP, level up, equipamentos, bau) e PartyState.
 
 const REGRAS := "res://data/combat_rules.tres"

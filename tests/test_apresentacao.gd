@@ -1,5 +1,5 @@
 @tool
-extends McpTestSuite
+extends SuiteTeste
 ## Apresentação da batalha: animações/efeitos citados nos dados existem,
 ## cada personagem tem sua cena e a arena tem as posições certas.
 
@@ -34,6 +34,20 @@ func test_herois_tem_sprites_e_animacoes_das_habilidades() -> void:
 					assert_true(efeitos.has_animation(fx), "%s: efeito '%s' existe" % [hab.nome, fx])
 			if hab.usa_dash:
 				assert_true(h.sprite_frames.has_animation(&"dash"), "%s: tem dash" % id)
+
+
+## O ataque básico do mago é o GIF que o dono do projeto indicou:
+## assets/personagens/Guilherme_Protagonista/ataque-basico/
+## pixellab-Create-a-smooth-and-powerful-e-...gif (41 quadros, o mago conjurando
+## a bola de fogo), extraído para assets/battle/fx/guilherme_habilidade/.
+func test_ataque_basico_do_mago_usa_a_arte_da_bola_de_fogo() -> void:
+	var guilherme := load("res://data/sprites/guilherme.tres") as SpriteFrames
+	assert_eq(guilherme.get_frame_count(&"ataque"), 41, "mago: ataque básico com os 41 quadros do GIF")
+	assert_true(
+		guilherme.get_frame_texture(&"ataque", 0).resource_path.contains("guilherme_habilidade"),
+		"mago: os quadros do ataque básico vêm do GIF da bola de fogo")
+	var hab := load("res://data/skills/guilherme_ataque_basico.tres") as SkillData
+	assert_eq(hab.animacao, &"ataque", "o ataque básico do mago usa a animação 'ataque'")
 
 
 func test_inimigos_tem_idle_e_efeito_de_ataque() -> void:

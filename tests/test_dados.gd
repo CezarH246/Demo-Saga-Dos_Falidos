@@ -1,5 +1,5 @@
 @tool
-extends McpTestSuite
+extends SuiteTeste
 ## Etapa 1: confere se os recursos de dados reproduzem as fórmulas do protótipo Python.
 ## Os números esperados foram calculados à mão a partir de combate_core/*.py.
 

@@ -12,6 +12,21 @@ const FOLLOW_SPEED := 110.0
 const FOLLOW_DELAY := 24
 const ANIMATION_INTERVAL := 0.12
 const COLLISION_DATA_PATH := "res://assets/mapas_animados/colisao_covil.json"
+## Pastas de caminhada do Guilherme (o exportador gerou nomes com sufixo).
+const PASTAS_GUILHERME := {
+	"east": "east-e39e0c32",
+	"north": "north",
+	"south": "south",
+	"west": "west-cdc3a2ce",
+}
+## Pastas de caminhada do Lucas. O exportador gerou três versões de "oeste";
+## "west-9c02d4b6" é a que corresponde ao espelho do quadro leste.
+const PASTAS_LUCAS := {
+	"east": "east",
+	"north": "north",
+	"south": "south",
+	"west": "west-9c02d4b6",
+}
 
 var map_sprite: Sprite2D
 var actors_root: Node2D
@@ -53,7 +68,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	frame_time += delta
-	var frame_interval := 1.0 / MAP_FPS.get(current_map, 12.0)
+	var frame_interval: float = 1.0 / float(MAP_FPS.get(current_map, 12.0))
 	while frame_time >= frame_interval:
 		frame_time -= frame_interval
 		frame_index = (frame_index + 1) % map_frame_count
@@ -212,14 +227,10 @@ func _load_walk_frames(
 		"cezar":
 			animation_dir = "Idle/animations/Walking/%s" % direction
 		"lucas":
-			animation_dir = "Idle/animations/Walking/%s" % direction
+			var direction_folder: String = PASTAS_LUCAS.get(direction, direction)
+			animation_dir = "Idle/animations/Walking/%s" % direction_folder
 		"guilherme":
-			var direction_folder := {
-				"east": "east-e39e0c32",
-				"north": "north",
-				"south": "south",
-				"west": "west-cdc3a2ce",
-			}.get(direction, direction)
+			var direction_folder: String = PASTAS_GUILHERME.get(direction, direction)
 			animation_dir = "Idle/animations/Walk/%s" % direction_folder
 		"fish":
 			animation_dir = "Idle/animations/Walk/%s" % direction
@@ -334,9 +345,9 @@ func _can_stand_at(foot_position: Vector2) -> bool:
 		return false
 	return true
 
-func _append_history(actor: Dictionary, position: Vector2) -> void:
+func _append_history(actor: Dictionary, posicao: Vector2) -> void:
 	var history: Array = actor["history"]
-	history.append(position)
+	history.append(posicao)
 	while history.size() > 80:
 		history.pop_front()
 

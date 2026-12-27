@@ -1,0 +1,62 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_pedra"]
+albedo_color = Color(0.28, 0.32, 0.36, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_chama"]
+albedo_color = Color(0.5, 1, 1, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.42, 0.98, 0.96, 1)
+emission_energy_multiplier = 3.2
+
+[sub_resource type="CylinderMesh" id="Mesh_base"]
+material = SubResource("Mat_pedra")
+top_radius = 0.2
+bottom_radius = 0.26
+height = 0.26
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="Mesh_poste"]
+material = SubResource("Mat_pedra")
+top_radius = 0.08
+bottom_radius = 0.11
+height = 1.25
+radial_segments = 8
+
+[sub_resource type="SphereMesh" id="Mesh_chama"]
+material = SubResource("Mat_chama")
+radius = 0.17
+height = 0.42
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderShape3D" id="Forma_tocha"]
+height = 1.5
+radius = 0.28
+
+[node name="Tocha" type="StaticBody3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+mesh = SubResource("Mesh_base")
+
+[node name="Poste" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("Mesh_poste")
+
+[node name="Chama" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9, 0.12, 0, -0.12, 0.9, 0, 0, 0, 0.95, 0, 1.42, 0)
+mesh = SubResource("Mesh_chama")
+
+[node name="Luz" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+light_color = Color(0.45, 0.98, 0.96, 1)
+light_energy = 1.5
+omni_range = 7.0
+shadow_enabled = false
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("Forma_tocha")

@@ -343,7 +343,7 @@ animations = [{
 "texture": ExtResource("43_t")
 }],
 "loop": false,
-"name": &"ataque",
+"name": &"habilidade",
 "speed": 12.5
 }, {
 "frames": [{
@@ -471,7 +471,7 @@ animations = [{
 "texture": ExtResource("84_t")
 }],
 "loop": false,
-"name": &"habilidade",
+"name": &"ataque",
 "speed": 25.0
 }, {
 "frames": [{

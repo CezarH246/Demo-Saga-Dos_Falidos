@@ -1,5 +1,5 @@
 @tool
-extends McpTestSuite
+extends SuiteTeste
 ## Exploração: inimigos do mapa (como InimigoPeixe/ReiTritaoMapa do protótipo)
 ## e a ligação mapa -> batalha.
 
@@ -48,7 +48,9 @@ func test_mapa_tem_cezar_quatro_peixes_e_o_rei() -> void:
 	assert_true(m.has_node("Objetos/Inimigos/ReiTritao"))
 	# Camadas: o jogador (2) não esbarra nos inimigos (4); a área deles enxerga o jogador.
 	assert_true(m.get_node("Camera") is Camera3D, "câmera 3D inclinada")
-	assert_true(m.get_node("Cenario/Arvores").get_child_count() > 10, "cenário com profundidade")
+	assert_true(m.has_node("Cenario/Pilares"), "Covil do Rei Tritão: paredes de pedra")
+	assert_true(m.get_node("Cenario/Pilares").get_child_count() > 10, "cenário com profundidade")
+	assert_true(m.get_node("Cenario/Tochas").get_child_count() > 0, "covil com tochas")
 	var cezar := m.get_node("Objetos/Cezar") as CollisionObject3D
 	var area := m.get_node("Objetos/Inimigos/Peixe1/AreaEncontro") as Area3D
 	assert_eq(cezar.collision_layer, 2)

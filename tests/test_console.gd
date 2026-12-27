@@ -1,5 +1,5 @@
 @tool
-extends McpTestSuite
+extends SuiteTeste
 ## Etapa 2: uma batalha aleatoria completa, no piloto automatico, so com texto.
 ## O log fica em res://tests/log_batalha_exemplo.txt para voce ler.
 

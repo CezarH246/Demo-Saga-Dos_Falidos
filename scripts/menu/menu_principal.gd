@@ -47,7 +47,6 @@ func construir() -> void:
 	_rotulo_mensagem = %Mensagem
 	(%BotaoNovoJogo as Button).pressed.connect(novo_jogo)
 	(%BotaoContinuar as Button).pressed.connect(continuar_jogo)
-	(%BotaoExplorar as Button).pressed.connect(explorar)
 	(%BotaoOpcoes as Button).pressed.connect(mostrar.bind("opcoes"))
 	(%BotaoCreditos as Button).pressed.connect(mostrar.bind("creditos"))
 	(%BotaoSair as Button).pressed.connect(sair)
@@ -124,14 +123,16 @@ func botao_por_texto(texto: String) -> Button:
 # Ações
 # ----------------------------------------------------------------------------
 
-## Começa uma partida do zero. O save antigo só é sobrescrito na primeira vitória.
+## Começa uma partida do zero, direto no mapa de exploração (como no Final
+## Fantasy: a aventura começa andando pelo mundo, não numa luta solta).
+## O save antigo só é sobrescrito na primeira vitória.
 func novo_jogo() -> void:
 	party.resetar()
 	party.autosave = true
-	_entrar_na_batalha()
+	_entrar_na_exploracao()
 
 
-## Carrega o grupo salvo e entra na batalha. Devolve false se não deu.
+## Carrega o grupo salvo e entra no mapa de exploração. Devolve false se não deu.
 func continuar_jogo() -> bool:
 	var regras := BattleFactory.carregar_regras()
 	if not party.carregar(regras, CombatRng.new()):
@@ -139,12 +140,12 @@ func continuar_jogo() -> bool:
 		mostrar("principal")
 		return false
 	party.autosave = true
-	_entrar_na_batalha()
+	_entrar_na_exploracao()
 	return true
 
 
-## Vai para o mapa de exploração.
-func explorar() -> void:
+## Vai para o mapa de exploração com todos os inimigos de volta (partida nova).
+func _entrar_na_exploracao() -> void:
 	if is_inside_tree():
 		Encontro.reiniciar()  # mapa novo: todos os inimigos de volta
 		get_tree().change_scene_to_file(GameSettings.CENA_EXPLORACAO)
@@ -153,11 +154,6 @@ func explorar() -> void:
 func sair() -> void:
 	if is_inside_tree():
 		get_tree().quit()
-
-
-func _entrar_na_batalha() -> void:
-	if is_inside_tree():
-		get_tree().change_scene_to_file(GameSettings.cena_batalha())
 
 
 func _ao_alternar_musica() -> void:

@@ -1,0 +1,44 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_cristal"]
+albedo_color = Color(0.18, 0.5, 0.55, 1)
+roughness = 0.25
+emission_enabled = true
+emission = Color(0.36, 0.95, 0.92, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="CylinderMesh" id="Mesh_cristal_alto"]
+material = SubResource("Mat_cristal")
+top_radius = 0.0
+bottom_radius = 0.16
+height = 1.1
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_cristal_medio"]
+material = SubResource("Mat_cristal")
+top_radius = 0.0
+bottom_radius = 0.13
+height = 0.8
+radial_segments = 6
+
+[sub_resource type="CylinderShape3D" id="Forma_cristal"]
+height = 1.1
+radius = 0.36
+
+[node name="Cristal" type="StaticBody3D"]
+
+[node name="Alto" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, 0.12, 0.32, -0.07, 0.97, -0.16, -0.33, 0.13, 0.94, 0, 0.55, 0)
+mesh = SubResource("Mesh_cristal_alto")
+
+[node name="MedioA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95, -0.1, 0.28, 0.12, 0.93, -0.2, -0.24, 0.22, 0.93, 0.26, 0.4, 0.16)
+mesh = SubResource("Mesh_cristal_medio")
+
+[node name="MedioB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9, 0.15, -0.35, -0.14, 0.92, 0.18, 0.3, -0.16, 0.9, -0.22, 0.38, -0.14)
+mesh = SubResource("Mesh_cristal_medio")
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("Forma_cristal")

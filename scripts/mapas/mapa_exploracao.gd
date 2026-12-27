@@ -1,16 +1,23 @@
 class_name MapaExploracao
 extends Node3D
 ## Base de um mapa de exploração HD-2D (scenes/mapas/exploracao/mapa_base.tscn).
+## O mapa base é o COVIL DO REI TRITÃO: lajes de pedra com um anel de runas
+## aceso, pilares, estalagmites, cristais, corais e tochas de chama azul —
+## a mesma linguagem visual da arte em assets/mapas_animados/mapa_covil_tritão.
+## Para um cenário novo (floresta, docas...), troque o chão, o pano de fundo e
+## as cenas de props em Cenario, mantendo o resto.
+##
 ## Equivale à parte de mapa do protótipo (mapa_jogo.py + mapa_cenas.py).
 ##
 ## Árvore:
 ##   MapaBase
-##   ├─ Ambiente / Sol    (luz, névoa, brilho: o "clima" do mapa)
+##   ├─ Ambiente / Sol / LuzDasRunas  (o "clima" do covil)
 ##   ├─ Camera            (CameraExploracao: segue o Cezar, desfoque miniatura)
 ##   ├─ Cenario
 ##   │  ├─ Chao, PanoDeFundo, Poeira
-##   │  ├─ Arvores  (pinheiro/arvore_redonda: cenas em scenes/mapas/props)
-##   │  └─ Detalhes (pedras e arbustos)
+##   │  ├─ Pilares  (pilar_de_pedra/estalagmite/cristal: as paredes do covil)
+##   │  ├─ Detalhes (pedras, corais e cristais soltos)
+##   │  └─ Tochas   (tochas de chama azul, com luz própria)
 ##   ├─ Limites           (paredes invisíveis nas bordas)
 ##   ├─ Objetos
 ##   │  ├─ Cezar
@@ -33,6 +40,12 @@ extends Node3D
 @export var tocar_musica: bool = true
 
 const DICA := "WASD/setas: mover  |  Encoste no inimigo para lutar  |  Esc: menu"
+## Cor do clarão da transição para a batalha (o "swirl" de Final Fantasy).
+const COR_TRANSICAO := Color(0.45, 0.95, 0.98)
+## Campo de visão da câmera andando pelo mapa.
+const FOV_EXPLORACAO := 30.0
+## Campo de visão no auge do zoom, ao entrar na batalha.
+const FOV_BATALHA := 15.0
 
 var _em_transicao: bool = false
 var _chefe_revelado: bool = false
@@ -70,10 +83,13 @@ func _ready() -> void:
 
 	if tocar_musica:
 		AudioManager.tocar_musica_exploracao()
-	# Cortina abrindo (transição de volta ao mapa).
-	_cortina.color.a = 1.0 if voltando else 0.0
+	# Cortina abrindo (transição de volta ao mapa) e a câmera retomando o zoom.
+	_cortina.color = Color(0.0, 0.0, 0.0, 1.0) if voltando else Color(0.0, 0.0, 0.0, 0.0)
 	if voltando:
 		create_tween().tween_property(_cortina, "color:a", 0.0, 0.5)
+		camera.fov = FOV_BATALHA
+		create_tween().tween_property(camera, "fov", FOV_EXPLORACAO, 0.55) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _restaurar_depois_da_batalha() -> void:
@@ -123,11 +139,24 @@ func _ao_encostar(inimigo: InimigoMapa) -> void:
 	_em_transicao = true
 	jogador.controlavel = false
 	Encontro.iniciar(scene_file_path, inimigo, jogador, _inimigos())
-	# Cortina fechando e, depois, a batalha.
-	var tween := create_tween()
-	tween.tween_property(_cortina, "color:a", 1.0, 0.4)
-	tween.finished.connect(func() -> void:
-		get_tree().change_scene_to_file(GameSettings.cena_batalha()))
+	_transicao_para_batalha()
+
+
+## Transição exploração -> batalha no estilo Final Fantasy: a câmera dá um zoom,
+## um clarão azul toma a conta e só então a cena da luta entra. Assim as duas
+## partes do jogo (exploração e batalha) ficam ligadas por uma passagem visível.
+func _transicao_para_batalha() -> void:
+	var zoom := create_tween()
+	zoom.tween_property(camera, "fov", FOV_BATALHA, 0.44) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var clarao := create_tween()
+	clarao.tween_property(_cortina, "color", COR_TRANSICAO, 0.12)
+	clarao.tween_property(_cortina, "color", Color(0.0, 0.0, 0.0, 1.0), 0.32)
+	clarao.finished.connect(_ir_para_batalha)
+
+
+func _ir_para_batalha() -> void:
+	get_tree().change_scene_to_file(GameSettings.cena_batalha())
 
 
 ## O grupo se afastou do inimigo ignorado: ele volta a poder lutar.

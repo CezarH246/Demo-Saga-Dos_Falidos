@@ -1,5 +1,5 @@
 @tool
-extends McpTestSuite
+extends SuiteTeste
 ## Etapa 2: o combate em GDScript tem que dar os mesmos resultados do Python.
 ## res://tests/esperado_python.txt foi gerado rodando o codigo ORIGINAL do
 ## prototipo (combate_core/*.py) com o mesmo gerador de sorteios (CombatRng).

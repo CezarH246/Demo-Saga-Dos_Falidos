@@ -19,11 +19,11 @@ func load_manifest(manifest_path: String) -> bool:
 		push_error("Lista de quadros inválida no manifesto: %s" % manifest_path)
 		return false
 
-	var sprite_frames := SpriteFrames.new()
-	if not sprite_frames.has_animation(DEFAULT_ANIMATION):
-		sprite_frames.add_animation(DEFAULT_ANIMATION)
-	sprite_frames.set_animation_loop(DEFAULT_ANIMATION, true)
-	sprite_frames.set_animation_speed(DEFAULT_ANIMATION, BASE_FRAME_RATE)
+	var quadros := SpriteFrames.new()
+	if not quadros.has_animation(DEFAULT_ANIMATION):
+		quadros.add_animation(DEFAULT_ANIMATION)
+	quadros.set_animation_loop(DEFAULT_ANIMATION, true)
+	quadros.set_animation_speed(DEFAULT_ANIMATION, BASE_FRAME_RATE)
 
 	for frame_data: Variant in frame_list:
 		if typeof(frame_data) != TYPE_DICTIONARY:
@@ -39,17 +39,17 @@ func load_manifest(manifest_path: String) -> bool:
 			return false
 
 		var duration_ms := maxf(10.0, float(frame_data.get("duration_ms", 100)))
-		sprite_frames.add_frame(
+		quadros.add_frame(
 			DEFAULT_ANIMATION,
 			texture,
 			duration_ms * BASE_FRAME_RATE / 1000.0
 		)
 
-	if sprite_frames.get_frame_count(DEFAULT_ANIMATION) == 0:
+	if quadros.get_frame_count(DEFAULT_ANIMATION) == 0:
 		push_error("A animação não contém quadros: %s" % manifest_path)
 		return false
 
-	self.sprite_frames = sprite_frames
+	self.sprite_frames = quadros
 	animation = DEFAULT_ANIMATION
 	play()
 	return true

@@ -6,13 +6,15 @@
 [ext_resource type="CameraAttributesPractical" uid="uid://7u5hnrbkxfah" path="res://assets/ambientes/camera_miniatura.tres" id="3_0nntj"]
 [ext_resource type="PackedScene" path="res://scenes/personagens/inimigos_mapa/peixe.tscn" id="3_peixe"]
 [ext_resource type="PackedScene" path="res://scenes/personagens/inimigos_mapa/rei_tritao_mapa.tscn" id="4_rei"]
-[ext_resource type="PackedScene" path="res://scenes/mapas/props/pinheiro.tscn" id="5_pinheiro"]
-[ext_resource type="PackedScene" path="res://scenes/mapas/props/arvore_redonda.tscn" id="6_redonda"]
-[ext_resource type="PackedScene" path="res://scenes/mapas/props/arbusto.tscn" id="7_arbusto"]
+[ext_resource type="PackedScene" path="res://scenes/mapas/props/pilar_de_pedra.tscn" id="5_pilar"]
+[ext_resource type="PackedScene" path="res://scenes/mapas/props/estalagmite.tscn" id="6_estalagmite"]
+[ext_resource type="PackedScene" path="res://scenes/mapas/props/coral.tscn" id="7_coral"]
 [ext_resource type="PackedScene" path="res://scenes/mapas/props/pedra.tscn" id="8_pedra"]
+[ext_resource type="PackedScene" path="res://scenes/mapas/props/cristal.tscn" id="14_cristal"]
+[ext_resource type="PackedScene" path="res://scenes/mapas/props/tocha.tscn" id="15_tocha"]
 [ext_resource type="Script" uid="uid://bwnninewvucu0" path="res://scripts/mapas/camera_exploracao.gd" id="9_camera"]
-[ext_resource type="Shader" uid="uid://dpsudhoim4s2l" path="res://assets/shaders/chao_grama.gdshader" id="10_chao"]
-[ext_resource type="Texture2D" uid="uid://dmlyr78ff1ecb" path="res://assets/battle/fundo/docas_batalha.jpg" id="11_fundo"]
+[ext_resource type="Shader" path="res://assets/shaders/chao_covil.gdshader" id="10_chao"]
+[ext_resource type="Texture2D" path="res://assets/mapas_animados/mapa_covil_tritão/frame_001.jpg" id="11_fundo"]
 [ext_resource type="Script" uid="uid://bpyms8gj58vfj" path="res://scripts/mapas/pano_de_fundo.gd" id="12_pano"]
 [ext_resource type="Shader" uid="uid://cxtp3qylbstwc" path="res://assets/shaders/vinheta.gdshader" id="13_vinheta"]
 
@@ -22,21 +24,24 @@ size = Vector2(90, 70)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_chao"]
 render_priority = 0
 shader = ExtResource("10_chao")
-shader_parameter/grama_escura = Color(0.1, 0.27, 0.07, 1)
-shader_parameter/grama_clara = Color(0.26, 0.44, 0.11, 1)
-shader_parameter/terra_escura = Color(0.33, 0.23, 0.12, 1)
-shader_parameter/terra_clara = Color(0.47, 0.35, 0.2, 1)
+shader_parameter/pedra_escura = Color(0.17, 0.2, 0.21, 1)
+shader_parameter/pedra_clara = Color(0.4, 0.44, 0.43, 1)
+shader_parameter/junta_escura = Color(0.07, 0.09, 0.1, 1)
+shader_parameter/limo = Color(0.14, 0.28, 0.23, 1)
+shader_parameter/runa = Color(0.36, 0.95, 0.92, 1)
+shader_parameter/tamanho_laje = 3.1
+shader_parameter/raio_runa = 4.8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_poeira"]
 transparency = 1
 blend_mode = 1
 shading_mode = 0
-albedo_color = Color(1, 0.95, 0.7, 0.55)
+albedo_color = Color(0.62, 0.95, 1, 0.5)
 billboard_mode = 1
 
 [sub_resource type="QuadMesh" id="QuadMesh_poeira"]
 material = SubResource("StandardMaterial3D_poeira")
-size = Vector2(0.07, 0.07)
+size = Vector2(0.05, 0.05)
 
 [sub_resource type="BoxShape3D" id="Box_lateral"]
 size = Vector3(1, 4, 32)
@@ -46,8 +51,8 @@ size = Vector3(40, 4, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vinheta"]
 shader = ExtResource("13_vinheta")
-shader_parameter/forca = 0.65
-shader_parameter/cor = Color(0.02, 0.03, 0.08, 1)
+shader_parameter/forca = 0.4
+shader_parameter/cor = Color(0.01, 0.03, 0.05, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aviso"]
 content_margin_left = 14.0
@@ -68,10 +73,17 @@ environment = ExtResource("2_rc560")
 
 [node name="Sol" type="DirectionalLight3D" parent="." unique_id=1545942911]
 transform = Transform3D(0.848, 0.3938, -0.3546, 0, 0.6691, 0.7431, 0.5299, -0.6302, 0.5674, 0, 8, 0)
-light_color = Color(1, 0.9, 0.75, 1)
-light_energy = 1.3
+light_color = Color(0.72, 0.86, 0.98, 1)
+light_energy = 1.05
 shadow_enabled = true
 directional_shadow_max_distance = 45.0
+
+[node name="LuzDasRunas" type="OmniLight3D" parent="." unique_id=1219506338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.36, 0.95, 0.92, 1)
+light_energy = 0.9
+omni_range = 12.0
+shadow_enabled = false
 
 [node name="Camera" type="Camera3D" parent="." unique_id=1931152462]
 transform = Transform3D(1, 0, 0, 0, 0.8100155, 0.5863534, 0, -0.5863534, 0.8100155, 0, 9.5, 12)
@@ -89,132 +101,131 @@ mesh = SubResource("PlaneMesh_chao")
 surface_material_override/0 = SubResource("ShaderMaterial_chao")
 
 [node name="PanoDeFundo" type="Sprite3D" parent="Cenario" unique_id=681995155]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -21)
 cast_shadow = 0
-offset = Vector2(0, 122.88)
-pixel_size = 0.034
+pixel_size = 0.03
 texture = ExtResource("11_fundo")
-region_enabled = true
-region_rect = Rect2(0, 0, 1408, 245.76)
 script = ExtResource("12_pano")
+faixa_superior = 0.36
+faixa_inicio = 0.26
 
 [node name="Poeira" type="CPUParticles3D" parent="Cenario" unique_id=515826196]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 cast_shadow = 0
 amount = 90
-lifetime = 9.0
+lifetime = 12.0
 preprocess = 9.0
 mesh = SubResource("QuadMesh_poeira")
 emission_shape = 3
 emission_box_extents = Vector3(16, 1.8, 13)
-direction = Vector3(1, 0.3, 0)
-spread = 60.0
-gravity = Vector3(0, 0.03, 0)
-initial_velocity_min = 0.1
-initial_velocity_max = 0.35
+direction = Vector3(0.2, 1, 0)
+spread = 45.0
+gravity = Vector3(0, 0.05, 0)
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
 
-[node name="Arvores" type="Node3D" parent="Cenario" unique_id=1032165330]
+[node name="Pilares" type="Node3D" parent="Cenario" unique_id=1032165330]
 
-[node name="Pinheiro1" parent="Cenario/Arvores" unique_id=563549824 instance=ExtResource("5_pinheiro")]
+[node name="Pilar1" parent="Cenario/Pilares" unique_id=563549824 instance=ExtResource("5_pilar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -16)
 
-[node name="ArvoreRedonda1" parent="Cenario/Arvores" unique_id=1933470405 instance=ExtResource("6_redonda")]
+[node name="Estalagmite1" parent="Cenario/Pilares" unique_id=1933470405 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -14, 0, -16.8)
 
-[node name="Pinheiro2" parent="Cenario/Arvores" unique_id=1117236281 instance=ExtResource("5_pinheiro")]
+[node name="Pilar2" parent="Cenario/Pilares" unique_id=1117236281 instance=ExtResource("5_pilar")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -10, 0, -17.6)
 
-[node name="ArvoreRedonda2" parent="Cenario/Arvores" unique_id=1327097910 instance=ExtResource("6_redonda")]
+[node name="Estalagmite2" parent="Cenario/Pilares" unique_id=1327097910 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -16)
 
-[node name="Pinheiro3" parent="Cenario/Arvores" unique_id=1268050337 instance=ExtResource("5_pinheiro")]
+[node name="Cristal1" parent="Cenario/Pilares" unique_id=1268050337 instance=ExtResource("14_cristal")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -2, 0, -16.8)
 
-[node name="ArvoreRedonda3" parent="Cenario/Arvores" unique_id=935057236 instance=ExtResource("6_redonda")]
+[node name="Pilar3" parent="Cenario/Pilares" unique_id=935057236 instance=ExtResource("5_pilar")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 2, 0, -17.6)
 
-[node name="Pinheiro4" parent="Cenario/Arvores" unique_id=76126744 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite3" parent="Cenario/Pilares" unique_id=76126744 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -16)
 
-[node name="ArvoreRedonda4" parent="Cenario/Arvores" unique_id=1946543030 instance=ExtResource("6_redonda")]
+[node name="Pilar4" parent="Cenario/Pilares" unique_id=1946543030 instance=ExtResource("5_pilar")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 10, 0, -16.8)
 
-[node name="Pinheiro5" parent="Cenario/Arvores" unique_id=1068873562 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite4" parent="Cenario/Pilares" unique_id=1068873562 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 14, 0, -17.6)
 
-[node name="ArvoreRedonda5" parent="Cenario/Arvores" unique_id=80765033 instance=ExtResource("6_redonda")]
+[node name="Pilar5" parent="Cenario/Pilares" unique_id=80765033 instance=ExtResource("5_pilar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -16)
 
-[node name="Pinheiro6" parent="Cenario/Arvores" unique_id=1490151311 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite5" parent="Cenario/Pilares" unique_id=1490151311 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -16, 0, -20)
 
-[node name="Pinheiro7" parent="Cenario/Arvores" unique_id=1040109489 instance=ExtResource("5_pinheiro")]
+[node name="Pilar6" parent="Cenario/Pilares" unique_id=1040109489 instance=ExtResource("5_pilar")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -8, 0, -20)
 
-[node name="Pinheiro8" parent="Cenario/Arvores" unique_id=2091259190 instance=ExtResource("5_pinheiro")]
+[node name="Cristal2" parent="Cenario/Pilares" unique_id=2091259190 instance=ExtResource("14_cristal")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 0, -20)
 
-[node name="Pinheiro9" parent="Cenario/Arvores" unique_id=754837110 instance=ExtResource("5_pinheiro")]
+[node name="Pilar7" parent="Cenario/Pilares" unique_id=754837110 instance=ExtResource("5_pilar")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 8, 0, -20)
 
-[node name="Pinheiro10" parent="Cenario/Arvores" unique_id=1818942694 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite6" parent="Cenario/Pilares" unique_id=1818942694 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 16, 0, -20)
 
-[node name="Pinheiro11" parent="Cenario/Arvores" unique_id=396573826 instance=ExtResource("5_pinheiro")]
+[node name="Pilar8" parent="Cenario/Pilares" unique_id=396573826 instance=ExtResource("5_pilar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -12)
 
-[node name="ArvoreRedonda6" parent="Cenario/Arvores" unique_id=2083364115 instance=ExtResource("6_redonda")]
+[node name="Estalagmite7" parent="Cenario/Pilares" unique_id=2083364115 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -19.6, 0, -7)
 
-[node name="Pinheiro12" parent="Cenario/Arvores" unique_id=465837661 instance=ExtResource("5_pinheiro")]
+[node name="Pilar9" parent="Cenario/Pilares" unique_id=465837661 instance=ExtResource("5_pilar")]
 transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -19, 0, -2)
 
-[node name="ArvoreRedonda7" parent="Cenario/Arvores" unique_id=1078751488 instance=ExtResource("6_redonda")]
+[node name="Estalagmite8" parent="Cenario/Pilares" unique_id=1078751488 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6, 0, 3)
 
-[node name="Pinheiro13" parent="Cenario/Arvores" unique_id=1936616546 instance=ExtResource("5_pinheiro")]
+[node name="Pilar10" parent="Cenario/Pilares" unique_id=1936616546 instance=ExtResource("5_pilar")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -19, 0, 8)
 
-[node name="ArvoreRedonda8" parent="Cenario/Arvores" unique_id=632313885 instance=ExtResource("6_redonda")]
+[node name="Estalagmite9" parent="Cenario/Pilares" unique_id=632313885 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -19.6, 0, 13)
 
-[node name="ArvoreRedonda9" parent="Cenario/Arvores" unique_id=1073337982 instance=ExtResource("6_redonda")]
+[node name="Pilar11" parent="Cenario/Pilares" unique_id=1073337982 instance=ExtResource("5_pilar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -12)
 
-[node name="Pinheiro14" parent="Cenario/Arvores" unique_id=541929138 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite10" parent="Cenario/Pilares" unique_id=541929138 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 19.6, 0, -7)
 
-[node name="ArvoreRedonda10" parent="Cenario/Arvores" unique_id=1753955274 instance=ExtResource("6_redonda")]
+[node name="Pilar12" parent="Cenario/Pilares" unique_id=1753955274 instance=ExtResource("5_pilar")]
 transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 19, 0, -2)
 
-[node name="Pinheiro15" parent="Cenario/Arvores" unique_id=402177318 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite11" parent="Cenario/Pilares" unique_id=402177318 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 0, 3)
 
-[node name="ArvoreRedonda11" parent="Cenario/Arvores" unique_id=958264838 instance=ExtResource("6_redonda")]
+[node name="Pilar13" parent="Cenario/Pilares" unique_id=958264838 instance=ExtResource("5_pilar")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 19, 0, 8)
 
-[node name="Pinheiro16" parent="Cenario/Arvores" unique_id=1514657503 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite12" parent="Cenario/Pilares" unique_id=1514657503 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 19.6, 0, 13)
 
-[node name="Pinheiro17" parent="Cenario/Arvores" unique_id=156813757 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite13" parent="Cenario/Pilares" unique_id=156813757 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -9, 0, -3)
 
-[node name="ArvoreRedonda12" parent="Cenario/Arvores" unique_id=382903990 instance=ExtResource("6_redonda")]
+[node name="Cristal3" parent="Cenario/Pilares" unique_id=382903990 instance=ExtResource("14_cristal")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -8)
 
-[node name="Pinheiro18" parent="Cenario/Arvores" unique_id=420174214 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite14" parent="Cenario/Pilares" unique_id=420174214 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 4, 0, -6)
 
-[node name="ArvoreRedonda13" parent="Cenario/Arvores" unique_id=978758368 instance=ExtResource("6_redonda")]
+[node name="Cristal4" parent="Cenario/Pilares" unique_id=978758368 instance=ExtResource("14_cristal")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 10, 0, 2)
 
-[node name="Pinheiro19" parent="Cenario/Arvores" unique_id=467867449 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite15" parent="Cenario/Pilares" unique_id=467867449 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 8)
 
-[node name="ArvoreRedonda14" parent="Cenario/Arvores" unique_id=415400530 instance=ExtResource("6_redonda")]
+[node name="Cristal5" parent="Cenario/Pilares" unique_id=415400530 instance=ExtResource("14_cristal")]
 transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 2, 0, 11)
 
-[node name="Pinheiro20" parent="Cenario/Arvores" unique_id=1788371680 instance=ExtResource("5_pinheiro")]
+[node name="Estalagmite16" parent="Cenario/Pilares" unique_id=1788371680 instance=ExtResource("6_estalagmite")]
 transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 15, 0, 4)
 
 [node name="Detalhes" type="Node3D" parent="Cenario" unique_id=1193985139]
@@ -234,26 +245,52 @@ transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 11, 0, 11)
 [node name="Pedra5" parent="Cenario/Detalhes" unique_id=1096003344 instance=ExtResource("8_pedra")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -7, 0, 12)
 
-[node name="Arbusto1" parent="Cenario/Detalhes" unique_id=1607767888 instance=ExtResource("7_arbusto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2)
+[node name="Coral1" parent="Cenario/Detalhes" unique_id=1607767888 instance=ExtResource("7_coral")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 3, 0, 2)
 
-[node name="Arbusto2" parent="Cenario/Detalhes" unique_id=1539831134 instance=ExtResource("7_arbusto")]
+[node name="Coral2" parent="Cenario/Detalhes" unique_id=1539831134 instance=ExtResource("7_coral")]
 transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -6, 0, -5)
 
-[node name="Arbusto3" parent="Cenario/Detalhes" unique_id=1164800428 instance=ExtResource("7_arbusto")]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 12, 0, -12)
+[node name="Coral3" parent="Cenario/Detalhes" unique_id=1164800428 instance=ExtResource("7_coral")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 6, 0, -11)
 
-[node name="Arbusto4" parent="Cenario/Detalhes" unique_id=1343195099 instance=ExtResource("7_arbusto")]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -15, 0, 4)
+[node name="Coral4" parent="Cenario/Detalhes" unique_id=1343195099 instance=ExtResource("7_coral")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -8, 0, 9)
 
-[node name="Arbusto5" parent="Cenario/Detalhes" unique_id=532862983 instance=ExtResource("7_arbusto")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 6, 0, 13)
+[node name="Coral5" parent="Cenario/Detalhes" unique_id=532862983 instance=ExtResource("7_coral")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 6, 0, 11)
 
-[node name="Arbusto6" parent="Cenario/Detalhes" unique_id=1606078636 instance=ExtResource("7_arbusto")]
+[node name="Coral6" parent="Cenario/Detalhes" unique_id=1606078636 instance=ExtResource("7_coral")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 13)
 
-[node name="Arbusto7" parent="Cenario/Detalhes" unique_id=1468914773 instance=ExtResource("7_arbusto")]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 16, 0, 9)
+[node name="Coral7" parent="Cenario/Detalhes" unique_id=1606078637 instance=ExtResource("7_coral")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 5, 0, -9)
+
+[node name="Cristal6" parent="Cenario/Detalhes" unique_id=1468914773 instance=ExtResource("14_cristal")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 9, 0, 7)
+
+[node name="Cristal7" parent="Cenario/Detalhes" unique_id=1468914774 instance=ExtResource("14_cristal")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -9, 0, -12)
+
+[node name="Tochas" type="Node3D" parent="Cenario" unique_id=1245678133]
+
+[node name="Tocha1" parent="Cenario/Tochas" unique_id=1902348871 instance=ExtResource("15_tocha")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -13)
+
+[node name="Tocha2" parent="Cenario/Tochas" unique_id=1902348872 instance=ExtResource("15_tocha")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -13)
+
+[node name="Tocha3" parent="Cenario/Tochas" unique_id=1902348873 instance=ExtResource("15_tocha")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -7)
+
+[node name="Tocha4" parent="Cenario/Tochas" unique_id=1902348874 instance=ExtResource("15_tocha")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -7)
+
+[node name="Tocha5" parent="Cenario/Tochas" unique_id=1902348875 instance=ExtResource("15_tocha")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 2)
+
+[node name="Tocha6" parent="Cenario/Tochas" unique_id=1902348876 instance=ExtResource("15_tocha")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 2)
 
 [node name="Limites" type="StaticBody3D" parent="." unique_id=1976686198]
 
