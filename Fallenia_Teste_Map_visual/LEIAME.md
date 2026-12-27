@@ -32,6 +32,11 @@ No GitHub Desktop, com a branch `Visual_Teste` selecionada: `Fetch origin` → `
 | **V** | Troca a versão dos efeitos (padrão / 3D / pixel art / mescla) |
 | **L** | Modo leve, para PC sem placa de vídeo (menos efeitos) |
 
+## Documentação
+
+- `docs/guia_estilo_efeitos.md`: o estilo aprovado dos efeitos (pixel art + 3D, quadros de impacto, cutscene das ultimates) e o que cada kit tem. Toda habilidade nova segue esse guia.
+- `docs/efeitos_3d_pendentes.md`: a especificação original, com os quadros de cada animação.
+
 ## Observações
 
 - O plugin `addons/godot_ai` é só a ponte de desenvolvimento com o Claude; para quem só testa, ele não faz nada (pode mostrar avisos no console).
