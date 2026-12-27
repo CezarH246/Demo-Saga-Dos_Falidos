@@ -12,6 +12,12 @@ var no_heroi := false
 var rotulo: Label
 
 func _ready() -> void:
+	msaa_original = get_viewport().msaa_3d
+	var raiz0: Node = get_tree().current_scene if get_tree().current_scene else get_parent()
+	var we0 := raiz0.find_child("WorldEnvironment", true, false) as WorldEnvironment
+	if we0 and we0.environment:
+		ssao_original = we0.environment.ssao_enabled
+		nevoa_original = we0.environment.volumetric_fog_enabled
 	for id in EfeitoPixel.lista():
 		efeitos.append("pixel:" + String(id))
 	var cat = JSON.parse_string(FileAccess.get_file_as_string("res://addons/godot_3d_vfx/library/catalog.json"))
@@ -37,12 +43,17 @@ func _alvo() -> Vector3:
 	var no: Node3D = cena.get_node("Combate/Herois/Slot2" if no_heroi else "Combate/Inimigos/Slot3")
 	return no.global_position
 
+var modo_leve := false
+var msaa_original := Viewport.MSAA_DISABLED
+var ssao_original := false
+var nevoa_original := false
+
 func _atualizar_rotulo() -> void:
 	var id := efeitos[atual]
 	var tipo := "pixel art" if id.begins_with("pixel:") else "3D"
 	var ef := get_tree().current_scene.get_node_or_null("EfeitosBatalha")
 	var v: String = String(ef.modo).to_upper() if ef else "-"
-	rotulo.text = "HABILIDADES (1-5)  versao: %s  [V troca]      efeito avulso %d/%d: %s (%s)  [Z/X R C]" % [v, atual + 1, efeitos.size(), id.split(":")[1], tipo]
+	rotulo.text = ("LEVE  " if modo_leve else "") + "HABILIDADES (1-5)  versao: %s  [V troca]  [L modo leve]      efeito avulso %d/%d: %s (%s)  [Z/X R C]" % [v, atual + 1, efeitos.size(), id.split(":")[1], tipo]
 
 func tocar() -> void:
 	var id := efeitos[atual]
@@ -74,6 +85,18 @@ func _unhandled_input(ev: InputEvent) -> void:
 			var ef := get_tree().current_scene.get_node_or_null("EfeitosBatalha")
 			if ef:
 				ef.trocar_versao()
+			_atualizar_rotulo()
+			return
+		KEY_L:
+			# modo leve para PC sem placa de video: 3D em meia resolucao e menos brilho
+			modo_leve = not modo_leve
+			var vp := get_viewport()
+			vp.scaling_3d_scale = 0.5 if modo_leve else 1.0
+			vp.msaa_3d = Viewport.MSAA_DISABLED if modo_leve else msaa_original
+			var we := get_tree().current_scene.find_child("WorldEnvironment", true, false) as WorldEnvironment
+			if we and we.environment:
+				we.environment.ssao_enabled = false if modo_leve else ssao_original
+				we.environment.volumetric_fog_enabled = false if modo_leve else nevoa_original
 			_atualizar_rotulo()
 			return
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:

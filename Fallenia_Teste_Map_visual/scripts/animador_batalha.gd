@@ -21,6 +21,7 @@ var totais := {}             # inimigo -> [dano somado, golpes] da acao atual
 ## escuta este sinal (efeitos_batalha.gd); sem ninguem ouvindo, nada muda na batalha.
 signal momento(id: String, acao: String, nome: String, dados: Dictionary)
 var acao_atual := ""
+var id_atual := ""
 func _m(id: String, nome: String, dados := {}) -> void:
 	momento.emit(id, acao_atual, nome, dados)
 
@@ -364,9 +365,10 @@ func _zoom_volta(dur := 0.35) -> void:
 	await zoom_tw.finished
 
 ## "soco" de camera no impacto forte: aperta o zoom por um instante
+var sem_soco := false   # a ult do Caesar faz o proprio soco de camera no X
 func _soco() -> void:
 	var cam := get_viewport().get_camera_3d()
-	if cam == null or not zoom_ativo:
+	if cam == null or not zoom_ativo or sem_soco:
 		return
 	var f := cam.fov
 	var tw := create_tween()
@@ -404,6 +406,7 @@ func executar(id: String, acao: String, alvo: int) -> void:
 		return
 	ocupado = true
 	acao_atual = acao
+	id_atual = id
 	var slot := spr.get_parent() as Node3D
 	if not casa.has(id):
 		casa[id] = slot.global_position
@@ -494,17 +497,24 @@ func _caesar(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 		"hab1":   # besta de pulso, de casa
 			_tocar(spr, "besta")
 			await _ate_frame(spr, "besta", 32)
+			_m("caesar", "disparo", {"de": _boca_besta(spr), "para": _pos_inimigo(alvo) + Vector3(0, 1.1 * escala, 0.3), "dur": 0.2})
 			await get_tree().create_timer(0.2).timeout   # virote voando
+			_m("caesar", "virote", {"pos": _pos_inimigo(alvo), "alvo": alvo})
 			_golpear(alvo, _dano_aleatorio(180))
 			tremer(3, 10)
 			await _ate_fim(spr, "besta")
 		"hab2":   # furacao no centro do grupo
 			await _teleporte(spr, _centro_grupo() + Vector3(1.8, 0, 0.6))
 			_tocar(spr, "furacao")
+			_m("caesar", "furacao", {"pos": _centro_grupo(), "heroi": (spr.get_parent() as Node3D).global_position})
 			var n := spr.sprite_frames.get_frame_count("furacao")
 			var f := 6
 			while f < n:
 				await _ate_frame(spr, "furacao", f)
+				var alvos_pos: Array = []
+				for k in _vivos():
+					alvos_pos.append(_pos_inimigo(k))
+				_m("caesar", "giro", {"pos": _centro_grupo(), "alvos_pos": alvos_pos, "n": f / 6, "ultimo": f + 6 >= n})
 				for k in _vivos():
 					_golpear(k, _dano_aleatorio(55), false, Color(1.6, 2.2, 1.4))
 				tremer(2, 6)
@@ -522,6 +532,73 @@ func _caesar(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			await _caesar_aparar(spr, alvo)
 
 # ultimate: 40 passagens alternando os lados + corte em X (receita ultimate_v2)
+const PAUSA_ULT_CAESAR := 1.7
+# inclinacao de cada passagem (rad): + sobe no sentido do corte, - desce do alto
+const ANGULOS_ULT_CAESAR := [0.0, -0.55, 0.4, -0.3, 0.0, 0.6, -0.45, 0.25, -0.6, 0.0, 0.5, -0.35]
+
+# ---------------------------------------------------------------- camera da ult do Caesar
+# 1) aproxima devagar ao longo das passagens; 2) na fase rapida, um tranco (giro curto) a cada corte
+# no sentido dele; 3) no X, um soco de zoom e depois abre. A volta fica com _zoom_volta.
+const ULT_TOTAL_PASSAGENS := 40
+var cam_rot_ult: Quaternion
+var cam_tw_ult: Tween
+func _cam_passagem(i: int, ang: float, na_esq: bool, rep: int) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or not zoom_ativo:
+		return
+	if i < 4:
+		return   # o zoom de entrada ainda esta acontecendo
+	if i == 4 or cam_rot_ult == Quaternion():
+		cam_rot_ult = cam.quaternion
+	var t := float(i) / ULT_TOTAL_PASSAGENS
+	if cam_tw_ult:
+		cam_tw_ult.kill()
+	cam_tw_ult = create_tween().set_parallel()
+	# aproxima: o campo de visao vai fechando ate ~25% a mais de zoom no fim
+	cam_tw_ult.tween_property(cam, "fov", cam_fov0 * 0.8 * (1.0 - 0.25 * t), 0.25)
+	if rep == 1:
+		# tranco: gira um pouco no sentido do corte e volta
+		var lado := -1.0 if na_esq else 1.0
+		var giro := deg_to_rad(2.5 + 2.0 * t) * lado * (1.0 if ang >= 0.0 else -1.0)
+		# (tween de "quaternion" nao anda na camera; o giro vai pelo rotation:z)
+		var z0 := cam_rot_ult.get_euler().z
+		var tw2 := create_tween()
+		tw2.tween_property(cam, "rotation:z", z0 + giro, QUADRO).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw2.tween_property(cam, "rotation:z", z0, 3 * QUADRO).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func _cam_x() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or not zoom_ativo:
+		return
+	if cam_tw_ult:
+		cam_tw_ult.kill()
+	if cam_rot_ult != Quaternion():
+		cam.quaternion = cam_rot_ult
+	var f := cam.fov
+	cam_tw_ult = create_tween()
+	cam_tw_ult.tween_property(cam, "fov", f * 0.78, 0.05).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	cam_tw_ult.tween_interval(0.12)
+	cam_tw_ult.tween_property(cam, "fov", f * 1.12, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	cam_rot_ult = Quaternion()
+
+# billboard ignora rotacao: durante a ult o sprite vira de frente para a camera na mao e inclina
+var _sprite_base := {}
+func _inclinar_sprite(spr: AnimatedSprite3D, ang: float) -> void:
+	if not _sprite_base.has(spr):
+		_sprite_base[spr] = [spr.billboard, spr.transform]
+	if absf(ang) < 0.001:
+		spr.billboard = _sprite_base[spr][0]
+		spr.transform = _sprite_base[spr][1]
+		_sprite_base.erase(spr)
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var esc: Vector3 = (_sprite_base[spr][1] as Transform3D).basis.get_scale() * (spr.get_parent() as Node3D).global_basis.get_scale()
+	spr.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	var b := cam.global_basis.orthonormalized() * Basis(Vector3(0, 0, 1), ang)
+	spr.global_basis = b * Basis.from_scale(esc)
+
 func _caesar_ult(spr: AnimatedSprite3D, alvo: int) -> void:
 	var slot := spr.get_parent() as Node3D
 	await _anim(spr, "dash_saida")
@@ -545,8 +622,11 @@ func _caesar_ult(spr: AnimatedSprite3D, alvo: int) -> void:
 			# rastro verde atravessando o alvo (efeito 3D na parte 2): some por 2 quadros (1 nas rapidas)
 			spr.visible = false
 			await get_tree().create_timer((2 if rep == 2 else 1) * QUADRO).timeout
-			slot.global_position = centro + Vector3(-1.4 if na_esq else 1.4, 0, 0.4)
-			_m("caesar", "passagem", {"pos": centro, "esq": na_esq, "i": i})
+			# cada passagem num angulo: horizontal, descendo do alto ou subindo (termina no ar)
+			var ang: float = ANGULOS_ULT_CAESAR[i % ANGULOS_ULT_CAESAR.size()]
+			slot.global_position = centro + Vector3(-1.4 if na_esq else 1.4, maxf(0.0, 1.6 * sin(ang)) * escala, 0.4)
+			_m("caesar", "passagem", {"pos": centro, "esq": na_esq, "i": i, "ang": ang})
+			_cam_passagem(i, ang, na_esq, rep)
 			spr.visible = true
 			if _tem(spr, anim):
 				var total := spr.sprite_frames.get_frame_count(anim)
@@ -557,8 +637,11 @@ func _caesar_ult(spr: AnimatedSprite3D, alvo: int) -> void:
 			await get_tree().create_timer(n * rep * QUADRO).timeout
 			i += 1
 	spr.speed_scale = 1.0
-	# chega no centro do alvo, na frente dele, e explode o X
+	# pausa dramatica: a teia fica no ar, close nos olhos do Caesar e a frase dele
 	spr.visible = false
+	_m("caesar", "pausa", {"pos": centro})
+	await get_tree().create_timer(PAUSA_ULT_CAESAR).timeout
+	# chega no centro do alvo, na frente dele, e explode o X
 	await get_tree().create_timer(2 * QUADRO).timeout
 	slot.global_position = centro + Vector3(0, 0, 0.6)
 	spr.visible = true
@@ -566,25 +649,38 @@ func _caesar_ult(spr: AnimatedSprite3D, alvo: int) -> void:
 	_tocar(spr, "ult_x")
 	await _ate_frame(spr, "ult_x", 5)
 	_m("caesar", "x", {"pos": centro, "alvo": alvo})
+	sem_soco = true
+	_cam_x()
 	_golpear(alvo, _dano_aleatorio(620), true, Color(1.6, 2.6, 1.4))
 	tremer(6, 24)
 	_mostrar_totais()
 	await _ate_frame(spr, "ult_x", 17)
+	sem_soco = false
+	if cam_tw_ult:
+		cam_tw_ult.kill()
+	_m("caesar", "x_fim")   # fim do X: a tela clareia junto com a camera
 	_zoom_volta()   # reacao do alvo: a camera ja volta
 	await _ate_fim(spr, "ult_x")
 	spr.sorting_offset = 0.0
 	await _teleporte(spr, casa["caesar"])
 	await _anim(spr, "levantar_retorno")
 
+# ponta da besta de pulso no braco do Caesar (ele olha para a esquerda)
+func _boca_besta(spr: AnimatedSprite3D) -> Vector3:
+	return (spr.get_parent() as Node3D).global_position + Vector3(-34 * PX * escala, 44 * PX * escala, 0.15)
+
 func _caesar_aparar(spr: AnimatedSprite3D, atacante: int) -> void:
 	await _inimigo_ataca(atacante, "caesar")
 	_tocar(spr, "aparar")
 	await _ate_frame(spr, "aparar", 2)
+	_m("caesar", "aparar", {"pos": (spr.get_parent() as Node3D).global_position + Vector3(-0.6 * escala, 1.1 * escala, 0.3)})
 	tremer(2, 6)
 	await _ate_fim(spr, "aparar")
 	_tocar(spr, "contra_besta")
 	await _ate_frame(spr, "contra_besta", 10)
+	_m("caesar", "disparo", {"de": _boca_besta(spr), "para": _pos_inimigo(atacante) + Vector3(0, 1.1 * escala, 0.3), "dur": 0.15})
 	await get_tree().create_timer(0.15).timeout
+	_m("caesar", "virote", {"pos": _pos_inimigo(atacante), "alvo": atacante})
 	_golpear(atacante, _dano_aleatorio(90))
 	await _ate_fim(spr, "contra_besta")
 	await _anim(spr, "aparar_fim")
@@ -781,6 +877,7 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 func _item(spr: AnimatedSprite3D, indice_heroi: int) -> void:
 	await _anim(spr, "item_inicio")
 	await _loop(spr, "item_beber", 1.2)
+	_m(id_atual, "cura", {"pos": (spr.get_parent() as Node3D).global_position})
 	hud.cura_heroi(indice_heroi, 150)
 	await _anim(spr, "item_fim")
 

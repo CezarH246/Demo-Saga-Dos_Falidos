@@ -140,6 +140,7 @@ func _ready() -> void:
 	_montar_painel(false)
 	_montar_reserva()
 	_montar_velocidade()
+	_montar_modo_teste()
 	await get_tree().process_frame
 	_montar_inimigos()
 	if demonstracao:
@@ -170,6 +171,95 @@ func _montar_velocidade() -> void:
 	botao_vel.pressed.connect(_trocar_velocidade)
 	raiz.add_child(botao_vel)
 	_aplicar_velocidade()
+
+# ---------------------------------------------------------------- modo teste (T): o heroi da vez nao passa
+# ligado, o card da vez fica no mesmo heroi depois de cada acao, para testar habilidades em sequencia.
+# o botao "Heroi" (ou Tab) troca o heroi testado. Tirar antes da versao final da demo.
+var modo_teste := false
+var botao_teste: Button
+var botao_heroi: Button
+var legenda_teste: Label
+
+func _botao_dev(texto: String, pos: Vector2, larg: float) -> Button:
+	var fundo := _img(raiz, _tex("mancha_tinta_2"), pos - Vector2(2, 2), Vector2(larg + 4, 44))
+	fundo.modulate = Color(0.1, 0.06, 0.04, 0.45)
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.position = pos
+	b.size = Vector2(larg, 40)
+	b.text = texto
+	b.add_theme_font_override("font", f_negrito)
+	b.add_theme_font_size_override("font_size", 20)
+	for estado in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(estado, Color(0.97, 0.92, 0.82, 0.75) if estado == "font_color" else Color(1, 0.86, 0.45))
+	b.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03, 0.9))
+	b.add_theme_constant_override("outline_size", 6)
+	raiz.add_child(b)
+	return b
+
+func _montar_modo_teste() -> void:
+	var tela := get_viewport().get_visible_rect().size
+	botao_teste = _botao_dev("", Vector2(tela.x - 250, 6), 160)
+	botao_teste.tooltip_text = "Modo teste (T): o heroi da vez nao passa"
+	botao_teste.pressed.connect(_trocar_modo_teste)
+	botao_heroi = _botao_dev("Herói ▸", Vector2(tela.x - 360, 6), 100)
+	botao_heroi.tooltip_text = "Troca o heroi testado (Tab)"
+	botao_heroi.pressed.connect(_proximo_heroi_teste)
+	# legenda para a equipe entender os atalhos
+	legenda_teste = _texto(raiz, "", Vector2(tela.x - 620, 46), f_negrito, 17, Color(0.97, 0.92, 0.82, 0.85), true, HORIZONTAL_ALIGNMENT_RIGHT, 600)
+	_contorno(legenda_teste, 5)
+	_atualizar_modo_teste()
+
+func _trocar_modo_teste() -> void:
+	modo_teste = not modo_teste
+	_atualizar_modo_teste()
+
+func _atualizar_modo_teste() -> void:
+	botao_teste.text = "TESTE: " + ("ON" if modo_teste else "OFF")
+	botao_teste.modulate = Color(0.6, 1.0, 0.5) if modo_teste else Color.WHITE
+	botao_heroi.visible = modo_teste
+	if modo_teste:
+		legenda_teste.text = "MODO TESTE ligado: o herói continua na vez  ·  T desliga  ·  Tab troca o herói"
+	else:
+		legenda_teste.text = "T = modo teste (o herói não passa a vez, para testar habilidades em sequência)"
+	(botao_heroi.get_parent().get_child(botao_heroi.get_index() - 1) as CanvasItem).visible = modo_teste
+
+func _proximo_heroi_teste() -> void:
+	if animador and animador.ocupado:
+		return
+	var prox: String = ordem_turno[(ordem_turno.find(herois[ativo].id) + 1) % ordem_turno.size()]
+	_por_na_vez(prox)
+
+func _por_na_vez(id: String) -> void:
+	ativo = indice_heroi(id)
+	acoes = acoes_por_heroi.get(id, [])
+	modo = "acoes"
+	rolagem = 0
+	sel = 0
+	estado_painel = "heroi"
+	_montar_painel()
+
+# ---------------------------------------------------------------- foco da ultimate
+# esconde a HUD toda, menos a barra de vida do alvo; numeros de dano criados depois continuam aparecendo
+var foco_escondidos := {}   # no -> alpha original
+func foco_ult(ligar: bool, alvo_k := -1, dur := 0.3) -> void:
+	var tw := create_tween().set_parallel()
+	if ligar:
+		foco_escondidos.clear()
+		var manter: Control = null
+		if alvo_k >= 0 and alvo_k < inimigos.size():
+			manter = inimigos[alvo_k].barra
+		for f in raiz.get_children():
+			if f == manter or not (f is CanvasItem):
+				continue
+			foco_escondidos[f] = (f as CanvasItem).modulate.a
+			tw.tween_property(f, "modulate:a", 0.0, dur)
+	else:
+		for f in foco_escondidos:
+			if is_instance_valid(f):
+				tw.tween_property(f, "modulate:a", foco_escondidos[f], dur)
+		foco_escondidos.clear()
 
 func _trocar_velocidade() -> void:
 	vel_idx = (vel_idx + 1) % velocidades.size()
@@ -346,6 +436,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.keycode == KEY_S:
 			_agir("dano")
 			return
+		if e.keycode == KEY_T:
+			_trocar_modo_teste()
+			return
+		if e.keycode == KEY_TAB and modo_teste:
+			_proximo_heroi_teste()
+			return
 		if e.keycode == KEY_E:
 			escala_idx = (escala_idx + 1) % escalas.size()
 			_aplicar_escala(escalas[escala_idx])
@@ -417,13 +513,9 @@ func indice_heroi(id: String) -> int:
 func fim_da_acao(id: String) -> void:
 	_estado_vida(indice_heroi(id), true)
 	var prox: String = ordem_turno[(ordem_turno.find(id) + 1) % ordem_turno.size()]
-	ativo = indice_heroi(prox)
-	acoes = acoes_por_heroi.get(prox, [])
-	modo = "acoes"
-	rolagem = 0
-	sel = 0
-	estado_painel = "heroi"
-	_montar_painel()
+	if modo_teste:
+		prox = id   # modo teste: o mesmo heroi continua na vez
+	_por_na_vez(prox)
 
 # ---------------------------------------------------------------- teste de escala (tecla E)
 var escalas := [1.0, 0.8, 0.65]

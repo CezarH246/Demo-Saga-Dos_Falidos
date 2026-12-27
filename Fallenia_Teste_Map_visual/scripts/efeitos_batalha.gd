@@ -15,11 +15,11 @@ const BRANCO := Color(1, 1, 1)
 
 var modo := "padrao"           # o que a tecla V escolhe: padrao, 3d, pixel ou mescla
 var versao := "mescla"         # versao usada no efeito que esta tocando agora
-# padrao escolhido: golpes rapidos em mescla, ultimates e area em 3d
+# padrao escolhido: tudo em 3d (mais impacto). Mude aqui uma habilidade se quiser outra versao
 const PADRAO := {
-	"caesar:ataque": "mescla",   # Laminas Gemeas
+	"caesar:ataque": "3d",       # Laminas Gemeas
 	"caesar:ult": "3d",          # Ruptura Venenosa
-	"guinaven:ataque": "mescla", # Chama das Trevas
+	"guinaven:ataque": "3d",     # Chama das Trevas
 	"guinaven:ult": "3d",        # Sussurro do Vazio
 	"lucratis:hab2": "3d",       # Retaliacao do Inverno
 }
@@ -71,7 +71,7 @@ func trocar_versao() -> String:
 func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	var k := id + ":" + nome
 	if modo == "padrao":
-		versao = PADRAO.get(id + ":" + acao, "mescla")
+		versao = PADRAO.get(id + ":" + acao, "3d")
 	else:
 		versao = modo
 	if k == "caesar:teleporte": _teleporte(d)
@@ -84,6 +84,15 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "guinaven:pulso": _vazio_pulso(d)
 	elif k == "guinaven:final": _vazio_final(d)
 	elif k == "guinaven:fim" and acao == "ult": _vazio_fim()
+	elif k == "caesar:disparo": _virote_voo(d)
+	elif k == "caesar:virote": _virote_impacto(d)
+	elif k == "caesar:furacao": _furacao_inicio(d)
+	elif k == "caesar:giro": _furacao_giro(d)
+	elif k == "caesar:aparar": _aparar(d)
+	elif k == "caesar:pausa": _pausa_ult(d)
+	elif k == "caesar:x_fim": _ult_caesar_fim()
+	elif k == "caesar:fim" and acao == "ult": _ult_caesar_fim()
+	elif nome == "cura": _cura(d)
 	elif k == "lucratis:erguer" and acao == "hab2": _machado(d)
 	elif k == "lucratis:golpe" and acao == "hab2": _inverno(d)
 
@@ -123,36 +132,75 @@ func _passagem(d: Dictionary) -> void:
 	var c: Vector3 = d.pos
 	var esq: bool = d.esq
 	var lado := -1.0 if esq else 1.0
-	# o rastro atravessa o alvo, de um lado para o outro
-	var de := c + Vector3(-lado * 3.2, 0, 0.4)
-	var para := c + Vector3(lado * 1.4, 0, 0.4)
+	var ang: float = d.get("ang", 0.0)
+	# direcao do corte: lado na horizontal, inclinado pelo angulo da passagem
+	var dir := Vector3(lado * cos(ang), sin(ang), 0)
+	var corpo := c + Vector3(0, 1.15, 0)
+	# o rastro atravessa o alvo, de um lado para o outro (de base no chao, como antes)
+	var de := corpo - dir * 3.2 - Vector3(0, 1.15, 0) + Vector3(0, 0, 0.4)
+	var para := corpo + dir * 1.4 - Vector3(0, 1.15, 0) + Vector3(0, 0, 0.4)
 	var i: int = d.i
 	if versao == "pixel":
 		_rastro_pixel(de, para, "fallenia/rastro_veneno")
 		_px("fallenia/corte_veneno", c + Vector3(0, 0, 0.5), 1.6, esq)
 	elif versao == "3d":
-		_rastro_3d(de, para, VERDE, 0.7)
+		_rastro_3d(de - Vector3(0, 0, 0.15), para - Vector3(0, 0, 0.15), VERDE, 0.7)
 		# meia-lua em toda passagem, espelhada para o lado do corte
 		var giro := 0.0 if esq else PI
-		_fx3("corte_veneno", c + Vector3(0, 1.2, 0.5), {"scale": 1.8, "seed": i}, 0.0, Vector3(0, giro, 0.6 * lado))
+		# atras do Caesar (que passa em z + 0.4), na frente do alvo
+		_fx3("corte_veneno", c + Vector3(0, 1.2, 0.1), {"scale": 1.8, "seed": i}, 0.0, Vector3(0, giro, 0.6 * lado + ang * 0.5))
 	else:
 		_rastro_pixel(de, para, "fallenia/rastro_veneno")
 		_px("fallenia/corte_veneno", c + Vector3(0, 0, 0.5), 1.6, esq)
+	if _usa_3d():
+		get_tree().create_timer(0.03).timeout.connect(_copias_caesar.bind(dir))
+	if i == 0:
+		_escurecer(true, c + Vector3(0, 1.1, 0))
+		_apagar_resto(true, c)
+		_hud_foco(true, c)
+		_grade(1)
+	elif i == 10:
+		_grade(2)
+	elif i == 20:
+		_grade(3)
+	else:
+		_mirar_foco(c + Vector3(0, 1.1, 0))   # a camera pode mexer: o foco acompanha o alvo
+	if _usa_3d():
+		if i >= TEIA_DESDE:
+			# ultimas passagens: o corte fica no ar formando a teia que estoura no X
+			var dy := float((i * 37) % 7 - 3) * 0.13
+			var incl := (0.3 if i % 2 == 0 else -0.26) * float((i * 13) % 5 + 1) / 3.0
+			_corte_longo(c + Vector3(0, 1.15 + dy, 0.22), lado, incl * 0.5 + ang * lado, 20.0, true)
+		else:
+			_corte_longo(c + Vector3(0, 1.15, 0.22), lado, ang * lado, 20.0)
+		# passagens rapidas: linhas de velocidade nas bordas da tela
+		if i >= 10:
+			_linhas_velocidade(lado, 3 if i < 20 else 6)
 	if _usa_3d() and i % 3 == 0:
 		_luz(c + Vector3(0, 1.2, 0.8), VERDE, 5.0, 4.0, 0.12)
 	if _usa_3d():
 		# bolhas pequenas saindo da linha do corte que atravessou o alvo
 		var y := c.y + 1.15
+		if absf(ang) > 0.05:
+			_bolhas_corte(corpo + Vector3(0, 0, 0.6) - dir * 1.1, corpo + Vector3(0, 0, 0.6) + dir * 1.1, 7)
+			return
 		_bolhas_corte(Vector3(c.x - 1.1, y + 0.15 * lado, c.z + 0.6), Vector3(c.x + 1.1, y - 0.15 * lado, c.z + 0.6), 7)
 
 func _corte_x(d: Dictionary) -> void:
 	var c: Vector3 = d.pos
+	_fechar_close()
+	_estourar_teia()
+	if versao != "pixel":
+		_estouro_tela(c + Vector3(0, 1.3, 0))
+		_ruptura.call_deferred(c)
+		_hit_stop.call_deferred(0.16)
 	if versao == "pixel":
 		_px("fallenia/corte_x_veneno", c + Vector3(0, 0, 0.5), 2.0, false)
 	elif versao == "3d":
-		_fx3("x_veneno", c + Vector3(0, 1.4, 0.6), {"scale": 2.6})
-		_fx3("corte_veneno", c + Vector3(0, 1.4, 0.6), {"scale": 2.6}, 0.0, Vector3(0, 0, 0.8))
-		_fx3("corte_veneno", c + Vector3(0, 1.4, 0.6), {"scale": 2.6, "seed": 3}, 0.0, Vector3(0, 0, -0.8))
+		_fx3("x_veneno", c + Vector3(0, 1.4, 0.6), {"scale": 4.2})
+		_fx3("corte_veneno", c + Vector3(0, 1.4, 0.6), {"scale": 4.0}, 0.0, Vector3(0, 0, 0.8))
+		_fx3("corte_veneno", c + Vector3(0, 1.4, 0.6), {"scale": 4.0, "seed": 3}, 0.0, Vector3(0, 0, -0.8))
+		_x_tela(c + Vector3(0, 1.3, 0))
 		_fx3_tempo("nuvem_veneno", c + Vector3(0, 0, 0.3), {"scale": 0.9}, 2.2)
 		_bolhas_x(c)
 	else:
@@ -202,6 +250,662 @@ func _explosao_roxa(d: Dictionary) -> void:
 	if _usa_3d():
 		_luz(p + Vector3(0, 1.0, 1.0), ROXO, 10.0, 6.0, 0.35)
 	_clarao(Color(0.8, 0.5, 1.0), 0.2, 0.15)
+
+# corte longo horizontal: risco verde que se estende no sentido da passagem e some afinando
+var _tex_corte: GradientTexture2D
+const TEIA_DESDE := 28        # das 40 passagens, as ultimas 12 deixam o corte no ar
+var teia: Array = []
+func _corte_longo(centro: Vector3, lado: float, incl := 0.0, comp := 5.5, fica := false) -> void:
+	if _tex_corte == null:
+		_tex_corte = GradientTexture2D.new()
+		_tex_corte.fill = GradientTexture2D.FILL_RADIAL
+		_tex_corte.fill_from = Vector2(0.5, 0.5)
+		_tex_corte.fill_to = Vector2(0.5, 0.0)
+		_tex_corte.width = 128
+		_tex_corte.height = 32
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.35, Color(1, 1, 1, 0.55))
+		_tex_corte.gradient = g
+	var no := Node3D.new()
+	cena.add_child(no)
+	no.global_position = centro - Vector3(lado * comp * 0.45, 0, 0)
+	no.rotation.z = incl
+	# duas camadas: brilho verde largo e nucleo branco fino
+	for camada in [[0.55, Color(0.9, 2.4, 0.5, 0.9)], [0.12, Color(2.5, 3.0, 2.2, 1.0)]]:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(comp, camada[0])
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mt.albedo_texture = _tex_corte
+		mt.albedo_color = camada[1]
+		q.material = mt
+		m.mesh = q
+		m.position.x = comp * 0.5   # comeca na ponta de onde ele vem
+		no.add_child(m)
+	no.scale = Vector3(0.02 * lado, 1.0, 1.0)
+	var tw := no.create_tween()
+	tw.tween_property(no, "scale", Vector3(lado, 1.0, 1.0), 0.06).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.05)
+	if fica:
+		# afina e fica pulsando no ar ate o X
+		tw.tween_property(no, "scale", Vector3(lado, 0.45, 1.0), 0.15)
+		tw.tween_callback(_tremular.bind(no, lado))
+		teia.append(no)
+		return
+	tw.tween_property(no, "scale", Vector3(lado * 1.08, 0.05, 1.0), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(no.queue_free)
+
+func _tremular(no: Node3D, lado: float) -> void:
+	if not is_instance_valid(no):
+		return
+	var tw := no.create_tween().set_loops()
+	tw.tween_property(no, "scale", Vector3(lado, 0.6, 1.0), 0.07)
+	tw.tween_property(no, "scale", Vector3(lado, 0.38, 1.0), 0.09)
+	no.set_meta("tw", tw)
+
+# no X: todos os cortes da teia brilham, racham e estouram juntos
+func _estourar_teia() -> void:
+	for no in teia:
+		if not is_instance_valid(no):
+			continue
+		var n3 := no as Node3D
+		if n3.has_meta("tw"):
+			(n3.get_meta("tw") as Tween).kill()
+		var lado := signf(n3.scale.x)
+		# faiscas ao longo do corte
+		var b := n3.global_transform.basis
+		for k in 3:
+			var p := n3.global_position + b.x * (1.2 + 1.6 * k) * absf(n3.scale.x) * signf(lado)
+			_faiscas(p, VERDE, 6)
+		var tw := n3.create_tween()
+		tw.tween_property(n3, "scale", Vector3(lado * 1.05, 2.6, 1.0), 0.05)
+		tw.tween_property(n3, "scale", Vector3(lado * 1.25, 0.0, 1.0), 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+		tw.tween_callback(n3.queue_free)
+	teia.clear()
+
+# ---------------------------------------------------------------- cenario escuro na ult do Caesar
+var vinheta: ColorRect
+var vin_tw: Tween
+func _escurecer(ligar: bool, foco_3d := Vector3.ZERO) -> void:
+	if vinheta == null:
+		var camada := CanvasLayer.new()
+		camada.layer = 5   # acima do cenario 3D, abaixo da HUD (10)
+		add_child(camada)
+		vinheta = ColorRect.new()
+		vinheta.set_anchors_preset(Control.PRESET_FULL_RECT)
+		vinheta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sm := ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+uniform float forca = 0.0;
+uniform vec2 foco = vec2(0.5, 0.5);
+uniform float aspecto = 1.777;
+void fragment() {
+	// so o alvo e o Caesar (que passa por ele) ficam na luz; o resto da tela apaga
+	vec2 d = (UV - foco) * vec2(aspecto, 1.0);
+	float v = smoothstep(0.16, 0.42, length(d * vec2(0.62, 1.0)));
+	COLOR = vec4(0.0, 0.02, 0.008, forca * (0.05 + 0.72 * v));
+}"""
+		sm.shader = sh
+		sm.set_shader_parameter("forca", 0.0)   # sem valor inicial o tween nao acha o parametro
+		vinheta.material = sm
+		camada.add_child(vinheta)
+	if ligar:
+		var cam := get_viewport().get_camera_3d()
+		var tam := get_viewport().get_visible_rect().size
+		if cam:
+			var sp := cam.unproject_position(foco_3d)
+			vinheta.material.set_shader_parameter("foco", sp / tam)
+		vinheta.material.set_shader_parameter("aspecto", tam.x / tam.y)
+	if vin_tw:
+		vin_tw.kill()
+	vin_tw = create_tween().set_parallel()
+	vin_tw.tween_property(vinheta.material, "shader_parameter/forca", 1.0 if ligar else 0.0, 0.45 if ligar else 0.4)
+
+func _mirar_foco(p: Vector3) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if vinheta and cam:
+		vinheta.material.set_shader_parameter("foco", cam.unproject_position(p) / get_viewport().get_visible_rect().size)
+
+# o resto da cena (outros inimigos, Guinaven, Lucratis) some quase todo: so o Caesar e o alvo ficam
+var apagados: Array = []
+func _apagar_resto(ligar: bool, alvo_pos := Vector3.ZERO) -> void:
+	if ligar:
+		apagados.clear()
+		var hud = anim.hud
+		for k in hud.inimigos.size():
+			var no := hud.inimigos[k].no3d as Node3D
+			if no and no.global_position.distance_to(alvo_pos) > 0.3:
+				apagados.append(no)
+		for id in ["guinaven", "lucratis"]:
+			var spr = anim._spr_heroi(id)
+			if spr:
+				apagados.append(spr.get_parent())
+	var tw := create_tween().set_parallel()
+	for no in apagados:
+		if is_instance_valid(no):
+			for g in _geometrias(no):
+				tw.tween_property(g, "transparency", 0.9 if ligar else 0.0, 0.4)
+	if not ligar:
+		apagados.clear()
+
+func _geometrias(no: Node) -> Array:
+	var r: Array = []
+	if no is GeometryInstance3D:
+		r.append(no)
+	for f in no.get_children():
+		r.append_array(_geometrias(f))
+	return r
+
+# so ficam os efeitos, a barra de vida do alvo e os numeros
+func _hud_foco(ligar: bool, alvo_pos := Vector3.ZERO) -> void:
+	var hud = anim.hud
+	var k_alvo := -1
+	if ligar:
+		for k in hud.inimigos.size():
+			if (hud.inimigos[k].no3d as Node3D).global_position.distance_to(alvo_pos) < 0.3:
+				k_alvo = k
+	hud.foco_ult(ligar, k_alvo)
+	_faixas_cinema(ligar)
+	# a legenda e o retrato do testador tambem saem
+	var t := cena.get_node_or_null("TestadorEfeitos")
+	if t:
+		for f in t.get_children():
+			if f is CanvasLayer:
+				f.visible = not ligar
+
+# ---------------------------------------------------------------- efeitos de tela (bordas)
+var tela_fx: CanvasLayer
+var mat_add: CanvasItemMaterial
+func _camada_tela() -> CanvasLayer:
+	if tela_fx == null:
+		tela_fx = CanvasLayer.new()
+		tela_fx.layer = 7   # acima das faixas de cinema, abaixo da HUD
+		add_child(tela_fx)
+		mat_add = CanvasItemMaterial.new()
+		mat_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return tela_fx
+
+# riscos verdes cruzando a tela inteira perto das bordas, no sentido do Caesar
+func _linhas_velocidade(lado: float, n: int) -> void:
+	var cam := _camada_tela()
+	var tam := get_viewport().get_visible_rect().size
+	for k in n:
+		var r := ColorRect.new()
+		r.material = mat_add
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var larg := randf_range(0.35, 0.8) * tam.x
+		var borda := randf() < 0.5
+		var y := randf_range(0.11, 0.3) * tam.y if borda else randf_range(0.7, 0.89) * tam.y
+		r.size = Vector2(larg, randf_range(2.0, 5.0))
+		r.color = Color(0.6, 1.0, 0.4, randf_range(0.35, 0.8)) if k % 3 else Color(1, 1, 1, 0.7)
+		var x0 := -larg if lado > 0 else tam.x
+		var x1 := tam.x if lado > 0 else -larg
+		r.position = Vector2(x0, y)
+		cam.add_child(r)
+		var tw := r.create_tween()
+		tw.tween_property(r, "position:x", x1, randf_range(0.12, 0.22))
+		tw.tween_callback(r.queue_free)
+
+# no X: duas laminas de luz cruzam a tela de canto a canto
+func _x_tela(alvo: Vector3) -> void:
+	var cam := _camada_tela()
+	var tam := get_viewport().get_visible_rect().size
+	var diag := tam.length() * 1.6
+	var centro := tam * 0.5
+	var c3 := get_viewport().get_camera_3d()
+	if c3:
+		centro = c3.unproject_position(alvo)
+	for ang in [atan2(tam.y, tam.x), -atan2(tam.y, tam.x)]:
+		for camada in [[60.0, Color(0.5, 1.0, 0.3, 0.55)], [14.0, Color(1.0, 1.0, 0.95, 1.0)]]:
+			var r := ColorRect.new()
+			r.material = mat_add
+			r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			r.color = camada[1]
+			r.size = Vector2(diag, camada[0])
+			r.pivot_offset = r.size * 0.5
+			r.position = centro - r.size * 0.5
+			r.rotation = ang
+			r.scale = Vector2(0.05, 1.0)
+			cam.add_child(r)
+			var tw := r.create_tween()
+			tw.tween_property(r, "scale", Vector2(1.0, 1.0), 0.07).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			tw.tween_interval(0.12)
+			tw.tween_property(r, "scale", Vector2(1.1, 0.0), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_callback(r.queue_free)
+
+# copias translucidas verdes do Caesar ficando para tras no caminho do corte
+func _copias_caesar(dir: Vector3, n := 4) -> void:
+	var spr = anim._spr_heroi("caesar")
+	if spr == null or not spr.visible or spr.sprite_frames == null:
+		return
+	# usa o ultimo quadro do corte (a pose limpa dele), nao o borrao do comeco
+	var ultimo: int = spr.sprite_frames.get_frame_count(spr.animation) - 1
+	var tex: Texture2D = spr.sprite_frames.get_frame_texture(spr.animation, ultimo)
+	if tex == null:
+		return
+	var base: Vector3 = spr.global_position
+	# quad com a textura do quadro atual (recorte do atlas por UV), aditivo e verde
+	var img_tex: Texture2D = tex
+	var uv_esc := Vector3.ONE
+	var uv_off := Vector3.ZERO
+	var tam := tex.get_size()
+	if tex is AtlasTexture:
+		var at := tex as AtlasTexture
+		img_tex = at.atlas
+		var ts := at.atlas.get_size()
+		uv_esc = Vector3(at.region.size.x / ts.x, at.region.size.y / ts.y, 1)
+		uv_off = Vector3(at.region.position.x / ts.x, at.region.position.y / ts.y, 0)
+		tam = at.region.size
+	if spr.flip_h:
+		uv_off.x += uv_esc.x
+		uv_esc.x = -uv_esc.x
+	var esc: Vector3 = spr.global_basis.get_scale()
+	for k in range(1, n + 1):
+		var g := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = tam * spr.pixel_size * Vector2(esc.x, esc.y)
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mt.albedo_texture = img_tex
+		mt.uv1_scale = uv_esc
+		mt.uv1_offset = uv_off
+		var forca := 1.0 - float(k - 1) / float(n)
+		mt.albedo_color = Color(0.45, 1.6, 0.4, 0.9 * forca)
+		q.material = mt
+		g.mesh = q
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cena.add_child(g)
+		var p := base - dir * (0.95 * k)
+		p.y = maxf(p.y, 0.0)
+		g.global_position = p + Vector3(0, 0, 0.05)
+		var tw := g.create_tween()
+		tw.tween_property(mt, "albedo_color:a", 0.0, 0.18 + 0.05 * k)
+		tw.tween_callback(g.queue_free)
+
+# ---------------------------------------------------------------- direcao da ult (referencia: FF Resonance)
+# cor da cena por fase: 1 escuro esverdeado, 2 verde mais forte, 3 verde toxico saturado,
+# 4 pausa quase cinza, 5 estouro de luz no X, 0 normal
+var tinta: ColorRect
+var grade_tw: Tween
+func _grade(fase: int) -> void:
+	if tinta == null:
+		var camada := CanvasLayer.new()
+		camada.layer = 5
+		add_child(camada)
+		tinta = ColorRect.new()
+		tinta.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tinta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		tinta.material = m
+		tinta.color = Color(0, 0, 0, 0)
+		camada.add_child(tinta)
+	# [cor somada, brilho, saturacao, contraste, duracao]
+	var tab := {
+		0: [Color(0, 0, 0, 0), 1.0, 1.0, 1.0, 0.4],
+		1: [Color(0.0, 0.05, 0.02, 1), 0.72, 0.8, 1.05, 0.45],
+		2: [Color(0.02, 0.1, 0.03, 1), 0.78, 1.15, 1.15, 0.5],
+		3: [Color(0.04, 0.16, 0.03, 1), 0.85, 1.4, 1.25, 0.5],
+		4: [Color(0.0, 0.02, 0.01, 1), 0.55, 0.15, 1.3, 0.25],
+		5: [Color(0.35, 0.55, 0.3, 1), 1.9, 1.3, 1.1, 0.05],
+	}
+	var v: Array = tab[fase]
+	if grade_tw:
+		grade_tw.kill()
+	grade_tw = create_tween().set_parallel()
+	grade_tw.tween_property(tinta, "color", v[0], v[4])
+	if env:
+		env.adjustment_enabled = true
+		grade_tw.tween_property(env, "adjustment_brightness", v[1], v[4])
+		grade_tw.tween_property(env, "adjustment_saturation", v[2], v[4])
+		grade_tw.tween_property(env, "adjustment_contrast", v[3], v[4])
+
+# pausa antes do X: tudo para, a teia congela no ar, close nos olhos do Caesar e a frase
+var close_no: Control
+func _pausa_ult(d: Dictionary) -> void:
+	_grade(4)
+	for no in teia:
+		if is_instance_valid(no) and no.has_meta("tw"):
+			(no.get_meta("tw") as Tween).pause()
+	var hud = anim.hud
+	var tam := get_viewport().get_visible_rect().size
+	_camada_tela()   # cria o material aditivo
+	# o close fica por cima de tudo, ate dos numeros de dano da HUD
+	var camada := CanvasLayer.new()
+	camada.layer = 20
+	add_child(camada)
+	close_no = Control.new()
+	close_no.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	close_no.size = tam
+	camada.add_child(close_no)
+	# faixa dos olhos atravessando a tela inteira, com brilho verde e aproximacao lenta
+	var alt := tam.y * 0.42
+	var faixa := Control.new()
+	faixa.clip_contents = true
+	faixa.position = Vector2(0, tam.y * 0.5 - alt * 0.5)
+	faixa.size = Vector2(tam.x, alt)
+	close_no.add_child(faixa)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.0, 0.03, 0.01, 0.96)
+	fundo.size = faixa.size
+	faixa.add_child(fundo)
+	var tex: Texture2D = hud._tex("corte_caesar")
+	var olhos := TextureRect.new()
+	olhos.texture = tex
+	olhos.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	olhos.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	olhos.size = Vector2(tam.x * 1.15, alt * 1.15)
+	olhos.position = Vector2(-tam.x * 0.075, -alt * 0.075)
+	olhos.pivot_offset = olhos.size * 0.5
+	olhos.modulate = Color(0.85, 1.1, 0.85)
+	faixa.add_child(olhos)
+	# bordas verdes da faixa
+	for y in [0.0, alt - 6.0]:
+		var b := ColorRect.new()
+		b.color = Color(0.55, 1.0, 0.3)
+		b.position = Vector2(0, y)
+		b.size = Vector2(tam.x, 6)
+		faixa.add_child(b)
+	# frase do Caesar em legenda
+	var frase := Label.new()
+	frase.text = "— Já corre no seu sangue."
+	frase.add_theme_font_override("font", hud.f_italico)
+	frase.add_theme_font_size_override("font_size", 46)
+	frase.add_theme_color_override("font_color", Color(0.92, 1.0, 0.85))
+	frase.add_theme_color_override("font_outline_color", Color(0, 0.05, 0.02))
+	frase.add_theme_constant_override("outline_size", 10)
+	frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	frase.size = Vector2(tam.x, 60)
+	frase.position = Vector2(0, tam.y * 0.5 + alt * 0.5 + 24)
+	frase.modulate.a = 0.0
+	close_no.add_child(frase)
+	# entra cortando da esquerda, aproxima devagar, a frase aparece
+	faixa.position.x = -tam.x
+	var tw := close_no.create_tween()
+	tw.tween_property(faixa, "position:x", 0.0, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(olhos, "scale", Vector2(1.08, 1.08), 1.5)
+	tw.parallel().tween_property(frase, "modulate:a", 1.0, 0.3).set_delay(0.3)
+	# um brilho verde varre os olhos no fim
+	var risco := ColorRect.new()
+	risco.material = mat_add
+	risco.color = Color(0.5, 1.0, 0.4, 0.8)
+	risco.size = Vector2(tam.x * 0.08, alt)
+	risco.position = Vector2(-tam.x * 0.1, 0)
+	faixa.add_child(risco)
+	tw.parallel().tween_property(risco, "position:x", tam.x * 1.05, 0.35).set_delay(1.15)
+
+func _fechar_close() -> void:
+	if close_no and is_instance_valid(close_no):
+		close_no.get_parent().queue_free()
+	close_no = null
+
+# congela tudo um instante no impacto (o golpe "trava" antes de estourar)
+func _hit_stop(dur: float) -> void:
+	var antes := Engine.time_scale
+	Engine.time_scale = antes * 0.02
+	await get_tree().create_timer(dur, true, false, true).timeout
+	Engine.time_scale = antes
+
+# X: a tela estoura de luz, linhas radiais, aneis e bolhas de veneno voando para fora da tela
+var _tex_disco: GradientTexture2D
+var _tex_anel: GradientTexture2D
+func _estouro_tela(alvo: Vector3) -> void:
+	_grade(5)
+	get_tree().create_timer(0.25).timeout.connect(_grade.bind(3))
+	var cam := _camada_tela()
+	var tam := get_viewport().get_visible_rect().size
+	var c3 := get_viewport().get_camera_3d()
+	var centro := tam * 0.5
+	if c3:
+		centro = c3.unproject_position(alvo)
+	if _tex_disco == null:
+		_tex_disco = _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.55, Color(1, 1, 1, 0.5)], [1.0, Color(1, 1, 1, 0)]])
+		_tex_anel = _textura_radial([[0.0, Color(1, 1, 1, 0)], [0.7, Color(1, 1, 1, 0)], [0.85, Color(1, 1, 1, 1)], [1.0, Color(1, 1, 1, 0)]])
+	# linhas radiais saindo do alvo ate fora da tela
+	for k in 28:
+		var r := ColorRect.new()
+		r.material = mat_add
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.color = Color(0.7, 1.0, 0.5, randf_range(0.5, 1.0)) if k % 4 else Color(1, 1, 1, 1)
+		r.size = Vector2(tam.x * randf_range(0.5, 0.9), randf_range(3.0, 9.0))
+		r.pivot_offset = Vector2(0, r.size.y * 0.5)
+		r.position = centro - Vector2(0, r.size.y * 0.5)
+		r.rotation = TAU * float(k) / 28.0 + randf_range(-0.08, 0.08)
+		r.scale = Vector2(0.0, 1.0)
+		cam.add_child(r)
+		var tw := r.create_tween()
+		tw.tween_property(r, "scale", Vector2(1.0, 1.0), 0.09).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(r, "modulate:a", 0.0, 0.35)
+		tw.tween_callback(r.queue_free)
+	# aneis de luz
+	for k in 3:
+		var a := TextureRect.new()
+		a.texture = _tex_anel
+		a.material = mat_add
+		a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		a.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		a.size = Vector2(200, 200)
+		a.pivot_offset = a.size * 0.5
+		a.position = centro - a.size * 0.5
+		a.modulate = Color(0.6, 1.0, 0.45) if k != 1 else Color(1, 1, 1)
+		a.scale = Vector2(0.2, 0.2)
+		cam.add_child(a)
+		var tw := a.create_tween()
+		tw.tween_interval(0.05 * k)
+		tw.tween_property(a, "scale", Vector2.ONE * (9.0 + 4.0 * k), 0.5).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(a, "modulate:a", 0.0, 0.5)
+		tw.tween_callback(a.queue_free)
+	# bolhas e gotas de veneno vindo na direcao da camera (crescem e saem pelas bordas)
+	for k in 26:
+		var b := TextureRect.new()
+		b.texture = _tex_bolha if _tex_bolha else _tex_disco
+		b.material = mat_add
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		var t0 := randf_range(18.0, 46.0)
+		b.size = Vector2(t0, t0)
+		b.pivot_offset = b.size * 0.5
+		b.position = centro - b.size * 0.5
+		b.modulate = Color(0.7, 1.0, 0.45, 0.9)
+		cam.add_child(b)
+		var ang := randf() * TAU
+		var dist := tam.length() * randf_range(0.45, 0.8)
+		var tw := b.create_tween().set_parallel()
+		var dur := randf_range(0.45, 0.8)
+		tw.tween_property(b, "position", b.position + Vector2(cos(ang), sin(ang)) * dist, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(b, "scale", Vector2.ONE * randf_range(3.0, 6.0), dur)
+		tw.tween_property(b, "modulate:a", 0.0, dur).set_delay(dur * 0.5)
+		tw.chain().tween_callback(b.queue_free)
+
+func _textura_radial(pontos: Array) -> GradientTexture2D:
+	var t := GradientTexture2D.new()
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(0.5, 0.0)
+	t.width = 256
+	t.height = 256
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array(pontos.map(func(p): return p[0]))
+	g.colors = PackedColorArray(pontos.map(func(p): return p[1]))
+	t.gradient = g
+	return t
+
+# ruptura: meio segundo depois do X o veneno explode de dentro do alvo numa coluna verde
+func _ruptura(c: Vector3) -> void:
+	await get_tree().create_timer(0.5).timeout
+	var alt := 14.0
+	var no := Node3D.new()
+	cena.add_child(no)
+	no.global_position = c + Vector3(0, 0, 0.3)
+	if _tex_corte == null:
+		_corte_longo(Vector3(0, -100, 0), 1.0)   # so para criar a textura
+	for camada in [[2.4, Color(0.5, 1.8, 0.3, 0.8)], [0.7, Color(2.0, 3.0, 1.6, 1.0)]]:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(alt, camada[0])
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mt.albedo_texture = _tex_corte
+		mt.albedo_color = camada[1]
+		q.material = mt
+		m.mesh = q
+		m.rotation.z = PI * 0.5   # o risco longo em pe
+		m.position.y = alt * 0.5
+		no.add_child(m)
+	no.scale = Vector3(1.0, 0.02, 1.0)
+	var tw := no.create_tween()
+	tw.tween_property(no, "scale", Vector3(1.0, 1.0, 1.0), 0.12).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(no, "scale", Vector3(1.8, 1.0, 1.0), 0.25)
+	tw.tween_property(no, "scale", Vector3(0.0, 1.1, 1.0), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(no.queue_free)
+	_fx3_tempo("nuvem_veneno", c + Vector3(0, 0, 0.3), {"scale": 1.6}, 1.4)
+	_fx3("impacto_virote", c + Vector3(0, 1.0, 0.6), {"scale": 1.6})
+	_bolhas_corte(c + Vector3(0, 0.1, 0.6), c + Vector3(0, 5.0, 0.6), 30, 1.0)
+	_luz(c + Vector3(0, 2.0, 1.0), VERDE, 16.0, 10.0, 0.5)
+	_clarao(Color(0.6, 1.0, 0.45), 0.4, 0.25)
+	anim.tremer(7, 20)
+
+# faixas pretas de cinema em cima e embaixo, como numa cutscene
+var faixas: Array = []
+func _faixas_cinema(ligar: bool) -> void:
+	var tam := get_viewport().get_visible_rect().size
+	var alt := tam.y * 0.1
+	if faixas.is_empty():
+		var camada := CanvasLayer.new()
+		camada.layer = 6
+		add_child(camada)
+		for k in 2:
+			var r := ColorRect.new()
+			r.color = Color(0, 0, 0, 1)
+			r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			r.size = Vector2(tam.x, alt)
+			r.position = Vector2(0, -alt if k == 0 else tam.y)
+			camada.add_child(r)
+			faixas.append(r)
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(faixas[0], "position:y", 0.0 if ligar else -alt, 0.35)
+	tw.tween_property(faixas[1], "position:y", tam.y - alt if ligar else tam.y, 0.35)
+
+func _ult_caesar_fim() -> void:
+	if vinheta == null or float(vinheta.material.get_shader_parameter("forca")) <= 0.0 and apagados.is_empty():
+		return
+	_escurecer(false)
+	_apagar_resto(false)
+	_hud_foco(false)
+	_grade(0)
+	_fechar_close()
+	for no in teia:
+		if is_instance_valid(no):
+			no.queue_free()
+	teia.clear()
+
+# ---------------------------------------------------------------- kit do Caesar (base 3D)
+const OURO := Color(1.0, 0.85, 0.45)
+var furacao_nuvem: Node
+
+# Disparo da Mini-Besta / contra-ataque do aparar: virote verde voando
+func _virote_voo(d: Dictionary) -> void:
+	var de: Vector3 = d.de
+	var para: Vector3 = d.para
+	var dur: float = d.dur
+	var no := Node3D.new()
+	cena.add_child(no)
+	no.global_position = de
+	# haste: risco brilhante esticado na direcao do voo
+	var haste := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.1, 0.09)
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mt.albedo_color = Color(1.6, 2.2, 1.2)
+	q.material = mt
+	haste.mesh = q
+	no.add_child(haste)
+	var dir := para - de
+	haste.rotation.z = atan2(dir.y, dir.x)
+	_rastro_particulas(no, VERDE, 0.12, Color(0.8, 1.0, 0.6, 0.8))
+	var l := OmniLight3D.new()
+	l.light_color = VERDE
+	l.light_energy = 4.0
+	l.omni_range = 3.0
+	no.add_child(l)
+	# boca da besta: so um estalo de luz verde (sem estouro em cima do proprio Caesar)
+	_luz(de, VERDE, 6.0, 3.0, 0.15)
+	_faiscas(de, VERDE, 8)
+	_rastro_3d(de, para, VERDE, 0.25)
+	var tw := no.create_tween()
+	tw.tween_property(no, "global_position", para, dur)
+	tw.tween_callback(haste.queue_free)
+	tw.tween_interval(0.4)
+	tw.tween_callback(no.queue_free)
+
+func _virote_impacto(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	var c := p + Vector3(0, 1.1, 0.5)
+	_fx3("impacto_virote", c, {"scale": 0.8})
+	_luz(c + Vector3(0, 0, 0.4), VERDE, 9.0, 5.0, 0.25)
+	_bolhas_corte(c + Vector3(-0.5, 0.1, 0.1), c + Vector3(0.5, -0.1, 0.1), 10, 0.8)
+	_clarao(Color(0.7, 1.0, 0.5), 0.15, 0.12)
+
+# Furacao de Cortes Toxicos: nuvem no grupo + um giro de corte a cada volta
+func _furacao_inicio(d: Dictionary) -> void:
+	var c: Vector3 = d.pos
+	furacao_nuvem = await _fx3("nuvem_veneno", c + Vector3(0, 0.2, 0.3), {"scale": 1.3, "_fica": true})
+	_luz(c + Vector3(0, 1.2, 1.0), VERDE, 5.0, 6.0, 0.4)
+
+func _furacao_giro(d: Dictionary) -> void:
+	var c: Vector3 = d.pos
+	var n: int = d.n
+	var ultimo: bool = d.ultimo
+	var tam := 3.2 if ultimo else 2.4
+	# corte em anel no centro do grupo, cada volta numa inclinacao
+	_fx3("giro_veneno", c + Vector3(0, 1.1, 0.4), {"scale": tam, "seed": n}, 0.0, Vector3(0.25 * sin(n * 1.7), n * 1.1, 0.2 * cos(n * 2.3)))
+	# um corte verde em cada inimigo vivo, alternando o lado
+	var lado := 1.0 if n % 2 == 0 else -1.0
+	for a in d.alvos_pos:
+		var ap: Vector3 = a
+		var giro := 0.0 if lado > 0 else PI
+		_fx3("corte_veneno", ap + Vector3(0, 1.2, 0.5), {"scale": 1.3, "seed": n}, 0.04, Vector3(0, giro, 0.5 * lado))
+		_bolhas_corte(ap + Vector3(-0.8, 1.2 + 0.15 * lado, 0.6), ap + Vector3(0.8, 1.2 - 0.15 * lado, 0.6), 5)
+	_luz(c + Vector3(0, 1.2, 1.0), VERDE, 8.0 if ultimo else 5.0, 6.0, 0.15)
+	if ultimo:
+		_fx3("x_veneno", c + Vector3(0, 1.1, 0.5), {"scale": 1.4})
+		_clarao(Color(0.7, 1.0, 0.5), 0.3, 0.2)
+		if furacao_nuvem:
+			get_tree().create_timer(0.8).timeout.connect(_encerrar.bind(furacao_nuvem))
+			furacao_nuvem = null
+	else:
+		_clarao(Color(0.7, 1.0, 0.5), 0.06, 0.08)
+
+# QTE aparar: faisca de metal na lamina
+func _aparar(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	_fx3("faisca_aparar", p, {"scale": 0.55})
+	_luz(p + Vector3(0, 0, 0.4), OURO, 10.0, 4.0, 0.2)
+	_clarao(Color(1, 0.95, 0.8), 0.25, 0.1)
+
+# item: brilho de cura ao terminar de beber
+func _cura(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	_fx3("cura_item", p + Vector3(0, 0.05, 0.3), {"scale": 0.9})
+	_luz(p + Vector3(0, 1.0, 0.8), Color(0.5, 1.0, 0.6), 4.0, 4.0, 0.8)
 
 # ---------------------------------------------------------------- Sussurro do Vazio (ult Guinaven)
 func _vazio_abrir(d: Dictionary) -> void:
@@ -361,9 +1065,21 @@ func _fx3_tempo(id: String, pos: Vector3, opts: Dictionary, segundos: float) -> 
 		get_tree().create_timer(segundos).timeout.connect(_encerrar.bind(n))
 
 func _encerrar(n) -> void:
+	# (VFXLibrary.end apaga efeito em loop na hora: por isso a fumaca sumia de repente)
 	if is_instance_valid(n):
-		VFXLibrary.end(n)
-		get_tree().create_timer(2.0).timeout.connect(_apagar.bind(n))
+		_dispersar(n)
+
+# fumaca se espalhando: cresce, sobe um pouco e vai ficando transparente ate sumir
+func _dispersar(n, dur := 3.5) -> void:
+	if not (is_instance_valid(n) and n is Node3D):
+		return
+	var no := n as Node3D
+	var tw := no.create_tween().set_parallel()
+	tw.tween_property(no, "scale", no.scale * 1.5, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(no, "position:y", no.position.y + 0.4, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	for g in _geometrias(no):
+		tw.tween_property(g, "transparency", 1.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.chain().tween_callback(no.queue_free)
 
 func _luz(pos: Vector3, cor: Color, energia: float, alcance: float, dur: float) -> void:
 	var l := OmniLight3D.new()
@@ -396,7 +1112,7 @@ func _rastro_3d(de: Vector3, para: Vector3, cor: Color, altura: float) -> void:
 	var m := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	var meio := (de + para) * 0.5
-	var dist := maxf(0.1, Vector2(para.x - de.x, para.z - de.z).length())
+	var dist := maxf(0.1, Vector3(para.x - de.x, para.y - de.y, para.z - de.z).length())
 	q.size = Vector2(dist, 1.4 * altura)
 	m.mesh = q
 	var mat := ShaderMaterial.new()
@@ -407,6 +1123,8 @@ func _rastro_3d(de: Vector3, para: Vector3, cor: Color, altura: float) -> void:
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cena.add_child(m)
 	m.global_position = meio + Vector3(0, 0.75 * altura + 0.3, 0)
+	var dx := para.x - de.x
+	m.rotation.z = signf(dx) * atan2(para.y - de.y, absf(dx))   # passagens na diagonal
 	var tw := m.create_tween()
 	tw.tween_method(func(v: float): mat.set_shader_parameter("ponta", v), 0.0, 1.0, 0.06)
 	tw.tween_interval(0.06)
@@ -461,7 +1179,7 @@ func _faiscas(pos: Vector3, cor: Color, n: int) -> void:
 	p.emitting = true
 	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
 
-func _rastro_particulas(pai: Node3D, cor: Color) -> void:
+func _rastro_particulas(pai: Node3D, cor: Color, tam := 0.35, inicio := Color(1.0, 0.85, 1.0, 1.0)) -> void:
 	var p := CPUParticles3D.new()
 	p.emitting = false  # senao ja emite na origem antes de ir para o lugar
 	p.amount = 70
@@ -476,9 +1194,9 @@ func _rastro_particulas(pai: Node3D, cor: Color) -> void:
 	p.gravity = Vector3.ZERO
 	p.scale_amount_min = 0.5
 	p.scale_amount_max = 1.0
-	p.mesh = _quad_brilho(0.35)
+	p.mesh = _quad_brilho(tam)
 	var g := Gradient.new()
-	g.set_color(0, Color(1.0, 0.85, 1.0, 1.0))
+	g.set_color(0, inicio)
 	g.set_color(1, Color(cor.r * 0.4, cor.g * 0.2, cor.b * 0.6, 0.0))
 	p.color_ramp = g
 	pai.add_child(p)

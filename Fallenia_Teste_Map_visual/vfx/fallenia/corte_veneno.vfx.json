@@ -343,7 +343,7 @@
    "mesh": {
     "shape": "arc",
     "angle": 180,
-    "inner": 0.5,
+    "inner": 1.25,
     "outer": 1.75,
     "taper": 0.8,
     "bow": 0.12
@@ -511,122 +511,6 @@
      ]
     }
    }
-  },
-  {
-   "id": "haze",
-   "type": "distortion",
-   "role": "distortion",
-   "start": 0.02,
-   "life": 0.3,
-   "comment": "Tertiary: the air behind the blade shimmers. A flat quad in the arc's plane (plane xz, the arc's rotation); polar UVs put the band at the blade's radius and sweep it with the body.",
-   "billboard": false,
-   "rotation": [
-    50,
-    0,
-    -40
-   ],
-   "size": 3.6,
-   "mode": "wobble",
-   "amount": {
-    "curve": [
-     [
-      0,
-      0.0
-     ],
-     [
-      0.2,
-      0.02
-     ],
-     [
-      1,
-      0.0
-     ]
-    ]
-   },
-   "material": {
-    "nodes": [
-     {
-      "id": "pol",
-      "op": "polar"
-     },
-     {
-      "id": "band",
-      "op": "mask",
-      "uv": "pol",
-      "axis": "v",
-      "start": 0.4,
-      "end": 0.95,
-      "feather_start": 0.25,
-      "feather_end": 0.15
-     },
-     {
-      "id": "sweep",
-      "op": "mask",
-      "uv": "pol",
-      "axis": "u",
-      "start": {
-       "curve": [
-        [
-         0,
-         -0.45
-        ],
-        [
-         0.3,
-         -0.1
-        ],
-        [
-         1,
-         0.3
-        ]
-       ]
-      },
-      "end": {
-       "curve": [
-        [
-         0,
-         0.02
-        ],
-        [
-         0.35,
-         0.52
-        ]
-       ],
-       "ease": "out"
-      },
-      "feather_start": 0.3,
-      "feather_end": 0.05
-     },
-     {
-      "id": "ripple",
-      "op": "noise",
-      "scale": [
-       6,
-       6
-      ],
-      "speed": [
-       0,
-       -2
-      ],
-      "octaves": 2,
-      "seed": 3
-     },
-     {
-      "id": "mass",
-      "op": "math",
-      "fn": "multiply",
-      "a": "band",
-      "b": "sweep"
-     },
-     {
-      "id": "alpha",
-      "op": "math",
-      "fn": "multiply",
-      "a": "mass",
-      "b": "ripple"
-     }
-    ]
-   },
-   "plane": "xz"
   },
   {
    "id": "sparks",
