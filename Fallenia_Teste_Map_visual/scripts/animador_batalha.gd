@@ -817,6 +817,13 @@ func _guinaven(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			await _anim(spr, "barreira_fim")
 
 # ponto do sprite da Guinaven em pixels do jogo (documento: centro da celula, pes na base; y negativo = para cima)
+# ponto do sprite pelas coordenadas do pixel no quadro da folha (0,0 = canto de cima a esquerda)
+func _ponto_quadro(spr: AnimatedSprite3D, px: Vector2) -> Vector3:
+	var tex := spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+	var tam := tex.get_size() if tex else Vector2(205, 205)
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	return spr.global_position + Vector3((px.x - tam.x * 0.5) * ps, (tam.y * 0.5 - px.y) * ps, 0.12)
+
 func _ponto_guinaven(spr: AnimatedSprite3D, px: Vector2) -> Vector3:
 	return (spr.get_parent() as Node3D).global_position + Vector3(px.x * PX * escala, -px.y * PX * escala, 0.12)
 
@@ -837,9 +844,18 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_tocar(spr, "salto_volta")
 			_no_ar(spr, "salto_volta", 3, 19, casa_pos, 0.6)
 			await _ate_fim(spr, "salto_volta")
-		"hab1":     # Provocar
+		"hab1":     # Provocar: batidas no peito que aceleram, depois o grito com as runas acesas
 			_tocar(spr, "hab1")
+			var batida := 0
+			for f_b in [4, 7, 10, 13, 16, 19, 22, 25]:
+				await _ate_frame(spr, "hab1", f_b)
+				_m("lucratis", "batida", {"pos": _ponto_quadro(spr, Vector2(112, 140)), "pe": (spr.get_parent() as Node3D).global_position, "n": batida})
+				batida += 1
 			await _ate_frame(spr, "hab1", 33)
+			var vivos_pos: Array = []
+			for k in _vivos():
+				vivos_pos.append(_pos_inimigo(k))
+			_m("lucratis", "grito", {"pos": _ponto_quadro(spr, Vector2(115, 142)), "pe": (spr.get_parent() as Node3D).global_position, "inimigos": vivos_pos})
 			tremer(3, 12)
 			for k in _vivos():
 				_flash(_spr_inimigo(k), Color(1.6, 2.0, 2.6))

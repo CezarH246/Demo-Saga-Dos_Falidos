@@ -102,6 +102,8 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "guinaven:barreira": _barreira(d)
 	elif nome == "cura": _cura(d)
 	elif k == "lucratis:machadada": _machadada(d)
+	elif k == "lucratis:batida": _batida_peito(d)
+	elif k == "lucratis:grito": _grito_provocar(d)
 	elif k == "lucratis:cravar": _quadro_impacto("lucratis", (d.pos as Vector3) + Vector3(0, 1.0, 0.5))
 	elif k == "lucratis:contra": _quadro_impacto("lucratis", (d.pos as Vector3) + Vector3(0, 1.0, 0.5))
 	elif k == "lucratis:erguer" and acao == "hab2": _machado(d)
@@ -1235,19 +1237,24 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
 uniform float vida = 0.0;
 uniform float pixels = 320.0;
+uniform float deitado = 1.8;
+uniform vec3 a0 = vec3(0.929, 0.027, 0.016);
+uniform vec3 a1 = vec3(0.992, 0.325, 0.008);
+uniform vec3 a2 = vec3(0.984, 0.655, 0.220);
+uniform vec3 a3 = vec3(0.976, 0.984, 0.431);
 void fragment(){
 	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
 	vec2 p = uv * 2.0 - 1.0;
-	p.y *= 1.8;   // anel um pouco deitado
+	p.y *= deitado;   // anel um pouco deitado
 	float v = floor(vida * 14.0) / 14.0;
 	float r = mix(0.15, 0.98, 1.0 - pow(1.0 - v, 3.0));
 	float esp = mix(0.12, 0.015, v);
 	float d = abs(length(p) - r) / esp;
 	float calor = (1.0 - d) * (1.0 - v * 0.8);
-	vec3 c = vec3(0.929, 0.027, 0.016);
-	c = mix(c, vec3(0.992, 0.325, 0.008), step(0.2, calor));
-	c = mix(c, vec3(0.984, 0.655, 0.220), step(0.45, calor));
-	c = mix(c, vec3(0.976, 0.984, 0.431), step(0.7, calor));
+	vec3 c = a0;
+	c = mix(c, a1, step(0.2, calor));
+	c = mix(c, a2, step(0.45, calor));
+	c = mix(c, a3, step(0.7, calor));
 	ALBEDO = c * 0.85;
 	ALPHA = step(0.05, calor);
 }
@@ -2606,6 +2613,116 @@ func _machadada(d: Dictionary) -> void:
 	_clarao(Color(0.9, 0.95, 1.0), 0.22, 0.12)
 	_hit_stop(0.08)   # ataque basico: sem quadro de impacto
 
+# Provocar: batidas no peito que aceleram (pulso de luz azul e poeira nos pes, mais fortes a cada uma)
+# e o grito: anel de gelo em pixel art saindo do peito, cristais voando, gelo 3D no chao em volta dele,
+# onda azul, e o icone de provocacao surgindo sobre cada inimigo.
+const GELO := Color(0.23, 0.89, 0.97)
+
+func _batida_peito(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	var n: int = d.get("n", 0)
+	var f := 0.5 + n * 0.12
+	_luz(p + Vector3(0, 0, 0.5), GELO, 2.0 + n * 0.8, 2.5, 0.12)
+	_onda(p + Vector3(0, 0, 0.2), (0.35 + n * 0.05) * anim.escala, 1.0, 0.25, Color(0.18, 0.76, 0.86), Color(0.75, 0.96, 1.0))
+	if n >= 4:
+		anim.tremer(1 + n / 3, 4)
+
+func _anel_gelo(c: Vector3, tam: float, deitado: float, dur: float) -> void:
+	if sh_anel_fogo == null:
+		sh_anel_fogo = Shader.new()
+		sh_anel_fogo.code = SH_ANEL_FOGO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam, tam)
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_anel_fogo
+	mt.set_shader_parameter("pixels", tam / (0.025 * anim.escala))   # 1 pixel do anel = 1 pixel do sprite
+	mt.set_shader_parameter("deitado", deitado)
+	mt.set_shader_parameter("a0", Vector3(0.12, 0.43, 0.54))   # paleta do gelo do sprite
+	mt.set_shader_parameter("a1", Vector3(0.18, 0.76, 0.86))   # #2ec3dc
+	mt.set_shader_parameter("a2", Vector3(0.23, 0.89, 0.97))   # #3be2f8
+	mt.set_shader_parameter("a3", Vector3(0.80, 0.97, 1.0))
+	mt.render_priority = 9
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = c
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, dur)
+	tw.tween_callback(m.queue_free)
+
+func _grito_provocar(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	var pe: Vector3 = d.pe
+	var esc: float = anim.escala
+	# peso: quadro de impacto azul (com hit-stop), tranco de camera, tremor forte, linhas radiais de gelo
+	# e os inimigos sendo empurrados pelo grito
+	_quadro_impacto("lucratis", p + Vector3(0, 0, 0.5))
+	_tranco_camera(1.0)
+	anim.tremer(12, 16)
+	_linhas_radiais(p, Color(0.85, 0.98, 1.0, 0.9), Color(0.18, 0.76, 0.86, 0.8))
+	_empurrar_inimigos(pe, 0.55)
+	get_tree().create_timer(0.75).timeout.connect(_soltar_inimigos.bind(0.45))
+	# pixel art: dois aneis de gelo saindo do peito (rapidos) e cristais em gota voando
+	_anel_gelo(p + Vector3(0, 0, 0.3), 6.0 * esc, 1.0, 0.32)
+	get_tree().create_timer(0.08).timeout.connect(_anel_gelo.bind(p + Vector3(0, 0, 0.3), 10.0 * esc, 1.0, 0.42))
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("gelo", "#e8fbff", "#3be2f8", "#2ec3dc", "#1f6f8a")
+	cena.add_child(pt)
+	pt.global_position = p
+	pt.one_shot = true
+	pt.explosiveness = 0.95
+	pt.amount = 30
+	pt.lifetime = 0.8
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 180.0
+	pt.initial_velocity_min = 3.0 * esc
+	pt.initial_velocity_max = 6.0 * esc
+	pt.gravity = Vector3(0, -4.0, 0)
+	pt.damping_min = 2.0
+	pt.damping_max = 4.0
+	pt.emission_sphere_radius = 0.3 * esc
+	pt.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(pt.queue_free)
+	# 3D: gelo no chao em volta dele, onda azul deitada, luz e clarao
+	_fx3("provocar_gelo", pe + Vector3(0, 0.05, 0.3), {"scale": 1.1})
+	_onda(pe + Vector3(0, 0.12, 0.4), 3.2 * esc, 0.3, 0.55, Color(0.18, 0.76, 0.86), Color(0.8, 0.97, 1.0))
+	_luz(p + Vector3(0, 0, 0.8), GELO, 6.0, 6.0, 0.3)
+	_clarao(Color(0.75, 0.95, 1.0), 0.22, 0.15)
+	# icone de provocacao surgindo sobre cada inimigo
+	var icone: Texture2D = load("res://assets/interface/hud/estado/provocando.png")
+	if icone:
+		var i := 0
+		for ip in d.get("inimigos", []):
+			_icone_provocado((ip as Vector3) + Vector3(0, 2.55 * esc, 0.4), icone, 0.06 * i)
+			i += 1
+
+func _icone_provocado(pos: Vector3, tex: Texture2D, atraso: float) -> void:
+	if atraso > 0.0:
+		await get_tree().create_timer(atraso).timeout
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.7, 0.7) * anim.escala
+	m.mesh = q
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mt.albedo_texture = tex
+	mt.no_depth_test = true
+	mt.render_priority = 20
+	m.material_override = mt
+	cena.add_child(m)
+	m.global_position = pos
+	m.scale = Vector3.ONE * 0.2
+	var tw := m.create_tween()
+	tw.tween_property(m, "scale", Vector3.ONE * 1.25, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "scale", Vector3.ONE, 0.1)
+	tw.tween_property(m, "position:y", pos.y + 0.15, 0.9).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(m, "transparency", 1.0, 0.35)
+	tw.tween_callback(m.queue_free)
+
 # ---- destrocos do chao (pedrinhas e folhas escuras) arrancados e sugados pelo buraco
 func _destrocos_sugados(alto: Vector3, chao: Vector3) -> void:
 	var pt := _particulas_fogo("Brasas", true)
@@ -2704,7 +2821,7 @@ func _sorriso_tela(larg: float) -> TextureRect:
 	return tr
 
 # ---- final, 2a batida: linhas radiais roxas e brancas tomando a tela inteira
-func _linhas_radiais(c3d: Vector3) -> void:
+func _linhas_radiais(c3d: Vector3, cor_clara := Color(1.0, 0.85, 1.0, 0.9), cor := Color(0.7, 0.25, 1.0, 0.8)) -> void:
 	var cam3 := get_viewport().get_camera_3d()
 	var camada := _camada_tela()
 	var tam := get_viewport().get_visible_rect().size
@@ -2716,7 +2833,7 @@ func _linhas_radiais(c3d: Vector3) -> void:
 		l.material = mat_add
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var branco := i % 3 == 0
-		l.color = Color(1.0, 0.85, 1.0, 0.9) if branco else Color(0.7, 0.25, 1.0, 0.8)
+		l.color = cor_clara if branco else cor
 		var esp := randf_range(4.0, 14.0) * (1.6 if branco else 1.0)
 		l.size = Vector2(raio, esp)
 		l.pivot_offset = Vector2(0, esp * 0.5)
@@ -2826,6 +2943,20 @@ func _puxar_inimigos(centro: Vector3, forca: float) -> void:
 		var dir := Vector3(centro.x - orig.x, 0, 0)
 		var alvo := orig + dir.normalized() * minf(dir.length(), 1.0) * forca
 		no.create_tween().tween_property(no, "global_position", alvo, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+# o grito empurra os inimigos para longe de quem gritou; voltam com _soltar_inimigos
+func _empurrar_inimigos(origem: Vector3, forca: float) -> void:
+	var hud = anim.hud
+	for k in hud.inimigos.size():
+		var no := hud.inimigos[k].no3d as Node3D
+		if no == null or hud.inimigos[k].get("morto", false):
+			continue
+		if not puxados.has(no):
+			puxados[no] = no.global_position
+		var orig: Vector3 = puxados[no]
+		var lado := signf(orig.x - origem.x)
+		var tw := no.create_tween()
+		tw.tween_property(no, "global_position", orig + Vector3(lado * forca, 0, 0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func _soltar_inimigos(dur: float) -> void:
 	for no in puxados.keys():
