@@ -1888,7 +1888,11 @@ func _virote_impacto(d: Dictionary) -> void:
 	_fx3("impacto_virote", c, {"scale": 0.8})
 	_luz(c + Vector3(0, 0, 0.4), VERDE, 9.0, 5.0, 0.25)
 	_bolhas_corte(c + Vector3(-0.5, 0.1, 0.1), c + Vector3(0.5, -0.1, 0.1), 10, 0.8)
-	_clarao(Color(0.7, 1.0, 0.5), 0.15, 0.12)
+	# peso do impacto: clarao verde forte, um congelamento curto e tremor
+	_clarao(Color(0.75, 1.0, 0.55), 0.38, 0.2)
+	_luz(c + Vector3(0, 0, 0.8), Color(0.7, 1.0, 0.5), 14.0, 7.0, 0.18)
+	_hit_stop(0.07)
+	anim.tremer(5, 10)
 
 # Furacao de Cortes Toxicos: nuvem no grupo + um giro de corte a cada volta
 # Furacao de Cortes Toxicos (manual: 3 a 4 golpes em area; espalha o Veneno de um infectado)
