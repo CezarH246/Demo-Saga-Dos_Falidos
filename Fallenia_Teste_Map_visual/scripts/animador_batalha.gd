@@ -890,7 +890,11 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			_no_ar(spr, "salto_volta", 3, 19, casa_pos, 0.6)
 			await _ate_fim(spr, "salto_volta")
 		"ult":      # Avalanche da Fortaleza
+			# carga com a camera fechada nele; no salto ela vai para o grupo
+			var slot_c := spr.get_parent() as Node3D
+			_zoom(slot_c.global_position + Vector3(0, 0.55 * escala, 0), 0.66, 0.5)
 			await _anim(spr, "ult_inicio")
+			_m("lucratis", "ult_carga", {"pe": slot_c.global_position, "corpo": _ponto_quadro(spr, Vector2(103, 150))})
 			await _loop(spr, "ult_carga", 2.0)
 			# pousa na frente do grupo e mais perto da camera (mais baixo na tela), apoiado no chao
 			var frente_grupo := _centro_grupo() + Vector3(2.4, 0, 0)
@@ -904,14 +908,26 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			var pouso := frente_grupo - Vector3(0, AFUNDA_ULT_LUCRATIS * escala, 0)
 			var no_ar := frente_grupo + Vector3(0, ALTURA_ULT_LUCRATIS * escala, 0)
 			_tocar(spr, "ult_salto")
+			_m("lucratis", "ult_salto", {"pe": slot_u.global_position})
+			_zoom(_centro_grupo(), 0.9, 0.7)
 			_no_ar(spr, "ult_salto", 0, spr.sprite_frames.get_frame_count("ult_salto") - 1, no_ar, 0.2)
+			await _ate_frame(spr, "ult_salto", 7)
+			_m("lucratis", "ult_estrela", {"topo": _ponto_quadro(spr, Vector2(79, 29))})
 			await _ate_fim(spr, "ult_salto")
+			# no alto: um instante parado no ar antes de despencar
+			_tocar(spr, "ult_ar")
+			_m("lucratis", "ult_apice", {"pos": no_ar})
+			await get_tree().create_timer(0.45).timeout
 			_tocar(spr, "ult_queda")
+			_m("lucratis", "ult_queda", {"no": slot_u})
 			var tw_q := create_tween()
 			tw_q.tween_property(slot_u, "global_position", pouso, _dur_frames(spr, "ult_queda", 0, 12)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			await _ate_frame(spr, "ult_queda", 13)
-			_m("lucratis", "cravar", {"pos": _centro_grupo()})
-			spr.sorting_offset = -50.0      # o lago de gelo do sprite fica atras dos inimigos
+			_m("lucratis", "cravar", {"pos": _centro_grupo(), "chao": _ponto_quadro(spr, Vector2(68, 200)), "inimigos": _vivos().map(func(k): return _pos_inimigo(k))})
+			# ele fica afundado para o lago parecer deitado; sem isto o chao 3D corta o lago em linha reta.
+			# A ordem de desenho segue a distancia da camera: os inimigos (e os espinhos deles) que estao
+			# atras dele ficam atras; os da frente continuam na frente do lago.
+			spr.no_depth_test = true
 			for k in _vivos():
 				_golpear(k, _dano_aleatorio(120), false, Color(1.6, 2.2, 2.8))
 			tremer(6, 24)
@@ -919,18 +935,34 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			await _anim(spr, "ult_grito_inicio")
 			for ciclo in 4:   # espinhos sob cada inimigo a cada ciclo
 				_tocar(spr, "ult_cravado")
+				_m("lucratis", "espinhos", {"n": ciclo, "atraso": _dur_frames(spr, "ult_cravado", 0, 6), "inimigos": _vivos().map(func(k): return _pos_inimigo(k))})
 				await get_tree().create_timer(_dur_frames(spr, "ult_cravado", 0, spr.sprite_frames.get_frame_count("ult_cravado") - 1)).timeout
 				for k in _vivos():
 					_golpear(k, _dano_aleatorio(90), false, Color(1.6, 2.2, 2.8))
 				tremer(3, 8)
+				if ciclo == 3:
+					_m("lucratis", "congelar", {"inimigos": _vivos().map(func(k): return _pos_inimigo(k))})
 			_queda_final()
 			_mostrar_totais()
+			await get_tree().create_timer(0.5).timeout   # os inimigos ficam presos no gelo um instante
+			# ultimo golpe: a cena para, close no rosto dele com a frase; no estouro a borda de gelo se quebra
+			_m("lucratis", "close_final", {})
+			await get_tree().create_timer(2.2).timeout
+			_m("lucratis", "estilhacar", {})
 			await _anim(spr, "ult_grito_fim")
 			_tocar(spr, "ult_fim")
 			await _ate_frame(spr, "ult_fim", 8)
+			_m("lucratis", "ult_fim", {})
+			var herois_pos := []
+			for idh in ["caesar", "guinaven", "lucratis"]:
+				var sh := _spr_heroi(idh)
+				if sh:
+					herois_pos.append((sh.get_parent() as Node3D).global_position)
+			_m("lucratis", "protecao", {"herois": herois_pos})
 			_zoom_volta()
 			await _ate_fim(spr, "ult_fim")
 			spr.sorting_offset = 0.0
+			spr.no_depth_test = false
 			slot_u.global_position.y += AFUNDA_ULT_LUCRATIS * escala
 			_tocar(spr, "ult_volta")
 			_no_ar(spr, "ult_volta", 0, 6, casa_pos, 0.8)
@@ -941,8 +973,11 @@ func _lucratis(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 			await _inimigo_ataca(alvo, "lucratis")
 			_tocar(spr, "bloqueio")
 			await _ate_frame(spr, "bloqueio", 4)
+			var slot_b := spr.get_parent() as Node3D
+			_m("lucratis", "bloqueio", {"pos": _ponto_quadro(spr, Vector2(90, 125)), "pe": slot_b.global_position, "no": slot_b, "alvo": alvo})
 			tremer(2, 6)
 			await _ate_fim(spr, "bloqueio")
+			_m("lucratis", "segura", {"pos": _ponto_quadro(spr, Vector2(90, 125)), "pe": slot_b.global_position})
 			await _loop(spr, "bloqueio_segura", 0.4)
 			_tocar(spr, "contra_ataque")
 			await _ate_frame(spr, "contra_ataque", 4)

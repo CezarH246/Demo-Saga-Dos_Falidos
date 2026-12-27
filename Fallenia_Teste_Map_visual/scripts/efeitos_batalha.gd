@@ -104,8 +104,21 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "lucratis:machadada": _machadada(d)
 	elif k == "lucratis:batida": _batida_peito(d)
 	elif k == "lucratis:grito": _grito_provocar(d)
-	elif k == "lucratis:cravar": _quadro_impacto("lucratis", (d.pos as Vector3) + Vector3(0, 1.0, 0.5))
-	elif k == "lucratis:contra": _quadro_impacto("lucratis", (d.pos as Vector3) + Vector3(0, 1.0, 0.5))
+	elif k == "lucratis:cravar": _avalanche_impacto(d)
+	elif k == "lucratis:ult_carga": _avalanche_carga(d)
+	elif k == "lucratis:ult_salto": _avalanche_salto(d)
+	elif k == "lucratis:ult_estrela": _avalanche_estrela(d)
+	elif k == "lucratis:espinhos": _avalanche_espinhos(d)
+	elif k == "lucratis:ult_fim": _avalanche_fim()
+	elif k == "lucratis:ult_apice": _avalanche_apice(d)
+	elif k == "lucratis:close_final": _avalanche_close_final()
+	elif k == "lucratis:ult_queda": _avalanche_queda(d)
+	elif k == "lucratis:congelar": _avalanche_congelar(d)
+	elif k == "lucratis:estilhacar": _avalanche_estilhacar(d)
+	elif k == "lucratis:protecao": _avalanche_protecao(d)
+	elif k == "lucratis:contra": _contra_lucratis(d)
+	elif k == "lucratis:bloqueio": _bloqueio_ferro(d)
+	elif k == "lucratis:segura": _bloqueio_segura(d)
 	elif k == "lucratis:carga" and acao == "hab2": _retaliacao_carga(d)
 	elif k == "lucratis:erguer" and acao == "hab2": _retaliacao_erguer(d)
 	elif k == "lucratis:golpe" and acao == "hab2": _retaliacao_golpe(d)
@@ -734,6 +747,73 @@ func _close_guinaven(frase_txt: String) -> void:
 	var risco := ColorRect.new()
 	risco.material = mat_add
 	risco.color = Color(0.7, 0.3, 1.0, 0.7)
+	risco.size = Vector2(tam.x * 0.08, alt)
+	risco.position = Vector2(tam.x * 1.05, 0)
+	faixa.add_child(risco)
+	tw.parallel().tween_property(risco, "position:x", -tam.x * 0.1, 0.4).set_delay(0.9)
+	# segura e some
+	tw.tween_interval(0.5)
+	tw.tween_property(close_no, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(_fechar_close)
+
+func _close_lucratis(frase_txt: String) -> void:
+	var hud = anim.hud
+	var tam := get_viewport().get_visible_rect().size
+	_camada_tela()
+	_fechar_close()
+	var camada := CanvasLayer.new()
+	camada.layer = 20
+	add_child(camada)
+	close_no = Control.new()
+	close_no.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	close_no.size = tam
+	camada.add_child(close_no)
+	var alt := tam.y * 0.42
+	var faixa := Control.new()
+	faixa.clip_contents = true
+	faixa.position = Vector2(0, tam.y * 0.5 - alt * 0.5)
+	faixa.size = Vector2(tam.x, alt)
+	close_no.add_child(faixa)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.0, 0.02, 0.05, 0.96)
+	fundo.size = faixa.size
+	faixa.add_child(fundo)
+	var olhos := TextureRect.new()
+	olhos.texture = hud._tex("corte_lucratis")
+	olhos.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	olhos.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	olhos.size = Vector2(tam.x * 1.15, alt * 1.15)
+	olhos.position = Vector2(-tam.x * 0.075, -alt * 0.075)
+	olhos.pivot_offset = olhos.size * 0.5
+	olhos.modulate = Color(0.82, 0.95, 1.15)
+	faixa.add_child(olhos)
+	for y in [0.0, alt - 6.0]:
+		var b := ColorRect.new()
+		b.color = Color(0.23, 0.89, 0.97)
+		b.position = Vector2(0, y)
+		b.size = Vector2(tam.x, 6)
+		faixa.add_child(b)
+	var frase := Label.new()
+	frase.text = frase_txt
+	frase.add_theme_font_override("font", hud.f_italico)
+	frase.add_theme_font_size_override("font_size", 46)
+	frase.add_theme_color_override("font_color", Color(0.9, 0.98, 1.0))
+	frase.add_theme_color_override("font_outline_color", Color(0.0, 0.04, 0.08))
+	frase.add_theme_constant_override("outline_size", 10)
+	frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	frase.size = Vector2(tam.x, 60)
+	frase.position = Vector2(0, tam.y * 0.5 + alt * 0.5 + 24)
+	frase.modulate.a = 0.0
+	close_no.add_child(frase)
+	# entra da direita (lado dela), aproxima devagar, a frase aparece; um brilho roxo varre os olhos
+	faixa.position.x = tam.x
+	var tw := close_no.create_tween()
+	tw.tween_property(faixa, "position:x", 0.0, 0.18).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(olhos, "scale", Vector2(1.08, 1.08), 1.4)
+	tw.parallel().tween_property(frase, "modulate:a", 1.0, 0.35).set_delay(0.3)
+	var risco := ColorRect.new()
+	risco.material = mat_add
+	risco.color = Color(0.5, 0.9, 1.0, 0.7)
 	risco.size = Vector2(tam.x * 0.08, alt)
 	risco.position = Vector2(tam.x * 1.05, 0)
 	faixa.add_child(risco)
@@ -3243,6 +3323,701 @@ func _retaliacao_golpe(d: Dictionary) -> void:
 			tr.tween_property(no, "global_position", orig + Vector3(-0.5, 0, 0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			tr.tween_interval(0.35)
 			tr.tween_property(no, "global_position", orig, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+# ---------------------------------------------------------------- Avalanche da Fortaleza (ultimate do Lucratis)
+# A aura de gelo, a estrela no machado, o lago congelando e os espinhos ja estao em pixel art no sprite.
+# Aqui: carga (cena esfria e escurece, neve sugada para ele, pulsos no chao no ritmo da aura), salto
+# (estouro de neve nos pes), estrela no machado (trava e brilha), impacto (quadro de impacto, estouro de
+# neve em pixel art, anel de gelo, gelo 3D, inimigos empurrados) e os ciclos de espinhos sob cada inimigo,
+# com neve caindo ate o fim.
+var aval_nos: Array = []
+var neve_ult: CPUParticles3D
+
+func _frio_ult(ligar: bool) -> void:
+	if tinta == null:
+		_grade(0)
+	if grade_tw:
+		grade_tw.kill()
+	grade_tw = create_tween().set_parallel()
+	grade_tw.tween_property(tinta, "color", Color(0.0, 0.03, 0.07, 1) if ligar else Color(0, 0, 0, 0), 0.5)
+	if env:
+		env.adjustment_enabled = true
+		grade_tw.tween_property(env, "adjustment_brightness", 0.78 if ligar else 1.0, 0.5)
+		grade_tw.tween_property(env, "adjustment_saturation", 0.55 if ligar else 1.0, 0.5)
+		grade_tw.tween_property(env, "adjustment_contrast", 1.12 if ligar else 1.0, 0.5)
+
+func _gelo_pixel(c: Vector3, tam: float, dur: float) -> void:
+	if sh_explosao == null:
+		sh_explosao = Shader.new()
+		sh_explosao.code = SH_EXPLOSAO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(5.6, 5.6) * tam * anim.escala
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_explosao
+	mt.set_shader_parameter("pixels", 224.0 * tam)
+	mt.set_shader_parameter("semente", randf() * 40.0)
+	_paleta_gelo(mt)
+	mt.render_priority = 10
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = c + Vector3(0, 0.9 * tam / 0.6 * anim.escala, 0)
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, dur)
+	tw.tween_callback(m.queue_free)
+
+func _lascas_gelo(c: Vector3, qtd: int, vel: float, abre: float) -> void:
+	var esc: float = anim.escala
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("gelo", "#e8fbff", "#3be2f8", "#2ec3dc", "#1f6f8a")
+	cena.add_child(pt)
+	pt.global_position = c
+	pt.one_shot = true
+	pt.explosiveness = 0.95
+	pt.amount = qtd
+	pt.lifetime = 0.9
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = abre
+	pt.initial_velocity_min = vel * 0.5 * esc
+	pt.initial_velocity_max = vel * esc
+	pt.gravity = Vector3(0, -12.0, 0)
+	pt.damping_min = 1.0
+	pt.damping_max = 2.0
+	pt.emission_sphere_radius = 0.3 * esc
+	pt.emitting = true
+	get_tree().create_timer(1.3).timeout.connect(pt.queue_free)
+
+func _avalanche_carga(d: Dictionary) -> void:
+	var corpo: Vector3 = d.corpo
+	var pe: Vector3 = d.pe
+	var esc: float = anim.escala
+	_hud_foco(true)   # modo cutscene: a HUD sai e entram as faixas de cinema, como nas outras ultimates
+	_frio_ult(true)
+	_escurecer(true, corpo)
+	_geada_tela(0.45, 2.0)
+	# neve e cristais sendo sugados para ele
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("gelo", "#e8fbff", "#3be2f8", "#2ec3dc", "#1f6f8a")
+	cena.add_child(pt)
+	pt.global_position = corpo
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	pt.emission_sphere_radius = 2.6 * esc
+	pt.amount = 60
+	pt.lifetime = 0.6
+	pt.explosiveness = 0.0
+	pt.direction = Vector3.ZERO
+	pt.spread = 0.0
+	pt.initial_velocity_min = 0.0
+	pt.initial_velocity_max = 0.0
+	pt.gravity = Vector3.ZERO
+	pt.radial_accel_min = -20.0 * esc
+	pt.radial_accel_max = -14.0 * esc
+	pt.damping_min = 0.0
+	pt.damping_max = 0.0
+	pt.emitting = true
+	aval_nos.append(pt)
+	var luz := OmniLight3D.new()
+	luz.light_color = GELO
+	luz.omni_range = 6.0
+	luz.light_energy = 0.0
+	cena.add_child(luz)
+	luz.global_position = corpo + Vector3(0, 0, 0.8)
+	var tl := luz.create_tween()
+	tl.tween_property(luz, "light_energy", 3.5, 1.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	aval_nos.append(luz)
+	# pulsos no chao no ritmo da aura do sprite (o loop da carga dura 1 s)
+	for i in 2:
+		get_tree().create_timer(0.05 + i * 1.0).timeout.connect(_pulso_carga_ult.bind(pe, corpo, i))
+
+func _pulso_carga_ult(pe: Vector3, corpo: Vector3, i: int) -> void:
+	if aval_nos.is_empty():
+		return
+	var esc: float = anim.escala
+	_onda(pe + Vector3(0, 0.1, 0.3), (3.0 + i * 1.2) * esc, 0.3, 0.6, Color(0.18, 0.76, 0.86), Color(0.8, 0.97, 1.0))
+	_anel_gelo(pe + Vector3(0, 0.12, 0.3), (5.0 + i * 2.0) * esc, 3.2, 0.4)   # deitado no chao, sem cobrir ele
+	_luz(corpo + Vector3(0, 0, 0.6), GELO, 5.0 + i * 3.0, 4.0, 0.2)
+	anim.tremer(2 + i * 2, 8)
+
+func _avalanche_salto(d: Dictionary) -> void:
+	var pe: Vector3 = d.pe
+	for n in aval_nos:
+		if is_instance_valid(n):
+			if n is CPUParticles3D:
+				(n as CPUParticles3D).emitting = false
+				get_tree().create_timer(0.7).timeout.connect(n.queue_free)
+			else:
+				n.queue_free()
+	aval_nos.clear()
+	if vin_tw:
+		vin_tw.kill()
+	if vinheta:
+		vinheta.material.set_shader_parameter("forca", 0.0)
+	# estouro de neve nos pes no impulso do salto
+	_gelo_pixel(pe + Vector3(0, 0.05, 0.4), 0.45, 0.5)
+	_lascas_gelo(pe + Vector3(0, 0.2, 0.4), 20, 5.0, 60.0)
+	_onda(pe + Vector3(0, 0.1, 0.4), 2.6 * anim.escala, 0.3, 0.45, Color(0.18, 0.76, 0.86), Color(0.85, 0.98, 1.0))
+	anim.tremer(5, 10)
+
+func _avalanche_estrela(d: Dictionary) -> void:
+	var topo: Vector3 = d.topo
+	_luz(topo + Vector3(0, 0, 0.5), Color(0.85, 0.98, 1.0), 14.0, 6.0, 0.35)
+	_anel_gelo(topo + Vector3(0, 0, 0.3), 4.0 * anim.escala, 1.0, 0.35)
+	_clarao(Color(0.8, 0.95, 1.0), 0.2, 0.12)
+	_hit_stop(0.12)
+
+func _avalanche_impacto(d: Dictionary) -> void:
+	var esc: float = anim.escala
+	var chao: Vector3 = d.get("chao", d.pos)
+	chao += Vector3(0, 0.05, 0.45)
+	var centro: Vector3 = d.pos
+	# o golpe principal: quadro de impacto
+	_quadro_impacto("lucratis", chao + Vector3(0, 1.0, 0.1))
+	# avalanche: estouro grande de neve e gelo em pixel art, lascas, anel de gelo deitado bem largo
+	_gelo_pixel(chao + Vector3(-0.6, 0, 0), 0.7, 0.6)   # um pouco a frente do machado, sem engolir o Lucratis
+	_lascas_gelo(chao + Vector3(0, 0.2, 0), 50, 9.0, 80.0)
+	_anel_gelo(chao + Vector3(0, 0.15, 0), 14.0 * esc, 3.2, 0.55)
+	get_tree().create_timer(0.1).timeout.connect(_anel_gelo.bind(chao + Vector3(0, 0.15, 0), 20.0 * esc, 3.2, 0.7))
+	# 3D: gelo no chao, onda que corre ate os inimigos, luz forte, clarao
+	_fx3("provocar_gelo", chao, {"scale": 1.6})
+	_onda(chao + Vector3(0, 0.1, 0), 6.0 * esc, 0.3, 0.7, Color(0.18, 0.76, 0.86), Color(0.85, 0.98, 1.0))
+	_luz(chao + Vector3(0, 1.5, 1.0), GELO, 18.0, 12.0, 0.5)
+	_clarao(Color(0.8, 0.95, 1.0), 0.4, 0.25)
+	_tranco_camera(-1.0)
+	anim.tremer(14, 24)
+	_empurrar_inimigos(chao, 0.6)
+	get_tree().create_timer(0.8).timeout.connect(_soltar_inimigos.bind(0.5))
+	# a avalanche: estouros de neve rolando do ponto do golpe ate o ultimo inimigo
+	var mais_longe := chao
+	for ip in d.get("inimigos", []):
+		if (ip as Vector3).x < mais_longe.x:
+			mais_longe = ip
+	for i in 6:
+		var t := float(i + 1) / 6.0
+		var p_av := chao.lerp(mais_longe + Vector3(0, 0.05, 0.45), t)
+		get_tree().create_timer(0.08 + i * 0.07).timeout.connect(_onda_avalanche.bind(p_av, i))
+	_linhas_radiais(chao + Vector3(0, 1.0, 0), Color(0.85, 0.98, 1.0, 0.9), Color(0.18, 0.76, 0.86, 0.8))
+	_geada_tela(0.52, 0.25)
+	# neve caindo sobre o campo ate o fim da ultimate
+	_neve_ult(centro.lerp(chao, 0.4))
+
+func _onda_avalanche(p: Vector3, i: int) -> void:
+	_gelo_pixel(p, 0.55 + i * 0.03, 0.55)
+	_lascas_gelo(p + Vector3(0, 0.2, 0), 10, 6.0, 55.0)
+	_luz(p + Vector3(0, 1.0, 0.8), GELO, 6.0, 5.0, 0.25)
+	anim.tremer(4, 4)
+
+# geada em pixel art crescendo das bordas da tela (fica abaixo da HUD)
+const SH_GEADA := """shader_type canvas_item;
+// gelo quebrado nas bordas da tela: cacos facetados (cada um com sua inclinacao, luz e brilho),
+// rachaduras finas e o fundo distorcido por baixo do gelo, como vidro grosso
+uniform float gelo = 0.0;
+uniform float quebra = 0.0;   // 0 = inteira; 0 a 1 = os cacos racham, saltam para fora da tela e somem
+uniform float aspecto = 1.777;
+uniform float celulas = 16.0;
+uniform sampler2D tela : hint_screen_texture, filter_linear_mipmap;
+vec2 h2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+float borda_uv(vec2 uv){ return min(min(uv.x, 1.0 - uv.x) * aspecto, min(uv.y, 1.0 - uv.y)); }
+void fragment(){
+	vec2 esc = vec2(aspecto, 1.0) * celulas;
+	// na quebra, cada pedaco e empurrado para fora (na direcao da borda mais perto)
+	vec2 fora = UV - 0.5;
+	fora = abs(fora.x) * aspecto > abs(fora.y) ? vec2(sign(fora.x), 0.0) : vec2(0.0, sign(fora.y));
+	vec2 p = (UV - fora * quebra * quebra * 0.25) * esc;
+	vec2 i = floor(p);
+	float f1 = 9.0; float f2 = 9.0; vec2 id = vec2(0.0); vec2 cen = vec2(0.0);
+	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+		vec2 g = i + vec2(float(x), float(y));
+		vec2 c = g + h2(g);
+		float dd = length(p - c);
+		if (dd < f1) { f2 = f1; f1 = dd; id = g; cen = c; } else if (dd < f2) { f2 = dd; }
+	}
+	float larg = gelo * 0.16;                                 // largura maxima da faixa (fracao da altura)
+	float r = h2(id + 3.7).x;
+	float bc = borda_uv(cen / esc);                           // distancia do centro do caco ate a borda
+	// cada caco cresce e recua devagar no seu proprio ritmo: o gelo avanca e estala nas bordas
+	float vivo = 0.88 + 0.18 * sin(TIME * (0.9 + r * 0.8) + r * 12.0);
+	float dentro = step(bc, larg * (0.45 + 0.9 * r) * vivo);  // cacos inteiros: contorno quebrado
+	dentro = max(dentro, step(borda_uv(UV), larg * 0.25));    // colado na borda nunca fica falha
+	dentro *= step(0.001, gelo);
+	// faceta: cada caco inclinado para um lado -> luz e sombra diferentes
+	float giro = TIME * (0.4 + r * 0.6) * (r > 0.5 ? 1.0 : -1.0);
+	vec2 n0 = normalize(h2(id + 9.1) * 2.0 - 1.0);
+	vec2 n = normalize(n0 + 0.35 * vec2(cos(giro), sin(giro)));   // a faceta balanca: a luz corre pelos cacos
+	float luz = 0.5 + 0.5 * dot(n, normalize(vec2(-0.6, -0.8)));
+	float brilho = pow(luz, 10.0);
+	// rachadura entre cacos
+	float racha = 1.0 - smoothstep(0.0, 0.06, f2 - f1);
+	// reflexo varrendo a moldura na diagonal e cintilas pulando de caco em caco
+	float varre = smoothstep(0.0, 0.08, 0.08 - abs(fract(dot(UV * vec2(aspecto, 1.0), vec2(0.5, 0.5)) * 0.6 - TIME * 0.22) - 0.5));
+	float cintila = step(0.93, fract(r * 37.0 + TIME * 0.9)) * (1.0 - smoothstep(0.0, 0.35, f1));
+	// fundo distorcido pela espessura do gelo
+	vec3 fundo = texture(tela, SCREEN_UV + n * (0.006 + 0.002 * sin(TIME * 1.7 + r * 6.0))).rgb;
+	vec3 gelo_c = mix(vec3(0.10, 0.45, 0.60), vec3(0.62, 0.92, 1.0), luz);
+	vec3 c = mix(fundo, gelo_c, 0.55) + vec3(0.9, 0.98, 1.0) * brilho * 0.8;
+	c = mix(c, vec3(0.92, 0.99, 1.0), racha * 0.85);
+	c += vec3(0.8, 0.95, 1.0) * (varre * 0.45 + cintila * 0.9);
+	c += vec3(1.0) * racha * smoothstep(0.0, 0.15, quebra) * (1.0 - quebra) * 1.5;   // rachaduras acendem no estalo
+	float a = dentro * (0.78 + 0.2 * racha) * (1.0 - smoothstep(0.35, 1.0, quebra));
+	COLOR = vec4(c, a);
+}"""
+var geada: ColorRect
+var geada_tw: Tween
+func _geada_tela(alvo: float, dur: float) -> void:
+	if geada == null:
+		var camada := CanvasLayer.new()
+		camada.layer = 6
+		add_child(camada)
+		geada = ColorRect.new()
+		geada.set_anchors_preset(Control.PRESET_FULL_RECT)
+		geada.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sm := ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = SH_GEADA
+		sm.shader = sh
+		sm.set_shader_parameter("gelo", 0.0)
+		geada.material = sm
+		camada.add_child(geada)
+	var tam := get_viewport().get_visible_rect().size
+	geada.material.set_shader_parameter("aspecto", tam.x / tam.y)
+	if geada_tw:
+		geada_tw.kill()
+	geada_tw = create_tween()
+	geada_tw.tween_property(geada.material, "shader_parameter/gelo", alvo, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+# no alto do salto: tudo para, close no rosto do Lucratis com a frase
+func _avalanche_apice(_d: Dictionary) -> void:
+	_geada_tela(0.5, 0.4)
+
+func _avalanche_close_final() -> void:
+	_geada_tela(0.62, 0.5)   # o gelo aperta enquanto ele fala
+	_close_lucratis("— A montanha não recua.")
+
+# a queda: riscos de velocidade subindo pela tela e um rastro de gelo atras dele
+func _avalanche_queda(d: Dictionary) -> void:
+	var camada := _camada_tela()
+	var tam := get_viewport().get_visible_rect().size
+	for k in 26:
+		var r := ColorRect.new()
+		r.material = mat_add
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.color = Color(0.6, 0.92, 1.0, randf_range(0.35, 0.8)) if k % 3 else Color(1, 1, 1, 0.85)
+		r.size = Vector2(randf_range(3.0, 9.0), tam.y * randf_range(0.25, 0.6))
+		r.position = Vector2(randf() * tam.x, tam.y + randf() * tam.y * 0.5)
+		camada.add_child(r)
+		var tw := r.create_tween()
+		tw.tween_property(r, "position:y", -r.size.y - 50.0, randf_range(0.25, 0.45)).set_delay(randf() * 0.3)
+		tw.tween_callback(r.queue_free)
+	var no: Node3D = d.get("no")
+	if no:
+		var pt := _particulas_fogo("Brasas")
+		pt.mesh.material.albedo_texture = _tex_gota("gelo", "#e8fbff", "#3be2f8", "#2ec3dc", "#1f6f8a")
+		no.add_child(pt)
+		pt.position = Vector3(0, 1.0 * anim.escala, 0.2)
+		pt.amount = 40
+		pt.lifetime = 0.5
+		pt.explosiveness = 0.0
+		pt.direction = Vector3(0, 1, 0)
+		pt.spread = 20.0
+		pt.initial_velocity_min = 2.0
+		pt.initial_velocity_max = 4.0
+		pt.gravity = Vector3.ZERO
+		pt.local_coords = false
+		pt.emission_sphere_radius = 0.5 * anim.escala
+		pt.emitting = true
+		get_tree().create_timer(0.9).timeout.connect(_parar_particulas.bind(pt))
+		get_tree().create_timer(1.6).timeout.connect(pt.queue_free)
+
+func _parar_particulas(pt) -> void:
+	if is_instance_valid(pt):
+		(pt as CPUParticles3D).emitting = false
+
+# ultimo ciclo: cada inimigo fica preso num bloco de gelo; no grito final os blocos estouram
+var prisoes: Array = []
+func _avalanche_congelar(d: Dictionary) -> void:
+	# casulo de cristais: prismas de gelo pontudos e inclinados crescendo em volta de cada inimigo
+	var esc: float = anim.escala
+	for ip in d.get("inimigos", []):
+		var p: Vector3 = ip
+		var mt := StandardMaterial3D.new()
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.albedo_color = Color(0.6, 0.9, 1.0, 0.42)
+		mt.roughness = 0.05
+		mt.metallic_specular = 1.0
+		mt.emission_enabled = true
+		mt.emission = Color(0.25, 0.7, 1.0)
+		mt.emission_energy_multiplier = 0.55
+		mt.rim_enabled = true
+		mt.rim = 1.0
+		mt.rim_tint = 0.1
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var grupo := Node3D.new()
+		cena.add_child(grupo)
+		grupo.global_position = p + Vector3(0, 0, 0.45)
+		var n := 9
+		for j in n:
+			var cr := MeshInstance3D.new()
+			var cil := CylinderMesh.new()
+			var alto := randf_range(1.3, 2.6) * esc
+			cil.height = alto
+			cil.top_radius = 0.0
+			cil.bottom_radius = randf_range(0.22, 0.42) * esc
+			cil.radial_segments = randi_range(4, 6)
+			cil.rings = 1
+			cr.mesh = cil
+			cr.material_override = mt
+			cr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			grupo.add_child(cr)
+			# espalhados em leque, os de fora mais inclinados e mais baixos
+			var t := (float(j) / float(n - 1)) * 2.0 - 1.0
+			var inclina := t * 0.75 + randf_range(-0.12, 0.12)
+			cr.rotation = Vector3(randf_range(-0.25, 0.25), randf_range(0, TAU), -inclina)
+			cr.position = Vector3(t * 0.55 * esc, alto * 0.5 * cos(inclina) - 0.1, randf_range(-0.25, 0.25))
+			cr.scale = Vector3(1, 0.01, 1)
+			var tw := cr.create_tween()
+			tw.tween_interval(abs(t) * 0.08)
+			tw.tween_property(cr, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		prisoes.append(grupo)
+		_lascas_gelo(p + Vector3(0, 0.3, 0.5), 8, 4.0, 60.0)
+	_luz(anim._centro_grupo() + Vector3(0, 1.2, 1.0), GELO, 10.0, 8.0, 0.4)
+	_geada_tela(0.55, 0.3)
+
+func _quebrar_geada() -> void:
+	if geada == null:
+		return
+	if geada_tw:
+		geada_tw.kill()
+	geada.material.set_shader_parameter("quebra", 0.0)
+	geada_tw = create_tween()
+	geada_tw.tween_property(geada.material, "shader_parameter/quebra", 1.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	geada_tw.tween_callback(_zerar_geada)
+	# cacos de gelo voando das bordas para fora da tela, girando
+	var camada := geada.get_parent()
+	var tam := get_viewport().get_visible_rect().size
+	for k in 140:
+		var caco := Polygon2D.new()
+		var grande := k % 5 == 0
+		var r := (randf_range(0.02, 0.045) if grande else randf_range(0.004, 0.016)) * tam.x   # proporcional a tela (4K)
+		var pts := PackedVector2Array()
+		var lados := randi_range(3, 5)
+		for j in lados:
+			var ang := TAU * j / lados + randf_range(-0.4, 0.4)
+			pts.append(Vector2(cos(ang), sin(ang)) * r * randf_range(0.5, 1.0))
+		caco.polygon = pts
+		caco.color = Color(0.7, 0.95, 1.0, 0.85) if k % 3 else Color(0.95, 1.0, 1.0, 0.95)
+		var lado := k % 4
+		var pos := Vector2(tam.x - randf() * tam.x * 0.07, randf() * tam.y)
+		var dir := Vector2(1, randf_range(-0.5, 0.5))
+		if lado == 0:
+			pos = Vector2(randf() * tam.x, randf() * tam.y * 0.1)
+			dir = Vector2(randf_range(-0.5, 0.5), -1)
+		elif lado == 1:
+			pos = Vector2(randf() * tam.x, tam.y - randf() * tam.y * 0.1)
+			dir = Vector2(randf_range(-0.5, 0.5), 1)
+		elif lado == 2:
+			pos = Vector2(randf() * tam.x * 0.07, randf() * tam.y)
+			dir = Vector2(-1, randf_range(-0.5, 0.5))
+		caco.position = pos
+		camada.add_child(caco)
+		var tw := caco.create_tween().set_parallel()
+		# os grandes saltam para fora; os pequenos espirram e caem
+		var destino := pos + dir.normalized() * randf_range(0.15, 0.35) * tam.x if grande else pos + dir.normalized() * randf_range(0.03, 0.12) * tam.x + Vector2(0, randf_range(0.1, 0.3) * tam.y)
+		tw.tween_property(caco, "position", destino, randf_range(0.45, 0.8)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if grande else Tween.EASE_IN)
+		tw.tween_property(caco, "rotation", randf_range(-6.0, 6.0), 0.7)
+		tw.tween_property(caco, "modulate:a", 0.0, 0.7).set_delay(0.2)
+		tw.chain().tween_callback(caco.queue_free)
+
+# po de gelo: pontinhos claros que brilham e ficam flutuando um pouco antes de sumir
+func _po_gelo(c: Vector3, qtd: int) -> void:
+	var esc: float = anim.escala
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("neve", "#ffffff", "#e8fbff", "#bff4ff", "#8fd8ea")
+	cena.add_child(pt)
+	pt.global_position = c
+	pt.one_shot = true
+	pt.explosiveness = 0.9
+	pt.amount = qtd
+	pt.lifetime = 1.4
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 180.0
+	pt.initial_velocity_min = 1.0 * esc
+	pt.initial_velocity_max = 4.0 * esc
+	pt.gravity = Vector3(0, -1.5, 0)
+	pt.damping_min = 2.0
+	pt.damping_max = 4.0
+	pt.scale_amount_min = 0.4
+	pt.scale_amount_max = 0.8
+	pt.emission_sphere_radius = 0.8 * esc
+	pt.emitting = true
+	get_tree().create_timer(1.8).timeout.connect(pt.queue_free)
+
+func _zerar_geada() -> void:
+	geada.material.set_shader_parameter("gelo", 0.0)
+	geada.material.set_shader_parameter("quebra", 0.0)
+
+func _avalanche_estilhacar(_d: Dictionary) -> void:
+	_quebrar_geada()
+	for m in prisoes:
+		if not is_instance_valid(m):
+			continue
+		var p: Vector3 = (m as Node3D).global_position
+		var esc: float = anim.escala
+		_gelo_pixel(p + Vector3(0, 0, 0.2), 0.6, 0.5)
+		# muitas lascas: uma rajada rapida para todo lado, outra para cima e po de gelo brilhando
+		_lascas_gelo(p + Vector3(0, 1.0 * esc, 0), 60, 11.0, 180.0)
+		_lascas_gelo(p + Vector3(0, 0.5 * esc, 0), 40, 7.0, 50.0)
+		_po_gelo(p + Vector3(0, 1.0 * esc, 0.2), 50)
+		# cada cristal do casulo voa para longe girando e cai
+		for cr in (m as Node3D).get_children():
+			var c3 := cr as Node3D
+			var lado := signf(c3.position.x) if absf(c3.position.x) > 0.05 else (1.0 if randf() > 0.5 else -1.0)
+			var alvo := c3.position + Vector3(lado * randf_range(1.5, 3.2), randf_range(0.8, 2.2), randf_range(0.3, 1.2)) * esc
+			var tw := c3.create_tween().set_parallel()
+			tw.tween_property(c3, "position", alvo, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tw.tween_property(c3, "rotation", c3.rotation + Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6)), 0.75)
+			tw.tween_property(c3, "scale", Vector3.ONE * randf_range(0.3, 0.7), 0.75)
+			tw.chain().tween_property(c3, "position:y", alvo.y - 3.0 * esc, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		var tf := (m as Node3D).create_tween()
+		tf.tween_interval(0.8)
+		tf.tween_callback(m.queue_free)
+	prisoes.clear()
+	_clarao(Color(0.85, 0.97, 1.0), 0.45, 0.25)
+	_linhas_radiais(anim._centro_grupo() + Vector3(0, 1.0, 0), Color(0.9, 0.99, 1.0, 0.9), Color(0.23, 0.89, 0.97, 0.8))
+	_tranco_camera(1.0)
+	anim.tremer(12, 18)
+	_hit_stop(0.14)
+
+# Protecao no grupo (a fortaleza): escudo de gelo se fechando sobre cada heroi
+func _avalanche_protecao(d: Dictionary) -> void:
+	var i := 0
+	for hp in d.get("herois", []):
+		var p: Vector3 = hp
+		get_tree().create_timer(0.12 * i).timeout.connect(_escudo_gelo.bind(p))
+		i += 1
+
+func _escudo_gelo(p: Vector3) -> void:
+	var esc: float = anim.escala
+	var c := p + Vector3(0, 1.1 * esc, 0.5)
+	_anel_gelo(c, 3.4 * esc, 1.0, 0.45)
+	_onda(p + Vector3(0, 0.1, 0.4), 2.0 * esc, 0.3, 0.5, Color(0.18, 0.76, 0.86), Color(0.85, 0.98, 1.0))
+	_lascas_gelo(p + Vector3(0, 0.2, 0.4), 10, 4.0, 40.0)
+	_luz(c + Vector3(0, 0, 0.6), GELO, 6.0, 4.0, 0.4)
+
+func _neve_ult(c: Vector3) -> void:
+	if neve_ult and is_instance_valid(neve_ult):
+		neve_ult.queue_free()
+	var esc: float = anim.escala
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("neve", "#ffffff", "#e8fbff", "#bff4ff", "#8fd8ea")
+	cena.add_child(pt)
+	pt.global_position = c + Vector3(0, 5.0 * esc, 0.5)
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(7.0, 0.2, 1.5) * esc
+	pt.amount = 70
+	pt.lifetime = 2.6
+	pt.explosiveness = 0.0
+	pt.direction = Vector3(-0.3, -1, 0)
+	pt.spread = 15.0
+	pt.initial_velocity_min = 0.8 * esc
+	pt.initial_velocity_max = 1.6 * esc
+	pt.gravity = Vector3(0, -0.6, 0)
+	pt.damping_min = 0.0
+	pt.damping_max = 0.0
+	pt.scale_amount_min = 0.5
+	pt.scale_amount_max = 0.9
+	pt.preprocess = 0.0
+	pt.emitting = true
+	neve_ult = pt
+
+func _avalanche_espinhos(d: Dictionary) -> void:
+	var n: int = d.get("n", 0)
+	await get_tree().create_timer(float(d.get("atraso", 0.6))).timeout
+	var esc: float = anim.escala
+	var ultimo := n >= 3
+	# inimigos mais longe da camera que o Lucratis: os espinhos deles vao para tras dele
+	# (profundidade medida no chao, ao longo da direcao da camera: ele esta afundado no lago)
+	var cam := get_viewport().get_camera_3d()
+	var luc = anim.hud._sprite_heroi("lucratis")
+	var frente := Vector3.ZERO
+	var d_luc := 0.0
+	if cam and luc:
+		frente = -cam.global_transform.basis.z
+		frente.y = 0.0
+		frente = frente.normalized()
+		d_luc = ((luc as Node3D).global_position - cam.global_position).dot(frente)
+	for ip in d.get("inimigos", []):
+		var p: Vector3 = ip
+		var atras := cam != null and luc != null and (p - cam.global_position).dot(frente) > d_luc - 0.3
+		# so quem fica atras dele NA TELA (os outros continuam normais, senao a agua do lago cobre os espinhos)
+		if atras:
+			var larg := get_viewport().get_visible_rect().size.x
+			atras = absf(cam.unproject_position(p).x - cam.unproject_position((luc as Node3D).global_position).x) < larg * 0.14
+		_espinhos_ult(p, 1.5 if ultimo else 1.2, atras)
+		_lascas_gelo(p + Vector3(0, 0.3, 0.4), 14 if ultimo else 9, 6.5 if ultimo else 5.0, 50.0)
+		_luz(p + Vector3(0, 1.0, 0.8), GELO, 6.0 if ultimo else 4.0, 4.0, 0.25)
+	anim.tremer(6 if ultimo else 3, 10)
+	if ultimo:
+		_clarao(Color(0.8, 0.95, 1.0), 0.3, 0.2)
+		_hit_stop(0.12)
+
+func _espinhos_ult(p: Vector3, esc: float, atras: bool) -> void:
+	var n = await _fx3("ult_espinhos", p + Vector3(0, 0, 0.3), {"scale": esc})
+	if not atras or not (n is Node):
+		return
+	# as camadas do efeito vao nascendo; reaplica algumas vezes
+	for i in 4:
+		_prioridade(n, -40)
+		await get_tree().process_frame
+
+# render_priority em tudo que o efeito desenha (desenhado antes de quem tem prioridade maior).
+# Os materiais sao copiados antes: o efeito pode dividir material com os espinhos dos outros inimigos.
+func _prioridade(n: Node, pr: int) -> void:
+	if not is_instance_valid(n):
+		return
+	for g in n.find_children("*", "GeometryInstance3D", true, false):
+		var gi := g as GeometryInstance3D
+		gi.sorting_offset = -50.0
+		if gi.has_meta("pr_feito"):
+			continue
+		if gi.material_override:
+			var mo := gi.material_override.duplicate() as Material
+			mo.render_priority = pr
+			gi.material_override = mo
+		elif gi is MeshInstance3D and (gi as MeshInstance3D).mesh:
+			var mi := gi as MeshInstance3D
+			for si in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(si)
+				if m:
+					var md := m.duplicate() as Material
+					md.render_priority = pr
+					mi.set_surface_override_material(si, md)
+		gi.set_meta("pr_feito", true)
+
+func _avalanche_fim() -> void:
+	_hud_foco(false)
+	_frio_ult(false)
+	_geada_tela(0.0, 0.8)
+	if neve_ult and is_instance_valid(neve_ult):
+		neve_ult.emitting = false
+		get_tree().create_timer(3.0).timeout.connect(neve_ult.queue_free)
+	neve_ult = null
+
+# ---------------------------------------------------------------- Bloqueio de Ferro (defesa do Lucratis)
+# Mesma receita do aparar do Caesar: no instante do bloqueio, faiscas de aco e gelo com o quadro de
+# impacto (e o hit-stop preso nele), escudo de gelo se abrindo no machado, faiscas em pixel art, ele
+# arrastando um pouco para tras com poeira nos pes e o inimigo ricocheteando. Segurando: o aco range.
+# Contra-ataque: estouro de gelo no inimigo, lascas, inimigo jogado para tras.
+func _bloqueio_ferro(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	var pe: Vector3 = d.pe
+	var esc: float = anim.escala
+	var n = await _fx3("bloqueio_ferro", p + Vector3(0, 0, 0.3), {"scale": 0.6})
+	_hit_stop_quando_quadro(n, 0.22)
+	# escudo de gelo se abrindo em volta do machado
+	_anel_gelo(p + Vector3(0, 0, 0.35), 1.8 * esc, 1.0, 0.25)
+	get_tree().create_timer(0.06).timeout.connect(_anel_gelo.bind(p + Vector3(0, 0, 0.35), 2.8 * esc, 1.0, 0.3))
+	# faiscas de aco em pixel art (brancas e cinza) espirrando para o lado do inimigo, e lascas de gelo
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("aco", "#ffffff", "#e8f2f6", "#9da8b0", "#707883")
+	cena.add_child(pt)
+	pt.global_position = p + Vector3(0, 0, 0.4)
+	pt.one_shot = true
+	pt.explosiveness = 1.0
+	pt.amount = 34
+	pt.lifetime = 0.5
+	pt.direction = Vector3(-1, 0.4, 0)
+	pt.spread = 55.0
+	pt.initial_velocity_min = 5.0 * esc
+	pt.initial_velocity_max = 10.0 * esc
+	pt.gravity = Vector3(0, -14.0, 0)
+	pt.damping_min = 2.0
+	pt.damping_max = 4.0
+	pt.emission_sphere_radius = 0.1 * esc
+	pt.emitting = true
+	get_tree().create_timer(0.9).timeout.connect(pt.queue_free)
+	_lascas_gelo(p + Vector3(0, 0, 0.4), 14, 6.0, 70.0)
+	_luz(p + Vector3(0, 0, 0.6), Color(0.85, 0.97, 1.0), 10.0, 4.0, 0.25)
+	_clarao(Color(0.85, 0.97, 1.0), 0.22, 0.1)
+	anim.tremer(6, 10)
+	# ele arrasta para tras com o tranco (poeira nos pes) e volta
+	var no: Node3D = d.get("no")
+	if no:
+		var base := no.global_position
+		var tw := no.create_tween()
+		tw.tween_interval(0.1)
+		tw.tween_property(no, "global_position", base + Vector3(0.3 * esc, 0, 0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(no, "global_position", base, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	_gelo_pixel(pe + Vector3(0.2, 0.02, 0.4), 0.3, 0.4)
+	_onda(pe + Vector3(0, 0.1, 0.4), 1.6 * esc, 0.3, 0.35, Color(0.44, 0.47, 0.51), Color(0.9, 0.95, 1.0))
+	# o inimigo ricocheteia
+	var k: int = d.get("alvo", -1)
+	if k >= 0 and k < anim.hud.inimigos.size():
+		var ne := anim.hud.inimigos[k].no3d as Node3D
+		if ne:
+			var orig := ne.global_position
+			var te := ne.create_tween()
+			te.tween_interval(0.1)
+			te.tween_property(ne, "global_position", orig + Vector3(-0.4 * esc, 0, 0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			te.tween_property(ne, "global_position", orig, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+func _bloqueio_segura(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	for i in 4:
+		get_tree().create_timer(i * 0.11).timeout.connect(_rangido_aco.bind(p))
+
+func _rangido_aco(p: Vector3) -> void:
+	var esc: float = anim.escala
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("aco", "#ffffff", "#e8f2f6", "#9da8b0", "#707883")
+	cena.add_child(pt)
+	pt.global_position = p + Vector3(randf_range(-0.2, 0.2), randf_range(-0.15, 0.15), 0.4)
+	pt.one_shot = true
+	pt.explosiveness = 1.0
+	pt.amount = 6
+	pt.lifetime = 0.35
+	pt.direction = Vector3(-1, 0.6, 0)
+	pt.spread = 40.0
+	pt.initial_velocity_min = 3.0 * esc
+	pt.initial_velocity_max = 6.0 * esc
+	pt.gravity = Vector3(0, -12.0, 0)
+	pt.emission_sphere_radius = 0.05 * esc
+	pt.emitting = true
+	get_tree().create_timer(0.6).timeout.connect(pt.queue_free)
+	_luz(p + Vector3(0, 0, 0.5), Color(0.9, 0.97, 1.0), 3.0, 2.5, 0.08)
+
+func _contra_lucratis(d: Dictionary) -> void:
+	var p: Vector3 = d.pos
+	var esc: float = anim.escala
+	var c := p + Vector3(0, 0.05, 0.45)
+	# o golpe do machado manda uma onda de gelo rasgando o chao ate o inimigo
+	var luc = anim.hud._sprite_heroi("lucratis")
+	if luc:
+		var de := ((luc as Node3D).get_parent() as Node3D).global_position + Vector3(-0.8 * esc, 0.05, 0.45)
+		for i in 5:
+			var t := float(i) / 5.0
+			get_tree().create_timer(i * 0.025).timeout.connect(_rastro_contra.bind(de.lerp(c, t)))
+	_lascas_gelo(c + Vector3(0, 0.3, 0), 10, 5.0, 40.0)
+	_gelo_pixel(c, 0.45, 0.45)
+	_lascas_gelo(c + Vector3(0, 1.0 * esc, 0), 26, 7.0, 90.0)
+	_onda(c + Vector3(0, 0.1, 0), 2.2 * esc, 0.3, 0.4, Color(0.18, 0.76, 0.86), Color(0.85, 0.98, 1.0))
+	_luz(c + Vector3(0, 1.0, 0.6), GELO, 8.0, 5.0, 0.25)
+	_clarao(Color(0.8, 0.95, 1.0), 0.2, 0.12)
+	_hit_stop(0.1)
+	anim.tremer(6, 12)
+	var k: int = d.get("alvo", -1)
+	if k >= 0 and k < anim.hud.inimigos.size():
+		var ne := anim.hud.inimigos[k].no3d as Node3D
+		if ne:
+			var orig := ne.global_position
+			var te := ne.create_tween()
+			te.tween_property(ne, "global_position", orig + Vector3(-0.5 * esc, 0, 0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			te.tween_interval(0.25)
+			te.tween_property(ne, "global_position", orig, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+func _rastro_contra(p: Vector3) -> void:
+	_gelo_pixel(p, 0.22, 0.3)
+	_lascas_gelo(p + Vector3(0, 0.1, 0), 5, 4.0, 35.0)
 
 # ---------------------------------------------------------------- pecas
 func _px(id: String, pos: Vector3, escala: float, virado: bool, dur_loop := 2.5, atraso := 0.0) -> void:
