@@ -1,0 +1,176 @@
+{
+ "format": "maneki-vfx/0",
+ "name": "Rachaduras no chão (Brutamontes)",
+ "comment": "A heavy ground slam: shockwave, a line of fire cracking through the ground, debris and dust.  (Based on the maneki-vfx example combat/ground_slam_3d, MIT.)",
+ "space": "3d",
+ "duration": 1.4,
+ "palette": {
+  "core": "#e9dcc8",
+  "primary": "#b39d82",
+  "secondary": "#8a7462",
+  "accent": "#d6c4aa",
+  "dark": "#2a1f18"
+ },
+ "glow": {
+  "intensity": 0.9,
+  "bloom": 0.04,
+  "threshold": 1.0
+ },
+ "preview": {
+  "extent": 3.0,
+  "ground": 0,
+  "center": [
+   0,
+   0.4,
+   0
+  ]
+ },
+ "events": [
+  {
+   "type": "cue",
+   "at": 0.06,
+   "name": "slam"
+  }
+ ],
+ "layers": [
+  {
+   "id": "cracks",
+   "type": "decal",
+   "role": "ground",
+   "start": 0.06,
+   "comment": "Primary: dark cracks that race out from the center in 3 frames (a radial mask's end) and stay: jagged rays (distorted by fine noise) plus a shattered center of voronoi walls, darkening the ground (mix).",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    4.2,
+    1,
+    4.2
+   ],
+   "opacity": {
+    "curve": [
+     [
+      0,
+      1
+     ],
+     [
+      0.85,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "material": {
+    "nodes": [
+     {
+      "id": "jag",
+      "op": "noise",
+      "scale": [
+       14,
+       14
+      ],
+      "octaves": 2,
+      "seed": 3
+     },
+     {
+      "id": "warp",
+      "op": "distort",
+      "by": "jag",
+      "amount": 0.05
+     },
+     {
+      "id": "rays",
+      "op": "shape",
+      "uv": "warp",
+      "shape": "rays",
+      "points": 11,
+      "radius": 1.0,
+      "thickness": 0.15,
+      "softness": 0.02,
+      "seed": 7
+     },
+     {
+      "id": "cells",
+      "op": "voronoi",
+      "uv": "warp",
+      "scale": [
+       9,
+       9
+      ],
+      "seed": 4
+     },
+     {
+      "id": "walls",
+      "op": "remap",
+      "in": "cells",
+      "from": [
+       0.38,
+       0.55
+      ],
+      "power": 1.5
+     },
+     {
+      "id": "center",
+      "op": "mask",
+      "axis": "radial",
+      "start": -1,
+      "end": 0.42,
+      "feather_start": 0.01,
+      "feather_end": 0.15
+     },
+     {
+      "id": "shatter",
+      "op": "math",
+      "fn": "multiply",
+      "a": "walls",
+      "b": "center"
+     },
+     {
+      "id": "lines",
+      "op": "math",
+      "fn": "max",
+      "a": "rays",
+      "b": "shatter"
+     },
+     {
+      "id": "reach",
+      "op": "mask",
+      "axis": "radial",
+      "start": -1,
+      "end": {
+       "curve": [
+        [
+         0,
+         0.1
+        ],
+        [
+         0.04,
+         0.95
+        ]
+       ],
+       "ease": "out"
+      },
+      "feather_start": 0.01,
+      "feather_end": 0.3
+     },
+     {
+      "id": "a",
+      "op": "math",
+      "fn": "multiply",
+      "a": "lines",
+      "b": "reach"
+     }
+    ],
+    "color": "$dark",
+    "alpha": "a",
+    "blend": "mix",
+    "emission": 1
+   }
+  }
+ ]
+}

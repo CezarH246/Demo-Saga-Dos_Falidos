@@ -430,7 +430,8 @@ func executar(id: String, acao: String, alvo: int) -> void:
 	if not vivos.has(alvo) and not vivos.is_empty():
 		alvo = vivos[0]
 	if acao == "dano":
-		# o inimigo ataca e o heroi toma o golpe
+		# o inimigo ataca e o heroi toma o golpe; nao e a vez do heroi: os 3 cards ficam recolhidos
+		hud._mudar_estado_painel("inimigo")
 		await _inimigo_ataca(alvo, id)
 		hud.dano_heroi(hud.indice_heroi(id), _dano_aleatorio(60))
 		tremer(3, 10)
@@ -525,7 +526,10 @@ func _caesar(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 		"hab2":   # furacao no centro do grupo
 			await _teleporte(spr, _centro_grupo() + Vector3(1.8, 0, 0.6))
 			_tocar(spr, "furacao")
-			_m("caesar", "furacao", {"pos": _centro_grupo(), "heroi": (spr.get_parent() as Node3D).global_position})
+			# o furacao nasce quando ele comeca a girar (quadro 6) e fica centralizado nele
+			var pe_caesar: Vector3 = (spr.get_parent() as Node3D).global_position
+			await _ate_frame(spr, "furacao", 6)
+			_m("caesar", "furacao", {"pos": pe_caesar, "heroi": pe_caesar})
 			var n := spr.sprite_frames.get_frame_count("furacao")
 			var f := 6
 			while f < n:
@@ -533,7 +537,7 @@ func _caesar(spr: AnimatedSprite3D, acao: String, alvo: int) -> void:
 				var alvos_pos: Array = []
 				for k in _vivos():
 					alvos_pos.append(_pos_inimigo(k))
-				_m("caesar", "giro", {"pos": _centro_grupo(), "alvos_pos": alvos_pos, "n": f / 6, "ultimo": f + 6 >= n})
+				_m("caesar", "giro", {"pos": pe_caesar, "alvos_pos": alvos_pos, "n": f / 6, "ultimo": f + 6 >= n})
 				for k in _vivos():
 					_golpear(k, _dano_aleatorio(55), false, Color(1.6, 2.2, 1.4))
 				tremer(2, 6)
@@ -1001,6 +1005,8 @@ func _inimigo_ataca(k: int, _id_heroi: String) -> void:
 		return
 	var slot := spr.get_parent() as Node3D
 	var base := slot.global_position
+	# inicio do ataque do inimigo (miniboss/chefe usam para tirar a HUD antes do golpe)
+	_m(String(spr.name), "inicio", {"k": k, "spr": spr, "heroi": _id_heroi})
 	var tw := create_tween()
 	tw.tween_property(slot, "global_position", base + Vector3(18 * PX, 0, 0), 0.15)
 	_tocar(spr, "ataque")

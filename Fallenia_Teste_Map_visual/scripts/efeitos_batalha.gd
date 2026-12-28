@@ -80,6 +80,22 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "TritaoCantoraMares:ataque": _ataque_cantora(d)
 	elif k == "TritaoBruxoAbissal:ataque": _ataque_bruxo(d)
 	elif k == "TritaoGiganteMares:ataque": _ataque_gigante(d)
+	elif k == "BandidoLamina:ataque": _ataque_lamina(d)
+	elif k == "BandidoArqueiro:ataque": _ataque_arqueiro(d)
+	elif k == "BandidoBrutamontes:ataque": _ataque_brutamontes(d)
+	elif k == "EncrenqueiroBarbudo:ataque": _ataque_barbudo(d)
+	elif k == "EncrenqueiroGordo:ataque": _ataque_gordo(d)
+	elif k == "EncrenqueiroMagro:ataque": _ataque_magro(d)
+	elif k == "LoboCinza:ataque": _ataque_lobo_cinza(d)
+	elif k == "LoboPreto:ataque": _ataque_lobo_preto(d)
+	elif k == "Aranha:ataque": _ataque_aranha(d)
+	elif k == "AranhaCristal:ataque": _ataque_aranha_cristal(d)
+	elif k == "Escorpiao:ataque": _ataque_escorpiao(d)
+	elif k == "EscorpiaoCristal:ataque": _ataque_escorpiao_cristal(d)
+	elif k == "BandidoChefe:inicio": _foco_miniboss(true)
+	elif k == "BandidoChefe:ataque": _ataque_bandido_chefe(d)
+	elif k == "TritaoCapitao:inicio": _foco_miniboss(true)
+	elif k == "TritaoCapitao:ataque": _ataque_capitao(d)
 	elif k == "caesar:teleporte": _teleporte(d, acao)
 	elif k == "caesar:golpe": _laminas_gemeas(d)
 	elif k == "caesar:passagem": _passagem(d)
@@ -303,7 +319,7 @@ const TEIA_DESDE := 28   # a partir desta passagem o corte fica no ar formando a
 var _tex_corte: GradientTexture2D
 var teia: Array = []
 
-func _corte_longo(centro: Vector3, lado: float, incl := 0.0, comp := 5.5, fica := false) -> void:
+func _corte_longo(centro: Vector3, lado: float, incl := 0.0, comp := 5.5, fica := false, cores := []) -> void:
 	if _tex_corte == null:
 		_tex_corte = GradientTexture2D.new()
 		_tex_corte.fill = GradientTexture2D.FILL_RADIAL
@@ -321,7 +337,7 @@ func _corte_longo(centro: Vector3, lado: float, incl := 0.0, comp := 5.5, fica :
 	no.global_position = centro - Vector3(lado * comp * 0.45, 0, 0)
 	no.rotation.z = incl
 	# duas camadas: brilho verde largo e nucleo branco fino
-	for camada in [[0.55, Color(0.9, 2.4, 0.5, 0.9)], [0.12, Color(2.5, 3.0, 2.2, 1.0)]]:
+	for camada in (cores if not cores.is_empty() else [[0.55, Color(0.9, 2.4, 0.5, 0.9)], [0.12, Color(2.5, 3.0, 2.2, 1.0)]]):
 		var m := MeshInstance3D.new()
 		var q := QuadMesh.new()
 		q.size = Vector2(comp, camada[0])
@@ -4160,7 +4176,7 @@ func _respingo_agua(c: Vector3, tam: float, dur: float, qtd: int, vel: float, ab
 func _ataque_escaramucador(d: Dictionary) -> void:
 	var spr: AnimatedSprite3D = d.spr
 	var ponta: Vector3 = anim._ponto_quadro(spr, Vector2(148, 52))
-	var alvo: Vector3 = d.alvo + Vector3(0, -0.2, 0.3)
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, -0.2, 0.3))   # centralizado no heroi
 	_respingo_agua(ponta + Vector3(0, 0, 0.2), 0.18, 0.3, 8, 4.0, 50.0)
 	var jato := _criar_bola_fogo(ponta, 0.55)
 	var mt: ShaderMaterial = jato.get_node("Chama").material_override
@@ -4218,7 +4234,7 @@ func _ataque_sentinela(d: Dictionary) -> void:
 	var esc: float = anim.escala
 	var maca: Vector3 = anim._ponto_quadro(spr, Vector2(171, 116))
 	var chao := Vector3(maca.x, ((spr.get_parent() as Node3D).global_position.y), maca.z) + Vector3(0, 0.03, 0.3)
-	var alvo: Vector3 = d.alvo + Vector3(0, -0.2, 0.3)
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, -0.2, 0.3))   # centralizado no heroi
 	var sh = anim.hud._sprite_heroi(d.get("heroi", ""))
 	var pe_heroi: Vector3 = ((sh as Node3D).get_parent() as Node3D).global_position + Vector3(0, 0.03, 0.3) if sh else Vector3(alvo.x, chao.y, alvo.z)
 	# a pancada: estouro de agua e coral onde a maca bate, poeira e tremor
@@ -4333,7 +4349,7 @@ func _ataque_maga(d: Dictionary) -> void:
 	# a esfera ainda aparece no quadro 10 do sprite: a nossa sai quando a dela some
 	await get_tree().create_timer(0.1).timeout
 	var mao: Vector3 = anim._ponto_quadro(spr, Vector2(136, 45))
-	var alvo: Vector3 = d.alvo + Vector3(0, -0.15, 0.3)
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, -0.15, 0.3))   # centralizado no heroi
 	_luz(mao + Vector3(0, 0, 0.5), Color(0.55, 0.85, 1.0), 6.0, 3.5, 0.2)
 	_bolhas(mao, 8, 0.15, 0.6)
 	var esfera := _criar_bola_fogo(mao, 0.6)
@@ -4499,7 +4515,7 @@ func _anel_som(de: Vector3, para: Vector3, atraso: float, dur: float) -> void:
 func _ataque_cantora(d: Dictionary) -> void:
 	var spr: AnimatedSprite3D = d.spr
 	var concha: Vector3 = anim._ponto_quadro(spr, Vector2(85, 24))
-	var alvo: Vector3 = d.alvo + Vector3(0, -0.1, 0.3)
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, -0.1, 0.3))   # centralizado no heroi
 	_luz(concha + Vector3(0, 0, 0.5), Color(0.55, 0.85, 1.0), 5.0, 3.0, 0.3)
 	_bolhas(concha, 10, 0.12, 0.8)
 	var dur := 0.3   # rapido: o numero de dano sai no mesmo quadro do ataque
@@ -4593,7 +4609,7 @@ func _ataque_bruxo(d: Dictionary) -> void:
 	var spr: AnimatedSprite3D = d.spr
 	var esc: float = anim.escala
 	var mao: Vector3 = anim._ponto_quadro(spr, Vector2(104, 42))
-	var alvo: Vector3 = d.alvo + Vector3(0, 0.1, 0.35)
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, 0.1, 0.35))   # centralizado no heroi
 	if sh_espirito == null:
 		sh_espirito = Shader.new()
 		sh_espirito.code = SH_ESPIRITO
@@ -4811,7 +4827,7 @@ func _ataque_gigante(d: Dictionary) -> void:
 	var esc: float = anim.escala
 	var ponta: Vector3 = anim._ponto_quadro(spr, Vector2(229, 87))
 	var chao_y: float = (spr.get_parent() as Node3D).global_position.y
-	var alvo: Vector3 = d.alvo + Vector3(0, -0.1, 0.35)
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, -0.1, 0.35))   # centralizado no heroi
 	var sh = anim.hud._sprite_heroi(d.get("heroi", ""))
 	var pe_heroi: Vector3 = ((sh as Node3D).get_parent() as Node3D).global_position if sh else Vector3(alvo.x, chao_y, alvo.z)
 	# a estocada: estouro de agua na ponta do tridente
@@ -4903,6 +4919,1619 @@ func _impacto_gigante(alvo: Vector3, pe: Vector3, heroi: String) -> void:
 	_hit_stop(0.06)
 	anim.tremer(8, 12)
 	_recuo_heroi(heroi, 0.4)
+
+# Bandido Lamina (Ladino, sem elemento, emboscada): no fim do arco que o sprite desenha (quadro 4) sai
+# uma meia-lua de aco em pixel art (feita do zero) que voa rasante ate o heroi deixando lascas de metal;
+# no heroi, um X de dois cortes em pixel art (um depois do outro), lascas de aco e faiscas 3D.
+const SH_MEIALUA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform float pixels = 48.0;
+uniform float opac = 1.0;
+void fragment(){
+	float t = floor(TIME * 12.0) / 12.0;
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0;
+	p.y = -p.y;
+	// meia-lua: disco menos outro disco deslocado para tras; a barriga aponta para a frente (+x)
+	float fora = length(p * vec2(1.25, 0.95)) - 0.82;
+	float dentro = length((p - vec2(-0.45, 0.0)) * vec2(1.0, 0.95)) - 0.85;   // corta por tras: sobra a lamina fina com a barriga para o heroi
+	float d = max(fora, -dentro);
+	if (d > 0.0) discard;
+	// do contorno escuro para o fio branco na frente
+	float fio = clamp((p.x + 0.1) / 0.9, 0.0, 1.0);
+	// (mais escuro que o alvo: o brilho da cena clareia)
+	vec3 c = vec3(0.08, 0.09, 0.11);                                         // contorno
+	c = mix(c, vec3(0.26, 0.29, 0.33), step(d, -0.035));                     // aco escuro
+	c = mix(c, vec3(0.46, 0.5, 0.55), step(d, -0.07) * step(0.25, fio));     // aco claro
+	c = mix(c, vec3(0.78, 0.83, 0.86), step(-0.05, fora) * step(d, -0.02) * step(0.45, fio));   // fio da lamina
+	// brilho correndo pelo fio
+	float corre = step(abs(p.y - (fract(t * 2.5) * 1.6 - 0.8)), 0.12);
+	c = mix(c, vec3(0.95), corre * step(-0.06, fora) * step(d, -0.02));
+	ALBEDO = c;
+	ALPHA = opac;
+}
+"""
+var sh_meialua: Shader
+
+func _ataque_lamina(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var saida: Vector3 = anim._ponto_quadro(spr, Vector2(165, 50))
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, 0.05, 0.4))   # centralizado no heroi
+	if sh_meialua == null:
+		sh_meialua = Shader.new()
+		sh_meialua.code = SH_MEIALUA
+	var lua := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.6, 1.6) * esc            # 64 px do sprite (0,025 m cada)
+	lua.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_meialua
+	mt.set_shader_parameter("pixels", 64.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.render_priority = 12
+	lua.material_override = mt
+	lua.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(lua)
+	lua.global_position = saida + Vector3(0.1 * esc, 0, 0.3)
+	lua.scale = Vector3(0.3, 0.6, 1.0)
+	# lascas de metal ficando para tras
+	var rastro := _particulas_fogo("Brasas")
+	rastro.mesh.material.albedo_texture = _tex_gota("aco", "#ffffff", "#e8f2f6", "#9da8b0", "#707883")
+	lua.add_child(rastro)
+	rastro.position = Vector3(-0.25 * esc, 0, -0.05)
+	rastro.local_coords = false
+	rastro.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rastro.emission_box_extents = Vector3(0.05, 0.4, 0.02) * esc
+	rastro.amount = 36
+	rastro.lifetime = 0.22
+	rastro.explosiveness = 0.0
+	rastro.direction = Vector3(-1, 0, 0)
+	rastro.spread = 8.0
+	rastro.initial_velocity_min = 2.0
+	rastro.initial_velocity_max = 4.0
+	rastro.gravity = Vector3.ZERO
+	rastro.emitting = false
+	rastro.set_deferred("emitting", true)   # so depois de estar no lugar (senao solta um bolo no meio da cena)
+	_luz(saida + Vector3(0, 0, 0.6), Color(0.9, 0.97, 1.0), 2.5, 3.0, 0.15)
+	var tw := lua.create_tween()
+	tw.tween_property(lua, "scale", Vector3.ONE, 0.06).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(lua, "global_position", alvo, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_parar_particulas.bind(rastro))
+	tw.tween_callback(_impacto_lamina.bind(alvo, d.get("heroi", "")))
+	tw.tween_property(lua, "scale", Vector3(1.6, 0.15, 1.0), 0.06)
+	tw.parallel().tween_property(mt, "shader_parameter/opac", 0.0, 0.06)
+	tw.tween_interval(0.3)
+	tw.tween_callback(lua.queue_free)
+
+const SH_CORTE_X := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform float pixels = 64.0;
+uniform float abre1 = 0.0;   // quanto do primeiro corte ja passou (0 a 1)
+uniform float abre2 = 0.0;
+uniform float opac = 1.0;
+float corte(vec2 p, vec2 dir, float abre){
+	// lamina fina, mais grossa no meio, que se desenha de uma ponta para a outra
+	float u = dot(p, dir);
+	float v = dot(p, vec2(-dir.y, dir.x));
+	float meio = 1.0 - abs(u) / 0.95;
+	float larg = 0.14 * pow(max(meio, 0.0), 0.7);
+	float dentro = step(abs(v), larg) * step(0.001, larg) * step(u, -0.95 + abre * 1.9);
+	float fio = step(abs(v), larg * 0.4);
+	return dentro * (1.0 + fio);
+}
+void fragment(){
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0;
+	p.y = -p.y;
+	float a = corte(p, normalize(vec2(1.0, -1.0)), abre1);
+	float b = corte(p, normalize(vec2(1.0, 1.0)), abre2);
+	float k = max(a, b);
+	if (k < 0.5) discard;
+	vec3 c = k > 1.5 ? vec3(0.95, 0.97, 1.0) : vec3(0.5, 0.56, 0.62);
+	ALBEDO = c;
+	ALPHA = opac;
+}
+"""
+var sh_corte_x: Shader
+
+func _x_pixel(c: Vector3, tam: float) -> void:
+	if sh_corte_x == null:
+		sh_corte_x = Shader.new()
+		sh_corte_x.code = SH_CORTE_X
+	var x := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam, tam)
+	x.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_corte_x
+	for k in ["abre1", "abre2"]:
+		mt.set_shader_parameter(k, 0.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.render_priority = 14
+	x.material_override = mt
+	x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(x)
+	x.global_position = c
+	var tw := x.create_tween()
+	tw.tween_property(mt, "shader_parameter/abre1", 1.0, 0.05)
+	tw.tween_property(mt, "shader_parameter/abre2", 1.0, 0.05)
+	tw.tween_interval(0.12)
+	tw.tween_property(x, "scale", Vector3(1.15, 1.15, 1.0), 0.15)
+	tw.parallel().tween_property(mt, "shader_parameter/opac", 0.0, 0.15)
+	tw.tween_callback(x.queue_free)
+
+func _impacto_lamina(alvo: Vector3, heroi: String) -> void:
+	var esc: float = anim.escala
+	# X de prata: dois cortes cruzados em pixel art (um depois do outro) e o brilho 3D por baixo
+	_x_pixel(alvo + Vector3(0, 0, 0.2), 1.5 * esc)
+	_faiscas(alvo + Vector3(0, 0, 0.3), Color(0.85, 0.92, 1.0), 14)
+	get_tree().create_timer(0.05).timeout.connect(_faiscas.bind(alvo + Vector3(0, 0, 0.3), Color(0.85, 0.92, 1.0), 10))
+	_rangido_aco(alvo)
+	get_tree().create_timer(0.07).timeout.connect(_rangido_aco.bind(alvo + Vector3(0, -0.1, 0)))
+	_luz(alvo + Vector3(0, 0, 0.6), Color(0.9, 0.97, 1.0), 3.0, 2.5, 0.12)
+	_hit_stop(0.05)
+	anim.tremer(4, 8)
+	_recuo_heroi(heroi, 0.25)
+
+# Bandido Arqueiro (Ladino, sem elemento, ataca de longe): a flecha que o sprite desenhava no quadro 6
+# foi apagada; no lugar sai uma flecha em pixel art (feita do zero, nas cores da capa e da madeira do arco)
+# que voa reta e rapida com rastro de vento; no heroi ela crava, treme e some, com lascas de madeira,
+# poeira e faiscas.
+func _tex_flecha() -> Texture2D:
+	if _gotas_cor.has("_flecha"):
+		return _gotas_cor["_flecha"]
+	var img := Image.create(34, 5, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var pena_e := Color("#6e2c1a")
+	var pena_c := Color("#b0532f")
+	var haste := Color("#4a3528")
+	var haste_c := Color("#7a5a40")
+	var aco_e := Color("#2a2c30")
+	var aco := Color("#7d868c")
+	var aco_c := Color("#d6dde0")
+	for x in range(4, 29):
+		img.set_pixel(x, 2, haste if x % 5 else haste_c)
+	for x in 4:
+		img.set_pixel(x, 0, pena_e)
+		img.set_pixel(x, 4, pena_e)
+	for x in range(1, 6):
+		img.set_pixel(x, 1, pena_c)
+		img.set_pixel(x, 3, pena_c)
+	for x in range(0, 6):
+		img.set_pixel(x, 2, pena_c)
+	for x in range(28, 34):
+		img.set_pixel(x, 2, aco_c)
+	for x in range(28, 32):
+		img.set_pixel(x, 1, aco)
+		img.set_pixel(x, 3, aco)
+	for x in range(28, 30):
+		img.set_pixel(x, 0, aco_e)
+		img.set_pixel(x, 4, aco_e)
+	_gotas_cor["_flecha"] = ImageTexture.create_from_image(img)
+	return _gotas_cor["_flecha"]
+
+func _ataque_arqueiro(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var de: Vector3 = anim._ponto_quadro(spr, Vector2(150, 40)) + Vector3(0, 0, 0.3)
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, -0.2 * esc, 0.4))   # centralizado no heroi
+	var no := Node3D.new()
+	cena.add_child(no)
+	no.global_position = de
+	var fl := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(34, 5) * 0.025 * esc * 1.3
+	q.center_offset = Vector3(-q.size.x * 0.5, 0, 0)   # a ponta da flecha fica na origem
+	fl.mesh = q
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mt.albedo_texture = _tex_flecha()
+	mt.render_priority = 12
+	fl.material_override = mt
+	fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	no.add_child(fl)
+	var dir := alvo - de
+	no.rotation.z = atan2(dir.y, dir.x)
+	# rastro de vento: riscos claros em pixel art ficando para tras
+	var vento := _particulas_fogo("Brasas")
+	vento.mesh.material.albedo_texture = _tex_gota("vento", "#ffffff", "#e6ecef", "#b8c4cc", "#8796a0")
+	no.add_child(vento)
+	vento.position = Vector3(-0.5 * esc, 0, -0.02)
+	vento.local_coords = false
+	vento.amount = 40
+	vento.lifetime = 0.18
+	vento.explosiveness = 0.0
+	vento.direction = Vector3(-1, 0, 0)
+	vento.spread = 4.0
+	vento.initial_velocity_min = 0.5
+	vento.initial_velocity_max = 1.5
+	vento.gravity = Vector3.ZERO
+	vento.scale_amount_min = 0.4
+	vento.scale_amount_max = 0.8
+	vento.emitting = false
+	vento.set_deferred("emitting", true)   # so depois de estar no lugar (senao solta um bolo no meio da cena)
+	# a corda estala
+	_luz(de, Color(1.0, 0.95, 0.85), 1.5, 2.0, 0.08)
+	var tw := no.create_tween()
+	tw.tween_property(no, "global_position", alvo, 0.18)
+	tw.tween_callback(_parar_particulas.bind(vento))
+	tw.tween_callback(_impacto_arqueiro.bind(no, fl, mt, alvo, d.get("heroi", "")))
+
+func _impacto_arqueiro(no: Node3D, fl: MeshInstance3D, mt: StandardMaterial3D, alvo: Vector3, heroi: String) -> void:
+	var esc: float = anim.escala
+	# a flecha crava: entra um pouco, fica tremendo presa no heroi e some
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh:
+		no.reparent(sh as Node3D, true)   # acompanha o heroi quando ele e empurrado
+	var tw := fl.create_tween()
+	tw.tween_property(fl, "position:x", 0.12 * esc, 0.04)
+	for i in 4:
+		tw.tween_property(fl, "rotation:z", 0.08 * (1.0 if i % 2 == 0 else -1.0) * (1.0 - i * 0.2), 0.04)
+	tw.tween_property(fl, "rotation:z", 0.0, 0.04)
+	tw.tween_interval(0.3)
+	tw.tween_property(mt, "albedo_color:a", 0.0, 0.2)
+	tw.tween_callback(no.queue_free)
+	# lascas de madeira e poeira saindo para tras (de onde a flecha veio)
+	var lascas := _particulas_fogo("Brasas")
+	lascas.mesh.material.albedo_texture = _tex_gota("madeira", "#c9a27a", "#8a5f3e", "#5c3d28", "#2e1f16")
+	cena.add_child(lascas)
+	lascas.global_position = alvo
+	lascas.one_shot = true
+	lascas.explosiveness = 1.0
+	lascas.amount = 12
+	lascas.lifetime = 0.45
+	lascas.direction = Vector3(-1, 0.6, 0)
+	lascas.spread = 45.0
+	lascas.initial_velocity_min = 2.0 * esc
+	lascas.initial_velocity_max = 4.5 * esc
+	lascas.gravity = Vector3(0, -12.0, 0)
+	lascas.emitting = true
+	get_tree().create_timer(0.8).timeout.connect(lascas.queue_free)
+	var poeira := _particulas_fogo("Brasas")
+	poeira.mesh.material.albedo_texture = _tex_gota("poeira_arq", "#cfc2ad", "#a8977d", "#7d6d58", "#55483a")
+	cena.add_child(poeira)
+	poeira.global_position = alvo
+	poeira.one_shot = true
+	poeira.explosiveness = 0.9
+	poeira.amount = 10
+	poeira.lifetime = 0.5
+	poeira.direction = Vector3(-1, 0.3, 0)
+	poeira.spread = 60.0
+	poeira.initial_velocity_min = 0.6
+	poeira.initial_velocity_max = 1.4
+	poeira.gravity = Vector3(0, 0.4, 0)
+	poeira.emitting = true
+	get_tree().create_timer(0.9).timeout.connect(poeira.queue_free)
+	_faiscas(alvo + Vector3(0, 0, 0.1), Color(1.0, 0.9, 0.7), 8)
+	_luz(alvo + Vector3(0, 0, 0.5), Color(1.0, 0.95, 0.85), 2.5, 2.5, 0.1)
+	_hit_stop(0.05)
+	anim.tremer(3, 6)
+	_recuo_heroi(heroi, 0.2)
+
+# Bandido Brutamontes (Guerreiro, sem elemento, pancada pesada de porrete): o porrete bate no chao
+# (quadro 5) e vem um terremoto: uma fenda em pixel art corre pelo chao ate o heroi e o chao em volta racha
+# em placas 3D que levantam e inclinam em onda, tremem e caem, com poeira em pixel e pedras 3D; a tela treme
+# o tempo todo; no heroi o chao estoura embaixo dele com lajes maiores.
+func _pedras_3d(c: Vector3, qtd: int, vel: float, abre: float) -> void:
+	# pedras de verdade (cubos iluminados pela cena) girando e caindo
+	var esc: float = anim.escala
+	var pt := CPUParticles3D.new()
+	pt.emitting = false
+	var bx := BoxMesh.new()
+	bx.size = Vector3.ONE * 0.08 * esc
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = Color("#6b5a4c")
+	mt.roughness = 1.0
+	bx.material = mt
+	pt.mesh = bx
+	pt.one_shot = true
+	pt.explosiveness = 1.0
+	pt.amount = qtd
+	pt.lifetime = 0.9
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = abre
+	pt.initial_velocity_min = vel * 0.5 * esc
+	pt.initial_velocity_max = vel * esc
+	pt.gravity = Vector3(0, -16.0, 0)
+	pt.angular_velocity_min = -540.0
+	pt.angular_velocity_max = 540.0
+	pt.particle_flag_rotate_y = true
+	pt.scale_amount_min = 0.5
+	pt.scale_amount_max = 1.4
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	pt.emission_sphere_radius = 0.12 * esc
+	cena.add_child(pt)
+	pt.global_position = c
+	pt.emitting = true
+	get_tree().create_timer(1.3).timeout.connect(pt.queue_free)
+
+func _poeira_terra(c: Vector3, qtd: int, vel: float) -> void:
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("poeira_terra", "#c7b49a", "#9c8670", "#76624f", "#4c3e33")
+	cena.add_child(pt)
+	pt.global_position = c
+	pt.one_shot = true
+	pt.explosiveness = 0.9
+	pt.amount = qtd
+	pt.lifetime = 0.6
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 70.0
+	pt.initial_velocity_min = vel * 0.4 * anim.escala
+	pt.initial_velocity_max = vel * anim.escala
+	pt.gravity = Vector3(0, -2.0, 0)
+	pt.damping_min = 2.0
+	pt.damping_max = 4.0
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(0.25, 0.02, 0.1) * anim.escala
+	pt.emitting = true
+	get_tree().create_timer(1.0).timeout.connect(pt.queue_free)
+
+const SH_FENDA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform vec2 pixels = vec2(160.0, 16.0);
+uniform float prog = 0.0;   // ate onde a fenda ja correu (0 a 1)
+uniform float opac = 1.0;
+uniform float semente = 0.0;
+float h2(float x){ return fract(sin(x * 127.1 + semente) * 43758.5453); }
+void fragment(){
+	vec2 px = floor(UV * pixels);
+	vec2 uv = (px + 0.5) / pixels;
+	if (uv.x > prog) discard;
+	// linha quebrada em zigue-zague, mais larga perto do porrete e afinando no caminho
+	float seg = floor(uv.x * 14.0);
+	float f = fract(uv.x * 14.0);
+	float y0 = (h2(seg) - 0.5) * 0.5;
+	float y1 = (h2(seg + 1.0) - 0.5) * 0.5;
+	float cy = 0.5 + mix(y0, y1, f);
+	float larg = mix(0.24, 0.12, uv.x) * (0.8 + 0.4 * h2(px.x * 0.37));
+	float d = abs(uv.y - cy);
+	if (d > larg + 0.12) discard;
+	vec3 c = vec3(0.3, 0.25, 0.2);                     // borda de terra levantada
+	if (d < larg) c = vec3(0.07, 0.055, 0.045);        // fundo da fenda
+	if (d < larg * 0.4) c = vec3(0.02, 0.015, 0.012);
+	ALBEDO = c;
+	ALPHA = opac * (d < larg ? 1.0 : 0.75);
+}
+"""
+var sh_fenda: Shader
+
+func _laje_3d(p: Vector3, tam: float, lado: float) -> void:
+	# laje de pedra 3D que sai do chao inclinada, fica um instante e afunda
+	var esc: float = anim.escala
+	var m := MeshInstance3D.new()
+	var bx := BoxMesh.new()
+	bx.size = Vector3(0.22, 0.55, 0.26) * esc * tam
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = Color("#8a7462").lerp(Color("#b09a80"), randf())
+	mt.roughness = 1.0
+	bx.material = mt
+	m.mesh = bx
+	cena.add_child(m)
+	m.global_position = p - Vector3(0, bx.size.y * 0.6, 0)
+	m.rotation = Vector3(randf_range(-0.5, 0.5), randf_range(0, TAU), lado * randf_range(0.25, 0.6))
+	var topo := p + Vector3(0, bx.size.y * 0.25, 0)
+	var tw := m.create_tween()
+	tw.tween_property(m, "global_position", topo, 0.05).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.22)
+	tw.tween_property(m, "global_position", p - Vector3(0, bx.size.y * 0.7, 0), 0.25).set_ease(Tween.EASE_IN)
+	tw.tween_callback(m.queue_free)
+
+func _placa_chao(p: Vector3, tam: Vector2, atraso: float, sobe: float) -> void:
+	# pedaco do chao 3D: o terremoto levanta e inclina a placa, ela treme e cai de volta
+	var m := MeshInstance3D.new()
+	var bx := BoxMesh.new()
+	bx.size = Vector3(tam.x, 0.12 * anim.escala, tam.y)
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = Color("#5a4a3e").lerp(Color("#7d6a58"), randf())
+	mt.roughness = 1.0
+	bx.material = mt
+	m.mesh = bx
+	cena.add_child(m)
+	m.global_position = p - Vector3(0, 0.08 * anim.escala, 0)
+	m.rotation.y = randf_range(-0.6, 0.6)
+	var inc := Vector3(randf_range(-0.45, 0.45), m.rotation.y, randf_range(-0.45, 0.45))
+	var tw := m.create_tween()
+	tw.tween_interval(atraso)
+	tw.tween_property(m, "global_position", p + Vector3(0, sobe, 0), 0.06).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(m, "rotation", inc, 0.06)
+	for i in 3:   # tremendo la em cima
+		tw.tween_property(m, "rotation", inc + Vector3(randf_range(-0.08, 0.08), 0, randf_range(-0.08, 0.08)), 0.04)
+	tw.tween_interval(0.12)
+	tw.tween_property(m, "global_position", p - Vector3(0, 0.1 * anim.escala, 0), 0.22).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(m, "rotation", Vector3(inc.x * 0.4, inc.y, inc.z * 0.4), 0.22)
+	tw.tween_callback(m.queue_free)
+	get_tree().create_timer(atraso).timeout.connect(_poeira_terra.bind(p + Vector3(0, 0.05, 0.05), 5, 2.0))
+	get_tree().create_timer(atraso).timeout.connect(_pedras_3d.bind(p + Vector3(0, 0.1, 0.05), 3, 4.0, 40.0))
+
+func _terremoto(de: Vector3, para: Vector3, dur: float, larg: float, simples := false) -> void:
+	# o chao entre os dois pontos racha em placas que levantam em onda, de "de" ate "para"
+	var esc: float = anim.escala
+	var dir := Vector3(para.x - de.x, 0, para.z - de.z)
+	var comp := dir.length()
+	dir = dir.normalized()
+	var lado := Vector3(-dir.z, 0, dir.x)
+	var passo := 0.32 * esc
+	var n := int(comp / passo)
+	for i in n:
+		var t := (float(i) + 0.5) / float(n)
+		for j in ([0] if simples else [-1, 0, 1]):
+			var off := lado * (float(j) * larg * 0.36 + randf_range(-0.05, 0.05)) + dir * randf_range(-0.05, 0.05)
+			var tam := Vector2(randf_range(0.24, 0.32), randf_range(0.18, 0.26)) * esc * (1.0 + t * 0.4) * (0.6 if simples else 1.0)
+			var sobe := randf_range(0.06, 0.16) * esc * (0.7 + t * 0.8) * (1.0 if j == 0 else 0.7) * (0.5 if simples else 1.0)
+			_placa_chao(de + dir * comp * t + off, tam, dur * t, sobe)
+
+func _paleta_terra(mt: ShaderMaterial) -> void:
+	# a poeira da machadada do Lucratis, sem o aco frio: so terra e pedra
+	mt.set_shader_parameter("k0", Vector3(0.16, 0.12, 0.09))   # #2a1f18
+	mt.set_shader_parameter("k1", Vector3(0.3, 0.24, 0.19))    # #4c3e33
+	mt.set_shader_parameter("k2", Vector3(0.46, 0.38, 0.31))   # #76624f
+	mt.set_shader_parameter("k3", Vector3(0.6, 0.51, 0.42))    # #9c8670
+	mt.set_shader_parameter("k4", Vector3(0.72, 0.64, 0.54))   # #b8a48a
+	mt.set_shader_parameter("k5", Vector3(0.86, 0.8, 0.7))     # #dccbb2
+	mt.set_shader_parameter("ganho", 0.9)
+
+func _explosao_terra(chao: Vector3, tam: float, dur: float) -> void:
+	# o mesmo estouro de poeira em pixel art da machadada do Lucratis, em cor de terra
+	var esc: float = anim.escala
+	if sh_explosao == null:
+		sh_explosao = Shader.new()
+		sh_explosao.code = SH_EXPLOSAO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(5.6, 5.6) * 0.75 * esc * tam
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_explosao
+	mt.set_shader_parameter("pixels", 224.0 * 0.75 * tam)
+	mt.set_shader_parameter("semente", randf() * 40.0)
+	_paleta_terra(mt)
+	mt.render_priority = 10
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = chao + Vector3(0, 0.9 * esc * tam, 0)
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, dur)
+	tw.tween_callback(m.queue_free)
+	# terra e lascas em pixel art espirrando
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("terra_bruta", "#dccbb2", "#9c8670", "#4c3e33", "#2a1f18")
+	cena.add_child(pt)
+	pt.global_position = chao + Vector3(0, 0.2, 0)
+	pt.one_shot = true
+	pt.explosiveness = 0.95
+	pt.amount = int(26 * tam)
+	pt.lifetime = 0.8
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 70.0
+	pt.initial_velocity_min = 3.0 * esc * tam
+	pt.initial_velocity_max = 6.0 * esc * tam
+	pt.gravity = Vector3(0, -12.0, 0)
+	pt.damping_min = 1.0
+	pt.damping_max = 2.0
+	pt.emission_sphere_radius = 0.3 * esc * tam
+	pt.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(pt.queue_free)
+
+func _ataque_brutamontes(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var ponta: Vector3 = anim._ponto_quadro(spr, Vector2(193, 123))
+	var chao_y: float = (spr.get_parent() as Node3D).global_position.y
+	var bate := Vector3(ponta.x, chao_y + 0.015, ponta.z + 0.3)
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, -0.2, 0.35))   # centralizado no heroi
+	var sh = anim.hud._sprite_heroi(d.get("heroi", ""))
+	var pe_heroi: Vector3 = ((sh as Node3D).get_parent() as Node3D).global_position + Vector3(0, 0.015, 0.35) if sh else Vector3(alvo.x, chao_y, alvo.z)
+	# a pancada no chao: o estouro de terra da machadada do Lucratis, rachaduras 3D e pedras
+	# (versao simples: inimigo comum, nao miniboss)
+	_fx3("rachadura_chao", bate, {"scale": 0.4})   # rachaduras pequenas onde o porrete bate
+	_poeira_terra(bate + Vector3(0, 0.05, 0), 12, 2.5)
+	_pedras_3d(bate + Vector3(0, 0.1, 0), 4, 4.0, 40.0)
+	anim.tremer(4, 6)
+	# a fenda corre pelo chao ate o heroi (em pixel art, deitada no chao)
+	if sh_fenda == null:
+		sh_fenda = Shader.new()
+		sh_fenda.code = SH_FENDA
+	var fenda := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	var dist := Vector2(pe_heroi.x - bate.x, pe_heroi.z - bate.z).length()
+	q.size = Vector2(dist, 0.45 * esc)
+	q.center_offset = Vector3(dist * 0.5, 0, 0)
+	fenda.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_fenda
+	mt.set_shader_parameter("pixels", Vector2(dist / (0.025 * esc), 16.0))
+	mt.set_shader_parameter("prog", 0.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.set_shader_parameter("semente", randf() * 50.0)
+	mt.render_priority = 2
+	fenda.material_override = mt
+	fenda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(fenda)
+	fenda.global_position = bate
+	fenda.rotation = Vector3(-PI * 0.5, -atan2(pe_heroi.z - bate.z, pe_heroi.x - bate.x), 0)
+	var dur := 0.4
+	var tw := fenda.create_tween()
+	tw.tween_property(mt, "shader_parameter/prog", 1.0, dur)
+	tw.tween_interval(0.5)
+	tw.tween_property(mt, "shader_parameter/opac", 0.0, 0.4)
+	tw.tween_callback(fenda.queue_free)
+	# terremoto: o chao racha em placas 3D que levantam em onda ate o heroi; a tela fica tremendo o tempo todo
+	for i in 3:   # so umas lufadas de poeira pela fenda (inimigo comum: sem placas)
+		var t := float(i + 1) / 4.0
+		get_tree().create_timer(dur * t).timeout.connect(_poeira_terra.bind(bate.lerp(pe_heroi, t) + Vector3(0, 0.05, 0), 5, 1.5))
+	get_tree().create_timer(dur).timeout.connect(_impacto_brutamontes.bind(alvo, pe_heroi, d.get("heroi", "")))
+
+func _impacto_brutamontes(alvo: Vector3, pe: Vector3, heroi: String) -> void:
+	# no heroi: o estouro de terra grande da machadada, rachaduras 3D e o chao em placas estourando embaixo dele
+	_fx3("rachadura_chao", pe, {"scale": 0.35})    # rachaduras pequenas aos pes do heroi
+	_explosao_terra(pe, 0.5, 0.5)
+	_pedras_3d(pe + Vector3(0, 0.2, 0), 6, 4.5, 50.0)
+	_hit_stop(0.05)
+	anim.tremer(5, 8)
+	_recuo_heroi(heroi, 0.3)
+
+# Encrenqueiro Barbudo (Guerreiro, sem elemento, briga de bar: tom comico): o porrete corta o ar
+# (quadro 7) e o efeito fica so em cima do heroi: estrela de "POW" em pixel art (sem texto), lascas de
+# madeira 3D, poeira e estrelinhas girando em volta da cabeca dele (tonto).
+const SH_POW := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform float pixels = 48.0;
+uniform float opac = 1.0;
+uniform float n_pontas = 4.5;
+uniform float agudo = 3.0;
+uniform vec3 c0 = vec3(0.12, 0.06, 0.04);    // contorno
+uniform vec3 c1 = vec3(0.85, 0.38, 0.1);     // laranja
+uniform vec3 c2 = vec3(0.98, 0.78, 0.2);     // amarelo
+uniform vec3 c3 = vec3(1.0, 0.97, 0.85);     // miolo claro
+void fragment(){
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0;
+	float a = atan(p.y, p.x);
+	float r = length(p);
+	// estrela de quadrinho com pontas desiguais
+	float pontas = 0.62 + 0.32 * pow(abs(sin(a * n_pontas)), agudo) + 0.06 * sin(a * 13.0);
+	float d = r - pontas;
+	if (d > 0.0) discard;
+	vec3 c = c0;
+	if (d < -0.06) c = c1;
+	if (d < -0.15) c = c2;
+	if (r < pontas * 0.45) c = c3;
+	ALBEDO = c;
+	ALPHA = opac;
+}
+"""
+var sh_pow: Shader
+
+func _tex_estrelinha() -> Texture2D:
+	if _gotas_cor.has("_estrelinha"):
+		return _gotas_cor["_estrelinha"]
+	var linhas := [
+		"...O...",
+		"..OYO..",
+		"OOOYOOO",
+		"OYYWYYO",
+		".OYYYO.",
+		".OYOYO.",
+		"OO...OO",
+	]
+	var cores := {"O": Color("#7a3c10"), "Y": Color("#ffd23f"), "W": Color("#fffbe0")}
+	var img := Image.create(7, 7, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in 7:
+		var l: String = linhas[y]
+		for x in 7:
+			if cores.has(l[x]):
+				img.set_pixel(x, y, cores[l[x]])
+	_gotas_cor["_estrelinha"] = ImageTexture.create_from_image(img)
+	return _gotas_cor["_estrelinha"]
+
+func _ataque_barbudo(d: Dictionary) -> void:
+	# so o efeito em cima do heroi, no quadro do golpe (sem nada voando)
+	var esc: float = anim.escala
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, -0.1 * esc, 0.4))   # centralizado no heroi
+	_impacto_barbudo(alvo, d.get("heroi", ""))
+
+func _impacto_barbudo(alvo: Vector3, heroi: String) -> void:
+	var esc: float = anim.escala
+	_estrela_pow(alvo + Vector3(-0.1 * esc, 0, 0.1), 1.3 * esc, {})
+	# lascas de madeira 3D, poeira em pixel
+	_madeira_3d(alvo, 10, 5.0)
+	_poeira_terra(alvo, 10, 2.5)
+	# tonto: estrelinhas girando em volta da cabeca
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh:
+		_tonto(sh as Node3D, alvo + Vector3(0, 0.3 * esc, 0.1), 1.0)
+	_luz(alvo + Vector3(0, 0, 0.5), Color(1.0, 0.9, 0.6), 2.5, 2.5, 0.12)
+	_hit_stop(0.05)
+	anim.tremer(4, 8)
+	_recuo_heroi(heroi, 0.25)
+
+func _estrela_pow(c: Vector3, tam: float, cores: Dictionary) -> void:
+	if sh_pow == null:
+		sh_pow = Shader.new()
+		sh_pow.code = SH_POW
+	var pow := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam, tam)
+	pow.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_pow
+	mt.set_shader_parameter("opac", 1.0)
+	for k in cores:
+		mt.set_shader_parameter(k, cores[k])
+	mt.render_priority = 13
+	pow.material_override = mt
+	pow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(pow)
+	pow.global_position = c
+	pow.rotation.z = randf_range(-0.3, 0.3)
+	pow.scale = Vector3.ONE * 0.2
+	var tw := pow.create_tween()
+	tw.tween_property(pow, "scale", Vector3.ONE * 1.15, 0.06).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(pow, "scale", Vector3.ONE, 0.05)
+	tw.tween_interval(0.12)
+	tw.tween_property(pow, "scale", Vector3.ONE * 0.6, 0.12)
+	tw.parallel().tween_property(mt, "shader_parameter/opac", 0.0, 0.12)
+	tw.tween_callback(pow.queue_free)
+
+# Encrenqueiro Gordo (Guerreiro, sem elemento, briga de bar: tom comico): a frigideira acerta (quadro 5) e
+# tudo acontece em cima do heroi: estrela de "TOIM" de metal em pixel art (prata e branco, pontas finas),
+# faiscas 3D, respingo de cerveja em pixel art (da caneca), o heroi amassa e volta (de desenho animado)
+# e as estrelinhas de tonto giram na cabeca.
+func _ataque_gordo(d: Dictionary) -> void:
+	var esc: float = anim.escala
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, -0.05 * esc, 0.4))   # centralizado no heroi
+	var heroi: String = d.get("heroi", "")
+	_estrela_pow(alvo + Vector3(-0.05 * esc, 0.05 * esc, 0.1), 1.4 * esc, {
+		"n_pontas": 6.0, "agudo": 6.0,
+		"c0": Vector3(0.1, 0.11, 0.13), "c1": Vector3(0.45, 0.5, 0.56),
+		"c2": Vector3(0.78, 0.83, 0.88), "c3": Vector3(1.0, 1.0, 1.0)})
+	_faiscas(alvo + Vector3(0, 0, 0.2), Color(1.0, 0.92, 0.7), 16)
+	# respingo de cerveja (espuma e cerveja em pixel art)
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("cerveja", "#fff6d8", "#f2c14e", "#c98a1b", "#7a4a10")
+	cena.add_child(pt)
+	pt.global_position = alvo + Vector3(0, 0.1 * esc, 0.1)
+	pt.one_shot = true
+	pt.explosiveness = 0.95
+	pt.amount = 24
+	pt.lifetime = 0.7
+	pt.direction = Vector3(0.3, 1, 0)
+	pt.spread = 55.0
+	pt.initial_velocity_min = 2.5 * esc
+	pt.initial_velocity_max = 5.0 * esc
+	pt.gravity = Vector3(0, -12.0, 0)
+	pt.emitting = true
+	get_tree().create_timer(1.1).timeout.connect(pt.queue_free)
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh:
+		_amassar(sh as Node3D)
+		_tonto(sh as Node3D, alvo + Vector3(0, 0.35 * esc, 0.1), 1.1)
+	_luz(alvo + Vector3(0, 0, 0.5), Color(1.0, 0.97, 0.9), 3.0, 2.5, 0.1)
+	_hit_stop(0.06)
+	anim.tremer(5, 8)
+	_recuo_heroi(heroi, 0.2)
+
+func _amassar(no: Node3D) -> void:
+	# de desenho animado: achata com a pancada e volta balancando
+	var base := no.scale
+	var tw := no.create_tween()
+	tw.tween_property(no, "scale", Vector3(base.x * 1.12, base.y * 0.82, base.z), 0.05)
+	tw.tween_property(no, "scale", Vector3(base.x * 0.95, base.y * 1.06, base.z), 0.08)
+	tw.tween_property(no, "scale", base, 0.08)
+
+# Encrenqueiro Magro (Guerreiro, sem elemento, briga de bar: tom comico): a garrafa verde quebra (quadro 8)
+# e tudo acontece em cima do heroi: estrela de pancada em pixel art (verde e branco), cacos de vidro verde
+# em 3D (transparentes, girando) e em pixel art, respingo da bebida e as estrelinhas de tonto.
+func _ataque_magro(d: Dictionary) -> void:
+	var esc: float = anim.escala
+	var alvo: Vector3 = _centro_heroi(d.get("heroi", ""), d.alvo + Vector3(0, 0.0, 0.4))   # centralizado no heroi
+	var heroi: String = d.get("heroi", "")
+	_estrela_pow(alvo + Vector3(-0.05 * esc, 0.05 * esc, 0.1), 1.25 * esc, {
+		"n_pontas": 5.5, "agudo": 4.0,
+		"c0": Vector3(0.05, 0.14, 0.07), "c1": Vector3(0.2, 0.52, 0.25),
+		"c2": Vector3(0.6, 0.85, 0.55), "c3": Vector3(0.95, 1.0, 0.92)})
+	_vidro_3d(alvo, 16, 5.0)
+	var cacos := _particulas_fogo("Brasas")
+	cacos.mesh.material.albedo_texture = _tex_gota("vidro", "#e6ffe0", "#8fd18a", "#3f8f45", "#1f4a26")
+	cena.add_child(cacos)
+	cacos.global_position = alvo + Vector3(0, 0.1 * esc, 0.1)
+	cacos.one_shot = true
+	cacos.explosiveness = 1.0
+	cacos.amount = 18
+	cacos.lifetime = 0.6
+	cacos.direction = Vector3(0, 1, 0)
+	cacos.spread = 80.0
+	cacos.initial_velocity_min = 3.0 * esc
+	cacos.initial_velocity_max = 6.0 * esc
+	cacos.gravity = Vector3(0, -14.0, 0)
+	cacos.emitting = true
+	get_tree().create_timer(1.0).timeout.connect(cacos.queue_free)
+	var bebida := _particulas_fogo("Brasas")
+	bebida.mesh.material.albedo_texture = _tex_gota("bebida", "#f4f0c8", "#c9b25a", "#8a6d22", "#4a3a12")
+	cena.add_child(bebida)
+	bebida.global_position = alvo + Vector3(0, 0.15 * esc, 0.1)
+	bebida.one_shot = true
+	bebida.explosiveness = 0.9
+	bebida.amount = 20
+	bebida.lifetime = 0.7
+	bebida.direction = Vector3(0.2, 1, 0)
+	bebida.spread = 45.0
+	bebida.initial_velocity_min = 2.0 * esc
+	bebida.initial_velocity_max = 4.5 * esc
+	bebida.gravity = Vector3(0, -12.0, 0)
+	bebida.emitting = true
+	get_tree().create_timer(1.1).timeout.connect(bebida.queue_free)
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh:
+		_tonto(sh as Node3D, alvo + Vector3(0, 0.3 * esc, 0.1), 1.0)
+	_luz(alvo + Vector3(0, 0, 0.5), Color(0.8, 1.0, 0.8), 2.5, 2.5, 0.1)
+	_hit_stop(0.05)
+	anim.tremer(4, 8)
+	_recuo_heroi(heroi, 0.2)
+
+func _vidro_3d(c: Vector3, qtd: int, vel: float, cor := Color(0.35, 0.8, 0.4, 0.7), brilho := Color(0.1, 0.35, 0.12)) -> void:
+	# cacos de vidro verde de verdade: transparentes, brilhando quando giram
+	var esc: float = anim.escala
+	var pt := CPUParticles3D.new()
+	pt.emitting = false
+	var pr := PrismMesh.new()
+	pr.size = Vector3(0.07, 0.11, 0.015) * esc
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = cor
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.metallic = 0.3
+	mt.roughness = 0.05
+	mt.emission_enabled = true
+	mt.emission = brilho
+	pr.material = mt
+	pt.mesh = pr
+	pt.one_shot = true
+	pt.explosiveness = 1.0
+	pt.amount = qtd
+	pt.lifetime = 0.8
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 85.0
+	pt.initial_velocity_min = vel * 0.5 * esc
+	pt.initial_velocity_max = vel * esc
+	pt.gravity = Vector3(0, -14.0, 0)
+	pt.angular_velocity_min = -900.0
+	pt.angular_velocity_max = 900.0
+	pt.particle_flag_rotate_y = true
+	pt.scale_amount_min = 0.6
+	pt.scale_amount_max = 1.4
+	cena.add_child(pt)
+	pt.global_position = c
+	pt.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(pt.queue_free)
+
+# Lobo Cinza (Ladino, sem elemento, ataca em bando): a garrada (quadro 5; o sprite ja desenha o arco) e,
+# so em cima do heroi, tres riscos de garra em pixel art (feitos do zero, nas cores do pelo) rasgando em
+# diagonal um depois do outro, tufos de pelo em pixel art e poeira; simples, sem nada voando.
+const SH_GARRA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform float pixels = 48.0;
+uniform float abre = 0.0;   // 0 a 3: cada unidade desenha um risco
+uniform float opac = 1.0;
+void fragment(){
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0;
+	p.y = -p.y;
+	vec2 dir = normalize(vec2(1.0, -1.35));
+	float u = dot(p, dir);
+	float v = dot(p, vec2(-dir.y, dir.x));
+	float k = 0.0;
+	for (int i = 0; i < 3; i++){
+		float fi = float(i);
+		float vv = v - (fi - 1.0) * 0.32;
+		float uu = u + (fi - 1.0) * 0.08;
+		float meio = 1.0 - abs(uu) / 0.7;
+		float larg = 0.11 * pow(max(meio, 0.0), 0.6);
+		float vai = clamp(abre - fi, 0.0, 1.0);
+		if (abs(vv) <= larg && larg > 0.001 && uu <= -0.7 + vai * 1.4)
+			k = max(k, abs(vv) <= larg * 0.45 ? 2.0 : 1.0);
+	}
+	if (k < 0.5) discard;
+	ALBEDO = k > 1.5 ? vec3(0.95, 0.93, 0.88) : vec3(0.45, 0.13, 0.1);
+	ALPHA = opac;
+}
+"""
+var sh_garra: Shader
+
+func _centro_heroi(heroi: String, padrao: Vector3) -> Vector3:
+	# meio do corpo do heroi (centralizado nele), um pouco a frente
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh == null:
+		return padrao
+	var pe := ((sh as Node3D).get_parent() as Node3D).global_position
+	return pe + Vector3(0, 0.95 * anim.escala, 0.4)
+
+func _ataque_lobo_cinza(d: Dictionary) -> void:
+	var esc: float = anim.escala
+	var heroi: String = d.get("heroi", "")
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, -0.2 * esc, 0.4))
+	if sh_garra == null:
+		sh_garra = Shader.new()
+		sh_garra.code = SH_GARRA
+	var g := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.3, 1.3) * esc
+	g.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_garra
+	mt.set_shader_parameter("abre", 0.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.render_priority = 14
+	g.material_override = mt
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(g)
+	g.global_position = alvo
+	var tw := g.create_tween()
+	tw.tween_property(mt, "shader_parameter/abre", 3.0, 0.12)
+	tw.tween_interval(0.15)
+	tw.tween_property(mt, "shader_parameter/opac", 0.0, 0.15)
+	tw.tween_callback(g.queue_free)
+	# tufos de pelo e poeira
+	var pelo := _particulas_fogo("Brasas")
+	pelo.mesh.material.albedo_texture = _tex_gota("pelo_cinza", "#e3d6c2", "#b39d82", "#7d6a58", "#4a3d32")
+	cena.add_child(pelo)
+	pelo.global_position = alvo
+	pelo.one_shot = true
+	pelo.explosiveness = 0.9
+	pelo.amount = 14
+	pelo.lifetime = 0.7
+	pelo.direction = Vector3(0.3, 1, 0)
+	pelo.spread = 60.0
+	pelo.initial_velocity_min = 1.0 * esc
+	pelo.initial_velocity_max = 2.5 * esc
+	pelo.gravity = Vector3(0, -3.0, 0)
+	pelo.damping_min = 1.5
+	pelo.damping_max = 3.0
+	pelo.emitting = true
+	get_tree().create_timer(1.0).timeout.connect(pelo.queue_free)
+	_poeira_terra(alvo + Vector3(0, -0.6 * esc, 0), 6, 1.5)
+	_hit_stop(0.04)
+	anim.tremer(3, 6)
+	_recuo_heroi(heroi, 0.2)
+
+# Lobo Preto (Ladino, sem elemento, ataca em bando): a mordida (quadro 7) e, so em cima do heroi e
+# centralizada nele, duas arcadas de dentes em pixel art (feitas do zero) fechando de cima e de baixo,
+# tufos de pelo escuro em pixel art e um pouco de poeira; simples.
+const SH_MORDIDA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform float pixels = 48.0;
+uniform float fecha = 0.0;   // 0 = boca aberta, 1 = fechada
+uniform float opac = 1.0;
+float arcada(vec2 p, float y0, float lado, float desloc){
+	// gengiva em arco (de cima em ∩, de baixo em ∪) + dentes triangulares apontando para o meio
+	float curva = y0 - lado * 0.35 * p.x * p.x;
+	float gengiva = lado > 0.0 ? step(curva, p.y) * step(p.y, curva + 0.13) : step(curva - 0.13, p.y) * step(p.y, curva);
+	float cel = fract(p.x * 3.2 + 0.5 + desloc) - 0.5;
+	float alto = (abs(p.x) < 0.3 ? 0.3 : 0.2) * clamp(1.0 - abs(cel) * 2.2, 0.0, 1.0);   // presas maiores no meio
+	float dente = lado > 0.0 ? step(curva - alto, p.y) * step(p.y, curva) : step(curva, p.y) * step(p.y, curva + alto);
+	dente *= step(0.02, alto);
+	float dentro = step(abs(p.x), 0.7);
+	return dentro * (gengiva > 0.5 ? 1.0 : (dente > 0.5 ? 2.0 : 0.0));
+}
+void fragment(){
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0;
+	p.y = -p.y;
+	float abre = mix(0.95, 0.22, fecha);
+	float k = max(arcada(p, abre, 1.0, 0.0), arcada(p, -abre, -1.0, 0.5));   // dentes de baixo entre os de cima
+	if (k < 0.5) discard;
+	ALBEDO = k > 1.5 ? vec3(0.93, 0.9, 0.82) : vec3(0.08, 0.06, 0.07);
+	ALPHA = opac;
+}
+"""
+var sh_mordida: Shader
+
+func _ataque_lobo_preto(d: Dictionary) -> void:
+	var esc: float = anim.escala
+	var heroi: String = d.get("heroi", "")
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, -0.2 * esc, 0.4))
+	if sh_mordida == null:
+		sh_mordida = Shader.new()
+		sh_mordida.code = SH_MORDIDA
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.4, 1.4) * esc
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_mordida
+	mt.set_shader_parameter("pixels", 56.0)
+	mt.set_shader_parameter("fecha", 0.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.render_priority = 14
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = alvo
+	# a boca aparece bem aberta, segura um instante e fecha (dá para ver a mandíbula fechando)
+	m.scale = Vector3.ONE * 0.6
+	var tw := m.create_tween()
+	tw.tween_property(m, "scale", Vector3.ONE, 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.1)
+	tw.tween_property(mt, "shader_parameter/fecha", 1.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_mordida_fecha.bind(alvo, heroi))
+	# morde e chacoalha
+	for i in 3:
+		tw.tween_property(m, "position:x", m.position.x + (0.05 if i % 2 == 0 else -0.05) * esc, 0.04)
+	tw.tween_property(m, "position:x", m.position.x, 0.04)
+	tw.tween_interval(0.1)
+	tw.tween_property(mt, "shader_parameter/opac", 0.0, 0.15)
+	tw.tween_callback(m.queue_free)
+
+func _mordida_fecha(alvo: Vector3, heroi: String) -> void:
+	var esc: float = anim.escala
+	var pelo := _particulas_fogo("Brasas")
+	pelo.mesh.material.albedo_texture = _tex_gota("pelo_preto", "#8a8890", "#55535a", "#2e2d32", "#141317")
+	cena.add_child(pelo)
+	pelo.global_position = alvo
+	pelo.one_shot = true
+	pelo.explosiveness = 0.9
+	pelo.amount = 14
+	pelo.lifetime = 0.7
+	pelo.direction = Vector3(0.3, 1, 0)
+	pelo.spread = 60.0
+	pelo.initial_velocity_min = 1.0 * esc
+	pelo.initial_velocity_max = 2.5 * esc
+	pelo.gravity = Vector3(0, -3.0, 0)
+	pelo.damping_min = 1.5
+	pelo.damping_max = 3.0
+	pelo.emitting = true
+	get_tree().create_timer(1.0).timeout.connect(pelo.queue_free)
+	_poeira_terra(alvo + Vector3(0, -0.85 * esc, 0), 6, 1.5)
+	_hit_stop(0.05)
+	anim.tremer(4, 6)
+	_recuo_heroi(heroi, 0.2)
+
+# Aranha da Torre (Ladino, sem elemento, teia e veneno): a picada (quadro 5) e, so em cima do heroi e
+# centralizada nele, uma teia em pixel art (feita do zero) que se abre grudando no heroi, gotas de veneno
+# verde em pixel art escorrendo e um pouco de poeira; simples.
+const SH_TEIA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform float pixels = 44.0;
+uniform float abre = 0.0;   // 0 a 1: a teia se abre do centro
+uniform float opac = 1.0;
+void fragment(){
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0;
+	float r = length(p);
+	float a = atan(p.y, p.x);
+	float n = 8.0;
+	float setor = a / TAU * n;
+	float f = fract(setor) - 0.5;
+	// raio irregular por raio (teia torta, nao um circulo perfeito)
+	float id = floor(setor);
+	float alc = (0.78 + 0.18 * fract(sin(id * 12.9) * 43758.5)) * abre;
+	if (r > alc) discard;
+	float raio = step(abs(f) * r * TAU / n, 0.03);
+	// fios em volta, poligonais (seguem os raios em linha reta)
+	float rp = r * cos(f * TAU / n);
+	float fio = step(abs(fract(rp * 4.5 + 0.15) - 0.5), 0.1);
+	float k = max(raio, fio * step(0.12, r));
+	if (k < 0.5) discard;
+	vec3 c = mix(vec3(0.92, 0.93, 0.88), vec3(0.62, 0.66, 0.6), smoothstep(0.3, 0.8, r) * 0.6);
+	ALBEDO = c;
+	ALPHA = opac * mix(1.0, 0.75, smoothstep(0.4, 0.9, r));
+}
+"""
+var sh_teia: Shader
+
+func _ataque_aranha(d: Dictionary) -> void:
+	var esc: float = anim.escala
+	var heroi: String = d.get("heroi", "")
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, -0.2 * esc, 0.4))
+	if sh_teia == null:
+		sh_teia = Shader.new()
+		sh_teia.code = SH_TEIA
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.5, 1.5) * esc
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_teia
+	mt.set_shader_parameter("abre", 0.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.render_priority = 14
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = alvo
+	m.rotation.z = randf_range(-0.4, 0.4)
+	var tw := m.create_tween()
+	tw.tween_property(mt, "shader_parameter/abre", 1.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.45)
+	tw.tween_property(mt, "shader_parameter/opac", 0.0, 0.25)
+	tw.tween_callback(m.queue_free)
+	# veneno verde: respingo na picada e gotas escorrendo
+	var gotas := _particulas_fogo("Brasas")
+	gotas.mesh.material.albedo_texture = _tex_gota("veneno_aranha", "#e6ffb0", "#9be04a", "#4f9a1f", "#22480f")
+	cena.add_child(gotas)
+	gotas.global_position = alvo + Vector3(0, 0.05 * esc, 0.1)
+	gotas.one_shot = true
+	gotas.explosiveness = 0.85
+	gotas.amount = 18
+	gotas.lifetime = 0.8
+	gotas.direction = Vector3(0, 1, 0)
+	gotas.spread = 70.0
+	gotas.initial_velocity_min = 1.0 * esc
+	gotas.initial_velocity_max = 3.0 * esc
+	gotas.gravity = Vector3(0, -9.0, 0)
+	gotas.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(gotas.queue_free)
+	_poeira_terra(alvo + Vector3(0, -0.85 * esc, 0), 5, 1.5)
+	_luz(alvo + Vector3(0, 0, 0.5), Color(0.6, 1.0, 0.4), 2.0, 2.5, 0.15)
+	_hit_stop(0.04)
+	anim.tremer(3, 6)
+	_recuo_heroi(heroi, 0.2)
+
+# Aranha Cristalina (Guerreiro, Terra, carapaca de cristal): os cristais da carapaca acendem (quadros 4 e 6)
+# e no quadro 7 disparam: 5 estilhacos de cristal roxo em pixel art (feitos do zero, nas cores da carapaca)
+# saem da carapaca em leque e voam em arco ate o heroi; la estouram em cacos de cristal 3D roxos e
+# brilhinhos em pixel art.
+func _tex_estilhaco() -> Texture2D:
+	if _gotas_cor.has("_estilhaco"):
+		return _gotas_cor["_estilhaco"]
+	var linhas := [
+		"....OO......",
+		"..OOBCOO....",
+		"OOBBCCWCOO..",
+		"OBBCCCCWWCOO",
+		"OOBBCCWCOO..",
+		"..OOBCOO....",
+		"....OO......",
+	]
+	var cores := {"O": Color("#2c1a52"), "B": Color("#6240a8"), "C": Color("#b879dc"), "W": Color("#f5f4fd")}
+	var img := Image.create(12, 7, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in linhas.size():
+		var l: String = linhas[y]
+		for x in l.length():
+			if cores.has(l[x]):
+				img.set_pixel(x, y, cores[l[x]])
+	_gotas_cor["_estilhaco"] = ImageTexture.create_from_image(img)
+	return _gotas_cor["_estilhaco"]
+
+func _ataque_aranha_cristal(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var heroi: String = d.get("heroi", "")
+	var de: Vector3 = anim._ponto_quadro(spr, Vector2(114, 55)) + Vector3(0, 0, 0.3)
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, -0.2 * esc, 0.4))
+	_luz(de + Vector3(0, 0, 0.4), Color(0.85, 0.5, 1.0), 2.5, 3.0, 0.2)
+	for i in 5:
+		var e := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(12, 7) * 0.025 * esc * 2.0
+		e.mesh = q
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mt.albedo_texture = _tex_estilhaco()
+		mt.render_priority = 13
+		e.material_override = mt
+		e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cena.add_child(e)
+		e.global_position = de
+		var altura := (0.15 + float(i) * 0.2) * esc   # leque: cada um num arco diferente, todos por cima
+		var chega := alvo + Vector3(randf_range(-0.15, 0.1), (float(i) - 2.0) * 0.12, 0) * esc
+		var dur := 0.3 + i * 0.03
+		var tw := e.create_tween()
+		tw.tween_interval(i * 0.03)
+		tw.tween_method(_voo_estilhaco.bind(e, de, chega, altura), 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		tw.tween_callback(_estilhaco_chega.bind(chega, i == 4, heroi))
+		tw.tween_callback(e.queue_free)
+
+func _voo_estilhaco(t: float, no: Node3D, a: Vector3, b: Vector3, altura: float) -> void:
+	var p := a.lerp(b, t) + Vector3(0, sin(t * PI) * altura, 0)
+	var prox := a.lerp(b, minf(t + 0.05, 1.0)) + Vector3(0, sin(minf(t + 0.05, 1.0) * PI) * altura, 0)
+	no.global_position = p
+	no.rotation.z = atan2(prox.y - p.y, prox.x - p.x)   # aponta para onde vai
+
+func _estilhaco_chega(c: Vector3, ultimo: bool, heroi: String) -> void:
+	var esc: float = anim.escala
+	_vidro_3d(c, 5, 3.5, Color(0.72, 0.47, 0.86, 0.75), Color(0.35, 0.15, 0.5))
+	var br := _particulas_fogo("Brasas")
+	br.mesh.material.albedo_texture = _tex_gota("brilho_cristal", "#f5f4fd", "#e5bff0", "#b879dc", "#6240a8")
+	cena.add_child(br)
+	br.global_position = c
+	br.one_shot = true
+	br.explosiveness = 1.0
+	br.amount = 6
+	br.lifetime = 0.4
+	br.direction = Vector3(0, 1, 0)
+	br.spread = 90.0
+	br.initial_velocity_min = 1.0 * esc
+	br.initial_velocity_max = 2.5 * esc
+	br.gravity = Vector3(0, -4.0, 0)
+	br.emitting = true
+	get_tree().create_timer(0.7).timeout.connect(br.queue_free)
+	anim.tremer(2, 3)
+	if ultimo:
+		_luz(c + Vector3(0, 0, 0.5), Color(0.85, 0.5, 1.0), 3.0, 3.0, 0.15)
+		_hit_stop(0.05)
+		anim.tremer(5, 8)
+		_recuo_heroi(heroi, 0.3)
+
+# Escorpiao da Torre (Ladino, Terra, paralisia): a ferroada com a faisca amarela (quadro 6, ja no sprite) e,
+# so em cima do heroi e centralizado nele: o ferrao (recortado da cauda do sprite) crava
+# no heroi, treme preso e sai; junto, um estalo de choque: raios curtos em pixel art (feitos do zero)
+# piscando em volta do corpo a 12 fps, faiscas amarelas 3D e o heroi tremendo, travado (paralisia).
+const SH_CHOQUE := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform float pixels = 48.0;
+uniform float opac = 1.0;
+uniform float semente = 0.0;
+float h1(float x){ return fract(sin(x * 91.7 + semente) * 43758.5453); }
+float raio(vec2 p, float id){
+	// um raio em zigue-zague saindo do centro numa direcao, com 5 dobras
+	float ang = h1(id) * 6.2831;
+	vec2 dir = vec2(cos(ang), sin(ang));
+	vec2 nrm = vec2(-dir.y, dir.x);
+	float u = dot(p, dir);
+	float v = dot(p, nrm);
+	float comp = 0.45 + 0.45 * h1(id + 3.0);
+	if (u < 0.1 || u > comp) return 0.0;
+	float seg = floor(u * 8.0);
+	float f = fract(u * 8.0);
+	float y0 = (h1(id * 7.0 + seg) - 0.5) * 0.18;
+	float y1 = (h1(id * 7.0 + seg + 1.0) - 0.5) * 0.18;
+	float cy = mix(y0, y1, f);
+	float d = abs(v - cy);
+	return d < 0.025 ? 2.0 : (d < 0.06 ? 1.0 : 0.0);
+}
+void fragment(){
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0;
+	float k = 0.0;
+	for (int i = 0; i < 5; i++) k = max(k, raio(p, float(i) * 3.1 + floor(TIME * 12.0) * 1.7));
+	if (k < 0.5) discard;
+	ALBEDO = k > 1.5 ? vec3(1.0, 0.98, 0.8) : vec3(0.98, 0.78, 0.15);
+	ALPHA = opac;
+}
+"""
+var sh_choque: Shader
+
+func _ferroada(alvo: Vector3, tex: String, tam_px: Vector2, linha_ponta: float) -> void:
+	# o ferrao (recortado da cauda do sprite) crava no heroi vindo da esquerda, treme preso e sai
+	var esc: float = anim.escala
+	var fe := MeshInstance3D.new()
+	var fq := QuadMesh.new()
+	fq.size = tam_px * 0.025 * esc * 1.3
+	fq.center_offset = Vector3(-fq.size.x * 0.5 + 0.02 * esc, fq.size.y * (linha_ponta / tam_px.y - 0.5), 0)   # a agulha na origem
+	fe.mesh = fq
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	fm.albedo_texture = load(tex)
+	fm.render_priority = 15
+	fe.material_override = fm
+	fe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(fe)
+	fe.global_position = alvo + Vector3(-0.6 * esc, 0.15 * esc, 0.05)
+	var ft := fe.create_tween()
+	ft.tween_property(fe, "global_position", alvo + Vector3(0.12 * esc, 0, 0.05), 0.06).set_ease(Tween.EASE_IN)
+	for i in 4:
+		ft.tween_property(fe, "rotation:z", (0.06 if i % 2 == 0 else -0.06), 0.04)
+	ft.tween_interval(0.12)
+	ft.tween_property(fe, "global_position", alvo + Vector3(-0.7 * esc, 0.2 * esc, 0.05), 0.1).set_ease(Tween.EASE_IN)
+	ft.parallel().tween_property(fm, "albedo_color:a", 0.0, 0.1)
+	ft.tween_callback(fe.queue_free)
+
+# Escorpiao Cristalino (Guerreiro, Terra, guarda a geoda): a cauda brilha e ferroa com a estrela roxa
+# (quadro 7, ja no sprite) e, so em cima do heroi e centralizado nele: o ferrao de cristal recortado da
+# cauda do sprite crava no heroi; estrela de cristal em pixel art (roxa, pontas finas), cacos de cristal
+# roxo 3D, brilhinhos em pixel art, pausa e tremor mais fortes (ele e mais pesado).
+func _ataque_escorpiao_cristal(d: Dictionary) -> void:
+	var esc: float = anim.escala
+	var heroi: String = d.get("heroi", "")
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, -0.2 * esc, 0.4))
+	_ferroada(alvo, "res://assets/inimigos/escorpiao_cristal/escorpiao_cristal_ferrao.png", Vector2(19, 16), 12.5)
+	get_tree().create_timer(0.06).timeout.connect(_ferroada_cristal.bind(alvo, heroi))
+
+func _ferroada_cristal(alvo: Vector3, heroi: String) -> void:
+	var esc: float = anim.escala
+	_estrela_pow(alvo + Vector3(0.05 * esc, 0, 0.1), 1.2 * esc, {
+		"n_pontas": 6.0, "agudo": 8.0,
+		"c0": Vector3(0.17, 0.1, 0.32), "c1": Vector3(0.38, 0.25, 0.66),
+		"c2": Vector3(0.72, 0.47, 0.86), "c3": Vector3(0.96, 0.96, 0.99)})
+	_vidro_3d(alvo, 12, 4.5, Color(0.72, 0.47, 0.86, 0.75), Color(0.35, 0.15, 0.5))
+	var br := _particulas_fogo("Brasas")
+	br.mesh.material.albedo_texture = _tex_gota("brilho_cristal", "#f5f4fd", "#e5bff0", "#b879dc", "#6240a8")
+	cena.add_child(br)
+	br.global_position = alvo
+	br.one_shot = true
+	br.explosiveness = 1.0
+	br.amount = 12
+	br.lifetime = 0.5
+	br.direction = Vector3(0, 1, 0)
+	br.spread = 90.0
+	br.initial_velocity_min = 1.5 * esc
+	br.initial_velocity_max = 3.0 * esc
+	br.gravity = Vector3(0, -4.0, 0)
+	br.emitting = true
+	get_tree().create_timer(0.8).timeout.connect(br.queue_free)
+	_luz(alvo + Vector3(0, 0, 0.5), Color(0.85, 0.5, 1.0), 3.5, 3.0, 0.15)
+	_hit_stop(0.07)
+	anim.tremer(7, 10)
+	_recuo_heroi(heroi, 0.35)
+
+func _ataque_escorpiao(d: Dictionary) -> void:
+	var esc: float = anim.escala
+	var heroi: String = d.get("heroi", "")
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, -0.2 * esc, 0.4))
+	if sh_choque == null:
+		sh_choque = Shader.new()
+		sh_choque.code = SH_CHOQUE
+	_ferroada(alvo, "res://assets/inimigos/escorpiao/escorpiao_ferrao.png", Vector2(22, 13), 10.5)
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.6, 1.6) * esc
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_choque
+	mt.set_shader_parameter("opac", 1.0)
+	mt.set_shader_parameter("semente", randf() * 50.0)
+	mt.render_priority = 14
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = alvo
+	var tw := m.create_tween()
+	tw.tween_interval(0.5)
+	tw.tween_property(mt, "shader_parameter/opac", 0.0, 0.12)
+	tw.tween_callback(m.queue_free)
+	_faiscas(alvo + Vector3(0, 0, 0.1), Color(1.0, 0.85, 0.3), 14)
+	get_tree().create_timer(0.2).timeout.connect(_faiscas.bind(alvo + Vector3(0, 0, 0.1), Color(1.0, 0.85, 0.3), 8))
+	_luz(alvo + Vector3(0, 0, 0.5), Color(1.0, 0.85, 0.35), 3.0, 3.0, 0.5)
+	# paralisia: o heroi treme travado no lugar
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh:
+		_tremer_no(sh as Node3D, 0.5, 0.025 * esc)
+	_hit_stop(0.05)
+	anim.tremer(3, 6)
+
+func _tremer_no(no: Node3D, dur: float, forca: float) -> void:
+	var base := no.position
+	var tw := no.create_tween()
+	var n := int(dur / 0.04)
+	for i in n:
+		tw.tween_property(no, "position", base + Vector3(randf_range(-forca, forca), randf_range(-forca, forca) * 0.5, 0), 0.04)
+	tw.tween_property(no, "position", base, 0.04)
+
+# Chefe dos Bandidos (miniboss, Guerreiro, sem elemento): super corte seco em 3D. No quadro do golpe (5)
+# um talho reto (nucleo branco, brilho de aco) sai da espada dele e rasga de uma vez ate atravessar o
+# heroi, e afina; quadro de impacto vermelho, faiscas, lascas de aco, poeira, tremor forte e empurrao.
+# A HUD some durante o ataque.
+# ataque forte (miniboss/chefe): os cards e a HUD somem para o foco ficar no golpe, e voltam depois
+func _foco_miniboss(ligar: bool) -> void:
+	anim.hud.foco_ult(ligar, -1, 0.2)
+	for nome in ["TestadorInimigos", "TestadorEfeitos"]:
+		var t := cena.get_node_or_null(nome)
+		if t:
+			for f in t.get_children():
+				if f is CanvasLayer:
+					f.visible = not ligar
+
+func _ataque_bandido_chefe(d: Dictionary) -> void:
+	# super corte seco em meia-lua de aco: nasce encaixado no arco do sprite (quadro 5), cresce ate a
+	# ponta cair no heroi e continua, atravessando o heroi ate sair da tela (mesmo encaixe do capitao)
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var heroi: String = d.get("heroi", "")
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, -0.2 * esc, 0.4))
+	# borda de fora do arco do sprite: de cima (atras da cabeca) descendo pela frente ate a espada
+	var w0: Vector3 = anim._ponto_quadro(spr, Vector2(202, 27))
+	var w1: Vector3 = anim._ponto_quadro(spr, Vector2(234, 63))
+	var w2: Vector3 = anim._ponto_quadro(spr, Vector2(231, 97))
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	var S := Vector2(w0.x, w0.y)
+	var E := Vector2(w2.x, w2.y)
+	var mira := alvo + Vector3(0, -0.1 * esc, 0)
+	var cam := get_viewport().get_camera_3d()
+	if cam:   # o arco fica no plano do chefe: mira no ponto desse plano que aparece sobre o heroi
+		var orig := cam.global_position
+		var dirr := (mira - orig).normalized()
+		if absf(dirr.z) > 0.0001:
+			mira = orig + dirr * ((w0.z + 0.05 - orig.z) / dirr.z)
+	var H := Vector2(mira.x, mira.y)
+	var c := _circulo_3p(S, Vector2(w1.x, w1.y), E)
+	var cen := Vector2(c.x, c.y)
+	var a0 := atan2(S.y - cen.y, S.x - cen.x)
+	var ae := atan2(E.y - cen.y, E.x - cen.x)
+	while ae > a0:
+		ae -= TAU
+	var k := (H - S).length() / (E - S).length()
+	var giro := (H - S).angle() - (E - S).angle()
+	while giro > PI:
+		giro -= TAU
+	while giro < -PI:
+		giro += TAU
+	# como no sprite: fina nas pontas, grossa no meio (uns 13 px)
+	var larg := 13.0 * ps
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var n := 48
+	for i in n + 1:
+		var t := float(i) / float(n)
+		var ang := lerpf(a0, ae, t)
+		var nor := Vector2(cos(ang), sin(ang))
+		var fora := cen + nor * c.z - S
+		var w := larg * pow(sin(PI * t), 0.8)
+		var dentro := fora - nor * w
+		st.set_uv(Vector2(t, 0.0))
+		st.add_vertex(Vector3(fora.x, fora.y, 0))
+		st.set_uv(Vector2(t, 1.0))
+		st.add_vertex(Vector3(dentro.x, dentro.y, 0))
+	if sh_meialua_agua == null:
+		sh_meialua_agua = Shader.new()
+		sh_meialua_agua.code = SH_MEIALUA_AGUA
+	var no := MeshInstance3D.new()
+	no.mesh = st.commit()
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_meialua_agua
+	mt.set_shader_parameter("prog", 0.0)
+	mt.set_shader_parameter("fim", 0.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.set_shader_parameter("cor_dentro", Vector3(0.5, 0.6, 0.85))   # aco (sem vermelho: ele fica no quadro de impacto)
+	mt.render_priority = 14
+	no.material_override = mt
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(no)
+	no.global_position = Vector3(S.x, S.y, w0.z + 0.05)
+	var tw := no.create_tween()
+	# 1) acende em cima do arco do sprite, de cima para baixo
+	tw.tween_property(mt, "shader_parameter/prog", 1.0, 0.06)
+	# 2) cresce a partir do comeco do arco ate a ponta cair no heroi
+	tw.tween_property(no, "scale", Vector3(k, k, 1.0), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(no, "rotation:z", giro, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_impacto_bandido_chefe.bind(alvo, heroi))
+	# 3) continua: atravessa o heroi e sai pela borda da tela enquanto some
+	tw.tween_property(no, "scale", Vector3(k * 1.6, k * 1.6, 1.0), 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(no, "rotation:z", giro - 0.12, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(mt, "shader_parameter/fim", 1.0, 0.38).set_delay(0.08).set_ease(Tween.EASE_IN)
+	tw.tween_callback(no.queue_free)
+	_luz(w1 + Vector3(0, 0, 0.5), Color(0.9, 0.95, 1.0), 3.0, 3.0, 0.12)
+
+func _impacto_bandido_chefe(alvo: Vector3, heroi: String) -> void:
+	_quadro_impacto("bandido_chefe", alvo)
+	_faiscas(alvo + Vector3(0, 0, 0.3), Color(1.0, 0.92, 0.85), 24)
+	_rangido_aco(alvo)
+	get_tree().create_timer(0.06).timeout.connect(_rangido_aco.bind(alvo + Vector3(0, -0.15, 0)))
+	_poeira_terra(alvo + Vector3(0, -0.85 * anim.escala, 0), 12, 2.5)
+	_luz(alvo + Vector3(0, 0, 0.6), Color(1.0, 0.7, 0.65), 5.0, 3.5, 0.2)
+	anim.tremer(8, 12)
+	_recuo_heroi(heroi, 0.45)
+	get_tree().create_timer(1.1).timeout.connect(_foco_miniboss.bind(false))
+
+# Tritao Capitao (miniboss, Guerreiro, Agua): o corte em arco com rastro de agua (quadro 5, ja no sprite)
+# vira um super corte de agua em 3D em meia-lua (a mesma silhueta do arco do sprite, bem maior): forma de
+# cima para baixo e atravessa o heroi (fio branco por fora, agua azul por dentro), soltando esguichos de
+# agua em pixel art pelo arco; no heroi,
+# quadro de impacto azul-escuro e o impacto de agua pesado. A HUD some durante o ataque.
+const SH_MEIALUA_AGUA := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform float prog = 0.0;   // a ponta do corte: vai formando de cima para baixo
+uniform float fim = 0.0;    // depois o rabo some atras dela
+uniform float opac = 1.0;
+uniform vec3 cor_dentro = vec3(0.25, 0.75, 1.6);   // agua (capitao) ou aco (chefe dos bandidos)
+void fragment(){
+	float t = UV.x;          // 0 no comeco do arco (alto, atras do capitao), 1 no fim (passando do heroi)
+	float v = UV.y;          // 0 na borda de fora (o fio), 1 na de dentro
+	if (t > prog || t < fim) discard;
+	float ponta = smoothstep(prog, prog - 0.08, t);       // a ponta que avanca e mais forte
+	float rabo = smoothstep(fim, fim + 0.25, t);
+	vec3 agua = cor_dentro;
+	vec3 c = mix(vec3(2.4, 2.8, 3.0), agua, smoothstep(0.08, 0.35, v));   // fio branco por fora
+	float a = (1.0 - smoothstep(0.35, 1.0, v)) * opac * rabo;
+	ALBEDO = c * (0.7 + 0.6 * (1.0 - ponta));
+	ALPHA = clamp(a, 0.0, 1.0);
+}
+"""
+var sh_meialua_agua: Shader
+
+func _malha_meialua(c: Vector2, rx: float, ry: float, a0: float, a1: float, larg: float) -> ArrayMesh:
+	# fita em arco (meia-lua): grossa no meio, fina nas pontas; UV.x ao longo do arco, UV.y de fora para dentro
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var n := 48
+	for i in n + 1:
+		var t := float(i) / float(n)
+		var ang := lerpf(a0, a1, t)
+		var fora := c + Vector2(cos(ang) * rx, sin(ang) * ry)
+		var nor := Vector2(cos(ang) / rx, sin(ang) / ry).normalized()
+		var w := larg * pow(sin(PI * t), 0.6)
+		var dentro := fora - nor * w
+		st.set_uv(Vector2(t, 0.0))
+		st.add_vertex(Vector3(fora.x, fora.y, 0))
+		st.set_uv(Vector2(t, 1.0))
+		st.add_vertex(Vector3(dentro.x, dentro.y, 0))
+	return st.commit()
+
+func _circulo_3p(p1: Vector2, p2: Vector2, p3: Vector2) -> Vector3:
+	# centro (x, y) e raio (z) do circulo que passa pelos tres pontos
+	var dd := 2.0 * (p1.x * (p2.y - p3.y) + p2.x * (p3.y - p1.y) + p3.x * (p1.y - p2.y))
+	var ux := (p1.length_squared() * (p2.y - p3.y) + p2.length_squared() * (p3.y - p1.y) + p3.length_squared() * (p1.y - p2.y)) / dd
+	var uy := (p1.length_squared() * (p3.x - p2.x) + p2.length_squared() * (p1.x - p3.x) + p3.length_squared() * (p2.x - p1.x)) / dd
+	return Vector3(ux, uy, (p1 - Vector2(ux, uy)).length())
+
+func _ataque_capitao(d: Dictionary) -> void:
+	# super corte de agua: a MESMA meia-lua do arco do sprite (quadro 5), encaixada nele no comeco e
+	# esticada ate a ponta cair no heroi; forma de cima para baixo
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var heroi: String = d.get("heroi", "")
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, -0.2 * esc, 0.4))
+	var w0: Vector3 = anim._ponto_quadro(spr, Vector2(117, 20))    # comeco do arco do sprite (borda de fora)
+	var w1: Vector3 = anim._ponto_quadro(spr, Vector2(238, 34))    # meio
+	var w2: Vector3 = anim._ponto_quadro(spr, Vector2(314, 92))    # ponta (na espada)
+	var S := Vector2(w0.x, w0.y)
+	var E := Vector2(w2.x, w2.y)
+	# o arco fica no plano do capitao: mira no ponto desse plano que aparece na tela em cima do heroi
+	# (o heroi esta em outra profundidade; mirar no x,y dele direto acertava o heroi da frente)
+	var mira := alvo + Vector3(0, -0.1 * esc, 0)
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		var orig := cam.global_position
+		var dirr := (mira - orig).normalized()
+		var zp := w0.z + 0.05
+		if absf(dirr.z) > 0.0001:
+			mira = orig + dirr * ((zp - orig.z) / dirr.z)
+	var H := Vector2(mira.x, mira.y)
+	var c := _circulo_3p(S, Vector2(w1.x, w1.y), E)
+	var cen := Vector2(c.x, c.y)
+	var a0 := atan2(S.y - cen.y, S.x - cen.x)
+	var ae := atan2(E.y - cen.y, E.x - cen.x)
+	while ae > a0:
+		ae -= TAU
+	var a1 := ae   # a ponta e a espada (no fim, o heroi)
+	# semelhanca: fixa o comeco (S) e leva a ponta do arco do sprite (E) ate o heroi (H)
+	var k := (H - S).length() / (E - S).length()
+	var giro := (H - S).angle() - (E - S).angle()
+	# a meia-lua nasce encaixada no arco do sprite (mesmo tamanho e lugar) e cresce, girando no comeco
+	# do arco, ate a ponta cair no heroi
+	var larg := 0.75 * esc
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var n := 56
+	for i in n + 1:
+		var t := float(i) / float(n)
+		var ang := lerpf(a0, a1, t)
+		var nor := Vector2(cos(ang), sin(ang))
+		var fora := cen + nor * c.z - S
+		# como o arco do sprite: fino no comeco, engrossa ate perto da ponta e fecha afiado na espada
+		var w := larg * pow(t, 0.7) * (1.0 - smoothstep(0.82, 1.0, t))
+		var dentro := fora - nor * w
+		st.set_uv(Vector2(t, 0.0))
+		st.add_vertex(Vector3(fora.x, fora.y, 0))
+		st.set_uv(Vector2(t, 1.0))
+		st.add_vertex(Vector3(dentro.x, dentro.y, 0))
+	if sh_meialua_agua == null:
+		sh_meialua_agua = Shader.new()
+		sh_meialua_agua.code = SH_MEIALUA_AGUA
+	var no := MeshInstance3D.new()
+	no.mesh = st.commit()
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_meialua_agua
+	mt.set_shader_parameter("prog", 0.0)
+	mt.set_shader_parameter("fim", 0.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.render_priority = 14
+	no.material_override = mt
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(no)
+	no.global_position = Vector3(S.x, S.y, w0.z + 0.05)
+	var tw := no.create_tween()
+	# 1) acende em cima do arco do sprite, de cima para baixo
+	tw.tween_property(mt, "shader_parameter/prog", 1.0, 0.06)
+	# 2) cresce a partir do comeco do arco ate a ponta atravessar o heroi
+	tw.tween_property(no, "scale", Vector3(k, k, 1.0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(no, "rotation:z", giro, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_impacto_capitao.bind(alvo, heroi))
+	# 3) o corte continua: atravessa o heroi e segue descendo ate passar dele (sem parar no impacto)
+	var k2 := k * 1.6
+	var giro2 := giro - 0.12   # segue na direcao do golpe, passando do heroi (sem cortar no chao)
+	tw.tween_property(no, "scale", Vector3(k2, k2, 1.0), 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(no, "rotation:z", giro2, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(mt, "shader_parameter/fim", 1.0, 0.38).set_delay(0.08).set_ease(Tween.EASE_IN)
+	tw.tween_callback(no.queue_free)
+	var dur := 0.2
+	# esguichos de agua em pixel art soltando do arco enquanto ele desce
+	for i in 4:
+		var t := 0.3 + 0.15 * i
+		var ang := lerpf(a0, a1, t)
+		var pf := cen + Vector2(cos(ang), sin(ang)) * c.z
+		var p2 := S + ((pf - S) * k).rotated(giro)
+		get_tree().create_timer(dur + 0.03 * i).timeout.connect(_respingo_agua.bind(Vector3(p2.x, p2.y, w0.z + 0.1), 0.15, 0.3, 8, 4.0, 60.0))   # quando o arco ja cresceu
+	_luz(w1 + Vector3(0, 0, 0.5), Color(0.6, 0.85, 1.0), 3.0, 3.0, 0.12)
+
+func _impacto_capitao(alvo: Vector3, heroi: String) -> void:
+	_quadro_impacto("tritao_capitao", alvo)
+	_impacto_agua(alvo, heroi, 1.4, false)   # sem pausa propria: o quadro de impacto ja congela
+	_bolhas(alvo, 20, 0.4, 1.2)
+	anim.tremer(8, 12)
+	_recuo_heroi(heroi, 0.45)
+	get_tree().create_timer(1.1).timeout.connect(_foco_miniboss.bind(false))
+
+func _madeira_3d(c: Vector3, qtd: int, vel: float) -> void:
+	var esc: float = anim.escala
+	var pt := CPUParticles3D.new()
+	pt.emitting = false
+	var bx := BoxMesh.new()
+	bx.size = Vector3(0.14, 0.04, 0.04) * esc
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = Color("#8a5f3e")
+	mt.roughness = 1.0
+	bx.material = mt
+	pt.mesh = bx
+	pt.one_shot = true
+	pt.explosiveness = 1.0
+	pt.amount = qtd
+	pt.lifetime = 0.8
+	pt.direction = Vector3(-0.3, 1, 0)
+	pt.spread = 60.0
+	pt.initial_velocity_min = vel * 0.5 * esc
+	pt.initial_velocity_max = vel * esc
+	pt.gravity = Vector3(0, -14.0, 0)
+	pt.angular_velocity_min = -720.0
+	pt.angular_velocity_max = 720.0
+	pt.particle_flag_rotate_y = true
+	pt.scale_amount_min = 0.6
+	pt.scale_amount_max = 1.3
+	cena.add_child(pt)
+	pt.global_position = c
+	pt.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(pt.queue_free)
+
+func _tonto(heroi: Node3D, cabeca: Vector3, dur: float) -> void:
+	# 3 estrelinhas em pixel art girando em elipse acima da cabeca (presas ao heroi)
+	var esc: float = anim.escala
+	var roda := Node3D.new()
+	heroi.add_child(roda)
+	roda.global_position = cabeca   # presa ao heroi: acompanha o recuo
+	for i in 3:
+		var e := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(7, 7) * 0.025 * esc * 2.0
+		e.mesh = q
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mt.albedo_texture = _tex_estrelinha()
+		mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mt.render_priority = 14
+		e.material_override = mt
+		roda.add_child(e)
+		e.set_meta("fase", TAU * i / 3.0)
+	var tw := roda.create_tween()
+	tw.tween_method(_girar_tonto.bind(roda), 0.0, dur * 9.0, dur)
+	tw.tween_callback(roda.queue_free)
+
+func _girar_tonto(ang: float, roda: Node3D) -> void:
+	var esc: float = anim.escala
+	var passo: float = floorf(ang * 12.0 / 9.0)   # gira em passos (12 fps, como o sprite)
+	var a: float = passo * 9.0 / 12.0
+	for e in roda.get_children():
+		var f: float = e.get_meta("fase")
+		e.position = Vector3(cos(a + f) * 0.3 * esc, sin(a + f) * 0.07 * esc, sin(a + f) * 0.1)
 
 func _impacto_agua(c: Vector3, heroi: String, forca: float, pausa := true) -> void:
 	var esc: float = anim.escala

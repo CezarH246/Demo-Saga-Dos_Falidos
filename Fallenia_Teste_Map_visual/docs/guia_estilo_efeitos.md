@@ -48,7 +48,7 @@ Estilo aprovado em 27/12/2026, depois dos kits completos de Caesar, Guinaven e L
 ### Caesar
 - Ataque básico: corte verde e veneno no alvo.
 - Disparo da Mini-Besta: impacto do virote com quadro de impacto.
-- Furacão de Cortes Tóxicos: giros em área; quadro de impacto no último giro.
+- Furacão de Cortes Tóxicos: giros em área; o tornado verde e a nuvem nascem no quadro 6 (quando ele começa a girar) e ficam centralizados no Caesar, assim como os anéis de corte de cada volta; quadro de impacto no último giro.
 - Ruptura Venenosa: passagens com rastro verde formando uma teia, pausa com close, X final que estoura a tela.
 - Defesa (aparar): faíscas douradas com quadro de impacto.
 
@@ -84,6 +84,18 @@ Estilo aprovado em 27/12/2026, depois dos kits completos de Caesar, Guinaven e L
 | Cantora das Marés | Bardo / Água | O canto na concha vira 3 anéis 3D de água (mesma casca transparente da esfera da Maga) viajando até o herói, soltando gotas e bolhas em pixel art, com notas musicais em pixel art flutuando junto; no herói, bolhas, esguicho leve e impacto de água fraco, sem congelar | feito |
 | Bruxo Abissal | Bruxo / Água | O contorno branco do espírito foi apagado do sprite (quadros 10 a 12). No lugar, um espírito em pixel art feito do zero, na paleta da chama da mão dele (contorno quase preto, cinza-chumbo, miolo cinza-lilás, olhos cor de osso), voa ondulando até o herói com rastro de névoa; no herói, selo de maldição em pixel art piscando e névoa 3D escura (`abissal_impacto`), sem anel no chão | feito |
 | Gigante das Marés | Berserker / Água | Estouro de água na ponta do tridente; onda de maré em 3D feita do zero (malha com silhueta cheia e crista enrolando, shader `SH_ONDA_AGUA`: claro na superfície, azul-escuro por dentro, correntes em pixel a 12 fps, espuma em blocos de pixel só na crista) com borrifo de espuma em pixel art; corre crescendo pelo chão, bate no herói e se desfaz em blocos de pixel (`desfaz`) com respingos da crista para a cauda. Sem esfera de água no impacto | feito |
+| Bandido Lâmina | Ladino / sem elemento | Do fim do arco branco do sprite (quadro 4) sai uma meia-lua de aço em pixel art feita do zero (`SH_MEIALUA`: contorno escuro, aço escuro e claro, fio quase branco com brilho correndo) que voa até o herói deixando lascas de metal; no herói, X de dois cortes em pixel art (`SH_CORTE_X`, um depois do outro) no peito, lascas de aço e faíscas 3D. Sem anel de faísca e sem corte 3D grande (subia por cima do HUD) | feito |
+| Bandido Arqueiro | Ladino / sem elemento | A flecha de 1 px do sprite (quadro 6) foi apagada; no lugar, flecha em pixel art feita do zero (`_tex_flecha`, 34x5: penas da cor da capa, haste de madeira, ponta de aço) voando reta e rápida com rastro de vento em pixel; no herói crava no peito, treme presa nele (acompanha o recuo) e some, com lascas de madeira, poeira e faíscas | feito |
+| Bandido Brutamontes | Guerreiro / sem elemento | Versão simples (o terremoto com placas 3D ficou "nível de miniboss" e foi reduzido): rachaduras pequenas no chão (`rachadura_chao`, só a camada de rachaduras da machadada) onde o porrete bate e aos pés do herói, poeira e poucas pedras 3D, fenda em pixel art (`SH_FENDA`) até o herói com lufadas de poeira, e no herói estouro de terra pequeno (`_explosao_terra`), pedras, hit-stop curto e empurrão. O `_terremoto` com placas fica guardado para chefes | feito |
+| Encrenqueiro Barbudo | Guerreiro / sem elemento | Briga de bar, tom cômico. Só em cima do herói, no quadro do golpe (7), sem nada saindo para a frente: estrela de "POW" em pixel art sem texto (`SH_POW`), lascas de madeira 3D (`_madeira_3d`), poeira e estrelinhas em pixel girando na cabeça (`_tonto`, presas ao herói) | feito |
+| Encrenqueiro Gordo | Guerreiro / sem elemento | Só em cima do herói, no quadro da frigideira (5): estrela de "TÓIM" de metal (`_estrela_pow` com 6 pontas finas, prata e branco), faíscas 3D, respingo de cerveja em pixel art, herói amassa e volta (`_amassar`) e tonto (`_tonto`) | feito |
+| Encrenqueiro Magro | Guerreiro / sem elemento | Só em cima do herói, no quadro da garrafada (8; ele não solta a garrafa): estrela de pancada verde e branca (`_estrela_pow`), cacos de vidro verde 3D transparentes (`_vidro_3d`) e em pixel art, respingo da bebida e tonto | feito |
+| Lobo Cinza | Ladino / sem elemento | Simples, só em cima do herói e centralizado no corpo (`_centro_heroi`): três riscos de garra em pixel art (`SH_GARRA`, um depois do outro), tufos de pelo em pixel e um pouco de poeira. O arco da garrada já vem no sprite (quadro 5) | feito |
+| Lobo Preto | Ladino / sem elemento | Simples, só em cima do herói e centralizado: mordida em pixel art (`SH_MORDIDA`, arcadas ∩ e ∪ com dentes intercalados) que aparece bem aberta, segura 0,1 s e fecha em 0,24 s (rápido demais não se vê fechar); ao fechar, pelo escuro, poeira, hit-stop e a boca chacoalha | feito |
+| Aranha da Torre | Ladino / sem elemento | Simples, só em cima do herói e centralizado: teia em pixel art (`SH_TEIA`, 8 raios de comprimentos diferentes, fios poligonais) que se abre grudando, gotas de veneno verde em pixel e poeira. Nota: não redefinir `TAU` dentro de shader (já é constante do Godot) | feito |
+| Aranha Cristalina | Guerreiro / Terra | A carapaça dispara (quadro 7) 5 estilhaços em pixel art (`_tex_estilhaco`, cores da carapaça) em leque, cada um num arco por cima (`_voo_estilhaco`, apontando para onde vai); no herói, cacos de cristal roxo 3D (`_vidro_3d` com cor) e brilhinhos em pixel; o último faz o hit-stop e o empurrão | feito |
+| Escorpião da Torre | Ladino / Terra | Só em cima do herói, centralizado: o ferrão recortado da cauda do sprite (`assets/inimigos/escorpiao/escorpiao_ferrao.png`, quadro 10, só glândula e agulha) crava, treme e sai; choque em pixel art (`SH_CHOQUE`), faíscas amarelas 3D e o herói tremendo travado (`_tremer_no`, paralisia) | feito |
+| Escorpião Cristalino | Guerreiro / Terra | Só em cima do herói, centralizado: ferrão de cristal recortado da cauda (`escorpiao_cristal_ferrao.png`, `_ferroada`), estrela de cristal roxa (`_estrela_pow`), cacos de cristal 3D e brilhinhos; pausa e tremor mais fortes | feito |
 
 ## Cuidados técnicos
 
@@ -93,3 +105,22 @@ Estilo aprovado em 27/12/2026, depois dos kits completos de Caesar, Guinaven e L
 - Teste com o jogo travado em 5 a 6 fps (`Engine.max_fps`) antes de aprovar: é o desempenho do PC sem placa de vídeo.
 
 - Onda/volume de água em 3D: a câmera olha de frente, então a forma tem que estar na face voltada para ela (silhueta cheia), não numa lâmina fina, que de frente vira uma fita. A tentativa em pixel art puro e a lâmina com o shader da esfera foram recusadas.
+
+- Partículas de rastro presas a um projétil: ligar `emitting` com `set_deferred` depois de posicionar, senão a primeira leva sai no lugar errado.
+
+- Golpe corpo a corpo de longe (o inimigo não chega no herói): quando o usuário pedir "só em cima do herói", não fazer nada viajando.
+
+- Efeitos em cima do herói: centralizar no meio do corpo dele (`_centro_heroi`: pé + 0,95 m), não no ponto de alvo da animação, que fica mais alto.
+
+- Quando o ataque precisa de uma parte do inimigo (ferrão, garra, arma), recortar do próprio sprite em vez de desenhar de novo: o usuário recusou o ferrão desenhado à mão.
+
+- Todos os impactos de inimigos (inclusive os projéteis) ficam centralizados no meio do corpo do herói (`_centro_heroi`).
+- Inimigo comum tem efeito simples; efeitos grandes (terremoto com placas, muitos estouros) ficam para chefes e minichefes.
+- Turno do inimigo: os 3 cards dos heróis ficam recolhidos (sem menu de habilidades). O animador muda o painel para "inimigo" ao começar um ataque de inimigo, e a cena de teste dos inimigos mantém o painel assim.
+
+### Miniboss e chefes
+- Ordem: Chefe dos Bandidos, depois Tritão Capitão e Matriarca Cristalina (miniboss); Rei Tritão por último (chefe final).
+- Têm quadro de impacto no golpe forte, na cor do chefe (`quadro_impacto_<chefe>.vfx.json`, feito a partir do do Caesar, sem os anéis).
+- Ataque forte: a HUD e os cards somem durante o ataque para o foco ficar no golpe (`_foco_miniboss`, ligado pelo momento "<Nome>:inicio" que o animador emite no começo do ataque do inimigo) e voltam ~1 s depois do impacto.
+- Chefe dos Bandidos (feito): super corte seco em meia-lua de aço 3D (mesmo shader e mesmo encaixe do Tritão Capitão, `SH_MEIALUA_AGUA` com `cor_dentro` de aço, sem vermelho). Nasce encaixado no arco do sprite do quadro 5 (borda de fora: (202,27), (234,63), (231,97); fino nas pontas, ~13 px no meio), acende de cima para baixo, cresce e gira a partir do começo do arco até a ponta cair no herói, e depois continua, atravessa o herói e sai pela borda da tela enquanto some. Recusados antes: o corte vermelho solto, a lâmina voando e o talho reto. Impacto aprovado: quadro de impacto vermelho, faíscas, lascas de aço, poeira, tremor forte, empurrão.
+- Tritão Capitão: super corte de água em meia-lua 3D (`_malha_meialua` + `SH_MEIALUA_AGUA`, aditivo, sem teste de profundidade para não cortar no chão). Nasce encaixada no arco do sprite do quadro 5 (pontos do arco no sprite: (117,20), (238,34), (314,92); fina no começo, grossa perto da ponta e afiada na espada), acende de cima para baixo e depois cresce e gira a partir do começo do arco até a ponta cair no herói. A mira é o ponto do plano do capitão que aparece na tela sobre o herói (o herói está em outra profundidade). Depois do impacto o corte continua na direção do golpe, atravessa o herói e sai pela borda da tela enquanto some. Esguichos de água em pixel art pelo arco, quando ele já cresceu. No herói: quadro de impacto azul-escuro (`quadro_impacto_tritao_capitao`), `_impacto_agua` forte sem pausa própria, bolhas, tremor forte, empurrão. Feito.

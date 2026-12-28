@@ -79,8 +79,8 @@ H.append(Paragraph('Acompanhamento do kit de efeitos dos heróis e dos ataques d
 H.append(Spacer(1, 8))
 H.append(tabela(['Grupo', 'Total', 'Feito', 'A fazer', 'Onde testar'], [
     ['Heróis (Caesar, Guinaven, Lucratis)', '3 kits completos (15 ações)', '15', '0', 'cenas/batalha/TesteEfeitos.tscn'],
-    ['Inimigos comuns', '18', '6 (todos os tritões comuns)', '12', 'cenas/batalha/TesteInimigos.tscn (um por vez, Z/X)'],
-    ['Chefes', '4', '0', '4 (depois dos comuns)', 'a definir'],
+    ['Inimigos comuns', '18', '18 (todos)', '0', 'cenas/batalha/TesteInimigos.tscn (um por vez, Z/X)'],
+    ['Chefes', '4', '2 (Chefe dos Bandidos, Tritão Capitão)', '2', 'cenas/batalha/TesteInimigos.tscn (página 19 em diante)'],
 ], [0.25, 0.2, 0.17, 0.15, 0.23]))
 H.append(Spacer(1, 10))
 H.append(Paragraph('A receita (vale para heróis e inimigos)', s_h1))
@@ -99,7 +99,7 @@ herois = [
   ('Caesar', 'Ladino · verde veneno (#0b2410 / #dcffc8)', VERDE, [
     ['Ataque básico (Lâminas Gêmeas)', 'Corte verde e veneno no alvo', 'Não', 'Feito'],
     ['Disparo da Mini-Besta', 'Virote 3D; impacto com estrela e faíscas verdes', 'Sim', 'Feito'],
-    ['Furacão de Cortes Tóxicos', 'Giros em área com cortes 3D no grupo', 'Sim, no último giro', 'Feito'],
+    ['Furacão de Cortes Tóxicos', 'Giros em área com cortes 3D no grupo; tornado nasce no início da rotação, centralizado no Caesar', 'Sim, no último giro', 'Feito'],
     ['Ruptura Venenosa (ult)', 'Passagens com rastro verde formando teia; pausa com close "— Já corre no seu sangue."; X final que estoura a tela', 'Cutscene', 'Feito'],
     ['Defesa (aparar)', 'Faíscas douradas no aparar', 'Sim', 'Feito'],
    ], ['besta_impacto.png', 'furacao_caesar.png', 'ult_caesar_cutscene.jpg']),
@@ -146,29 +146,29 @@ inimigos = [
  ('tritao_gigante_mares','Gigante das Marés','Berserker','Água','Tridente pesado · fraco a todas as classes','Recua o tridente e estoca (quadro 7).',
   'Estocada estoura água na ponta do tridente e levanta uma onda de maré em 3D (corpo cheio de água, crista enrolando com espuma em pixel art) que cresce correndo pelo chão; bate no herói e se desfaz em blocos de pixel e respingos, da crista para a cauda. Hit-stop curto, tremor forte, herói empurrado.','Feito'),
  ('bandido_lamina','Bandido Lâmina','Ladino','Nenhum','Emboscada','Corte em arco (quadro 4); o sprite já desenha o arco branco.',
-  'Traço de velocidade até o herói e corte: rastro prateado em pixel art e faíscas de metal; impacto 3D de corte prateado.','A fazer'),
+  'Do fim do arco do sprite sai uma meia-lua de aço em pixel art (feita do zero) que voa até o herói deixando lascas de metal; no herói, X de dois cortes em pixel art, lascas de aço e faíscas 3D. Hit-stop curto, tremor leve, herói empurrado.','Feito'),
  ('bandido_arqueiro','Bandido Arqueiro','Ladino','Nenhum','Ataca de longe','Puxa a corda e solta a flecha (quadro 6).',
-  'Flecha em pixel art com rastro voando até o herói; no herói, a flecha crava com faíscas e poeira.','A fazer'),
+  'Flecha do sprite (quadro 6) apagada; no lugar, flecha em pixel art feita do zero (penas da cor da capa, haste de madeira, ponta de aço) voando reta com rastro de vento em pixel; no herói ela crava no peito, treme presa nele e some, com lascas de madeira, poeira e faíscas. Hit-stop curto, tremor leve, herói empurrado.','Feito'),
  ('bandido_brutamontes','Bandido Brutamontes','Guerreiro','Nenhum','Escudo grande · tem Break','Ergue o porrete e bate (quadro 5).',
-  'Pancada pesada: onda de poeira e lascas de madeira; no herói, impacto 3D pesado e tremor.','A fazer'),
+  'Versão simples (inimigo comum): o porrete bate no chão com rachaduras pequenas, poeira e poucas pedras 3D; uma fenda em pixel art corre até o herói com lufadas de poeira; no herói, rachaduras pequenas, estouro de terra pequeno, pedras, hit-stop curto e empurrão.','Feito'),
  ('encrenqueiro_barbudo','Encrenqueiro Barbudo','Guerreiro','Nenhum','Tutorial (briga de bar)','Avança e golpeia esticando o braço (quadro 7).',
-  'Briga de bar, tom cômico: estrelinhas e poeira no herói, impacto leve.','A fazer'),
+  'Briga de bar, tom cômico, só em cima do herói (nada voando): estrela de "POW" em pixel art sem texto, lascas de madeira 3D, poeira e estrelinhas em pixel girando em volta da cabeça (tonto). Hit-stop curto, tremor leve.','Feito'),
  ('encrenqueiro_gordo','Encrenqueiro Gordo','Guerreiro','Nenhum','Tutorial (briga de bar)','Balança a frigideira (quadro 5).',
-  'Pancada de frigideira com "tóim": estrelas girando, respingo de cerveja da caneca; impacto leve.','A fazer'),
- ('encrenqueiro_magro','Encrenqueiro Magro','Guerreiro','Nenhum','Tutorial (briga de bar)','Arremessa a garrafa verde (quadro 8).',
-  'A garrafa voa girando em pixel art e quebra no herói em cacos verdes e respingo.','A fazer'),
+  'Só em cima do herói: estrela de "TÓIM" de metal em pixel art (prata e branco, pontas finas, sem texto), faíscas 3D, respingo de cerveja em pixel art, o herói amassa e volta (desenho animado) e estrelinhas de tonto na cabeça.','Feito'),
+ ('encrenqueiro_magro','Encrenqueiro Magro','Guerreiro','Nenhum','Tutorial (briga de bar)','Golpeia com a garrafa verde (quadro 8).',
+  'Só em cima do herói (ele não solta a garrafa): estrela de pancada em pixel art verde e branca, cacos de vidro verde 3D transparentes girando e cacos em pixel, respingo da bebida e estrelinhas de tonto.','Feito'),
  ('lobo_cinza','Lobo Cinza','Ladino','Nenhum','Ataca em bando','Salta e dá a garrada (quadro 5).',
-  'Três riscos de garra em pixel art no herói, tufos de pelo e poeira do bote.','A fazer'),
+  'Só em cima do herói, centralizado no corpo: três riscos de garra em pixel art (vermelho-escuro com centro claro) rasgando em diagonal um depois do outro, tufos de pelo em pixel art e um pouco de poeira. Hit-stop bem curto, tremor leve.','Feito'),
  ('lobo_preto','Lobo Preto','Ladino','Nenhum','Ataca em bando','Avança e morde (quadro 7).',
-  'Mordida: meia-lua de dentes em pixel art fechando no herói, faíscas brancas e poeira.','A fazer'),
+  'Só em cima do herói, centralizado: duas arcadas de dentes em pixel art (presas maiores no meio, dentes de baixo entre os de cima) aparecem bem abertas, seguram e fecham devagar; ao fechar, tufos de pelo escuro e poeira, a boca chacoalha. Hit-stop curto, tremor leve.','Feito'),
  ('aranha','Aranha da Torre','Ladino','Nenhum','Teia e Veneno','Avança e pica (quadro 5).',
-  'Cusparada de teia em pixel art até o herói, com gotas verdes de veneno; status Veneno.','A fazer'),
+  'Só em cima do herói, centralizado: teia em pixel art (8 raios, fios em volta, levemente torta) se abre grudando no herói, gotas verdes de veneno em pixel art e um pouco de poeira. Hit-stop bem curto, tremor leve.','Feito'),
  ('aranha_cristal','Aranha Cristalina','Guerreiro','Terra','Carapaça de cristal · tem Break','Os cristais da carapaça acendem e disparam (quadros 4 a 7).',
-  'Estilhaços de cristal roxo em pixel art voando até o herói; impacto 3D de cristal (brilho roxo e cacos).','A fazer'),
+  'No quadro 7 a carapaça dispara 5 estilhaços de cristal em pixel art (cores da carapaça) em leque, cada um num arco; no herói cada um estoura em cacos de cristal roxo 3D transparentes e brilhinhos em pixel; o último traz luz roxa, hit-stop, tremor e empurrão.','Feito'),
  ('escorpiao','Escorpião da Torre','Ladino','Terra','Paralisia','Ferroada com faísca amarela (quadro 6).',
-  'Ferrão com faísca elétrica amarela; no herói, raio amarelo curto e status Paralisia.','A fazer'),
+  'Só em cima do herói, centralizado: o ferrão recortado da cauda do sprite crava no peito, treme preso e sai; raios curtos de choque em pixel art piscando a 12 fps, faíscas amarelas 3D e o herói tremendo travado (paralisia), sem empurrão.','Feito'),
  ('escorpiao_cristal','Escorpião Cristalino','Guerreiro','Terra','Guarda a geoda · tem Break','A cauda brilha e ferroa com estrela roxa (quadro 7).',
-  'Estrela de cristal e cacos roxos; impacto 3D de cristal e tremor.','A fazer'),
+  'Só em cima do herói, centralizado: o ferrão de cristal recortado da cauda do sprite crava no peito; estrela de cristal em pixel art roxa, cacos de cristal roxo 3D e brilhinhos; hit-stop e tremor mais fortes, herói empurrado.','Feito'),
 ]
 def ficha(i, pasta, nome, classe, elem, dest, anim, efeito, s):
     t, cor = situ(s)
@@ -193,11 +193,11 @@ H.append(Paragraph('Chefes têm golpes mais longos e merecem tratamento de cena.
 H.append(Spacer(1, 6))
 chefes = [
  ('tritao_capitao','Tritão Capitão','Guerreiro','Água','Chefe · Break 200','Saca a espada e corta em arco com um rastro de água (quadro 5).',
-  'Meia-lua de água cortante que viaja até o herói; no herói, respingo grande e impacto 3D; quadro de impacto azul-escuro no golpe forte.','Depois (chefe)'),
+  'Miniboss. A HUD some durante o ataque. Super corte de água em 3D em meia-lua, com a silhueta do arco do sprite e bem maior: nasce encaixada no arco do sprite, forma de cima para baixo e cresce até a ponta cair no herói, depois continua, atravessa o herói e sai pela borda da tela (fio branco por fora, água azul por dentro), com esguichos de água em pixel art pelo arco; no herói, quadro de impacto azul-escuro, impacto de água pesado, bolhas, tremor forte e empurrão.','Feito'),
  ('tritao_rei','Rei Tritão','Chefe final','Água (fraco a Vazio)','Regeneração · Break 400 · fases de purificação e transformação','Carrega energia dourada no tridente (quadros 5 a 7) e dispara um raio (quadro 9); ataque de 30 quadros.',
   'Raio dourado de energia saindo do tridente até o herói, com carga cutscene (câmera fechada, cena escurece); impacto com quadro de impacto dourado.','Depois (chefe)'),
  ('bandido_chefe','Chefe dos Bandidos','Guerreiro','Nenhum','Elite opcional · tem Break','Saca a espada e dá um corte largo em arco (quadro 5).',
-  'Corte pesado com onda de vento prateada e faíscas; tremor forte.','Depois (chefe)'),
+  'Miniboss. A HUD e os cards somem durante o ataque. Super corte seco em meia-lua de aço 3D: nasce encaixado no arco do sprite (quadro 5), forma de cima para baixo, cresce até a ponta cair no herói e continua, atravessando o herói até sair da tela; quadro de impacto vermelho, faíscas, lascas de aço, poeira, tremor forte e empurrão.','Feito'),
  ('matriarca_cristalina','Matriarca Cristalina','Guerreiro','Metade cristal: Terra','Chefe da geoda · duas metades (orgânica e cristal)','Ergue a cauda de cristal e varre em arco roxo (quadro 7); ataque de 19 quadros.',
   'Arco de cristal varrendo a frente dos heróis, cacos roxos e poeira; tremor forte; quadro de impacto roxo no golpe forte.','Depois (chefe)'),
 ]

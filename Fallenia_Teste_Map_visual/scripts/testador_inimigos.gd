@@ -15,6 +15,8 @@ const INIMIGOS := [
 	"bandido_lamina", "bandido_arqueiro", "bandido_brutamontes",
 	"encrenqueiro_barbudo", "encrenqueiro_gordo", "encrenqueiro_magro",
 	"lobo_cinza", "lobo_preto", "aranha", "aranha_cristal", "escorpiao", "escorpiao_cristal",
+	# miniboss (depois dos comuns)
+	"bandido_chefe", "tritao_capitao",
 ]
 const HEROIS := ["caesar", "guinaven", "lucratis"]
 
@@ -80,6 +82,12 @@ func _atualizar_rotulo() -> void:
 	var nome := _nome_no(INIMIGOS[pagina])
 	rotulo.text = ("LEVE  " if modo_leve else "") + "INIMIGO %d/%d: %s [Z/X]   ataque [1 ou Espaco]   alvo: %s [H]   [L] leve" % [
 		pagina + 1, INIMIGOS.size(), h._nome_bonito(nome) if h else nome, String(HEROIS[heroi]).capitalize()]
+
+# na cena de teste e sempre a vez do inimigo: os 3 cards dos herois ficam recolhidos
+func _process(_d: float) -> void:
+	var hud = _hud()
+	if hud and not hud.animador.ocupado and hud.estado_painel != "inimigo":
+		hud._mudar_estado_painel("inimigo")
 
 func _atacar(k: int) -> void:
 	var hud = _hud()
