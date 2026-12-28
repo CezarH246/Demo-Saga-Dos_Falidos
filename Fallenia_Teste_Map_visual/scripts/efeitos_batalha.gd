@@ -75,6 +75,11 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	else:
 		versao = modo
 	if k == "TritaoEscaramucador:ataque": _ataque_escaramucador(d)
+	elif k == "TritaoSentinelaCoral:ataque": _ataque_sentinela(d)
+	elif k == "TritaoMagaProfundezas:ataque": _ataque_maga(d)
+	elif k == "TritaoCantoraMares:ataque": _ataque_cantora(d)
+	elif k == "TritaoBruxoAbissal:ataque": _ataque_bruxo(d)
+	elif k == "TritaoGiganteMares:ataque": _ataque_gigante(d)
 	elif k == "caesar:teleporte": _teleporte(d, acao)
 	elif k == "caesar:golpe": _laminas_gemeas(d)
 	elif k == "caesar:passagem": _passagem(d)
@@ -4034,6 +4039,81 @@ func _paleta_agua(mt: ShaderMaterial) -> void:
 	mt.set_shader_parameter("k5", Vector3(1.0, 1.0, 1.0))
 	mt.set_shader_parameter("ganho", 1.0)
 
+# Esguicho de agua em pixel art (feito do zero): arcos de liquido saindo em leque do ponto do golpe,
+# cada um uma parabola grossa com miolo de espuma e borda azul funda, que se esticam, afinam e se
+# quebram em gotas antes de cair. Grade de pixels do sprite (0,025 m), 12 fps.
+const SH_ARCOS_AGUA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float vida = 0.0;
+uniform float pixels = 160.0;
+uniform float lado = 1.0;      // 1 = espirra para a direita (para longe de quem atacou)
+uniform float semente = 0.0;
+uniform vec3 fundo = vec3(0.05, 0.16, 0.36);    // mais escuras que a paleta: o brilho da cena clareia
+uniform vec3 agua = vec3(0.13, 0.40, 0.72);
+uniform vec3 claro = vec3(0.32, 0.65, 0.90);
+uniform vec3 espuma = vec3(0.75, 0.90, 1.0);
+float h(float x){ return fract(sin(x * 78.233 + semente) * 43758.5453); }
+void fragment(){
+	float v = floor(vida * 12.0) / 12.0;                   // 12 fps, em degraus como o sprite
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = (uv - 0.5) * 2.0;
+	p.y = -p.y;                                          // y para cima
+	p.x *= lado;
+	float melhor = 9.0; float tmelhor = 0.0; float esp = 0.0; float quebra = 0.0;
+	for (int i = 0; i < 7; i++) {
+		float fi = float(i);
+		float ang = mix(-0.35, 1.45, fi / 6.0) + (h(fi) - 0.5) * 0.25;   // leque: um pouco para tras ate bem para a frente
+		float vel = mix(0.85, 1.35, h(fi + 3.1)) * 1.45;
+		vec2 v0 = vec2(sin(ang), cos(ang)) * vel;
+		float g = 1.9;
+		float cab = clamp(v * 1.25, 0.0, 1.0);                 // ponta do arco
+		float rab = clamp(v * 1.25 - mix(0.25, 0.45, h(fi + 7.0)), 0.0, 1.0);   // rabo vai alcancando a ponta
+		for (int k = 0; k <= 10; k++) {
+			float t = mix(rab, cab, float(k) / 10.0);
+			vec2 q = v0 * t + vec2(0.0, -g * t * t);
+			float d = length(p - q);
+			float largura = mix(0.1, 0.03, t) * (1.0 - v * 0.6);
+			float dd = d - largura;
+			if (dd < melhor) { melhor = dd; tmelhor = t; esp = largura; quebra = fi; }
+		}
+	}
+	// depois do meio da vida o arco se parte em gotas (faixas que somem ao longo dele)
+	float gotas = step(0.5, fract(tmelhor * 9.0 + h(quebra) * 3.0));
+	float partido = mix(1.0, gotas, smoothstep(0.45, 0.75, v));
+	float dentro = step(melhor, 0.0) * partido * (1.0 - step(0.96, v));
+	float miolo = step(melhor, -esp * 0.45);
+	vec3 c = mix(fundo, agua, step(melhor, -esp * 0.15));
+	c = mix(c, claro, miolo);
+	c = mix(c, espuma, step(melhor, -esp * 0.75));
+	ALBEDO = c;
+	ALPHA = dentro;
+}
+"""
+var sh_arcos_agua: Shader
+
+func _esguicho_agua(c: Vector3, tam: float, dur: float, lado: float) -> void:
+	if sh_arcos_agua == null:
+		sh_arcos_agua = Shader.new()
+		sh_arcos_agua.code = SH_ARCOS_AGUA
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam, tam) * anim.escala
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_arcos_agua
+	mt.set_shader_parameter("pixels", tam / 0.025)
+	mt.set_shader_parameter("lado", lado)
+	mt.set_shader_parameter("semente", randf() * 50.0)
+	mt.render_priority = 11
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = c
+	var tw := m.create_tween()
+	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, dur)
+	tw.tween_callback(m.queue_free)
+
 func _respingo_agua(c: Vector3, tam: float, dur: float, qtd: int, vel: float, abre: float) -> void:
 	if sh_explosao == null:
 		sh_explosao = Shader.new()
@@ -4097,18 +4177,776 @@ func _ataque_escaramucador(d: Dictionary) -> void:
 	mt.set_shader_parameter("comp_cauda", 0.9)   # jato comprido, como uma lanca de agua
 	mt.set_shader_parameter("vel", 2.5)
 	gotas.direction = Vector3(dir.x, dir.y + 0.2, 0)
+	# 3D: a mesma casca de agua da esfera da Maga, esticada como uma lanca de agua em volta do jato
+	var casca := _casca_agua(jato, 0.32 * anim.escala)
+	casca.position = Vector3(dir.x, dir.y, 0) * 0.45 * anim.escala   # o corpo da lanca fica para tras da ponta
+	casca.rotation.z = atan2(-dir.y, -dir.x)
+	casca.scale = Vector3(0.5, 0.3, 0.3)
+	# lanca de agua: fina e comprida, no estilo da estocada dele
+	casca.create_tween().tween_property(casca, "scale", Vector3(3.0, 0.42, 0.42), 0.06).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var tw := jato.create_tween()
-	tw.tween_property(jato, "global_position", alvo, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(jato, "global_position", alvo, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_estourar_casca.bind(casca))
 	tw.tween_callback(_bola_fogo_chegou.bind(jato))
 	tw.tween_callback(_impacto_agua.bind(alvo, d.get("heroi", ""), 1.0))
 
-func _impacto_agua(c: Vector3, heroi: String, forca: float) -> void:
-	_respingo_agua(c, 0.35 * forca, 0.4, int(22 * forca), 6.0, 70.0)
-	_fx3("agua_impacto", c, {"scale": 0.6 * forca})
+# Sentinela de Coral (Guerreiro, Agua, protege aliados): a maca de coral bate no chao (quadro 6) e
+# manda uma faixa de agua correndo reto pelo chao ate o heroi, com esguichos brotando em sequencia e
+# lascas de coral; no heroi, o impacto de agua mais pesado, com coral estilhacando.
+func _lascas_coral(c: Vector3, qtd: int, vel: float, abre: float) -> void:
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("coral", "#ffd3c4", "#f2a08a", "#e8735a", "#8c3a2e")
+	cena.add_child(pt)
+	pt.global_position = c
+	pt.one_shot = true
+	pt.explosiveness = 0.95
+	pt.amount = qtd
+	pt.lifetime = 0.8
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = abre
+	pt.initial_velocity_min = vel * 0.5 * anim.escala
+	pt.initial_velocity_max = vel * anim.escala
+	pt.gravity = Vector3(0, -16.0, 0)
+	pt.damping_min = 1.0
+	pt.damping_max = 2.0
+	pt.emission_sphere_radius = 0.15 * anim.escala
+	pt.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(pt.queue_free)
+
+func _ataque_sentinela(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var maca: Vector3 = anim._ponto_quadro(spr, Vector2(171, 116))
+	var chao := Vector3(maca.x, ((spr.get_parent() as Node3D).global_position.y), maca.z) + Vector3(0, 0.03, 0.3)
+	var alvo: Vector3 = d.alvo + Vector3(0, -0.2, 0.3)
+	var sh = anim.hud._sprite_heroi(d.get("heroi", ""))
+	var pe_heroi: Vector3 = ((sh as Node3D).get_parent() as Node3D).global_position + Vector3(0, 0.03, 0.3) if sh else Vector3(alvo.x, chao.y, alvo.z)
+	# a pancada: estouro de agua e coral onde a maca bate, poeira e tremor
+	_esguicho_agua(chao + Vector3(0, 0.3 * esc, 0.05), 2.2, 0.5, 1.0)
+	_respingo_agua(chao + Vector3(0, 0.2, 0), 0.25, 0.35, 16, 5.0, 60.0)
+	_lascas_coral(chao + Vector3(0, 0.2, 0), 18, 6.0, 55.0)
+	_luz(chao + Vector3(0, 0.6, 0.6), Color(0.5, 0.8, 1.0), 4.0, 3.0, 0.2)
+	anim.tremer(5, 8)
+	# a faixa de agua correndo pelo chao ate o heroi (esguichos brotando um atras do outro)
+	var n := 6
+	for i in n:
+		var t := float(i + 1) / float(n + 1)
+		get_tree().create_timer(0.04 + i * 0.045).timeout.connect(_jorro_caminho.bind(chao.lerp(pe_heroi, t), 0.7 + t * 0.6))
+	# no heroi: o impacto de agua mais pesado, com coral estilhacando
+	get_tree().create_timer(0.04 + n * 0.045).timeout.connect(_impacto_sentinela.bind(alvo, d.get("heroi", "")))
+
+func _jorro_caminho(p: Vector3, tam: float) -> void:
+	_esguicho_agua(p + Vector3(0, 0.25 * tam * anim.escala, 0), 1.6 * tam, 0.4, 1.0)
+	_respingo_agua(p + Vector3(0, 0.1, 0), 0.12 * tam, 0.3, 6, 4.0, 40.0)
+	_lascas_coral(p + Vector3(0, 0.1, 0), 4, 4.0, 40.0)
+
+func _impacto_sentinela(alvo: Vector3, heroi: String) -> void:
+	_impacto_agua(alvo, heroi, 1.25, false)   # sem congelar: a faixa de agua corre em velocidade normal
+	_lascas_coral(alvo, 20, 7.0, 90.0)
+	anim.tremer(7, 12)
+
+# Maga das Profundezas (Mago, Agua, magia de agua): a esfera que o sprite junta na mao (quadros 5 a 9)
+# vira uma esfera de agua em pixel art que voa em arco ate o heroi, com rastro de bolhas; no heroi
+# estoura em esguicho, bolhas subindo devagar (o toque magico) e o impacto de agua.
+func _bolhas(c: Vector3, qtd: int, raio: float, dur: float) -> void:
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("bolha", "#ffffff", "#cdeeff", "#7fc4f0", "#2f7fd0")
+	cena.add_child(pt)
+	pt.global_position = c
+	pt.one_shot = true
+	pt.explosiveness = 0.7
+	pt.amount = qtd
+	pt.lifetime = dur
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 60.0
+	pt.initial_velocity_min = 0.6 * anim.escala
+	pt.initial_velocity_max = 1.8 * anim.escala
+	pt.gravity = Vector3(0, 1.2, 0)          # sobem, como bolhas
+	pt.damping_min = 1.5
+	pt.damping_max = 3.0
+	pt.scale_amount_min = 0.4
+	pt.scale_amount_max = 1.0
+	pt.emission_sphere_radius = raio * anim.escala
+	pt.emitting = true
+	get_tree().create_timer(dur + 0.4).timeout.connect(pt.queue_free)
+
+# casca 3D de agua em volta da esfera em pixel art: transparente, borda brilhante (fresnel), reflexos
+# de agua correndo pela superficie, o fundo distorcido atras (refracao) e a casca balancando como gelatina
+const SH_BOLHA_AGUA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled;
+uniform sampler2D tela : hint_screen_texture, filter_linear_mipmap;
+uniform float opac = 1.0;
+uniform float mistura = 0.35;   // quanto de azul por cima do fundo refratado
+uniform vec3 cor_borda = vec3(0.65, 0.9, 1.0);
+uniform vec3 cor_agua = vec3(0.12, 0.42, 0.78);
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
+}
+void vertex(){
+	// balanca como gelatina
+	float w = sin(TIME * 9.0 + VERTEX.y * 6.0) * 0.06 + sin(TIME * 7.0 + VERTEX.x * 5.0) * 0.05;
+	VERTEX += NORMAL * w;
+}
+void fragment(){
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.2);
+	vec2 uvs = UV * vec2(4.0, 2.0) + vec2(TIME * 0.6, TIME * 0.25);
+	float caus = ruido(uvs * 3.0) * 0.6 + ruido(uvs * 7.0 + 3.1) * 0.4;
+	float linhas = smoothstep(0.55, 0.62, caus) - smoothstep(0.62, 0.72, caus);   // reflexos finos correndo
+	vec2 desvio = NORMAL.xy * 0.025 * (0.4 + fres);
+	vec3 atras = texture(tela, SCREEN_UV - desvio).rgb;
+	vec3 c = mix(atras, cor_agua, mistura + fres * 0.3);
+	c += cor_borda * (fres * 0.9 + linhas * 0.6);
+	float brilho = pow(max(dot(NORMAL, normalize(vec3(-0.4, 0.6, 0.7))), 0.0), 24.0);
+	c += vec3(1.0) * brilho * 0.9;
+	ALBEDO = c;
+	ALPHA = clamp(0.55 + fres * 0.45, 0.0, 1.0) * opac;
+}
+"""
+var sh_bolha_agua: Shader
+
+func _casca_agua(pai: Node3D, raio: float) -> MeshInstance3D:
+	if sh_bolha_agua == null:
+		sh_bolha_agua = Shader.new()
+		sh_bolha_agua.code = SH_BOLHA_AGUA
+	var m := MeshInstance3D.new()
+	var esf := SphereMesh.new()
+	esf.radius = raio
+	esf.height = raio * 2.0
+	esf.radial_segments = 32
+	esf.rings = 16
+	m.mesh = esf
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_bolha_agua
+	mt.set_shader_parameter("opac", 1.0)   # precisa existir no material para o tween do estouro
+	mt.render_priority = 12
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pai.add_child(m)
+	m.position = Vector3(0, 0, 0.05)
+	return m
+
+func _ataque_maga(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	# a esfera ainda aparece no quadro 10 do sprite: a nossa sai quando a dela some
+	await get_tree().create_timer(0.1).timeout
+	var mao: Vector3 = anim._ponto_quadro(spr, Vector2(136, 45))
+	var alvo: Vector3 = d.alvo + Vector3(0, -0.15, 0.3)
+	_luz(mao + Vector3(0, 0, 0.5), Color(0.55, 0.85, 1.0), 6.0, 3.5, 0.2)
+	_bolhas(mao, 8, 0.15, 0.6)
+	var esfera := _criar_bola_fogo(mao, 0.6)
+	var mt: ShaderMaterial = esfera.get_node("Chama").material_override
+	_paleta_agua(mt)
+	mt.set_shader_parameter("raio", 0.26)
+	mt.set_shader_parameter("comp_cauda", 0.3)      # esfera redonda, rastro curto
+	mt.set_shader_parameter("vel", 1.2)
+	(esfera.get_node("Luz") as OmniLight3D).light_color = Color(0.4, 0.75, 1.0)
+	(esfera.get_node("Fumaca") as CPUParticles3D).emitting = false
+	var rastro := esfera.get_node("Brasas") as CPUParticles3D
+	rastro.mesh.material.albedo_texture = _tex_gota("bolha", "#ffffff", "#cdeeff", "#7fc4f0", "#2f7fd0")
+	rastro.amount = 36
+	rastro.gravity = Vector3(0, 1.0, 0)
+	rastro.emitting = true
+	# 3D: a casca de agua em volta da esfera de pixel art (nasce pequena e cresce na saida da mao)
+	var casca := _casca_agua(esfera, 0.42 * anim.escala)
+	casca.scale = Vector3.ONE * 0.3
+	casca.create_tween().tween_property(casca, "scale", Vector3.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# voo em arco (sobe e desce): curva entre a mao, um ponto alto no meio e o heroi
+	var meio := mao.lerp(alvo, 0.5) + Vector3(0, 1.1 * anim.escala, 0)
+	var tw := esfera.create_tween()
+	tw.tween_method(_voo_arco.bind(esfera, mt, mao, meio, alvo), 0.0, 1.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_estourar_casca.bind(casca))
+	tw.tween_callback(_bola_fogo_chegou.bind(esfera))
+	tw.tween_callback(_impacto_maga.bind(alvo, d.get("heroi", "")))
+
+func _voo_arco(t: float, no: Node3D, mt: ShaderMaterial, a: Vector3, b: Vector3, c: Vector3) -> void:
+	var p := a.lerp(b, t).lerp(b.lerp(c, t), t)
+	var antes := no.global_position
+	no.global_position = p
+	var dir := Vector2(antes.x - p.x, antes.y - p.y)
+	if dir.length() > 0.0001:
+		mt.set_shader_parameter("cauda", dir.normalized())
+
+# a casca 3D estoura: incha rapido e some
+func _estourar_casca(casca: MeshInstance3D) -> void:
+	if not is_instance_valid(casca):
+		return
+	var mt := casca.material_override as ShaderMaterial
+	var tw := casca.create_tween().set_parallel()
+	tw.tween_property(casca, "scale", Vector3.ONE * 2.2, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mt, "shader_parameter/opac", 0.0, 0.16)
+	tw.chain().tween_callback(casca.queue_free)
+
+func _impacto_maga(alvo: Vector3, heroi: String) -> void:
+	_esguicho_agua(alvo + Vector3(0, 0, 0.35), 2.6, 0.6, 1.0)
+	_bolhas(alvo, 26, 0.35, 1.3)
+	_impacto_agua(alvo, heroi, 1.0)
+
+# Cantora das Mares (Bardo, Agua, sustenta os tritoes): o canto na concha vira ondas sonoras de agua
+# que viajam ate o heroi. Mistura: aneis 3D de agua (casca transparente com refracao, como a esfera da
+# Maga) passando por dentro de aneis de pixel art, com notas musicais em pixel art flutuando junto.
+# No heroi: bolhas, esguicho leve e o impacto de agua mais fraco (golpe mais magico que fisico).
+var _tex_notas := {}
+func _tex_nota(qual: int) -> Texture2D:
+	if _tex_notas.has(qual):
+		return _tex_notas[qual]
+	var desenhos := [
+		["...DD..", "...WWD.", "...WDWD", "...WD.W", "...W...", ".DDW...", "DWWW...", "DWWD...", ".DD...."],   # colcheia
+		["..DDDDD", "..WWWWW", "..W...W", "..W...W", "..W...W", "DWW.DWW", "WWW.WWW", "DD..DD."],            # duas ligadas
+	]
+	var linhas: Array = desenhos[qual]
+	var larg := 0
+	for l in linhas:
+		larg = maxi(larg, String(l).length())
+	var cores := {"W": Color("#e8fbff"), "D": Color("#2f7fd0")}
+	var img := Image.create(larg, linhas.size(), false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in linhas.size():
+		var l: String = linhas[y]
+		for x in l.length():
+			if cores.has(l[x]):
+				img.set_pixel(x, y, cores[l[x]])
+	_tex_notas[qual] = ImageTexture.create_from_image(img)
+	return _tex_notas[qual]
+
+func _notas_musicais(de: Vector3, para: Vector3, qtd: int, dur: float) -> void:
+	for i in qtd:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		var tex := _tex_nota(i % 2)
+		q.size = Vector2(tex.get_width(), tex.get_height()) * 0.025 * anim.escala * 2.0
+		m.mesh = q
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mt.albedo_texture = tex
+		mt.render_priority = 13
+		m.material_override = mt
+		cena.add_child(m)
+		var t0 := randf() * 0.3
+		var ini := de + Vector3(randf_range(-0.2, 0.2), randf_range(-0.2, 0.3), 0.4)
+		var fim := ini.lerp(para, randf_range(0.6, 1.0)) + Vector3(0, randf_range(0.2, 0.9) * anim.escala, 0)
+		m.global_position = ini
+		m.scale = Vector3.ONE * 0.01
+		var tw := m.create_tween()
+		tw.tween_interval(t0)
+		tw.tween_property(m, "scale", Vector3.ONE, 0.08)
+		tw.parallel().tween_method(_nota_onda.bind(m, ini, fim, randf() * TAU), 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(mt, "albedo_color:a", 0.0, 0.25)
+		tw.tween_callback(m.queue_free)
+
+func _nota_onda(t: float, m: Node3D, a: Vector3, b: Vector3, fase: float) -> void:
+	m.global_position = a.lerp(b, t) + Vector3(0, sin(t * 9.0 + fase) * 0.15 * anim.escala, 0)
+
+func _anel_som(de: Vector3, para: Vector3, atraso: float, dur: float) -> void:
+	if atraso > 0.0:
+		await get_tree().create_timer(atraso).timeout
+	var esc: float = anim.escala
+	var dir := (para - de).normalized()
+	# 3D: anel de agua transparente (toro) de frente para o caminho, crescendo enquanto viaja
+	if sh_bolha_agua == null:
+		sh_bolha_agua = Shader.new()
+		sh_bolha_agua.code = SH_BOLHA_AGUA
+	var anel := MeshInstance3D.new()
+	var toro := TorusMesh.new()
+	toro.inner_radius = 0.5 * esc
+	toro.outer_radius = 0.66 * esc
+	toro.rings = 32
+	toro.ring_segments = 10
+	anel.mesh = toro
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_bolha_agua
+	mt.set_shader_parameter("opac", 1.0)
+	mt.render_priority = 12
+	anel.material_override = mt
+	anel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(anel)
+	anel.global_position = de
+	# o toro deita no plano XZ: gira para o furo apontar na direcao do caminho
+	anel.look_at(de + dir, Vector3.UP)
+	anel.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	anel.scale = Vector3.ONE * 0.3
+	var tw := anel.create_tween().set_parallel()
+	tw.tween_property(anel, "global_position", para, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(anel, "scale", Vector3.ONE * 1.2, dur)
+	tw.chain().tween_property(mt, "shader_parameter/opac", 0.0, 0.12)
+	tw.chain().tween_callback(anel.queue_free)
+	# pixel art: gotas e bolhas espirrando do anel enquanto ele viaja
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("bolha", "#ffffff", "#cdeeff", "#7fc4f0", "#2f7fd0")
+	anel.add_child(pt)
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	pt.emission_ring_axis = Vector3(0, 1, 0)
+	pt.emission_ring_radius = 0.5 * esc
+	pt.emission_ring_inner_radius = 0.45 * esc
+	pt.emission_ring_height = 0.0
+	pt.amount = 24
+	pt.lifetime = 0.45
+	pt.explosiveness = 0.0
+	pt.direction = Vector3(0, 0, 0)
+	pt.spread = 180.0
+	pt.initial_velocity_min = 0.4
+	pt.initial_velocity_max = 1.2
+	pt.gravity = Vector3(0, 0.8, 0)
+	pt.scale_amount_min = 0.4
+	pt.scale_amount_max = 0.8
+	pt.emitting = true
+
+func _ataque_cantora(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var concha: Vector3 = anim._ponto_quadro(spr, Vector2(85, 24))
+	var alvo: Vector3 = d.alvo + Vector3(0, -0.1, 0.3)
+	_luz(concha + Vector3(0, 0, 0.5), Color(0.55, 0.85, 1.0), 5.0, 3.0, 0.3)
+	_bolhas(concha, 10, 0.12, 0.8)
+	var dur := 0.3   # rapido: o numero de dano sai no mesmo quadro do ataque
+	for i in 3:
+		_anel_som(concha + Vector3(0, 0, 0.3), alvo, i * 0.07, dur)
+	_notas_musicais(concha, alvo, 7, 0.8)
+	get_tree().create_timer(dur).timeout.connect(_impacto_cantora.bind(alvo, d.get("heroi", "")))
+
+func _impacto_cantora(alvo: Vector3, heroi: String) -> void:
+	_bolhas(alvo, 30, 0.4, 1.4)
+	_esguicho_agua(alvo + Vector3(0, 0, 0.35), 2.0, 0.5, 1.0)
+	_impacto_agua(alvo, heroi, 0.7, false)
+
+# Bruxo Abissal (Bruxo, Agua, maldicoes): no lugar do contorno branco do sprite (apagado), um espirito
+# abissal em pixel art (feito do zero) sai da mao e voa ondulando ate o heroi, com rastro de nevoa escura;
+# no heroi ele mergulha, um selo de maldicao em pixel art pisca sobre a cabeca e sobe nevoa 3D roxa.
+const SH_ESPIRITO := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float pixels = 56.0;
+uniform float opac = 1.0;
+uniform float semente = 0.0;
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + semente) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
+}
+void fragment(){
+	float t = floor(TIME * 12.0) / 12.0;                       // 12 fps, como o sprite
+	vec2 uv = (floor(UV * pixels) + 0.5) / pixels;
+	vec2 p = uv * 2.0 - 1.0;
+	p.y = -p.y;
+	// cabeca a frente (direita), cauda fina ondulando para tras (esquerda)
+	float cab = length((p - vec2(0.38, 0.12)) * vec2(1.0, 0.9)) - 0.34;
+	float x = clamp((0.38 - p.x) / 1.3, 0.0, 1.0);              // 0 na cabeca, 1 na ponta da cauda
+	float cy = 0.12 - x * 0.25 + sin(x * 7.0 - t * 10.0) * 0.12 * x;
+	float larg = mix(0.3, 0.02, pow(x, 0.8));
+	float cauda = (p.x < 0.38) ? abs(p.y - cy) - larg : 9.0;
+	cauda = max(cauda, p.x - 0.38);
+	float d = min(cab, cauda);
+	d += (ruido(p * 7.0 + vec2(t * 5.0, 0.0)) - 0.5) * 0.12;      // borda esfumada que ferve
+	float dentro = step(d, 0.0);
+	// cor: borda azul abissal, corpo roxo escuro, miolo mais claro perto da cabeca
+	// a chama da mao dele (sprite): contorno quase preto, cinza-chumbo, miolo cinza-lilas
+	// (tudo um pouco mais escuro que a paleta: o brilho da cena clareia)
+	vec3 c = vec3(0.035, 0.045, 0.045);                                      // #171c1b
+	c = mix(c, vec3(0.1, 0.1, 0.115), step(d, -0.04));                       // #2a2a2f / #34333a
+	c = mix(c, vec3(0.19, 0.19, 0.21), step(d, -0.11) * step(x, 0.45));      // #4f5056 / #5f5d63
+	c = mix(c, vec3(0.3, 0.32, 0.36), step(d, -0.19) * step(x, 0.18));       // #777f8c / #888592
+	// olhos ciano brilhando e boca aberta
+	float olho1 = step(length(p - vec2(0.45, 0.22)), 0.06);
+	float olho2 = step(length(p - vec2(0.62, 0.2)), 0.055);
+	float boca = step(length((p - vec2(0.55, 0.0)) * vec2(1.6, 1.0)), 0.07);
+	c = mix(c, vec3(0.85, 0.78, 0.62), max(olho1, olho2));   // olhos cor de osso, como o cranio
+	c = mix(c, vec3(0.02, 0.02, 0.06), boca);
+	ALBEDO = c;
+	ALPHA = dentro * opac;
+}
+"""
+var sh_espirito: Shader
+
+func _tex_selo() -> Texture2D:
+	if _gotas_cor.has("_selo"):
+		return _gotas_cor["_selo"]
+	var linhas := [
+		"....DDDDD....",
+		"..DD.....DD..",
+		".D...PPP...D.",
+		".D..P...P..D.",
+		"D..P.CCC.P..D",
+		"D..P.C.C.P..D",
+		"D...P.C.P...D",
+		"D....PPP....D",
+		".D....P....D.",
+		".D...PPP...D.",
+		"..DD..P..DD..",
+		"....DDDDD....",
+	]
+	var cores := {"D": Color("#171c1b"), "P": Color("#5f5d63"), "C": Color("#888592")}
+	var img := Image.create(13, 12, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in linhas.size():
+		var l: String = linhas[y]
+		for x in l.length():
+			if cores.has(l[x]):
+				img.set_pixel(x, y, cores[l[x]])
+	_gotas_cor["_selo"] = ImageTexture.create_from_image(img)
+	return _gotas_cor["_selo"]
+
+func _ataque_bruxo(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var mao: Vector3 = anim._ponto_quadro(spr, Vector2(104, 42))
+	var alvo: Vector3 = d.alvo + Vector3(0, 0.1, 0.35)
+	if sh_espirito == null:
+		sh_espirito = Shader.new()
+		sh_espirito.code = SH_ESPIRITO
+	var esp := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.8, 1.8) * esc       # 72 px do sprite (0,025 m cada)
+	esp.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_espirito
+	mt.set_shader_parameter("pixels", 72.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.set_shader_parameter("semente", randf() * 30.0)
+	mt.render_priority = 12
+	esp.material_override = mt
+	esp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(esp)
+	esp.global_position = mao + Vector3(0.3 * esc, 0, 0.3)
+	esp.scale = Vector3.ONE * 0.2
+	# rastro de nevoa abissal em pixel art
+	var nevoa := _particulas_fogo("Brasas")
+	nevoa.mesh.material.albedo_texture = _tex_gota("chama_bruxo", "#777f8c", "#4f5056", "#34333a", "#171c1b")
+	esp.add_child(nevoa)
+	nevoa.position = Vector3(-0.3 * esc, 0, -0.05)
+	nevoa.local_coords = false
+	nevoa.amount = 30
+	nevoa.lifetime = 0.5
+	nevoa.explosiveness = 0.0
+	nevoa.direction = Vector3(-1, 0.3, 0)
+	nevoa.spread = 30.0
+	nevoa.initial_velocity_min = 0.5
+	nevoa.initial_velocity_max = 1.5
+	nevoa.gravity = Vector3(0, 0.6, 0)
+	nevoa.emitting = true
+	_luz(mao + Vector3(0, 0, 0.5), Color(0.55, 0.5, 0.45), 1.5, 3.0, 0.3)
+	var tw := esp.create_tween()
+	tw.tween_property(esp, "scale", Vector3.ONE, 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_method(_voo_espirito.bind(esp, esp.global_position, alvo), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_parar_particulas.bind(nevoa))
+	tw.tween_callback(_impacto_bruxo.bind(alvo, d.get("heroi", "")))
+	tw.tween_property(esp, "scale", Vector3(0.3, 1.6, 1.0), 0.1)
+	tw.parallel().tween_property(mt, "shader_parameter/opac", 0.0, 0.1)
+	tw.tween_interval(0.6)
+	tw.tween_callback(esp.queue_free)
+
+func _voo_espirito(t: float, no: Node3D, a: Vector3, b: Vector3) -> void:
+	no.global_position = a.lerp(b, t) + Vector3(0, sin(t * PI * 2.0) * 0.35 * anim.escala, 0)
+
+func _impacto_bruxo(alvo: Vector3, heroi: String) -> void:
+	var esc: float = anim.escala
+	_fx3("abissal_impacto", alvo + Vector3(0, -0.6, 0), {"scale": 0.8})
+	_luz(alvo + Vector3(0, 0, 0.6), Color(0.55, 0.5, 0.45), 2.0, 4.0, 0.3)
+	# selo de maldicao em pixel art sobre a cabeca: aparece, pisca e se desfaz
+	var selo := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(13, 12) * 0.025 * esc * 2.2
+	selo.mesh = q
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mt.albedo_texture = _tex_selo()
+	mt.no_depth_test = true
+	mt.render_priority = 14
+	selo.material_override = mt
+	cena.add_child(selo)
+	selo.global_position = alvo + Vector3(0, 0.95 * esc, 0.1)
+	selo.scale = Vector3.ONE * 0.3
+	var tw := selo.create_tween()
+	tw.tween_property(selo, "scale", Vector3.ONE * 1.15, 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(selo, "scale", Vector3.ONE, 0.08)
+	for i in 3:
+		tw.tween_property(mt, "albedo_color:a", 0.35, 0.08)
+		tw.tween_property(mt, "albedo_color:a", 1.0, 0.08)
+	tw.tween_property(selo, "position:y", selo.position.y + 0.3 * esc, 0.4)
+	tw.parallel().tween_property(mt, "albedo_color:a", 0.0, 0.4)
+	tw.tween_callback(selo.queue_free)
+	# nevoa abissal subindo do heroi
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("chama_bruxo", "#777f8c", "#4f5056", "#34333a", "#171c1b")
+	cena.add_child(pt)
+	pt.global_position = alvo + Vector3(0, -0.4 * esc, 0)
+	pt.one_shot = true
+	pt.explosiveness = 0.6
+	pt.amount = 26
+	pt.lifetime = 1.0
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 40.0
+	pt.initial_velocity_min = 1.0
+	pt.initial_velocity_max = 2.5
+	pt.gravity = Vector3(0, 0.5, 0)
+	pt.emission_sphere_radius = 0.4 * esc
+	pt.emitting = true
+	get_tree().create_timer(1.4).timeout.connect(pt.queue_free)
+	anim.tremer(3, 6)
+	_recuo_heroi(heroi, 0.2)
+
+# Gigante das Mares (Tanque, Agua, estocada pesada de tridente): onde o tridente crava (quadro 7) a agua
+# estoura e levanta uma onda de mare em 3D (lamina de agua com a crista enrolando, feita do zero, com o
+# mesmo shader da esfera da Maga) e espuma em pixel art na crista; ela corre pelo chao crescendo ate o
+# heroi e quebra numa coluna de agua com o impacto mais pesado.
+func _catmull(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: float) -> Vector2:
+	var t2 := t * t
+	var t3 := t2 * t
+	return 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
+
+var _malha_onda: ArrayMesh
+func _malha_onda_3d() -> ArrayMesh:
+	if _malha_onda:
+		return _malha_onda
+	# perfil de cima da onda (x para a frente, y para cima), origem no pe da face da frente
+	var ctrl: Array[Vector2] = [Vector2(-2.3, 0.0), Vector2(-2.0, 0.0), Vector2(-1.3, 0.18), Vector2(-0.7, 0.6),
+		Vector2(-0.3, 1.1), Vector2(0.05, 1.45), Vector2(0.48, 1.52), Vector2(0.82, 1.28),
+		Vector2(0.8, 0.95), Vector2(0.55, 0.88), Vector2(0.48, 1.02)]
+	var fora: Array[Vector2] = []
+	for i in range(1, ctrl.size() - 2):
+		for k in 10:
+			fora.append(_catmull(ctrl[i - 1], ctrl[i], ctrl[i + 1], ctrl[i + 2], k / 10.0))
+	fora.append(ctrl[ctrl.size() - 2])
+	var np := fora.size()
+	# linha de dentro: espessura grande no corpo (cheio ate o chao), fina no labio enrolado
+	var dentro: Array[Vector2] = []
+	var nor: Array[Vector2] = []
+	for i in np:
+		var sx := float(i) / float(np - 1)
+		var tg: Vector2 = (fora[min(i + 1, np - 1)] - fora[max(i - 1, 0)]).normalized()
+		var n := Vector2(-tg.y, tg.x)
+		nor.append(n)
+		var esp := lerpf(1.6, 0.12, smoothstep(0.35, 0.82, sx))
+		var pd: Vector2 = fora[i] - n * esp
+		if sx < 0.7:
+			pd.y = maxf(pd.y, 0.0)
+		dentro.append(pd)
+	var zf := 0.45
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# faces de frente e de tras (o que a camera ve): a silhueta cheia da onda
+	for lado in [1.0, -1.0]:
+		var z: float = zf * float(lado)
+		for i in np - 1:
+			var quad := [[fora[i], 0.0, i], [fora[i + 1], 0.0, i + 1], [dentro[i + 1], 1.0, i + 1], [dentro[i], 1.0, i]]
+			var tri := [0, 1, 2, 0, 2, 3] if lado > 0.0 else [0, 2, 1, 0, 3, 2]
+			for t in tri:
+				var v: Array = quad[t]
+				st.set_normal(Vector3(0, 0, float(lado)))
+				st.set_uv(Vector2(float(v[2]) / float(np - 1), float(v[1])))
+				var pp: Vector2 = v[0]
+				st.add_vertex(Vector3(pp.x, pp.y, z))
+	# superficie de cima e de baixo, ligando as duas faces
+	for camada in [[fora, 1.0, 0.14], [dentro, -1.0, 1.0]]:   # em cima: logo abaixo da espuma (so a crista fica branca)
+		var linha: Array[Vector2] = camada[0]
+		var sentido: float = camada[1]
+		for i in np - 1:
+			var vs := [[i, -zf], [i + 1, -zf], [i + 1, zf], [i, -zf], [i + 1, zf], [i, zf]]
+			if sentido < 0.0:
+				vs = [[i, -zf], [i + 1, zf], [i + 1, -zf], [i, -zf], [i, zf], [i + 1, zf]]
+			for v in vs:
+				var ii: int = v[0]
+				var n2: Vector2 = nor[ii] * sentido
+				st.set_normal(Vector3(n2.x, n2.y, 0))
+				st.set_uv(Vector2(float(ii) / float(np - 1), float(camada[2])))
+				st.add_vertex(Vector3(linha[ii].x, linha[ii].y, float(v[1])))
+	_malha_onda = st.commit()
+	return _malha_onda
+
+const SH_ONDA_AGUA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled;
+uniform sampler2D tela : hint_screen_texture, filter_linear_mipmap;
+uniform float opac = 1.0;
+uniform float desfaz = 0.0;   // 0 = onda inteira, 1 = toda desfeita em respingos (da crista para a cauda)
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
+}
+void vertex(){
+	// ondulacao correndo da base para a crista
+	VERTEX.y += sin(UV.x * 16.0 - TIME * 14.0) * 0.04 * UV.x * (1.0 - UV.y * 0.5);
+}
+void fragment(){
+	float t = floor(TIME * 12.0) / 12.0;                  // 12 fps, como os sprites
+	float s = UV.x;                                       // 0 na cauda, 1 na ponta do labio
+	vec2 g = floor(vec2(s * 90.0, UV.y * 26.0));          // grade de pixels grandes
+	vec2 q = (g + 0.5) / vec2(90.0, 26.0);
+	float prof = q.y;                                      // 0 na superficie, 1 no fundo
+	// corpo: transparente e claro perto da superficie, azul fundo dentro
+	vec3 c = mix(vec3(0.1, 0.42, 0.7), vec3(0.015, 0.07, 0.2), smoothstep(0.0, 0.75, prof));
+	c = mix(c, vec3(0.08, 0.36, 0.55), smoothstep(0.6, 0.95, q.x) * (1.0 - prof));   // verde-agua no labio
+	// faixas de corrente subindo pela onda (em pixels)
+	float caus = ruido(vec2(q.x * 7.0 - t * 2.2, q.y * 5.0)) * 0.6 + ruido(vec2(q.x * 15.0 - t * 3.0, q.y * 11.0)) * 0.4;
+	float faixa = step(0.6, caus) - step(0.67, caus);
+	c = mix(c, vec3(0.3, 0.65, 0.9), faixa * 0.8 * (1.0 - prof * 0.6));
+	// espuma: faixa branca na superficie, mais grossa na crista, quebrada em pixels
+	float larg = mix(0.04, 0.3, smoothstep(0.45, 0.9, q.x));
+	float n = h2(g + vec2(0.0, floor(TIME * 12.0) * 13.0));
+	float espuma = step(prof, larg * (0.6 + 0.6 * n));
+	float bolhas = step(0.93, n) * step(prof, larg * 2.2);   // bolinhas soltas abaixo da espuma
+	vec3 branco = mix(vec3(0.62, 0.84, 0.95), vec3(0.9, 0.97, 1.0), step(prof, larg * 0.5));
+	c = mix(c, branco, max(espuma, bolhas));
+	// um pouco do fundo atras aparece pela agua
+	vec3 atras = texture(tela, SCREEN_UV + vec2(sin(q.y * 30.0 + t * 6.0) * 0.004, 0.0)).rgb;
+	c = mix(c, atras * vec3(0.5, 0.8, 1.0), 0.18 * (1.0 - max(espuma, bolhas)));
+	// desfazendo: some em blocos de pixel, comecando pela crista (onde bateu) e correndo para a cauda
+	vec2 gd = floor(vec2(s * 45.0, UV.y * 13.0));
+	if (h2(gd * 1.7 + 5.0) < desfaz * 1.8 - (1.0 - q.x) * 0.8) discard;
+	ALBEDO = c;
+	ALPHA = opac * mix(0.85, 1.0, max(espuma, bolhas));
+}
+"""
+var sh_onda_agua: Shader
+
+func _ataque_gigante(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var ponta: Vector3 = anim._ponto_quadro(spr, Vector2(229, 87))
+	var chao_y: float = (spr.get_parent() as Node3D).global_position.y
+	var alvo: Vector3 = d.alvo + Vector3(0, -0.1, 0.35)
+	var sh = anim.hud._sprite_heroi(d.get("heroi", ""))
+	var pe_heroi: Vector3 = ((sh as Node3D).get_parent() as Node3D).global_position if sh else Vector3(alvo.x, chao_y, alvo.z)
+	# a estocada: estouro de agua na ponta do tridente
+	_esguicho_agua(ponta + Vector3(0, 0, 0.3), 2.2, 0.45, 1.0)
+	_respingo_agua(ponta + Vector3(0, 0, 0.3), 0.2, 0.3, 14, 5.5, 50.0)
+	_luz(ponta + Vector3(0, 0, 0.6), Color(0.5, 0.8, 1.0), 3.0, 3.0, 0.2)
+	anim.tremer(4, 6)
+	# a onda 3D
+	if sh_onda_agua == null:
+		sh_onda_agua = Shader.new()
+		sh_onda_agua.code = SH_ONDA_AGUA
+	var raiz := Node3D.new()
+	cena.add_child(raiz)
+	var onda := MeshInstance3D.new()
+	onda.mesh = _malha_onda_3d()
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_onda_agua
+	mt.set_shader_parameter("opac", 1.0)
+	mt.set_shader_parameter("desfaz", 0.0)
+	mt.render_priority = 5            # abaixo da espuma em pixel art, para nao esconde-la
+	onda.material_override = mt
+	onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	raiz.add_child(onda)
+	onda.scale = Vector3.ONE * 0.9 * esc
+	# espuma em pixel art saindo da crista
+	var espuma := _particulas_fogo("Brasas")
+	espuma.mesh.material.albedo_texture = _tex_gota("espuma", "#ffffff", "#e8fbff", "#9fd6f5", "#4f9fdc")
+	espuma.mesh.material.render_priority = 13
+	raiz.add_child(espuma)
+	espuma.position = Vector3(0.5, 1.5, 0.0) * 0.9 * esc
+	espuma.local_coords = false
+	espuma.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	espuma.emission_box_extents = Vector3(0.15, 0.05, 0.5) * esc
+	espuma.amount = 120
+	espuma.lifetime = 0.55
+	espuma.explosiveness = 0.0
+	espuma.direction = Vector3(0.4, 1, 0)
+	espuma.spread = 50.0
+	espuma.initial_velocity_min = 1.5
+	espuma.initial_velocity_max = 4.0
+	espuma.gravity = Vector3(0, -9.0, 0)
+	espuma.emitting = true
+	var ini := Vector3(ponta.x + 0.7 * esc, chao_y, pe_heroi.z + 0.1)
+	var fim := Vector3(pe_heroi.x - 0.35 * esc, chao_y, pe_heroi.z + 0.1)
+	raiz.global_position = ini
+	raiz.scale = Vector3(0.7, 0.15, 0.7)
+	var dur := 0.4
+	var tw := raiz.create_tween()
+	tw.tween_property(raiz, "scale", Vector3.ONE, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(raiz, "global_position", fim, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_impacto_gigante.bind(alvo, pe_heroi, d.get("heroi", "")))
+	# bateu no heroi: a onda segue um pouco, abaixa e vai se desfazendo em respingos da crista para a cauda
+	tw.tween_property(raiz, "global_position", fim + Vector3(0.35 * esc, 0, 0), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(raiz, "scale", Vector3(1.05, 0.75, 1.0), 0.5)
+	tw.parallel().tween_property(mt, "shader_parameter/desfaz", 1.0, 0.5)
+	tw.tween_callback(_parar_particulas.bind(espuma))
+	tw.tween_interval(0.6)
+	tw.tween_callback(raiz.queue_free)
+	# os respingos saindo de onde a onda se desfaz, da crista para a cauda
+	for i in 7:
+		var f := float(i) / 6.0
+		var px := Vector3((0.6 - f * 2.4) * 0.9 * esc, (1.3 - f * 0.9) * 0.9 * esc, 0.3)
+		get_tree().create_timer(dur + 0.03 + f * 0.4).timeout.connect(_respingo_onda.bind(raiz, px, 1.0 - f * 0.5))
+	# borrifos deixados pelo caminho
+	for i in 5:
+		var f := float(i + 1) / 6.0
+		get_tree().create_timer(dur * f).timeout.connect(_respingo_agua.bind(ini.lerp(fim, f * f) + Vector3(-0.9 * esc, 0.2 * esc, 0.3), 0.12, 0.3, 7, 4.0, 45.0))
+
+func _respingo_onda(raiz: Node3D, local: Vector3, forca: float) -> void:
+	if not is_instance_valid(raiz):
+		return
+	var p := raiz.global_position + local
+	_respingo_agua(p, 0.25 * forca, 0.4, int(16 * forca), 5.5 * forca, 70.0)
+	_esguicho_agua(p + Vector3(0, 0, 0.1), 1.6 * forca, 0.45, 1.0)
+
+func _impacto_gigante(alvo: Vector3, pe: Vector3, heroi: String) -> void:
+	var esc: float = anim.escala
+	# o foco e a onda quebrando em cima do heroi: a agua estoura para cima e para a frente a partir da
+	# crista (sem esfera de agua, sem clarao redondo)
+	_esguicho_agua(pe + Vector3(-0.1 * esc, 1.0 * esc, 0.45), 3.2, 0.6, 1.0)
+	get_tree().create_timer(0.05).timeout.connect(_esguicho_agua.bind(pe + Vector3(0.2 * esc, 0.5 * esc, 0.5), 2.4, 0.5, 1.0))
+	_respingo_agua(pe + Vector3(0, 1.0 * esc, 0.4), 0.3, 0.45, 34, 7.5, 70.0)
+	_respingo_agua(pe + Vector3(0, 0.2 * esc, 0.4), 0.2, 0.35, 18, 5.0, 50.0)
+	# a agua escorre e bate no chao aos pes dele
+	get_tree().create_timer(0.08).timeout.connect(_fx3.bind("agua_respingo_chao", pe + Vector3(0, 0.03, 0.4), {"scale": 2.4}))
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh:
+		_escorrer_agua(sh as Node3D, 1.0)
+	_hit_stop(0.06)
+	anim.tremer(8, 12)
+	_recuo_heroi(heroi, 0.4)
+
+func _impacto_agua(c: Vector3, heroi: String, forca: float, pausa := true) -> void:
+	var esc: float = anim.escala
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	var pe: Vector3 = ((sh as Node3D).get_parent() as Node3D).global_position if sh else c - Vector3(0, 1.0, 0)
+	# pixel art: esguicho de agua em leque (arcos de liquido que se quebram em gotas), um estouro menor
+	# no ponto do golpe e as gotas
+	_esguicho_agua(c + Vector3(0, 0, 0.35), 2.8 * forca, 0.6, 1.0)
+	_respingo_agua(c, 0.2 * forca, 0.3, int(26 * forca), 6.5, 75.0)
+	# 3D: clarao branco de entrada, gotas pesadas, nevoa de borrifo e anel de agua (origem no pe, golpe a 0,7 m)
+	_fx3("agua_impacto", pe + Vector3(0, 0, 0.35), {"scale": 1.4 * forca})
+	# a agua cai aos pes dele: jato e gotinhas subindo e voltando, nevoa baixa (sem aneis no chao)
+	get_tree().create_timer(0.1).timeout.connect(_fx3.bind("agua_respingo_chao", pe + Vector3(0, 0.03, 0.4), {"scale": 1.8 * forca}))
+	# o heroi fica escorrendo agua por um instante
+	if sh:
+		_escorrer_agua(sh as Node3D, 0.9)
 	_luz(c + Vector3(0, 0, 0.6), Color(0.5, 0.8, 1.0), 6.0 * forca, 4.0, 0.2)
-	_hit_stop(0.05 * forca)
+	if pausa:
+		_hit_stop(0.05 * forca)
 	anim.tremer(3 * forca, 6)
 	_recuo_heroi(heroi, 0.25 * forca)
+
+func _escorrer_agua(no: Node3D, dur: float) -> void:
+	var esc: float = anim.escala
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("agua", "#e8fbff", "#5fb8f0", "#2f7fd0", "#1d4d8f")
+	no.add_child(pt)
+	pt.position = Vector3(0, 0.1 * esc, 0.15)
+	pt.local_coords = false
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(0.35, 0.6, 0.05) * esc
+	pt.amount = 22
+	pt.lifetime = 0.55
+	pt.explosiveness = 0.0
+	pt.direction = Vector3(0, -1, 0)
+	pt.spread = 8.0
+	pt.initial_velocity_min = 0.2
+	pt.initial_velocity_max = 0.6
+	pt.gravity = Vector3(0, -9.0, 0)
+	pt.scale_amount_min = 0.45
+	pt.scale_amount_max = 0.75
+	pt.emitting = true
+	get_tree().create_timer(dur).timeout.connect(_parar_particulas.bind(pt))
+	get_tree().create_timer(dur + 0.8).timeout.connect(pt.queue_free)
 
 # o heroi atingido e empurrado para tras (para a direita) e volta
 func _recuo_heroi(heroi: String, dist: float) -> void:

@@ -95,7 +95,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 	match ev.keycode:
 		KEY_Z, KEY_X:
 			pagina = posmod(pagina + (1 if ev.keycode == KEY_X else -1), INIMIGOS.size())
-			get_tree().reload_current_scene()
+			# marca a tecla antes de sair da arvore e recarrega no fim do quadro (senao o viewport some
+			# no meio da funcao e o erro fechava a janela)
+			get_viewport().set_input_as_handled()
+			get_tree().call_deferred("reload_current_scene")
+			return
 		KEY_H:
 			heroi = (heroi + 1) % HEROIS.size()
 			_atualizar_rotulo()

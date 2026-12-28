@@ -1,0 +1,208 @@
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak, KeepTogether)
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib import colors
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from PIL import Image as PI
+import os
+
+pdfmetrics.registerFont(TTFont('DV', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
+pdfmetrics.registerFont(TTFont('DVB', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))
+from reportlab.pdfbase.pdfmetrics import registerFontFamily
+registerFontFamily('DV', normal='DV', bold='DVB', italic='DV', boldItalic='DVB')
+
+ESCURO = colors.HexColor('#1d2233'); CINZA = colors.HexColor('#5b6275'); CLARO = colors.HexColor('#eef0f5')
+VERDE = colors.HexColor('#2f9a1c'); ROXO = colors.HexColor('#8a24c3'); AZUL = colors.HexColor('#2ec3dc')
+FEITO = colors.HexColor('#caecc8'); FAZER = colors.HexColor('#f9dca4'); DEPOIS = colors.HexColor('#e0e0e0')
+
+s_tit = ParagraphStyle('t', fontName='DVB', fontSize=22, leading=27, textColor=ESCURO, spaceAfter=4)
+s_sub = ParagraphStyle('s', fontName='DV', fontSize=10.5, leading=14, textColor=CINZA)
+s_h1 = ParagraphStyle('h1', fontName='DVB', fontSize=16, leading=20, textColor=ESCURO, spaceBefore=4, spaceAfter=6)
+s_h2 = ParagraphStyle('h2', fontName='DVB', fontSize=12.5, leading=16, textColor=ESCURO, spaceBefore=2, spaceAfter=3)
+s_txt = ParagraphStyle('x', fontName='DV', fontSize=9.5, leading=13, textColor=colors.black)
+s_cel = ParagraphStyle('c', fontName='DV', fontSize=8.5, leading=11, textColor=colors.black)
+s_celb = ParagraphStyle('cb', parent=s_cel, fontName='DVB')
+s_cab = ParagraphStyle('cab', parent=s_cel, fontName='DVB', textColor=colors.white)
+
+LARG = landscape(A4)[0] - 24*mm
+P = lambda t, s=s_cel: Paragraph(t, s)
+
+def situ(t):
+    cor = {'Feito': FEITO, 'Em teste': FEITO, 'A fazer': FAZER, 'Depois (chefe)': DEPOIS}[t]
+    return t, cor
+
+def tabela(cab, linhas, larguras, cor_cab=ESCURO, col_situ=None):
+    dados = [[P(c, s_cab) for c in cab]]
+    estilos = [('BACKGROUND', (0,0), (-1,0), cor_cab), ('VALIGN', (0,0), (-1,-1), 'TOP'),
+               ('GRID', (0,0), (-1,-1), 0.4, colors.HexColor('#c8ccd6')),
+               ('LEFTPADDING', (0,0), (-1,-1), 4), ('RIGHTPADDING', (0,0), (-1,-1), 4),
+               ('TOPPADDING', (0,0), (-1,-1), 3), ('BOTTOMPADDING', (0,0), (-1,-1), 3)]
+    for i, l in enumerate(linhas, start=1):
+        linha = []
+        for j, c in enumerate(l):
+            if col_situ is not None and j == col_situ:
+                t, cor = situ(c)
+                linha.append(P(t, s_celb)); estilos.append(('BACKGROUND', (j,i), (j,i), cor))
+            else:
+                linha.append(P(c, s_celb if j == 0 else s_cel))
+        dados.append(linha)
+        if i % 2 == 0:
+            estilos.append(('BACKGROUND', (0,i), (col_situ-1 if col_situ else -1, i), CLARO))
+    t = Table(dados, colWidths=[LARG*w for w in larguras], repeatRows=1)
+    t.setStyle(TableStyle(estilos))
+    return t
+
+def img(caminho, largura_max, altura_max):
+    w, h = PI.open(caminho).size
+    r = min(largura_max / w, altura_max / h)
+    return Image(caminho, width=w*r, height=h*r)
+
+def rodape(c, doc):
+    c.saveState(); c.setFont('DV', 8); c.setFillColor(CINZA)
+    c.drawString(12*mm, 7*mm, 'Fallenia · Ataques e efeitos de batalha · heróis, inimigos e chefes')
+    c.drawRightString(landscape(A4)[0]-12*mm, 7*mm, 'página %d' % doc.page)
+    c.restoreState()
+
+doc = SimpleDocTemplate('/mnt/user-data/outputs/fallenia/docs/ataques_e_efeitos.pdf', pagesize=landscape(A4),
+    leftMargin=12*mm, rightMargin=12*mm, topMargin=11*mm, bottomMargin=13*mm,
+    title='Fallenia: ataques e efeitos de batalha', author='Fallenia')
+H = []
+PR = '/mnt/user-data/outputs/prints/'
+PI_ = '/tmp/pdfimg/'
+
+# ---------------- capa / resumo
+H.append(Paragraph('Fallenia: ataques e efeitos de batalha', s_tit))
+H.append(Paragraph('Acompanhamento do kit de efeitos dos heróis e dos ataques dos inimigos e chefes. Situação em 27/12/2026. '
+    'Classe, elemento e destaque de cada inimigo vêm do manual de combate; a receita dos efeitos, do guia <b>docs/guia_estilo_efeitos.md</b>.', s_sub))
+H.append(Spacer(1, 8))
+H.append(tabela(['Grupo', 'Total', 'Feito', 'A fazer', 'Onde testar'], [
+    ['Heróis (Caesar, Guinaven, Lucratis)', '3 kits completos (15 ações)', '15', '0', 'cenas/batalha/TesteEfeitos.tscn'],
+    ['Inimigos comuns', '18', '6 (todos os tritões comuns)', '12', 'cenas/batalha/TesteInimigos.tscn (um por vez, Z/X)'],
+    ['Chefes', '4', '0', '4 (depois dos comuns)', 'a definir'],
+], [0.25, 0.2, 0.17, 0.15, 0.23]))
+H.append(Spacer(1, 10))
+H.append(Paragraph('A receita (vale para heróis e inimigos)', s_h1))
+H.append(tabela(['Camada', 'Onde entra', 'Regra'], [
+    ['Pixel art', 'O que sai do corpo: projétil, chama, água, gelo, lascas, poeira', 'Mesmo tamanho de pixel e paleta do sprite; partículas em gota, nunca quadradas. Tem que parecer que saiu do personagem.'],
+    ['3D', 'O impacto no alvo', 'Luz, faíscas, estrela, anel de choque (efeitos maneki em vfx/fallenia), na cor de quem ataca.'],
+    ['Peso', 'Todo golpe que importa', 'Hit-stop, tremor, clarão e o alvo empurrado para trás e voltando.'],
+    ['Quadro de impacto', 'Golpe principal das habilidades e bloqueio perfeito dos heróis', 'Nunca no ataque básico dos heróis. Ataque de inimigo comum não tem. Chefes: a decidir (sugestão: só nos golpes especiais, na cor do chefe).'],
+    ['Ultimates', 'Heróis (e talvez os golpes finais dos chefes)', 'Modo cutscene: HUD fora, faixas de cinema, cor da cena no tema, close nos olhos com a frase no golpe mais forte.'],
+], [0.12, 0.3, 0.58]))
+H.append(PageBreak())
+
+# ---------------- herois
+H.append(Paragraph('1. Heróis: kits completos', s_h1))
+herois = [
+  ('Caesar', 'Ladino · verde veneno (#0b2410 / #dcffc8)', VERDE, [
+    ['Ataque básico (Lâminas Gêmeas)', 'Corte verde e veneno no alvo', 'Não', 'Feito'],
+    ['Disparo da Mini-Besta', 'Virote 3D; impacto com estrela e faíscas verdes', 'Sim', 'Feito'],
+    ['Furacão de Cortes Tóxicos', 'Giros em área com cortes 3D no grupo', 'Sim, no último giro', 'Feito'],
+    ['Ruptura Venenosa (ult)', 'Passagens com rastro verde formando teia; pausa com close "— Já corre no seu sangue."; X final que estoura a tela', 'Cutscene', 'Feito'],
+    ['Defesa (aparar)', 'Faíscas douradas no aparar', 'Sim', 'Feito'],
+   ], ['besta_impacto.png', 'furacao_caesar.png', 'ult_caesar_cutscene.jpg']),
+  ('Guinaven', 'Mago · roxo do Vazio (#14061f / #f2d4ff)', ROXO, [
+    ['Ataque básico (Chama das Trevas)', 'Chama negra em pixel art; explosão roxa', 'Não', 'Feito'],
+    ['Chamas de Laucaris', 'Bola de fogo em pixel art do tamanho da chama do sprite, saindo da mão; explosão', 'Sim', 'Feito'],
+    ['Tempestade Impetuosa', 'Raio 3D do cajado, passa por trás do Caesar e salta entre alvos', 'Sim, no fim', 'Feito'],
+    ['Sussurro do Vazio (ult)', 'Buraco negro 3D com 3 pulsos; silhueta do Nihil (só o sorriso nítido); close com olhos roxos "— O nada também escuta."', 'Cutscene', 'Feito'],
+    ['Defesa (Barreira Arcana)', 'Escudo com onda e estilhaços', 'Sim', 'Feito'],
+   ], ['bola_fogo_voo.png', 'tempestade_raio.png', 'ult_guinaven.png']),
+  ('Lucratis', 'Berserker · azul-gelo (#08182a / #e2f6ff)', AZUL, [
+    ['Ataque básico (Machadada)', 'Poeira e lascas em pixel art; impacto 3D no chão', 'Não', 'Feito'],
+    ['Provocar', '8 batidas no peito; grito com anéis de gelo, linhas radiais, inimigos empurrados e ícone de provocação', 'Sim', 'Feito'],
+    ['Retaliação do Inverno', 'Carga com câmera fechada e cristais sugados para o machado; estouro de gelo no golpe', 'Sim', 'Feito'],
+    ['Avalanche da Fortaleza (ult)', 'Borda de gelo quebrado animada; avalanche de neve; espinhos; casulos de cristal; close "— A montanha não recua."; tudo estilhaça', 'Cutscene', 'Feito'],
+    ['Defesa (Bloqueio de Ferro)', 'Faíscas de aço e gelo, escudo de gelo; contra-ataque com onda de gelo pelo chão', 'Sim, no bloqueio', 'Feito'],
+   ], ['provocar.png', 'retaliacao_golpe.png', 'avalanche_cutscene.png']),
+]
+for nome, info, cor, linhas, fotos in herois:
+    bloco = [Paragraph(nome + '  <font name="DV" size="10" color="#5b6275">' + info + '</font>', s_h2),
+             tabela(['Ação', 'Efeito', 'Quadro de impacto', 'Situação'], linhas, [0.2, 0.56, 0.12, 0.12], cor_cab=cor, col_situ=3)]
+    fl = [img(PR + f, LARG/3 - 6, 30*mm) for f in fotos if os.path.exists(PR + f)]
+    if fl:
+        bloco.append(Spacer(1, 4)); t = Table([fl], colWidths=[LARG/3]*len(fl)); t.setStyle(TableStyle([('ALIGN',(0,0),(-1,-1),'CENTER')])); bloco.append(t)
+    H.append(KeepTogether(bloco)); H.append(Spacer(1, 8))
+H.append(PageBreak())
+
+# ---------------- inimigos comuns
+H.append(Paragraph('2. Inimigos comuns: ataques', s_h1))
+H.append(Paragraph('Um por vez na cena de teste. Ordem de trabalho = ordem desta lista. O quadro marcado em vermelho é o de impacto (onde o efeito dispara). '
+    'Tritões são de Água: paleta de água e impacto 3D <b>agua_impacto</b>.', s_txt))
+H.append(Spacer(1, 6))
+inimigos = [
+ ('tritao_escaramucador','Tritão Escaramuçador','Ladino','Água','Emboscada','Recua a lança e dá a estocada (quadro 4).',
+  'A estocada dispara uma lança de água: jato em pixel art dentro de uma casca 3D de água fina e comprida. No impacto: a casca estoura, esguicho de arcos de água que se quebram em gotas, gotas pesadas e névoa 3D, herói escorrendo água e empurrado. Sem anéis no chão. Como a Chama das Trevas da Guinaven, mas em água.','Feito'),
+ ('tritao_sentinela_coral','Sentinela de Coral','Guerreiro','Água','Protege aliados · tem Break','Ergue a maça de coral atrás do escudo e bate de cima para baixo (quadro 6).',
+  'A pancada no chão manda uma faixa de água correndo reto até o herói, com esguichos em pixel art brotando em sequência e lascas de coral rosa; no herói, impacto de água mais pesado, coral estilhaçando, tremor maior. Lembra a Machadada e o contra-ataque do Lucratis. Sem congelar a tela.','Feito'),
+ ('tritao_maga_profundezas','Maga das Profundezas','Mago','Água','Magia de Água','Junta uma esfera de água no cajado (quadros 5 a 8) e lança (quadro 9).',
+  'Pixel art + 3D: a esfera de água em pixel art sai da mão dentro de uma casca 3D de água (transparente, reflexos, balança como gelatina) e voa em arco com rastro de bolhas; no herói a casca estoura com esguicho, bolhas subindo e impacto de água. Lembra a bola de fogo da Guinaven.','Feito'),
+ ('tritao_cantora_mares','Cantora das Marés','Bardo','Água','Sustenta os tritões','Canta na concha e gira a cauda (quadro 10).',
+  'Pixel art + 3D: 3 anéis 3D de água (casca transparente como a esfera da Maga) saem da concha até o herói soltando bolhas em pixel art, com notas musicais em pixel art flutuando; no herói, bolhas, esguicho leve e impacto fraco, sem congelar.','Feito'),
+ ('tritao_bruxo_abissal','Bruxo Abissal','Bruxa','Água','Maldições','Carrega com o cajado de crânio e conjura uma forma espectral (quadros 10 a 12).',
+  'Contorno branco do sprite apagado; no lugar, espírito em pixel art na cor da chama da mão dele (preto e cinza-chumbo) voando ondulando até o herói; no herói, selo de maldição em pixel art piscando e névoa 3D escura.','Feito'),
+ ('tritao_gigante_mares','Gigante das Marés','Berserker','Água','Tridente pesado · fraco a todas as classes','Recua o tridente e estoca (quadro 7).',
+  'Estocada estoura água na ponta do tridente e levanta uma onda de maré em 3D (corpo cheio de água, crista enrolando com espuma em pixel art) que cresce correndo pelo chão; bate no herói e se desfaz em blocos de pixel e respingos, da crista para a cauda. Hit-stop curto, tremor forte, herói empurrado.','Feito'),
+ ('bandido_lamina','Bandido Lâmina','Ladino','Nenhum','Emboscada','Corte em arco (quadro 4); o sprite já desenha o arco branco.',
+  'Traço de velocidade até o herói e corte: rastro prateado em pixel art e faíscas de metal; impacto 3D de corte prateado.','A fazer'),
+ ('bandido_arqueiro','Bandido Arqueiro','Ladino','Nenhum','Ataca de longe','Puxa a corda e solta a flecha (quadro 6).',
+  'Flecha em pixel art com rastro voando até o herói; no herói, a flecha crava com faíscas e poeira.','A fazer'),
+ ('bandido_brutamontes','Bandido Brutamontes','Guerreiro','Nenhum','Escudo grande · tem Break','Ergue o porrete e bate (quadro 5).',
+  'Pancada pesada: onda de poeira e lascas de madeira; no herói, impacto 3D pesado e tremor.','A fazer'),
+ ('encrenqueiro_barbudo','Encrenqueiro Barbudo','Guerreiro','Nenhum','Tutorial (briga de bar)','Avança e golpeia esticando o braço (quadro 7).',
+  'Briga de bar, tom cômico: estrelinhas e poeira no herói, impacto leve.','A fazer'),
+ ('encrenqueiro_gordo','Encrenqueiro Gordo','Guerreiro','Nenhum','Tutorial (briga de bar)','Balança a frigideira (quadro 5).',
+  'Pancada de frigideira com "tóim": estrelas girando, respingo de cerveja da caneca; impacto leve.','A fazer'),
+ ('encrenqueiro_magro','Encrenqueiro Magro','Guerreiro','Nenhum','Tutorial (briga de bar)','Arremessa a garrafa verde (quadro 8).',
+  'A garrafa voa girando em pixel art e quebra no herói em cacos verdes e respingo.','A fazer'),
+ ('lobo_cinza','Lobo Cinza','Ladino','Nenhum','Ataca em bando','Salta e dá a garrada (quadro 5).',
+  'Três riscos de garra em pixel art no herói, tufos de pelo e poeira do bote.','A fazer'),
+ ('lobo_preto','Lobo Preto','Ladino','Nenhum','Ataca em bando','Avança e morde (quadro 7).',
+  'Mordida: meia-lua de dentes em pixel art fechando no herói, faíscas brancas e poeira.','A fazer'),
+ ('aranha','Aranha da Torre','Ladino','Nenhum','Teia e Veneno','Avança e pica (quadro 5).',
+  'Cusparada de teia em pixel art até o herói, com gotas verdes de veneno; status Veneno.','A fazer'),
+ ('aranha_cristal','Aranha Cristalina','Guerreiro','Terra','Carapaça de cristal · tem Break','Os cristais da carapaça acendem e disparam (quadros 4 a 7).',
+  'Estilhaços de cristal roxo em pixel art voando até o herói; impacto 3D de cristal (brilho roxo e cacos).','A fazer'),
+ ('escorpiao','Escorpião da Torre','Ladino','Terra','Paralisia','Ferroada com faísca amarela (quadro 6).',
+  'Ferrão com faísca elétrica amarela; no herói, raio amarelo curto e status Paralisia.','A fazer'),
+ ('escorpiao_cristal','Escorpião Cristalino','Guerreiro','Terra','Guarda a geoda · tem Break','A cauda brilha e ferroa com estrela roxa (quadro 7).',
+  'Estrela de cristal e cacos roxos; impacto 3D de cristal e tremor.','A fazer'),
+]
+def ficha(i, pasta, nome, classe, elem, dest, anim, efeito, s):
+    t, cor = situ(s)
+    cab = Table([[P('<b>%d. %s</b>' % (i, nome), ParagraphStyle('n', parent=s_cel, fontSize=11, leading=14)),
+                  P('%s · %s · %s' % (classe, elem, dest)), P('<b>%s</b>' % t)]],
+                colWidths=[LARG*0.3, LARG*0.55, LARG*0.15])
+    cab.setStyle(TableStyle([('BACKGROUND',(0,0),(1,0),CLARO),('BACKGROUND',(2,0),(2,0),cor),('VALIGN',(0,0),(-1,-1),'MIDDLE'),
+                             ('BOX',(0,0),(-1,-1),0.4,colors.HexColor('#c8ccd6'))]))
+    corpo = Table([[img(PI_ + pasta + '.png', LARG*0.5, 30*mm),
+                    [P('<b>Animação:</b> ' + anim), Spacer(1,3), P('<b>Efeito recomendado:</b> ' + efeito)]]],
+                  colWidths=[LARG*0.52, LARG*0.48])
+    corpo.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('BOX',(0,0),(-1,-1),0.4,colors.HexColor('#c8ccd6'))]))
+    return KeepTogether([cab, corpo, Spacer(1, 6)])
+for i, e in enumerate(inimigos, 1):
+    H.append(ficha(i, *e))
+H.append(PageBreak())
+
+# ---------------- chefes
+H.append(Paragraph('3. Chefes: depois dos comuns', s_h1))
+H.append(Paragraph('Chefes têm golpes mais longos e merecem tratamento de cena. Sugestão: o golpe forte de cada um ganha quadro de impacto na cor do chefe '
+    'e, no Rei Tritão, um momento de cutscene como as ultimates dos heróis. A decidir quando chegarmos neles.', s_txt))
+H.append(Spacer(1, 6))
+chefes = [
+ ('tritao_capitao','Tritão Capitão','Guerreiro','Água','Chefe · Break 200','Saca a espada e corta em arco com um rastro de água (quadro 5).',
+  'Meia-lua de água cortante que viaja até o herói; no herói, respingo grande e impacto 3D; quadro de impacto azul-escuro no golpe forte.','Depois (chefe)'),
+ ('tritao_rei','Rei Tritão','Chefe final','Água (fraco a Vazio)','Regeneração · Break 400 · fases de purificação e transformação','Carrega energia dourada no tridente (quadros 5 a 7) e dispara um raio (quadro 9); ataque de 30 quadros.',
+  'Raio dourado de energia saindo do tridente até o herói, com carga cutscene (câmera fechada, cena escurece); impacto com quadro de impacto dourado.','Depois (chefe)'),
+ ('bandido_chefe','Chefe dos Bandidos','Guerreiro','Nenhum','Elite opcional · tem Break','Saca a espada e dá um corte largo em arco (quadro 5).',
+  'Corte pesado com onda de vento prateada e faíscas; tremor forte.','Depois (chefe)'),
+ ('matriarca_cristalina','Matriarca Cristalina','Guerreiro','Metade cristal: Terra','Chefe da geoda · duas metades (orgânica e cristal)','Ergue a cauda de cristal e varre em arco roxo (quadro 7); ataque de 19 quadros.',
+  'Arco de cristal varrendo a frente dos heróis, cacos roxos e poeira; tremor forte; quadro de impacto roxo no golpe forte.','Depois (chefe)'),
+]
+for i, e in enumerate(chefes, 1):
+    H.append(ficha(i, *e))
+
+doc.build(H, onFirstPage=rodape, onLaterPages=rodape)
+print('ok')
