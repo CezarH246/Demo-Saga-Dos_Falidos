@@ -96,17 +96,26 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "BandidoChefe:ataque": _ataque_bandido_chefe(d)
 	elif k == "TritaoCapitao:inicio": _foco_miniboss(true)
 	elif k == "TritaoCapitao:ataque": _ataque_capitao(d)
-	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") in ["ataque", "ferroada"]: _foco_miniboss(true)
+	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") in ["ataque", "ferroada"]:
+		_foco_miniboss(true)
+		_surto_furia(d)
 	elif k == "MatriarcaCristalina:ataque": _ataque_matriarca(d)
 	elif k == "MatriarcaCristalina:ferroada": _ferroada_matriarca(d)
 	elif k == "MatriarcaCristalina:teia": _teia_matriarca(d)
+	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") == "teia": _surto_furia(d)
 	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") == "invocar": _invocar_carga(d)
 	elif k == "MatriarcaCristalina:invocar": _invocar_chamado(d)
-	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") == "chuva_cristais": _chuva_carga(d)
+	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") == "chuva_cristais":
+		_surto_furia(d)
+		_chuva_carga(d)
 	elif k == "MatriarcaCristalina:chuva_cristais": _chuva_cristais(d)
 	elif k == "MatriarcaCristalina:inicio_fase2": _furia_inicio(d)
+	elif k == "MatriarcaCristalina:break": _break_matriarca(d)
+	elif k == "MatriarcaCristalina:entrada": _entrada_matriarca(d)
+	elif k == "MatriarcaCristalina:inicio_derrota": _derrota_inicio(d)
+	elif k == "MatriarcaCristalina:derrota": _derrota_matriarca(d)
 	elif k == "MatriarcaCristalina:furia": _furia_matriarca(d)
-	elif k == "MatriarcaCristalina:inicio_fase1" or k == "MatriarcaCristalina:inicio_derrota": _aura_furia(d.spr, false)
+	elif k == "MatriarcaCristalina:inicio_fase1": _aura_furia(d.spr, false)
 	elif k == "caesar:teleporte": _teleporte(d, acao)
 	elif k == "caesar:golpe": _laminas_gemeas(d)
 	elif k == "caesar:passagem": _passagem(d)
@@ -6535,6 +6544,10 @@ func _ataque_matriarca(d: Dictionary) -> void:
 	# borda de fora do arco do sprite: ponta de cima (atras da cauda), meio (a direita) e ponta de baixo
 	_meialua_encaixada(spr, [Vector2(133, 5), Vector2(296, 120), Vector2(304, 222)], 32.0,
 		Vector3(0.85, 0.3, 1.5), alvo, _impacto_matriarca.bind(alvo, heroi))
+	if _matriarca_furiosa():
+		# furia: um segundo arco (eco de cristal, mais largo) logo atras e espinhos brotando sob o heroi
+		get_tree().create_timer(0.12).timeout.connect(_meialua_encaixada.bind(spr, [Vector2(125, 0), Vector2(306, 118), Vector2(314, 228)], 44.0,
+			Vector3(1.2, 0.55, 1.8), alvo + Vector3(0.2, 0.1, 0), _eco_furia.bind(alvo, heroi)))
 
 # meia-lua 3D encaixada no arco do sprite: pts = 3 pontos da borda de fora (pixels do quadro), larg_px =
 # grossura maxima no sprite, cor_dentro = cor do miolo (o fio e branco). Cresce a partir do comeco do arco
@@ -6683,6 +6696,9 @@ func _ferroada_matriarca(d: Dictionary) -> void:
 
 func _cravada_matriarca(alvo: Vector3, heroi: String) -> void:
 	var esc: float = anim.escala
+	if _matriarca_furiosa():
+		# furia: o veneno de cristal cresce em volta do heroi, um anel de espinhos que prende e estoura
+		_espinhos_em_volta(heroi, alvo, 6)
 	_quadro_impacto("matriarca_cristalina", alvo)
 	_estrela_pow(alvo + Vector3(0, 0, 0.15), 2.2 * esc, {
 		"n_pontas": 6.0, "agudo": 8.0,
@@ -6827,6 +6843,8 @@ func _teia_matriarca(d: Dictionary) -> void:
 	tr.tween_property(rm, "shader_parameter/fechar", 1.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# a rede vira casulo: os fios enrolam o heroi de baixo para cima e a rede some
 	tr.tween_callback(_casulo.bind(alvo, esc))
+	if _matriarca_furiosa():
+		tr.tween_callback(_casulo_cristal.bind(alvo, esc))
 	tr.tween_interval(0.2)
 	tr.tween_property(rm, "shader_parameter/opac", 0.0, 0.01)
 	tr.tween_callback(rede.queue_free)
@@ -7732,7 +7750,8 @@ func _brilho_cristais(spr: AnimatedSprite3D, dono: Node) -> void:
 		pisca = maxf(0.0, pisca - dt * 6.0)
 		if randf() < dt * 0.6:
 			pisca = 1.0
-		var pu := clampf(0.1 + 0.9 * bat + 0.9 * pisca, 0.0, 1.8)
+		_surto_pulso = maxf(0.0, _surto_pulso - dt * 2.0)
+		var pu := clampf(0.1 + 0.9 * bat + 0.9 * pisca + _surto_pulso, 0.0, 2.6)
 		mt.set_shader_parameter("pulso", pu)
 		luz.light_energy = 0.4 + 3.0 * pu
 		await get_tree().process_frame
@@ -7742,6 +7761,535 @@ func _brilho_cristais(spr: AnimatedSprite3D, dono: Node) -> void:
 		m.queue_free()
 	if is_instance_valid(luz):
 		luz.queue_free()
+
+# Matriarca Cristalina · BREAK (a barra de Break da metade cristalina zerou): a casca de cristal racha
+# e estoura. Lampejo, congelada, quadro de impacto roxo, rachaduras brancas correndo pela metade de
+# cristal, cacos 3D aos montes, "BREAK!" dourado batendo na tela, tranco de camera; a HUD dela pisca.
+# Depois, enquanto estiver quebrada: tonta (estrelinhas girando sobre a cabeca), lascas de cristal se
+# soltando do corpo e os cristais apagados (o pulso da furia para).
+const CRISTAL_BREAK := Vector2(80, 118)
+const CABECA_BREAK := Vector2(140, 62)
+func _break_matriarca(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	_foco_miniboss(true)
+	_aura_furia(spr, false)
+	var c: Vector3 = anim._ponto_quadro(spr, CRISTAL_BREAK) + Vector3(0, 0, 0.3)
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	_grade_vazio(5)
+	get_tree().create_timer(0.1).timeout.connect(_grade.bind(0))
+	_quadro_impacto("matriarca_cristalina", c)
+	_hit_stop(0.14)
+	_tranco_camera(1.0)
+	anim.tremer(12, 22)
+	_clarao(Color(1.0, 0.9, 1.0), 0.45, 0.3)
+	# rachaduras brancas correndo pela casca
+	for i in 7:
+		var ang := TAU * float(i) / 7.0 + randf_range(-0.25, 0.25)
+		var pts: Array = [c]
+		var p := c
+		for _k in 4:
+			p = p + Vector3(cos(ang), sin(ang) * 0.8, 0) * randf_range(10.0, 18.0) * ps + Vector3(randf_range(-4, 4), randf_range(-4, 4), 0) * ps
+			pts.append(p)
+		_desenhar_raio(pts, 0.9, 0.5, false, false)
+	# a casca estoura
+	_vidro_3d(c, 110, 10.0, Color(0.7, 0.45, 1.0, 0.85), Color(0.45, 0.15, 0.8))
+	_vidro_3d(c + Vector3(0, 0.3, 0.2), 60, 6.0, Color(0.95, 0.85, 1.0, 0.9), Color(0.7, 0.4, 1.0))
+	_faiscas(c, Color(1.0, 0.9, 1.0), 40)
+	_luz(c + Vector3(0, 0.5, 0.8), Color(0.9, 0.7, 1.0), 16.0, 9.0, 0.6)
+	_linhas_radiais(c, Color(1.0, 0.95, 0.8, 0.9), Color(0.75, 0.4, 1.0, 0.8))
+	_texto_break(anim._ponto_quadro(spr, CABECA_BREAK) + Vector3(0, 0.9, 0.5))
+	var hud = anim.hud
+	if "painel_chefe" in hud and hud.painel_chefe and is_instance_valid(hud.painel_chefe):
+		var pc: Control = hud.painel_chefe
+		var tw := pc.create_tween()
+		for k in 3:
+			tw.tween_property(pc, "modulate", Color(2.2, 1.9, 1.2), 0.06)
+			tw.tween_property(pc, "modulate", Color.WHITE, 0.1)
+	get_tree().create_timer(1.5).timeout.connect(_foco_miniboss.bind(false))
+	# quebrada: tonta e soltando lascas
+	await get_tree().create_timer(0.8).timeout
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	var cab: Vector3 = anim._ponto_quadro(spr, CABECA_BREAK) + Vector3(0, 0.5, 0.3)
+	var roda_pai := spr.get_parent() as Node3D
+	var antes_esc: float = anim.escala
+	anim.escala = antes_esc * 2.6   # estrelas maiores (chefe)
+	_tonto(roda_pai, cab, 30.0)
+	var roda := roda_pai.get_child(roda_pai.get_child_count() - 1)
+	anim.escala = antes_esc
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation in ["break_inicio", "break"]:
+		var q: Vector3 = anim._ponto_quadro(spr, CRISTAL_BREAK + Vector2(randf_range(-40, 40), randf_range(-30, 20))) + Vector3(0, 0, 0.3)
+		_vidro_3d(q, 4, 1.5, Color(0.6, 0.45, 0.85, 0.7), Color(0.2, 0.08, 0.35))
+		await get_tree().create_timer(randf_range(0.35, 0.7)).timeout
+	if is_instance_valid(roda):
+		roda.queue_free()
+
+func _texto_break(pos: Vector3) -> void:
+	var l := Label3D.new()
+	l.text = "BREAK!"
+	l.font_size = 150
+	l.outline_size = 34
+	l.modulate = Color(1.0, 0.86, 0.35)
+	l.outline_modulate = Color(0.18, 0.04, 0.28)
+	l.pixel_size = 0.008
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.render_priority = 22
+	var hud = anim.hud
+	if "f_nome" in hud and hud.f_nome:
+		l.font = hud.f_nome
+	cena.add_child(l)
+	l.global_position = pos
+	l.scale = Vector3.ONE * 2.2
+	var tw := l.create_tween()
+	tw.tween_property(l, "scale", Vector3.ONE * 0.95, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "scale", Vector3.ONE, 0.08)
+	tw.tween_interval(0.9)
+	tw.tween_property(l, "global_position", pos + Vector3(0, 0.4, 0), 0.4)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(l.queue_free)
+
+# Matriarca Cristalina · DERROTA (as duas metades zeraram). Roteiro: "os cristais do corpo dela acenderam
+# todos de uma vez e se partiram num clarao lilas. Ela desabou no meio da arena e nao se levantou mais.
+# Os filhotes recuaram para as frestas da caverna." Cutscene: HUD some, faixas de cinema, cena roxa,
+# camera vai ate ela e o tempo desacelera enquanto os cristais do corpo acendem (cada vez mais forte).
+# No quadro 7 eles se partem: clarao lilas que toma a tela, aneis, linhas radiais, cacos 3D aos montes,
+# os cristais da arena estouram junto e as crias fogem para as frestas. Ela desaba (poeira, tremor), a
+# luz morre devagar e fica so um po lilas caindo.
+func _derrota_inicio(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	_aura_furia(spr, false)
+	_foco_miniboss(true)
+	_faixas_cinema(true)
+	_grade_vazio(2)
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		var q0 := cam.quaternion
+		var olhar := cam.global_transform.looking_at(spr.global_position + Vector3(0, 0.4, 0), Vector3.UP)
+		_cam_chuva = {"fov": cam.fov, "q0": q0, "q1": q0.slerp(olhar.basis.get_rotation_quaternion(), 0.85)}
+		var tw := cam.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(cam, "fov", cam.fov * 0.72, 1.1)
+		tw.tween_method(_girar_cam_chuva, 0.0, 1.0, 1.1)
+	Engine.time_scale = 0.65   # o instante antes de partir, mais lento
+	_brilho_derrota(spr)
+
+func _brilho_derrota(spr: AnimatedSprite3D) -> void:
+	# os cristais do corpo acendem juntos ate o quadro 7 e apagam de uma vez quando partem
+	if sh_cristal_pulso == null:
+		sh_cristal_pulso = Shader.new()
+		sh_cristal_pulso.code = SH_CRISTAL_PULSO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_cristal_pulso
+	mt.render_priority = 3
+	m.material_override = mt
+	spr.get_parent().add_child(m)
+	var luz := OmniLight3D.new()
+	luz.light_color = LILAS
+	luz.omni_range = 7.0
+	spr.get_parent().add_child(luz)
+	luz.global_position = spr.global_position + Vector3(0, 0.4, 1.0)
+	var t := 0.0
+	for _i in 30:
+		if spr.animation == "derrota":
+			break
+		await get_tree().process_frame
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "derrota" and spr.frame < 7:
+		t += get_process_delta_time()
+		var tx := spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+		if tx:
+			var at := tx as AtlasTexture
+			var base: Texture2D = at.atlas if at else tx
+			var reg := at.region if at else Rect2(Vector2.ZERO, tx.get_size())
+			var tam_at := base.get_size()
+			mt.set_shader_parameter("tex", base)
+			mt.set_shader_parameter("regiao", Vector4(reg.position.x / tam_at.x, reg.position.y / tam_at.y, reg.size.x / tam_at.x, reg.size.y / tam_at.y))
+			mt.set_shader_parameter("flip", 1.0 if spr.flip_h else 0.0)
+			q.size = reg.size * spr.pixel_size
+			m.global_transform = spr.global_transform
+			m.position += Vector3(spr.offset.x * spr.pixel_size, spr.offset.y * spr.pixel_size, 0.02)
+		var sobe := clampf(float(spr.frame) / 7.0, 0.0, 1.0)
+		var tremula := 0.15 * sin(t * 40.0)
+		mt.set_shader_parameter("pulso", 0.2 + 1.5 * sobe + tremula)
+		luz.light_energy = 1.0 + 9.0 * sobe
+		if spr.frame >= 2 and randf() < 0.15:
+			anim.tremer(1 + int(sobe * 3), 3)
+		await get_tree().process_frame
+	if is_instance_valid(m):
+		m.queue_free()
+	if is_instance_valid(luz):
+		var tw := luz.create_tween()
+		tw.tween_property(luz, "light_energy", 0.0, 1.5)
+		tw.tween_callback(luz.queue_free)
+
+func _derrota_matriarca(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	Engine.time_scale = 1.0
+	var c := spr.global_position + Vector3(0, 0.6, 0.4)
+	# o clarao lilas
+	_grade_vazio(5)
+	get_tree().create_timer(0.12).timeout.connect(_grade_vazio.bind(1))
+	_clarao(Color(0.88, 0.7, 1.0), 0.85, 1.1)
+	_linhas_radiais(c, Color(1.0, 0.95, 1.0, 0.95), Color(0.75, 0.4, 1.0, 0.85))
+	_hit_stop(0.18)
+	anim.tremer(14, 30)
+	_luz(c, Color(0.9, 0.7, 1.0), 22.0, 14.0, 1.6)
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	for i in 4:
+		get_tree().create_timer(0.1 * i).timeout.connect(_anel_grito.bind(c, ps * 1.4, i))
+	for k in 3:
+		var p := c + Vector3(randf_range(-1.5, 1.5), randf_range(-0.5, 1.5), 0)
+		get_tree().create_timer(0.08 * k).timeout.connect(_vidro_3d.bind(p, 70, 10.0, Color(0.75, 0.5, 1.0, 0.85), Color(0.5, 0.2, 0.85)))
+	_faiscas(c, Color(1.0, 0.9, 1.0), 50)
+	# a camera volta ao plano aberto
+	var cam := get_viewport().get_camera_3d()
+	if cam and _cam_chuva.has("q0"):
+		var tw2 := cam.create_tween().set_parallel().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw2.tween_property(cam, "fov", _cam_chuva.fov, 0.3)
+		tw2.tween_method(_girar_cam_chuva, 1.0, 0.0, 0.3)
+	# os cristais da arena estouram junto e as crias fogem para as frestas
+	for nome in ["Slot2", "Slot3"]:
+		var slot := cena.get_node_or_null("Combate/Inimigos/" + nome) as Node3D
+		if slot:
+			get_tree().create_timer(0.25).timeout.connect(cristal_quebra.bind(slot))
+	get_tree().create_timer(0.5).timeout.connect(_crias_fogem)
+	# ela desaba
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "derrota" and spr.frame < 18:
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var chao := spr.global_position
+	chao.y = 0.05
+	_poeira_terra(chao + Vector3(0, 0, 0.4), 22, 3.0)
+	_poeira_terra(chao + Vector3(1.2, 0, 0.4), 12, 2.2)
+	anim.tremer(10, 14)
+	_po_lilas(chao, 4.0)
+	await get_tree().create_timer(2.2).timeout
+	if not is_inside_tree():
+		return
+	_faixas_cinema(false)
+	_grade(0)
+	_foco_miniboss(false)
+	_cam_chuva = {}
+
+func _crias_fogem() -> void:
+	for nome in ["Cria1", "Cria2"]:
+		var slot := cena.get_node_or_null("Combate/Inimigos/" + nome) as Node3D
+		if slot == null:
+			continue
+		var ocupada := false
+		for f in slot.get_children():
+			if f is Node3D and (f as Node3D).visible:
+				_fugir(f, slot)
+				ocupada = true
+		for r in cena.find_children("AranhaReforco*", "", true, false):
+			if r is Node3D and r.visible and (r as Node3D).global_position.distance_to(slot.global_position) < 0.6:
+				_fugir(r, slot)
+				ocupada = true
+		if ocupada and anim.hud.has_method("ativar_inimigo"):
+			anim.hud.ativar_inimigo(slot, false)
+
+func _fugir(no: Node3D, slot: Node3D) -> void:
+	# corre de costas para a fresta mais perto (borda esquerda da caverna), soltando poeira, e some
+	var spr := no as SpriteBase3D
+	if spr == null:
+		for f in no.get_children():
+			if f is SpriteBase3D:
+				spr = f
+	if spr:
+		spr.flip_h = true
+	var de := no.global_position
+	var para := de + Vector3(-9.0, 0, randf_range(-1.5, 0.5))
+	_poeira_terra(Vector3(de.x, 0.05, de.z + 0.3), 6, 1.6)
+	var tw := no.create_tween()
+	tw.tween_interval(randf_range(0.0, 0.25))
+	tw.tween_property(no, "global_position", para, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if spr:
+		tw.parallel().tween_property(spr, "modulate:a", 0.0, 0.5).set_delay(0.8)
+	tw.tween_callback(no.hide)
+
+func _po_lilas(c: Vector3, dur: float) -> void:
+	var pt := CPUParticles3D.new()
+	pt.emitting = false
+	pt.amount = 40
+	pt.lifetime = 2.2
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(2.5, 1.5, 0.6)
+	pt.direction = Vector3(0, -1, 0)
+	pt.spread = 20.0
+	pt.initial_velocity_min = 0.1
+	pt.initial_velocity_max = 0.4
+	pt.gravity = Vector3(0, -0.4, 0)
+	pt.mesh = _quad_brilho(0.12)
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0.9, 0.7, 1.0, 0.0))
+	gr.add_point(0.2, Color(0.95, 0.75, 1.0, 0.9))
+	gr.set_color(gr.get_point_count() - 1, Color(0.6, 0.3, 1.0, 0.0))
+	pt.color_ramp = gr
+	cena.add_child(pt)
+	pt.global_position = c + Vector3(0, 1.6, 0.3)
+	pt.emitting = true
+	get_tree().create_timer(dur).timeout.connect(pt.set.bind("emitting", false))
+	get_tree().create_timer(dur + 2.5).timeout.connect(pt.queue_free)
+
+# Matriarca Cristalina · ENTRADA. Roteiro: "Do fundo da camara saiu a criatura... A Matriarca guinchou, e
+# os cristais da camara responderam com um brilho mais forte." Cutscene: HUD some, faixas de cinema, ela
+# sai do escuro (silhueta preta que ganha cor), patas tilintando na pedra (faiscas de cristal), poeira
+# caindo do teto; no GUINCHO (quadros 6-12, boca em (172,92)) aneis de grito, tremor e todos os cristais
+# da camara pulsam mais forte; depois o titulo dela entra pintado na tela.
+const BOCA_ENTRADA := Vector2(172, 92)
+func _entrada_matriarca(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	_foco_miniboss(true)
+	_faixas_cinema(true)
+	_grade_vazio(1)
+	var cor0 := spr.modulate
+	spr.modulate = Color(0.02, 0.0, 0.04)
+	spr.create_tween().tween_property(spr, "modulate", cor0, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_poeira_teto(spr.global_position, 1.8)
+	for i in 6:
+		get_tree().create_timer(0.18 * i).timeout.connect(anim.tremer.bind(2, 5))
+		var pe := spr.global_position + Vector3(randf_range(-2.0, 2.0), 0, randf_range(-0.3, 0.6))
+		pe.y = 0.08
+		get_tree().create_timer(0.18 * i + 0.05).timeout.connect(_faiscas.bind(pe, Color(0.85, 0.7, 1.0), 6))
+	# o guincho (o aviso chega antes da animacao trocar: espera ela comecar)
+	for _i in 30:
+		if spr.animation == "entrada":
+			break
+		await get_tree().process_frame
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "entrada" and spr.frame < 6:
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var boca: Vector3 = anim._ponto_quadro(spr, BOCA_ENTRADA) + Vector3(0, 0, 0.3)
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	for i in 6:
+		get_tree().create_timer(0.13 * i).timeout.connect(_anel_grito.bind(boca, ps * 1.2, i))
+	# rugido com peso: congelada curta, lampejo, linhas radiais, soco de zoom e a camera tremendo forte
+	_hit_stop(0.08)
+	_grade_vazio(5)
+	get_tree().create_timer(0.08).timeout.connect(_grade_vazio.bind(2))
+	_linhas_radiais(boca, Color(1.0, 0.9, 1.0, 0.9), Color(0.7, 0.3, 1.0, 0.8))
+	anim.tremer(18, 70)
+	_tranco_camera(-1.0)
+	_soco_zoom(0.9, 0.6)
+	_luz(boca, LILAS, 14.0, 10.0, 1.2)
+	_cristais_camara_respondem()
+	# o teto cede: estalactites de pedra e cristais caem pela arena inteira e cravam no chao
+	_poeira_teto(spr.global_position, 2.2)
+	for k in 14:
+		var p := Vector3(randf_range(-9.0, 6.0), 0, randf_range(-4.0, 3.5))
+		var atraso := 0.15 + 0.11 * k + randf_range(0.0, 0.08)
+		if k % 2 == 0:
+			get_tree().create_timer(atraso).timeout.connect(_estalactite_cai.bind(p, randf_range(1.0, 1.6)))
+		else:
+			get_tree().create_timer(atraso).timeout.connect(_cristal_cai.bind(p, randf_range(1.0, 1.5)))
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "entrada" and spr.frame < 18:
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_titulo_chefe("MATRIARCA CRISTALINA", "Senhora da Geoda", "res://assets/inimigos/matriarca_cristalina/matriarca_busto.png")
+	await get_tree().create_timer(2.4).timeout
+	if not is_inside_tree():
+		return
+	_faixas_cinema(false)
+	_grade(0)
+	_foco_miniboss(false)
+
+# soco de zoom: a camera fecha de repente e volta (o rugido empurra a tela)
+func _soco_zoom(f: float, dur: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var fov0 := cam.fov
+	var tw := cam.create_tween()
+	tw.tween_property(cam, "fov", fov0 * f, 0.06).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(cam, "fov", fov0, dur).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+# estalactite de pedra caindo do teto: cone de rocha (ponta para baixo), crava no chao e quebra em pedras
+func _estalactite_cai(alvo: Vector3, tam: float) -> void:
+	var esc: float = anim.escala
+	var g := Node3D.new()
+	cena.add_child(g)
+	var cr := MeshInstance3D.new()
+	var cil := CylinderMesh.new()
+	var alto := 1.1 * esc * tam
+	cil.height = alto
+	cil.top_radius = 0.0
+	cil.bottom_radius = 0.2 * esc * tam
+	cil.radial_segments = 6
+	cil.rings = 1
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = Color("#4a3f52").lerp(Color("#6b5c70"), randf())
+	mt.roughness = 1.0
+	cil.material = mt
+	cr.mesh = cil
+	cr.rotation.x = PI
+	cr.position.y = alto * 0.5
+	g.add_child(cr)
+	g.rotation.z = randf_range(-0.2, 0.2)
+	g.global_position = alvo + Vector3(0, 9.0, 0)
+	var tw := g.create_tween()
+	tw.tween_property(g, "global_position", alvo, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_estalactite_crava.bind(g, alvo, tam))
+
+func _estalactite_crava(g: Node3D, alvo: Vector3, tam: float) -> void:
+	_pedras_3d(alvo + Vector3(0, 0.2, 0.1), int(8 * tam), 4.0, 50.0)
+	_poeira_terra(alvo, 6, 2.0)
+	anim.tremer(3, 5)
+	var tw := g.create_tween()
+	tw.tween_interval(0.5)
+	tw.tween_property(g, "scale", Vector3(1, 0.02, 1), 0.25).set_ease(Tween.EASE_IN)
+	tw.tween_callback(g.queue_free)
+
+# todos os cristais da camara pulsam mais forte: as luzes dos cristais da arena sobem em 3 batidas
+func _cristais_camara_respondem() -> void:
+	var luzes: Array = []
+	for n in cena.find_children("*", "OmniLight3D", true, false):
+		var nome := String(n.name)
+		if nome.begins_with("Brilho") or String(n.get_parent().name).contains("Cristal") or String(n.get_parent().name).contains("Luzes"):
+			luzes.append(n)
+	for l in luzes:
+		var e0: float = (l as OmniLight3D).light_energy
+		var tw := (l as Node).create_tween()
+		for k in 3:
+			tw.tween_property(l, "light_energy", e0 * 4.0 + 1.5, 0.12)
+			tw.tween_property(l, "light_energy", e0 * 1.6, 0.25)
+		tw.tween_property(l, "light_energy", e0, 0.8)
+	_clarao(Color(0.75, 0.45, 1.0), 0.18, 0.5)
+
+# titulo do chefe pintado: faixa de pincel escura com sombra roxa, nome grande e subtitulo
+func _titulo_chefe(nome: String, sub: String, busto := "") -> void:
+	var hud = anim.hud
+	var tam := get_viewport().get_visible_rect().size
+	var camada := CanvasLayer.new()
+	camada.layer = 19
+	add_child(camada)
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	camada.add_child(c)
+	c.position = Vector2(tam.x * 0.5, tam.y * 0.6)
+	# o busto pintado dela (enquadramento aberto, diferente do close da ultimate) atras da faixa, a esquerda
+	var b: TextureRect = null
+	if busto != "" and ResourceLoader.exists(busto):
+		b = TextureRect.new()
+		b.texture = load(busto)
+		b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		b.size = Vector2(760, 606)
+		b.position = Vector2(-820, -600)
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(b)
+	if hud.has_method("_bloco"):
+		hud._bloco(c, -690, -95, 1380, 190, 34, Color(0.62, 0.35, 0.95), 2)
+		hud._bloco(c, -705, -108, 1380, 190, 34, Color(0.06, 0.05, 0.06, 0.94), 2)
+	var l := Label.new()
+	l.text = nome
+	if "f_nome" in hud and hud.f_nome:
+		l.add_theme_font_override("font", hud.f_nome)
+	l.add_theme_font_size_override("font_size", 112)
+	l.add_theme_color_override("font_color", Color(0.97, 0.9, 1.0))
+	l.add_theme_color_override("font_outline_color", Color(0.18, 0.04, 0.28))
+	l.add_theme_constant_override("outline_size", 22)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(1380, 130)
+	l.position = Vector2(-705, -112)
+	c.add_child(l)
+	var s2 := Label.new()
+	s2.text = sub
+	if "f_italico" in hud and hud.f_italico:
+		s2.add_theme_font_override("font", hud.f_italico)
+	s2.add_theme_font_size_override("font_size", 46)
+	s2.add_theme_color_override("font_color", Color(0.85, 0.7, 1.0))
+	s2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	s2.size = Vector2(1380, 60)
+	s2.position = Vector2(-705, 14)
+	c.add_child(s2)
+	c.modulate.a = 0.0
+	c.scale = Vector2(1.25, 1.25)
+	if b:
+		var bx := b.position.x
+		b.position.x = bx - 260
+		b.modulate.a = 0.0
+		var tb := b.create_tween()
+		tb.tween_interval(0.05)
+		tb.tween_property(b, "position:x", bx, 0.35).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tb.parallel().tween_property(b, "modulate:a", 1.0, 0.25)
+		tb.tween_property(b, "position:x", bx + 30, 2.4)   # desliza devagar enquanto o nome fica na tela
+	var tw := c.create_tween()
+	tw.tween_property(c, "modulate:a", 1.0, 0.15)
+	tw.parallel().tween_property(c, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.2)
+	tw.tween_property(c, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(camada.queue_free)
+
+# ---- FURIA: extras em todos os golpes dela (menos chamar as crias) enquanto estiver furiosa
+func _matriarca_furiosa() -> bool:
+	var m := cena.find_child("MatriarcaCristalina", true, false)
+	return m != null and m.get_meta("furioso", false)
+
+var _surto_pulso := 0.0   # soma no brilho pulsante dos cristais do corpo (decai)
+# antes de cada golpe: os cristais do corpo dao um estouro de luz, lascas sobem e o ar treme
+func _surto_furia(d: Dictionary) -> void:
+	if not _matriarca_furiosa():
+		return
+	var spr: AnimatedSprite3D = d.spr
+	_surto_pulso = 1.6
+	var c: Vector3 = anim._ponto_quadro(spr, Vector2(150, 140)) + Vector3(0, 0, 0.4)
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	_luz(c, LILAS, 12.0, 8.0, 0.6)
+	_faiscas(c, Color(1.0, 0.8, 1.0), 26)
+	_vidro_3d(c + Vector3(0, 0.4, 0), 18, 4.0, Color(0.8, 0.55, 1.0, 0.8), Color(0.45, 0.15, 0.75))
+	_anel_grito(c, ps * 0.8, 0)
+	anim.tremer(3, 10)
+	_grade_vazio(4)
+	get_tree().create_timer(0.12).timeout.connect(_grade.bind(0))
+
+# eco do arco da furia: chega logo depois do primeiro, faz espinhos brotarem e estalam cacos
+func _eco_furia(alvo: Vector3, heroi: String) -> void:
+	_vidro_3d(alvo + Vector3(0, 0, 0.3), 30, 6.0, Color(0.85, 0.6, 1.0, 0.85), Color(0.55, 0.2, 0.85))
+	_faiscas(alvo + Vector3(0, 0, 0.3), Color(1.0, 0.85, 1.0), 16)
+	anim.tremer(5, 8)
+	_espinhos_em_volta(heroi, alvo, 4)
+
+# espinhos de cristal brotando em volta do heroi (furia)
+func _espinhos_em_volta(heroi: String, alvo: Vector3, n: int) -> void:
+	var esc: float = anim.escala
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	var pe: Vector3 = ((sh as Node3D).get_parent() as Node3D).global_position if sh else Vector3(alvo.x, 0, alvo.z - 0.4)
+	for i in n:
+		var ang := TAU * float(i) / float(n) + randf_range(-0.3, 0.3)
+		var p := pe + Vector3(cos(ang) * 0.55, 0, sin(ang) * 0.35 + 0.15) * esc
+		p.y = 0.03
+		get_tree().create_timer(0.03 * i).timeout.connect(_espinho_caminho.bind(p))
+	_luz(pe + Vector3(0, 0.5, 0.5), LILAS, 5.0, 3.0, 0.4)
+
+# casulo de cristal (furia): a teia vira cristal, prismas crescem por cima do casulo e estouram junto
+func _casulo_cristal(alvo: Vector3, esc: float) -> void:
+	var g := Node3D.new()
+	cena.add_child(g)
+	g.global_position = Vector3(alvo.x, alvo.y - 0.12 * esc, alvo.z + 0.35)
+	var claro := _mat_cristal(true)
+	var escuro := _mat_cristal(false)
+	for i in 11:
+		var ang := TAU * float(i) / 11.0 + randf_range(-0.2, 0.2)
+		var alto := randf_range(0.6, 1.0) * esc
+		var cr := _prisma_cristal(g, alto, randf_range(0.12, 0.2) * esc, claro if i % 2 == 0 else escuro)
+		var dirv := Vector3(cos(ang) * 0.4, sin(ang) * 0.75, 0.0) * esc
+		cr.position = dirv
+		cr.rotation = Vector3(randf_range(-0.3, 0.3), 0, ang - PI * 0.5)   # ponta para fora do casulo
+		cr.scale = Vector3(1, 0.01, 1)
+		var tw := cr.create_tween()
+		tw.tween_interval(0.04 * i)
+		tw.tween_property(cr, "scale", Vector3.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_faiscas(g.global_position, Color(1.0, 0.85, 1.0), 14)
+	await get_tree().create_timer(1.0).timeout
+	if not is_instance_valid(g):
+		return
+	_vidro_3d(g.global_position, 40, 6.0, Color(0.8, 0.55, 1.0, 0.85), Color(0.5, 0.2, 0.85))
+	g.queue_free()
 
 func _rachadura_ate(de: Vector3, para: Vector3, dur: float) -> void:
 	# rachadura lilas acesa correndo pelo chao, com espinhos de cristal pipocando no caminho
@@ -7832,6 +8380,10 @@ func _erupcao_cristais(p: Vector3, id: String, principal: bool) -> void:
 		tw.chain().tween_property(c3, "position:y", alvo.y - 3.0 * esc, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	get_tree().create_timer(1.2).timeout.connect(grupo.queue_free)
 	_chuva_cacos(p)
+	if _matriarca_furiosa():
+		# furia: uma segunda onda de chuva, mais pesada, e o chao estoura de novo sob o heroi
+		get_tree().create_timer(0.55).timeout.connect(_chuva_cacos.bind(p))
+		get_tree().create_timer(1.0).timeout.connect(_espinhos_em_volta.bind(id, p + Vector3(0, 0.7 * esc, 0.3), 5))
 
 func _chuva_cacos(p: Vector3) -> void:
 	# a "chuva": cristais pontudos de verdade caem do alto (de fora da tela) em cima do heroi, em ondas,
