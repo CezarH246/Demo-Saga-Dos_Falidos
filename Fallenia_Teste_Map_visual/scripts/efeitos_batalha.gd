@@ -100,6 +100,8 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "MatriarcaCristalina:ataque": _ataque_matriarca(d)
 	elif k == "MatriarcaCristalina:ferroada": _ferroada_matriarca(d)
 	elif k == "MatriarcaCristalina:teia": _teia_matriarca(d)
+	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") == "invocar": _invocar_carga(d)
+	elif k == "MatriarcaCristalina:invocar": _invocar_chamado(d)
 	elif k == "caesar:teleporte": _teleporte(d, acao)
 	elif k == "caesar:golpe": _laminas_gemeas(d)
 	elif k == "caesar:passagem": _passagem(d)
@@ -6865,6 +6867,274 @@ var sh_casulo: Shader
 
 # sombra macia no chao (faixa de a ate b, com largura), para os efeitos de teia terem peso
 var _tex_sombra: GradientTexture2D
+# Matriarca Cristalina · Invocar filhotes (sem dano, HUD fica). O bulbo de cristal na ponta da cauda
+# e o ovo: enquanto ela ergue as pincas ele acende e pulsa como um coracao (cada vez mais rapido),
+# puxando faiscas lilas para dentro. No quadro 13 ele estoura num clarao: um feixe de luz sobe ao teto
+# (o chamado) e um anel de luz se abre no ar. Os filhotes descem do teto em fios de seda acesos, com um
+# brilho de cristal no alto e faiscas caindo pelo fio; ao tocar o chao estalam cacos de cristal, poeira
+# lilas e um lampejo, e a aranha se achata e volta (aterrissagem com peso).
+const BULBO_INVOCAR := [Vector2(102, 34), Vector2(103, 38), Vector2(86, 38), Vector2(88, 39), Vector2(86, 38),
+	Vector2(86, 38), Vector2(85, 38), Vector2(85, 38), Vector2(85, 38), Vector2(83, 38), Vector2(85, 38),
+	Vector2(84, 37), Vector2(89, 38), Vector2(97, 36), Vector2(95, 34), Vector2(96, 34), Vector2(96, 34),
+	Vector2(96, 34), Vector2(95, 35), Vector2(95, 35), Vector2(96, 34), Vector2(99, 34), Vector2(99, 33)]
+const LILAS := Color(0.78, 0.45, 1.0)
+var _bulbo: Dictionary = {}
+
+func _mat_brilho(cor: Color, tex: Texture2D) -> StandardMaterial3D:
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mt.no_depth_test = true
+	mt.render_priority = 12
+	mt.albedo_texture = tex
+	mt.albedo_color = cor
+	return mt
+
+func _invocar_carga(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	var raiz := Node3D.new()
+	cena.add_child(raiz)
+	var tex := _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.18, Color(1, 0.85, 1, 0.9)], [0.5, Color(1, 1, 1, 0.25)], [1.0, Color(1, 1, 1, 0)]])
+	var halo := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(120, 120) * ps
+	q.material = _mat_brilho(Color(LILAS, 0.0), tex)
+	halo.mesh = q
+	raiz.add_child(halo)
+	var nucleo := MeshInstance3D.new()
+	var q2 := QuadMesh.new()
+	q2.size = Vector2(26, 26) * ps
+	q2.material = _mat_brilho(Color(1.6, 1.3, 1.8, 0.0), tex)
+	nucleo.mesh = q2
+	raiz.add_child(nucleo)
+	var luz := OmniLight3D.new()
+	luz.light_color = LILAS
+	luz.light_energy = 0.0
+	luz.omni_range = 5.0
+	raiz.add_child(luz)
+	# faiscas sugadas para dentro do bulbo
+	var pt := CPUParticles3D.new()
+	pt.amount = 40
+	pt.lifetime = 0.55
+	pt.local_coords = true
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	pt.emission_sphere_radius = 70 * ps
+	pt.spread = 0.0
+	pt.gravity = Vector3.ZERO
+	pt.radial_accel_min = -150 * ps / 0.3
+	pt.radial_accel_max = -110 * ps / 0.3
+	pt.mesh = _quad_brilho(0.16)
+	pt.scale_amount_min = 0.5
+	pt.scale_amount_max = 1.1
+	var gr := Gradient.new()
+	gr.set_color(0, Color(LILAS, 0.0))
+	gr.add_point(0.3, Color(1.0, 0.8, 1.0, 1.0))
+	gr.set_color(gr.get_point_count() - 1, Color(1, 1, 1, 0.0))
+	pt.color_ramp = gr
+	raiz.add_child(pt)
+	pt.emitting = true
+	_bulbo = {"raiz": raiz, "halo": halo, "nucleo": nucleo, "luz": luz, "pt": pt, "spr": spr, "fase": 0.0, "estouro": 0.0}
+	var imp: int = int(spr.sprite_frames.get_meta("impacto_invocar", 13))
+	var t := 0.0
+	while is_instance_valid(raiz) and spr.animation == "invocar":
+		var dt := get_process_delta_time()
+		t += dt
+		var f := spr.frame
+		var px: Vector2 = BULBO_INVOCAR[mini(f, BULBO_INVOCAR.size() - 1)]
+		raiz.global_position = anim._ponto_quadro(spr, px) + Vector3(0, 0, 0.25)
+		# batimento: acelera ate o chamado, depois so brilha e apaga
+		var carga := clampf(float(f) / float(imp), 0.0, 1.0)
+		var bpm := lerpf(1.4, 5.5, carga * carga)
+		_bulbo.fase += dt * bpm
+		var bat := pow(maxf(0.0, sin(_bulbo.fase * TAU)), 6.0)
+		var depois := f >= imp
+		var forca := (0.35 + 0.65 * carga) if not depois else maxf(0.0, 1.0 - (f - imp) / 6.0) * 0.8
+		var e: float = _bulbo.estouro
+		halo.scale = Vector3.ONE * (0.75 + 0.35 * carga + 0.3 * bat + 1.6 * e)
+		nucleo.scale = Vector3.ONE * (0.8 + 0.5 * bat + 1.2 * e)
+		(q.material as StandardMaterial3D).albedo_color.a = clampf(forca * (0.75 + 0.25 * bat) + e, 0.0, 1.0)
+		(q2.material as StandardMaterial3D).albedo_color.a = clampf(forca * (0.4 + 0.6 * bat) + e, 0.0, 1.0)
+		luz.light_energy = 3.0 * forca * (0.6 + 0.4 * bat) + 8.0 * e
+		pt.emitting = not depois
+		_bulbo.estouro = maxf(0.0, e - dt * 2.5)
+		await get_tree().process_frame
+	if is_instance_valid(raiz):
+		var tw := raiz.create_tween()
+		tw.tween_property(raiz, "scale", Vector3.ONE * 0.01, 0.25)
+		tw.tween_callback(raiz.queue_free)
+
+func _invocar_chamado(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	var f := spr.frame
+	var c: Vector3 = anim._ponto_quadro(spr, BULBO_INVOCAR[mini(f, BULBO_INVOCAR.size() - 1)]) + Vector3(0, 0, 0.25)
+	if not _bulbo.is_empty():
+		_bulbo.estouro = 1.0
+	# feixe: o chamado sobe ao teto
+	var lin := GradientTexture2D.new()
+	lin.width = 64
+	lin.height = 4
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 0.5, 0.65, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.35), Color(1, 1, 1, 1), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0)])
+	lin.gradient = g
+	for camada in [[34.0, Color(1.4, 0.6, 2.2, 0.9)], [9.0, Color(2.6, 2.3, 3.0, 1.0)]]:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(camada[0] * ps, 14.0)
+		q.material = _mat_brilho(camada[1], lin)
+		m.mesh = q
+		cena.add_child(m)
+		m.global_position = c + Vector3(0, 7.0, 0)
+		m.scale = Vector3(0.2, 0.05, 1)
+		var tw := m.create_tween()
+		tw.tween_property(m, "scale", Vector3(1.0, 1.0, 1), 0.09).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(m, "global_position:y", c.y + 7.0, 0.09)
+		tw.tween_interval(0.12)
+		tw.tween_property(m, "scale:x", 0.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(q.material, "albedo_color:a", 0.0, 0.45)
+		tw.tween_callback(m.queue_free)
+	# anel de luz no ar, de frente para a camera
+	var anel_tex := _textura_radial([[0.0, Color(1, 1, 1, 0)], [0.78, Color(1, 1, 1, 0)], [0.88, Color(1, 1, 1, 1)], [0.93, Color(1, 1, 1, 0.3)], [1.0, Color(1, 1, 1, 0)]])
+	for i in 2:
+		var a := MeshInstance3D.new()
+		var qa := QuadMesh.new()
+		qa.size = Vector2(1, 1) * 150 * ps
+		qa.material = _mat_brilho(Color(1.5, 0.8, 2.2, 0.95) if i == 0 else Color(2.2, 2.0, 2.6, 0.8), anel_tex)
+		a.mesh = qa
+		cena.add_child(a)
+		a.global_position = c
+		a.scale = Vector3.ONE * 0.08
+		var tw := a.create_tween()
+		tw.tween_interval(0.07 * i)
+		tw.tween_property(a, "scale", Vector3.ONE * (1.0 - 0.3 * i), 0.4).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(qa.material, "albedo_color:a", 0.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(a.queue_free)
+	_faiscas(c, Color(1.0, 0.75, 1.0), 26)
+	_luz(c, LILAS, 9.0, 9.0, 0.6)
+	_clarao(Color(0.75, 0.45, 1.0), 0.28, 0.35)
+	anim.tremer(3, 10)
+	# os filhotes que comecam a descer ganham fio aceso e aterrissagem
+	for i in 4:
+		await get_tree().process_frame
+		for r in cena.get_tree().current_scene.find_children("AranhaReforco*", "", true, false):
+			if r is Node3D and r.visible and not r.has_meta("fx_invocar"):
+				r.set_meta("fx_invocar", true)
+				_filhote_desce(r)
+
+func _filhote_desce(r: Node3D) -> void:
+	var fio: Node3D = r.get_node_or_null("Fio")
+	var aranha: Node3D = r.get_node_or_null("Aranha")
+	if aranha == null:
+		return
+	# brilho de cristal no teto, onde o fio nasce
+	var teto: float = r.get("altura_teto") if r.get("altura_teto") != null else 7.0
+	var topo := r.global_position + Vector3(0, minf(teto, 6.2), 0.2)
+	var estrela := MeshInstance3D.new()
+	var qe := QuadMesh.new()
+	qe.size = Vector2(1.4, 1.4)
+	_quad_brilho(0.1)   # garante a textura de brilho
+	qe.material = _mat_brilho(Color(2.0, 1.4, 2.6, 1.0), _tex_brilho)
+	estrela.mesh = qe
+	cena.add_child(estrela)
+	estrela.global_position = topo
+	var twe := estrela.create_tween()
+	twe.tween_property(estrela, "scale", Vector3.ONE * 1.6, 0.12).from(Vector3.ONE * 0.1)
+	twe.tween_property(estrela, "scale", Vector3.ONE * 0.01, 0.35)
+	twe.tween_callback(estrela.queue_free)
+	# fio de seda aceso: uma faixa de luz que acompanha o fio (filha dele, estica junto)
+	if fio:
+		var lin := GradientTexture2D.new()
+		lin.width = 32
+		lin.height = 4
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+		lin.gradient = g
+		# o fio de seda de verdade (presa na teia): linha solida cor de seda + brilho lilas em volta
+		for camada in [[0.32, Color(0.9, 0.55, 1.3, 0.45), true], [0.07, Color(0.94, 0.91, 0.97, 1.0), false]]:
+			var luzfio := MeshInstance3D.new()
+			var qf := QuadMesh.new()
+			qf.size = Vector2(camada[0], 1.0)
+			var mt := _mat_brilho(camada[1], lin)
+			if not camada[2]:
+				mt.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+				mt.albedo_texture = null
+			qf.material = mt
+			luzfio.mesh = qf
+			fio.add_child(luzfio)
+			luzfio.position = Vector3(0, 0, 0.05)
+	# faiscas caindo pelo fio, deixadas pela aranha
+	var pt := CPUParticles3D.new()
+	pt.amount = 36
+	pt.lifetime = 0.7
+	pt.local_coords = false
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	pt.emission_sphere_radius = 0.25
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 30.0
+	pt.initial_velocity_min = 0.2
+	pt.initial_velocity_max = 0.8
+	pt.gravity = Vector3(0, -1.5, 0)
+	pt.mesh = _quad_brilho(0.12)
+	pt.scale_amount_min = 0.5
+	pt.scale_amount_max = 1.2
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1, 0.9, 1, 1))
+	gr.set_color(gr.get_point_count() - 1, Color(LILAS, 0.0))
+	pt.color_ramp = gr
+	aranha.add_child(pt)
+	pt.position = Vector3(0, 0.35, 0.1)
+	pt.emitting = true
+	if r.has_signal("chegou"):
+		r.chegou.connect(func(_slot): _filhote_pousa(r, aranha, pt), CONNECT_ONE_SHOT)
+
+# escorpiao aliado saindo do chao (animacao emergir): o chao racha com luz lilas, terra e pedras voam,
+# cacos de cristal e tremor; ao terminar, um lampejo
+func filhote_emerge(pe: Vector3, em: AnimatedSprite3D) -> void:
+	var c := pe + Vector3(0, 0.1, 0.3)
+	_luz(c + Vector3(0, 0.5, 0.4), LILAS, 6.0, 5.0, 1.0)
+	_poeira_terra(c, 14, 2.2)
+	_pedras_3d(c + Vector3(0, 0.2, 0), 10, 4.0, 1.0)
+	_vidro_3d(c + Vector3(0, 0.2, 0), 12, 3.6, Color(0.75, 0.5, 1.0, 0.75), Color(0.35, 0.12, 0.5))
+	_faiscas(c + Vector3(0, 0.3, 0), Color(1.0, 0.75, 1.0), 16)
+	anim.tremer(3, 14)
+	if is_instance_valid(em):
+		await em.animation_finished
+		_poeira_terra(c, 8, 1.4)
+		_faiscas(c + Vector3(0, 0.6, 0), Color(1.0, 0.8, 1.0), 10)
+		_luz(c + Vector3(0, 0.8, 0.4), LILAS, 4.0, 4.0, 0.35)
+
+func _filhote_pousa(r: Node3D, aranha: Node3D, pt: CPUParticles3D) -> void:
+	if is_instance_valid(pt):
+		pt.emitting = false
+		get_tree().create_timer(0.8).timeout.connect(pt.queue_free)
+	var pe := r.global_position + Vector3(0, 0.15, 0.3)
+	_vidro_3d(pe + Vector3(0, 0.1, 0), 14, 3.2, Color(0.75, 0.5, 1.0, 0.75), Color(0.35, 0.12, 0.5))
+	_faiscas(pe + Vector3(0, 0.3, 0), Color(1.0, 0.75, 1.0), 14)
+	_poeira_terra(pe, 10, 1.6)
+	_luz(pe + Vector3(0, 0.6, 0.4), LILAS, 5.0, 4.0, 0.4)
+	anim.tremer(2, 6)
+	if aranha is GeometryInstance3D or aranha is SpriteBase3D:
+		var base: Vector3 = aranha.scale
+		var tw := aranha.create_tween()
+		tw.tween_property(aranha, "scale", Vector3(base.x * 1.18, base.y * 0.78, base.z), 0.06)
+		tw.tween_property(aranha, "scale", Vector3(base.x * 0.94, base.y * 1.08, base.z), 0.1)
+		tw.tween_property(aranha, "scale", base, 0.12)
+	if aranha is SpriteBase3D:
+		var s := aranha as SpriteBase3D
+		var cor := s.modulate
+		s.modulate = Color(1.8, 1.4, 2.1)
+		s.create_tween().tween_property(s, "modulate", cor, 0.3)
+	# fio aceso se apaga com o fio
+	var fio := r.get_node_or_null("Fio")
+	if fio:
+		for c in fio.get_children():
+			get_tree().create_timer(0.35).timeout.connect(c.queue_free)
+
 func _sombra_chao(a: Vector3, b: Vector3, largura: float) -> MeshInstance3D:
 	if _tex_sombra == null:
 		_tex_sombra = GradientTexture2D.new()

@@ -122,14 +122,31 @@ func _criar_mikalel() -> void:
 			s2.scale = Vector3(0.8, 0.8, 0.8)
 			slot.add_child(s2)
 
-# filhotes da Matriarca descem do teto (AranhaReforco da arena) em pontos livres perto dela
+# filhotes da Matriarca: ela so invoca depois que os 2 cristais da arena foram destruidos;
+# as aranhas descem do teto nos slots que eram dos cristais (Slot2 e Slot3)
 var marcadores_reforco: Array = []
 func _marcadores_reforco() -> void:
-	for p in [Vector3(-3.6, 0, 0.9), Vector3(-8.6, 0, 0.6)]:
-		var m := Marker3D.new()
-		get_parent().get_node("Combate").add_child(m)
-		m.position = p
-		marcadores_reforco.append(m)
+	for nome in ["Slot2", "Slot3"]:
+		var slot := get_parent().get_node_or_null("Combate/Inimigos/" + nome) as Node3D
+		if slot:
+			marcadores_reforco.append(slot)
+
+func _cristais_destruidos() -> void:
+	# simula a regra: os cristais ja cairam antes da invocacao (some o cristal e a barra dele)
+	for slot in marcadores_reforco:
+		for c in (slot as Node).get_children():
+			if c is Node3D and String(c.name).begins_with("Cristal"):
+				c.visible = false
+	_barras_slots(false)
+
+func _barras_slots(ver: bool) -> void:
+	# barras B e C somem com os cristais e voltam quando os filhotes pousam
+	for h in get_tree().current_scene.find_children("*", "Control", true, false):
+		if "inimigos" in h and h.inimigos is Array:
+			for e in h.inimigos:
+				if e.no3d in marcadores_reforco:
+					e.barra.visible = ver
+			return
 
 func _atualizar_rotulo() -> void:
 	if rotulo == null:
@@ -173,16 +190,128 @@ func _invocar_filhotes() -> void:
 	var c := _chefe()
 	if c == null:
 		return
+	_cristais_destruidos()
 	var imp: int = int(c.sprite_frames.get_meta("impacto_invocar", 13))
 	while c.animation != "invocar":
 		await get_tree().process_frame
 	while c.animation == "invocar" and c.frame < imp:
 		await c.frame_changed
-	var k := 0
-	for r in get_parent().find_children("AranhaReforco*", "", true, false):
-		if r.has_method("descer") and k < marcadores_reforco.size():
-			r.descer(marcadores_reforco[k])
-			k += 1
+	# 2 aliados, cada um sorteado: aranhas descem do teto, escorpioes saem do chao (animacao emergir)
+	var aranhas := get_parent().find_children("AranhaReforco*", "", true, false)
+	var ia := 0
+	var sorteio: Array = []
+	for k in marcadores_reforco.size():
+		sorteio.append(FILHOTES[randi() % FILHOTES.size()])
+	# como na luta normal: o forte (de cristal) fica no slot de tras, o comum na frente
+	sorteio.sort_custom(func(a, b): return (a in EscalaBatalha.FORTES) and not (b in EscalaBatalha.FORTES))
+	for k in marcadores_reforco.size():
+		var tipo: String = sorteio[k]
+		var slot: Node3D = marcadores_reforco[k]
+		if tipo.begins_with("aranha") and ia < aranhas.size():
+			var r = aranhas[ia]
+			ia += 1
+			r.set_meta("slot", slot)
+			_sortear_filhote(r, tipo)
+			r.altura_teto = 11.0   # vem de fora da tela, pendurada no fio, que fica visivel a descida toda
+			r.duracao = 1.9
+			r.descer(slot)
+			r.chegou.connect(func(_s): _barras_slots(true), CONNECT_ONE_SHOT)
+		else:
+			if tipo.begins_with("aranha"):
+				tipo = "escorpiao"
+			_emergir_escorpiao(tipo, slot, aranhas[0].get_node("Aranha") if aranhas.size() > 0 else null)
+
+# cada aliado invocado e sorteado entre aranha, aranha de cristal, escorpiao e escorpiao de cristal
+const FILHOTES := ["aranha", "aranha_cristal", "escorpiao", "escorpiao_cristal"]
+func _sortear_filhote(r: Node, tipo: String) -> void:
+	var spr := r.get_node_or_null("Aranha") as AnimatedSprite3D
+	if spr == null:
+		return
+	var fr := load("res://assets/inimigos/%s/%s_frames.tres" % [tipo, tipo]) as SpriteFrames
+	if fr == null:
+		return
+	spr.sprite_frames = fr
+	spr.play("idle")
+	var ps := EscalaBatalha.ps_inimigo(tipo, spr) * _fator_tela(tipo, r.get_meta("slot") if r.has_meta("slot") else r)
+	spr.pixel_size = ps
+	spr.scale = Vector3.ONE
+	# pes no chao: o reforco apoia a base do quadro no chao; desce o desenho o vazio abaixo dos pes
+	var corpo := EscalaBatalha._corpo(spr)
+	if corpo.size.y > 0:
+		spr.offset.y = -(float(corpo.size.x) - float(corpo.end.y))
+	r.set_meta("tipo", tipo)
+
+# tamanho na tela igual ao padrao: na cena de teste dos inimigos (luta normal) a aranha de cristal
+# (1,7 m) fica com o corpo 1,09x a altura do corpo do Caesar na tela => o Caesar "vale" 1,56 m.
+# O aliado invocado fica com a mesma proporcao em relacao ao Caesar, em qualquer slot (a camera da
+# arena do chefe e outra e o slot da frente fica perto dela).
+const CAESAR_REF_M := 1.56
+func _fator_tela(tipo: String, slot: Node3D) -> float:
+	# os comuns ficam na frente tambem na luta normal: escala padrao, sem ajuste
+	if not tipo in EscalaBatalha.FORTES:
+		return 1.0
+	var cam := get_viewport().get_camera_3d()
+	var caesar := get_parent().find_child("Caesar", true, false) as AnimatedSprite3D
+	if cam == null or caesar == null or not EscalaBatalha.ALTURA.has(tipo):
+		return 1.0
+	var r := EscalaBatalha._corpo(caesar)
+	var tx := caesar.sprite_frames.get_frame_texture("idle", 0)
+	var b := caesar.global_position + Vector3(0, (tx.get_height() * 0.5 - r.end.y) * caesar.pixel_size, 0)
+	var hc := cam.unproject_position(b).y - cam.unproject_position(b + Vector3(0, r.size.y * caesar.pixel_size, 0)).y
+	var alt: float = EscalaBatalha.ALTURA[tipo]
+	var p := slot.global_position
+	var hs := cam.unproject_position(p).y - cam.unproject_position(p + Vector3(0, alt, 0)).y
+	if hs <= 0.0 or hc <= 0.0:
+		return 1.0
+	return clampf((alt / CAESAR_REF_M) * hc / hs, 0.3, 1.5)
+
+# altura do corpo (pixels opacos) de um quadro: Rect2i com end.y = base dos pes; size.x guarda a altura do quadro
+func _corpo_quadro(fr: SpriteFrames, anim_nome: String, i: int) -> Rect2i:
+	var tx := fr.get_frame_texture(anim_nome, i)
+	var at := tx as AtlasTexture
+	var img: Image = at.atlas.get_image() if at else tx.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var reg := Rect2i(at.region) if at else Rect2i(0, 0, tx.get_width(), tx.get_height())
+	var r := img.get_region(reg).get_used_rect()
+	r.size.x = reg.size.y
+	return r
+
+var filhotes_chao: Array = []
+func _emergir_escorpiao(tipo: String, slot: Node3D, modelo: AnimatedSprite3D) -> void:
+	var fr_idle := load("res://assets/inimigos/%s/%s_frames.tres" % [tipo, tipo]) as SpriteFrames
+	var fr_em := load("res://assets/inimigos/%s/%s_emergir.tres" % [tipo, tipo]) as SpriteFrames
+	if fr_idle == null or fr_em == null:
+		return
+	var idle: AnimatedSprite3D = modelo.duplicate() if modelo else AnimatedSprite3D.new()
+	idle.sprite_frames = fr_idle
+	idle.offset = Vector2.ZERO
+	idle.modulate = Color.WHITE
+	slot.add_child(idle)
+	filhotes_chao.append(idle)
+	idle.play("idle")
+	var ps := EscalaBatalha.ps_inimigo(tipo, idle) * _fator_tela(tipo, slot)
+	EscalaBatalha.ajustar_sprite(idle, ps)
+	idle.visible = false
+	# a animacao emergir tem quadro maior: escala para o corpo do ultimo quadro casar com o idle
+	var ci := _corpo_quadro(fr_idle, "idle", 0)
+	var n := fr_em.get_frame_count("emergir")
+	var ce := _corpo_quadro(fr_em, "emergir", n - 1)
+	var ps_e := ps * float(ci.size.y) / float(maxi(ce.size.y, 1))
+	var em: AnimatedSprite3D = idle.duplicate()
+	em.sprite_frames = fr_em
+	em.pixel_size = ps_e
+	em.position.y = (float(ce.end.y) - float(ce.size.x) * 0.5) * ps_e
+	em.visible = true
+	slot.add_child(em)
+	em.play("emergir")
+	var fx := get_parent().get_node_or_null("EfeitosBatalha")
+	if fx and fx.has_method("filhote_emerge"):
+		fx.filhote_emerge(slot.global_position, em)
+	await em.animation_finished
+	idle.visible = true
+	em.queue_free()
+	_barras_slots(true)
 
 # Balada da Perola: Mikalel tira o alaude das costas e toca; a regeneracao do Rei para por alguns turnos
 func _balada() -> void:
