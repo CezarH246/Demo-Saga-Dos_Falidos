@@ -102,6 +102,8 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "MatriarcaCristalina:teia": _teia_matriarca(d)
 	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") == "invocar": _invocar_carga(d)
 	elif k == "MatriarcaCristalina:invocar": _invocar_chamado(d)
+	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") == "chuva_cristais": _chuva_carga(d)
+	elif k == "MatriarcaCristalina:chuva_cristais": _chuva_cristais(d)
 	elif k == "caesar:teleporte": _teleporte(d, acao)
 	elif k == "caesar:golpe": _laminas_gemeas(d)
 	elif k == "caesar:passagem": _passagem(d)
@@ -7134,6 +7136,408 @@ func _filhote_pousa(r: Node3D, aranha: Node3D, pt: CPUParticles3D) -> void:
 	if fio:
 		for c in fio.get_children():
 			get_tree().create_timer(0.35).timeout.connect(c.queue_free)
+
+# Matriarca Cristalina · Chuva de Cristais (golpe em area, todos os herois; ataque forte: HUD some).
+# Carga (quadros 3-9, pincas erguidas): o chao treme cada vez mais, brilhos lilas pulsam sob os pes de
+# cada heroi (o aviso) e lasquinhas de cristal flutuam do chao. Quadro 10 (crava as pincas no chao):
+# quadro de impacto roxo, clarao, tremor forte; rachaduras lilas correm pelo chao das pincas ate cada
+# heroi, com espinhos de cristal pipocando no caminho; embaixo de cada heroi explode um feixe de
+# cristais 3D pontudos (transparentes, com brilho interno e contorno), cacos e faiscas, o heroi recua.
+# Os cristais racham e estouram e uma chuva de cacos cai do alto sobre os herois.
+const PINCAS_CHUVA := Vector2(250, 240)
+func _mat_cristal(claro: bool) -> StandardMaterial3D:
+	var mt := StandardMaterial3D.new()
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.albedo_color = Color(0.85, 0.65, 1.0, 0.8) if claro else Color(0.55, 0.3, 0.9, 0.82)
+	mt.roughness = 0.08
+	mt.metallic_specular = 1.0
+	mt.emission_enabled = true
+	mt.emission = Color(0.7, 0.35, 1.0) if claro else Color(0.42, 0.14, 0.78)
+	mt.emission_energy_multiplier = 0.9 if claro else 0.55
+	mt.rim_enabled = true
+	mt.rim = 1.0
+	mt.rim_tint = 0.3
+	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mt
+
+func _prisma_cristal(pai: Node3D, alto: float, raio: float, mt: Material) -> MeshInstance3D:
+	var cr := MeshInstance3D.new()
+	var cil := CylinderMesh.new()
+	cil.height = alto
+	cil.top_radius = 0.0
+	cil.bottom_radius = raio
+	cil.radial_segments = randi_range(4, 6)
+	cil.rings = 1
+	cr.mesh = cil
+	cr.material_override = mt
+	cr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pai.add_child(cr)
+	return cr
+
+func _chuva_carga(d: Dictionary) -> void:
+	_foco_miniboss(true)
+	var spr: AnimatedSprite3D = d.spr
+	_cena_chuva_inicio(spr)
+	var pes: Array = []
+	for id in ["caesar", "guinaven", "lucratis", "mikalel"]:
+		var sh = anim._spr_alvo(id)
+		if sh:
+			pes.append((sh.get_parent() as Node3D).global_position)
+	var avisos: Array = []
+	for p in pes:
+		var l := OmniLight3D.new()
+		l.light_color = LILAS
+		l.light_energy = 0.0
+		l.omni_range = 2.2
+		cena.add_child(l)
+		l.global_position = (p as Vector3) + Vector3(0, 0.25, 0.4)
+		avisos.append(l)
+		# lasquinhas de cristal subindo do chao (o chao vai estourar ali)
+		var pt := CPUParticles3D.new()
+		pt.amount = 14
+		pt.lifetime = 0.9
+		pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		pt.emission_box_extents = Vector3(0.5, 0.02, 0.35)
+		pt.direction = Vector3(0, 1, 0)
+		pt.spread = 12.0
+		pt.initial_velocity_min = 0.3
+		pt.initial_velocity_max = 0.9
+		pt.gravity = Vector3.ZERO
+		pt.mesh = _quad_brilho(0.1)
+		var gr := Gradient.new()
+		gr.set_color(0, Color(1, 0.85, 1, 0))
+		gr.add_point(0.3, Color(0.9, 0.6, 1.0, 1))
+		gr.set_color(gr.get_point_count() - 1, Color(0.6, 0.3, 1.0, 0))
+		pt.color_ramp = gr
+		cena.add_child(pt)
+		pt.global_position = (p as Vector3) + Vector3(0, 0.05, 0.3)
+		pt.emitting = true
+		avisos.append(pt)
+	var imp: int = int(spr.sprite_frames.get_meta("impacto_chuva_cristais", 10))
+	var t := 0.0
+	var ultimo_tremor := -1
+	var close_feito := false
+	# o "inicio" chega antes da animacao trocar: espera ela comecar
+	for _i in 30:
+		if spr.animation == "chuva_cristais":
+			break
+		await get_tree().process_frame
+	while spr.animation == "chuva_cristais" and spr.frame < imp:
+		_mirar_foco(spr.global_position + Vector3(0, 1.5, 0))
+		if not close_feito and spr.frame >= 6:
+			close_feito = true
+			await _cena_chuva_close(spr)
+		t += get_process_delta_time()
+		var c := clampf(float(spr.frame) / float(imp), 0.0, 1.0)
+		var bat := 0.5 + 0.5 * sin(t * lerpf(6.0, 22.0, c))
+		for a in avisos:
+			if a is OmniLight3D:
+				a.light_energy = (0.4 + 2.6 * c) * bat
+		if spr.frame >= 3 and spr.frame != ultimo_tremor:
+			ultimo_tremor = spr.frame
+			anim.tremer(1 + int(c * 3), 5)
+		await get_tree().process_frame
+	for a in avisos:
+		if a is CPUParticles3D:
+			a.emitting = false
+			get_tree().create_timer(1.0).timeout.connect(a.queue_free)
+		else:
+			a.queue_free()
+
+func _chuva_cristais(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var origem: Vector3 = anim._ponto_quadro(spr, PINCAS_CHUVA)
+	origem.y = 0.05
+	_luz(origem + Vector3(0, 0.6, 0.5), LILAS, 10.0, 6.0, 0.4)
+	_vidro_3d(origem + Vector3(0, 0.2, 0.3), 24, 4.5, Color(0.75, 0.5, 1.0, 0.8), Color(0.4, 0.12, 0.6))
+	_poeira_terra(origem, 12, 2.4)
+	anim.tremer(10, 16)
+	_clarao(Color(0.75, 0.45, 1.0), 0.3, 0.25)
+	# cutscene: lampejo roxo, linhas radiais saindo das pincas, tranco e congelada
+	_grade_vazio(5)
+	get_tree().create_timer(0.08).timeout.connect(_grade_vazio.bind(1))
+	_linhas_radiais(origem + Vector3(0, 0.5, 0), Color(1.0, 0.85, 1.0, 0.9), Color(0.7, 0.25, 1.0, 0.8))
+	_tranco_camera(1.0)
+	_hit_stop(0.1)
+	get_tree().create_timer(2.6).timeout.connect(_cena_chuva_fim)
+	var herois: Array = d.get("herois", [])
+	var pes: Array = d.get("pes", [])
+	for i in pes.size():
+		var p: Vector3 = pes[i]
+		var id: String = herois[i] if i < herois.size() else ""
+		_rachadura_ate(origem, p, 0.32)
+		get_tree().create_timer(0.32).timeout.connect(_erupcao_cristais.bind(p, id, i == 0))
+
+# ---- cutscene da Chuva de Cristais (a "ultimate" da Matriarca: mesmo peso das ultimates dos herois)
+# faixas de cinema, cena roxa escurecida com a luz so nela, camera avancando devagar ate ela;
+# no quadro 6 (pincas no alto) ela congela e um close do rosto dela atravessa a tela com a frase;
+# a camera volta de uma vez para o plano aberto e ela crava as pincas no chao.
+const FRASE_CHUVA := "— A Geoda não devolve o que engole."
+var _cam_chuva := {}
+func _cena_chuva_inicio(spr: AnimatedSprite3D) -> void:
+	_faixas_cinema(true)
+	_grade_vazio(1)
+	var centro := spr.global_position
+	_escurecer(true, centro)
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	# enquadra ela: a camera gira ate ela (o tremor da batalha usa h/v_offset, entao aqui e rotacao)
+	var q0 := cam.quaternion
+	var olhar := cam.global_transform.looking_at(centro + Vector3(0, 0.4, 0), Vector3.UP)
+	var q1 := q0.slerp(olhar.basis.get_rotation_quaternion(), 0.85)
+	_cam_chuva = {"fov": cam.fov, "q0": q0, "q1": q1}
+	var tw := cam.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(cam, "fov", cam.fov * 0.72, 0.85)
+	tw.tween_method(_girar_cam_chuva, 0.0, 1.0, 0.85)
+
+func _girar_cam_chuva(v: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam and _cam_chuva.has("q0"):
+		cam.quaternion = (_cam_chuva.q0 as Quaternion).slerp(_cam_chuva.q1, v)
+
+func _cena_chuva_close(spr: AnimatedSprite3D) -> void:
+	spr.pause()
+	_grade_vazio(3)
+	var hud = anim.hud
+	var tam := get_viewport().get_visible_rect().size
+	_camada_tela()
+	_fechar_close()
+	var camada := CanvasLayer.new()
+	camada.layer = 20
+	add_child(camada)
+	close_no = Control.new()
+	close_no.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	close_no.size = tam
+	camada.add_child(close_no)
+	var alt := tam.y * 0.42
+	var faixa := Control.new()
+	faixa.clip_contents = true
+	faixa.position = Vector2(0, tam.y * 0.5 - alt * 0.5)
+	faixa.size = Vector2(tam.x, alt)
+	close_no.add_child(faixa)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.05, 0.0, 0.09, 0.97)
+	fundo.size = faixa.size
+	faixa.add_child(fundo)
+	var rosto := TextureRect.new()
+	# rosto pintado (mesmo estilo dos closes dos herois), recortado da arte dela
+	rosto.texture = load("res://assets/inimigos/matriarca_cristalina/corte_matriarca.png")
+	rosto.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	rosto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rosto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	rosto.size = Vector2(tam.x * 1.15, alt * 1.15)
+	rosto.position = Vector2(-tam.x * 0.075, -alt * 0.075)
+	rosto.pivot_offset = rosto.size * 0.5
+	rosto.modulate = Color(1.05, 0.95, 1.15)
+	faixa.add_child(rosto)
+	for y in [0.0, alt - 6.0]:
+		var b := ColorRect.new()
+		b.color = Color(0.78, 0.4, 1.0)
+		b.position = Vector2(0, y)
+		b.size = Vector2(tam.x, 6)
+		faixa.add_child(b)
+	var frase := Label.new()
+	frase.text = FRASE_CHUVA
+	frase.add_theme_font_override("font", hud.f_italico)
+	frase.add_theme_font_size_override("font_size", 46)
+	frase.add_theme_color_override("font_color", Color(0.96, 0.88, 1.0))
+	frase.add_theme_color_override("font_outline_color", Color(0.06, 0.0, 0.1))
+	frase.add_theme_constant_override("outline_size", 10)
+	frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	frase.size = Vector2(tam.x, 60)
+	frase.position = Vector2(0, tam.y * 0.5 + alt * 0.5 + 24)
+	frase.modulate.a = 0.0
+	close_no.add_child(frase)
+	# entra da esquerda (lado dela), aproxima devagar, a frase aparece, um brilho de cristal varre o rosto
+	faixa.position.x = -tam.x
+	var tw := close_no.create_tween()
+	tw.tween_property(faixa, "position:x", 0.0, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(rosto, "scale", Vector2(1.1, 1.1), 1.6)
+	tw.parallel().tween_property(frase, "modulate:a", 1.0, 0.3).set_delay(0.25)
+	var risco := ColorRect.new()
+	risco.material = mat_add
+	risco.color = Color(0.8, 0.45, 1.0, 0.75)
+	risco.size = Vector2(tam.x * 0.08, alt)
+	risco.position = Vector2(-tam.x * 0.1, 0)
+	faixa.add_child(risco)
+	tw.parallel().tween_property(risco, "position:x", tam.x * 1.05, 0.35).set_delay(1.0)
+	anim.tremer(2, 30)
+	await get_tree().create_timer(1.55).timeout
+	# corte seco: o close some, a camera volta para o plano aberto e ela desce as pincas
+	if close_no and is_instance_valid(close_no):
+		var tf := close_no.create_tween()
+		tf.tween_property(close_no, "modulate:a", 0.0, 0.12)
+		tf.tween_callback(_fechar_close)
+	_escurecer(false)
+	_grade_vazio(1)
+	var cam := get_viewport().get_camera_3d()
+	if cam and not _cam_chuva.is_empty():
+		var tw2 := cam.create_tween().set_parallel().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw2.tween_property(cam, "fov", _cam_chuva.fov, 0.22)
+		tw2.tween_method(_girar_cam_chuva, 1.0, 0.0, 0.22)
+	spr.play()
+
+func _cena_chuva_fim() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam and _cam_chuva.has("q0"):
+		cam.quaternion = _cam_chuva.q0
+		cam.fov = _cam_chuva.fov
+	_faixas_cinema(false)
+	_grade(0)
+	_foco_miniboss(false)
+	_cam_chuva = {}
+
+func _rachadura_ate(de: Vector3, para: Vector3, dur: float) -> void:
+	# rachadura lilas acesa correndo pelo chao, com espinhos de cristal pipocando no caminho
+	var pts: Array = [de]
+	var n := 7
+	for k in range(1, n + 1):
+		var t := float(k) / float(n)
+		var q := de.lerp(para, t)
+		if k < n:
+			q += Vector3(randf_range(-0.25, 0.25), 0, randf_range(-0.25, 0.25))
+		q.y = 0.06
+		pts.append(q)
+	for k in range(1, pts.size()):
+		get_tree().create_timer(dur * float(k - 1) / float(n)).timeout.connect(_desenhar_raio.bind(pts.slice(k - 1, k + 1), 0.9, 0.28, false, false))
+		if k < pts.size() - 1:
+			get_tree().create_timer(dur * float(k) / float(n)).timeout.connect(_espinho_caminho.bind(pts[k]))
+
+func _espinho_caminho(p: Vector3) -> void:
+	var esc: float = anim.escala
+	var g := Node3D.new()
+	cena.add_child(g)
+	g.global_position = p
+	var mt := _mat_cristal(randf() < 0.4)
+	for j in randi_range(1, 3):
+		var alto := randf_range(0.35, 0.7) * esc
+		var cr := _prisma_cristal(g, alto, randf_range(0.08, 0.14) * esc, mt)
+		cr.rotation = Vector3(randf_range(-0.4, 0.4), randf_range(0, TAU), randf_range(-0.5, 0.5))
+		cr.position = Vector3(randf_range(-0.12, 0.12), alto * 0.4, randf_range(-0.1, 0.1))
+	g.scale = Vector3(1, 0.01, 1)
+	var tw := g.create_tween()
+	tw.tween_property(g, "scale", Vector3.ONE, 0.07).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.35)
+	tw.tween_property(g, "scale", Vector3(1, 0.01, 1), 0.2).set_ease(Tween.EASE_IN)
+	tw.tween_callback(g.queue_free)
+	_poeira_terra(p, 3, 1.2)
+
+func _erupcao_cristais(p: Vector3, id: String, principal: bool) -> void:
+	var esc: float = anim.escala
+	var centro := p + Vector3(0, 0.7 * esc, 0.3)
+	if principal:
+		_quadro_impacto("matriarca_cristalina", centro)
+	var grupo := Node3D.new()
+	cena.add_child(grupo)
+	grupo.global_position = p + Vector3(0, 0, 0.25)
+	var escuro := _mat_cristal(false)
+	var claro := _mat_cristal(true)
+	var n := 11
+	for j in n:
+		var t := (float(j) / float(n - 1)) * 2.0 - 1.0
+		var alto := randf_range(1.4, 2.6) * esc * (1.0 - 0.35 * absf(t))
+		var cr := _prisma_cristal(grupo, alto, randf_range(0.2, 0.38) * esc, claro if j % 3 == 0 else escuro)
+		var inclina := t * 0.8 + randf_range(-0.15, 0.15)
+		cr.rotation = Vector3(randf_range(-0.35, 0.35), randf_range(0, TAU), -inclina)
+		cr.position = Vector3(t * 0.6 * esc, alto * 0.5 * cos(inclina) - 0.15, randf_range(-0.3, 0.3))
+		cr.scale = Vector3(1, 0.01, 1)
+		var tw := cr.create_tween()
+		tw.tween_interval(absf(t) * 0.07)
+		tw.tween_property(cr, "scale", Vector3(1.1, 1.12, 1.1), 0.09).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(cr, "scale", Vector3.ONE, 0.12)
+	_vidro_3d(centro, 40, 7.0, Color(0.8, 0.5, 1.0, 0.85), Color(0.5, 0.15, 0.75))
+	_faiscas(centro, Color(0.95, 0.75, 1.0), 22)
+	_poeira_terra(p + Vector3(0, 0.05, 0.3), 10, 2.4)
+	_luz(centro + Vector3(0, 0.4, 0.6), LILAS, 9.0, 5.0, 0.5)
+	_recuo_heroi(id, 0.35)
+	if principal:
+		anim.tremer(12, 18)
+	# segura, racha e estoura; os cacos voam e uma chuva de cristais cai do alto
+	await get_tree().create_timer(0.55).timeout
+	if not is_instance_valid(grupo):
+		return
+	for cr in grupo.get_children():
+		_tremer_no(cr, 0.18, 0.03)
+	await get_tree().create_timer(0.2).timeout
+	_vidro_3d(centro, 60, 9.0, Color(0.85, 0.6, 1.0, 0.85), Color(0.5, 0.15, 0.75))
+	_faiscas(centro + Vector3(0, 0.3, 0), Color(1.0, 0.85, 1.0), 26)
+	_luz(centro, Color(0.9, 0.7, 1.0), 8.0, 5.0, 0.3)
+	if principal:
+		_clarao(Color(0.85, 0.6, 1.0), 0.25, 0.2)
+		anim.tremer(6, 10)
+	for c in grupo.get_children():
+		var c3 := c as Node3D
+		var lado := signf(c3.position.x) if absf(c3.position.x) > 0.05 else (1.0 if randf() > 0.5 else -1.0)
+		var alvo := c3.position + Vector3(lado * randf_range(1.2, 2.8), randf_range(0.8, 2.0), randf_range(0.2, 1.0)) * esc
+		var tw := c3.create_tween().set_parallel()
+		tw.tween_property(c3, "position", alvo, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(c3, "rotation", c3.rotation + Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6)), 0.7)
+		tw.tween_property(c3, "scale", Vector3.ONE * randf_range(0.2, 0.5), 0.7)
+		tw.chain().tween_property(c3, "position:y", alvo.y - 3.0 * esc, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	get_tree().create_timer(1.2).timeout.connect(grupo.queue_free)
+	_chuva_cacos(p)
+
+func _chuva_cacos(p: Vector3) -> void:
+	# a "chuva": cristais pontudos de verdade caem do alto (de fora da tela) em cima do heroi, em ondas,
+	# com ponta para baixo e rastro de luz; cada um crava no chao e estoura em cacos e faiscas
+	var esc: float = anim.escala
+	var n := 9
+	for k in n:
+		var atraso := 0.06 + 0.09 * float(k) + randf_range(0.0, 0.05)
+		var alvo := p + Vector3(randf_range(-0.7, 0.7), 0.0, randf_range(-0.2, 0.6)) * esc
+		if k % 3 == 0:
+			alvo = p + Vector3(randf_range(-0.15, 0.15), 0.0, 0.35)   # alguns caem bem em cima do heroi
+		get_tree().create_timer(atraso).timeout.connect(_cristal_cai.bind(alvo, randf_range(0.8, 1.3)))
+
+func _cristal_cai(alvo: Vector3, tam: float) -> void:
+	var esc: float = anim.escala
+	var g := Node3D.new()
+	cena.add_child(g)
+	var alto := 0.75 * esc * tam
+	var cr := _prisma_cristal(g, alto, 0.13 * esc * tam, _mat_cristal(randf() < 0.5))
+	cr.rotation.x = PI   # ponta para baixo
+	cr.position.y = alto * 0.5
+	# rastro de luz atras do cristal
+	var lin := GradientTexture2D.new()
+	lin.width = 16
+	lin.height = 4
+	var gr := Gradient.new()
+	gr.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	gr.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	lin.gradient = gr
+	var rastro := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.12 * esc * tam, 2.2)
+	q.material = _mat_brilho(Color(1.2, 0.7, 1.8, 0.6), lin)
+	rastro.mesh = q
+	g.add_child(rastro)
+	rastro.position.y = alto + 1.1
+	var inclina := randf_range(-0.25, 0.25)
+	g.rotation.z = inclina
+	var topo := alvo + Vector3(-sin(inclina) * 8.0, 8.0, 0)
+	g.global_position = topo
+	var tw := g.create_tween()
+	tw.tween_property(g, "global_position", alvo, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_cristal_crava.bind(g, alvo, tam))
+
+func _cristal_crava(g: Node3D, alvo: Vector3, tam: float) -> void:
+	var esc: float = anim.escala
+	_vidro_3d(alvo + Vector3(0, 0.15, 0.1), int(10 * tam), 4.0, Color(0.85, 0.6, 1.0, 0.85), Color(0.5, 0.15, 0.75))
+	_faiscas(alvo + Vector3(0, 0.2, 0.2), Color(1.0, 0.85, 1.0), 8)
+	_poeira_terra(alvo, 3, 1.4)
+	_luz(alvo + Vector3(0, 0.4, 0.4), LILAS, 3.0, 3.0, 0.2)
+	anim.tremer(2, 4)
+	# fica cravado um instante e estilhaca
+	for c in g.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh is QuadMesh:
+			c.queue_free()
+	var tw := g.create_tween()
+	tw.tween_interval(0.25)
+	tw.tween_property(g, "scale", Vector3(1.3, 0.05, 1.3), 0.1).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_vidro_3d.bind(alvo + Vector3(0, 0.2, 0.1), 8, 3.0, Color(0.85, 0.6, 1.0, 0.85), Color(0.5, 0.15, 0.75)))
+	tw.tween_callback(g.queue_free)
 
 func _sombra_chao(a: Vector3, b: Vector3, largura: float) -> MeshInstance3D:
 	if _tex_sombra == null:
