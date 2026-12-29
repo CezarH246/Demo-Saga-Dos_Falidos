@@ -107,7 +107,7 @@ herois = [
     ['Ataque básico (Chama das Trevas)', 'Chama negra em pixel art; explosão roxa', 'Não', 'Feito'],
     ['Chamas de Laucaris', 'Bola de fogo em pixel art do tamanho da chama do sprite, saindo da mão; explosão', 'Sim', 'Feito'],
     ['Tempestade Impetuosa', 'Raio 3D do cajado, passa por trás do Caesar e salta entre alvos', 'Sim, no fim', 'Feito'],
-    ['Sussurro do Vazio (ult)', 'Buraco negro 3D com 3 pulsos; silhueta do Nihil (só o sorriso nítido); close com olhos roxos "— O nada também escuta."', 'Cutscene', 'Feito'],
+    ['Sussurro do Vazio (ult)', 'Buraco negro 3D grande estilo Gargantua (sombra, anel de fóton, disco refratado e disco achatado, halo de poeira escura) com 3 pulsos; silhueta do Nihil (só o sorriso nítido); close com olhos roxos "— O nada também escuta."', 'Cutscene', 'Feito'],
     ['Defesa (Barreira Arcana)', 'Escudo com onda e estilhaços', 'Sim', 'Feito'],
    ], ['bola_fogo_voo.png', 'tempestade_raio.png', 'ult_guinaven.png']),
   ('Lucratis', 'Berserker · azul-gelo (#08182a / #e2f6ff)', AZUL, [

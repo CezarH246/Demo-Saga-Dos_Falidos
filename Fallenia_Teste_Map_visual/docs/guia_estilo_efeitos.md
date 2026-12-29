@@ -57,7 +57,7 @@ Estilo aprovado em 27/12/2026, depois dos kits completos de Caesar, Guinaven e L
 - Chamas de Laucaris: bola de fogo em pixel art do tamanho da chama do sprite, saindo da mão; explosão com quadro de impacto.
 - Tempestade Impetuosa: raio 3D que sai do cajado, passa por trás do Caesar e salta entre os alvos; quadro de impacto no fim.
 - Barreira Arcana: escudo com onda e estilhaços; quadro de impacto no bloqueio.
-- Sussurro do Vazio: buraco negro 3D com 3 pulsos, silhueta do Nihil surgindo da escuridão (só o sorriso nítido), silêncio, close com os olhos roxos.
+- Sussurro do Vazio: buraco negro 3D grande no estilo Gargantua (`SH_BURACO`, quad 11,4 x 6, sombra com ~0,8 de raio): sombra preta, anel de fóton fino, disco refratado abraçando a sombra por cima (largo) e por baixo (fino), disco de acreção achatado cortando a frente, estrias finas girando e um halo enorme de poeira escura em espiral; paleta roxa do Vazio com miolo quase branco. 3 pulsos, silhueta do Nihil surgindo da escuridão (só o sorriso nítido), silêncio, close com os olhos roxos.
 
 ### Lucratis
 - Machadada (básico): poeira e lascas em pixel art, impacto 3D no chão, sem quadro de impacto.

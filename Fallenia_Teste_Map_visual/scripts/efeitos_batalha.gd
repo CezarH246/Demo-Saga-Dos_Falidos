@@ -2254,28 +2254,63 @@ func _cura(d: Dictionary) -> void:
 const SH_BURACO := """
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
-uniform float nucleo = 0.26;
+// buraco negro estilo Gargantua: sombra preta, anel de foton, disco refratado abracando a sombra por
+// cima e por baixo, disco de acrecao achatado cortando a frente e um halo enorme de poeira escura girando
+uniform float nucleo = 0.27;     // raio da sombra (altura do quad = 2)
 uniform float brilho = 1.0;
+uniform float aspecto = 1.9;     // largura / altura do quad (o disco achatado e largo)
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ruido(vec2 p){
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 void fragment(){
-	vec2 p = UV * 2.0 - 1.0;
+	vec2 p = (UV * 2.0 - 1.0) * vec2(aspecto, -1.0);
+	float rs = nucleo;
 	float r = length(p);
 	float a = atan(p.y, p.x);
-	// disco de acrecao girando: faixas em espiral que correm para dentro
-	float giro = a * 3.0 + r * 9.0 - TIME * 3.2;
-	float n = ruido(vec2(giro, r * 5.0)) * 0.6 + ruido(vec2(giro * 2.1, r * 11.0 - TIME)) * 0.4;
-	float anel = exp(-max(r - nucleo, 0.0) * 7.0) * step(nucleo, r);
-	float halo = exp(-max(r - nucleo, 0.0) * 2.2) * 0.35;
-	float luz = (anel * (0.8 + 1.6 * n) + halo) * brilho;
-	float borda = exp(-abs(r - nucleo) * 60.0) * 2.5 * brilho;   // linha fina de luz no horizonte
-	vec3 c = vec3(0.776, 0.141, 0.949) * luz * 2.2 + vec3(1.0, 0.86, 1.0) * borda;
-	float preto = 1.0 - smoothstep(nucleo - 0.012, nucleo, r);
-	ALBEDO = mix(c, vec3(0.0), preto);
-	ALPHA = clamp(max(preto, luz * 1.3 + borda), 0.0, 1.0) * (1.0 - smoothstep(0.85, 1.0, r));
+	vec3 roxo = vec3(0.776, 0.141, 0.949);
+	vec3 quente = vec3(1.0, 0.86, 1.0);
+	// 1) halo enorme de poeira escura, em espiral, girando devagar (o que da o ar ameacador)
+	float sw = a * 2.0 + log(r + 0.001) * 7.0 - TIME * 0.7;
+	float poeira = ruido(vec2(sw * 1.6, r * 7.0)) * 0.6 + ruido(vec2(sw * 3.2, r * 16.0 + TIME * 0.4)) * 0.4;
+	float faixas = 0.55 + 0.45 * sin(r * 34.0 - a * 2.0 + TIME * 1.1 + poeira * 3.0);
+	float halo = smoothstep(rs * 1.1, rs * 1.9, r) * (1.0 - smoothstep(rs * 2.4, rs * 3.4, r));
+	float halo_a = halo * (0.35 + 0.5 * poeira * faixas);
+	vec3 c = mix(vec3(0.005, 0.0, 0.01), vec3(0.09, 0.02, 0.12), poeira * faixas);   // poeira escura, quase preta
+	float alfa = halo_a * 1.15;
+	// 2) a sombra
+	float preto = 1.0 - smoothstep(rs * 0.97, rs, r);
+	c = mix(c, vec3(0.0), preto);
+	alfa = max(alfa, preto);
+	// 3) disco refratado: abraca a sombra por cima (largo) e por baixo (mais fino e fraco)
+	float cima = smoothstep(-0.05, 0.08, p.y);
+	float larg = mix(0.45, 0.8, cima) * rs;
+	float d = r - rs * 1.04;
+	// faixa definida (borda de fora nitida), com estrias girando
+	float lente = step(0.0, d) * exp(-d / (larg * 0.4)) * (1.0 - smoothstep(larg * 0.7, larg, d));
+	// estrias finas concentricas (como o disco visto de cima), correndo devagar em volta
+	float estria = ruido(vec2(a * 2.5 - TIME * 1.4, r * 140.0)) * 0.6 + ruido(vec2(a * 6.0 + TIME * 0.8, r * 60.0)) * 0.4;
+	lente *= (0.55 + 0.8 * estria) * mix(0.6, 1.1, cima);
+	// 4) anel de foton: linha fina e muito clara colada na sombra
+	float foton = exp(-abs(r - rs * 1.015) * 110.0) * 1.8;
+	// 5) disco de acrecao achatado passando na frente da sombra
+	float rx = abs(p.x);
+	float esp = rs * (0.09 * (1.0 - smoothstep(rs, rs * 4.6, rx)) + 0.02);
+	float disco = exp(-pow(p.y / esp, 2.0)) * (1.0 - smoothstep(rs * 3.2, rs * 5.4, rx));
+	disco *= (0.6 + 0.7 * ruido(vec2(rx * 6.0 - TIME * 2.2, p.y * 160.0)));
+	disco *= 1.0 + 1.8 * exp(-rx / (rs * 1.4));
+	disco *= 1.0 + 0.35 * clamp(p.x / rs, -1.0, 1.0);     // um lado mais forte (giro do disco)
+	// brilho total: roxo por fora, quase branco onde e mais forte
+	float g = (lente * 1.2 + foton + disco) * brilho;
+	vec3 cg = mix(roxo * 2.2, quente * 2.8, clamp(g - 0.7, 0.0, 1.0));
+	c = c * (1.0 - clamp(g, 0.0, 1.0)) + cg * g;
+	alfa = max(alfa, clamp(g * 1.2, 0.0, 1.0));
+	// bordas do quad somem (sem cantos)
+	vec2 q = abs(UV * 2.0 - 1.0);
+	alfa *= (1.0 - smoothstep(0.82, 1.0, q.x)) * (1.0 - smoothstep(0.82, 1.0, q.y));
+	ALBEDO = c;
+	ALPHA = clamp(alfa, 0.0, 1.0);
 }
 """
 var sh_buraco: Shader
@@ -2388,7 +2423,7 @@ func _vazio_abrir(d: Dictionary) -> void:
 	buraco_3d.global_position = alto
 	var m := MeshInstance3D.new()
 	var q := QuadMesh.new()
-	q.size = Vector2(4.4, 4.4)
+	q.size = Vector2(6.0 * 1.9, 6.0)   # maior: sombra com ~0,8 de raio e disco achatado largo
 	m.mesh = q
 	buraco_mt = ShaderMaterial.new()
 	buraco_mt.shader = sh_buraco
@@ -2668,7 +2703,7 @@ func _rajada_buraco(n: int, forte: bool) -> void:
 		return
 	raio_esc = anim.escala
 	var c: Vector3 = buraco_3d.global_position + Vector3(0, 0, 0.35)
-	var borda: float = 4.4 * 0.5 * 0.26 * buraco_3d.scale.x   # raio do horizonte (nucleo do shader)
+	var borda: float = 6.0 * 0.5 * 0.27 * buraco_3d.scale.x   # raio do horizonte (nucleo do shader)
 	for _i in n:
 		var ang := randf() * TAU
 		var dir := Vector3(cos(ang), sin(ang), 0)
