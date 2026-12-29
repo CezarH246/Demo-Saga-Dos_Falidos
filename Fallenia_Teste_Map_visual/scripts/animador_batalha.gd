@@ -70,6 +70,12 @@ func _tocar(spr: AnimatedSprite3D, anim: String, velocidade := 1.0) -> bool:
 	spr.speed_scale = velocidade
 	spr.play(anim)
 	spr.frame = 0
+	# chefes: as folhas tem alturas diferentes (idle 212, ataque 248...) com os pes na borda de baixo;
+	# sobe o centro para os pes ficarem no chao (meta "h_base" = altura do quadro do idle)
+	if spr.has_meta("h_base"):
+		var tx := spr.sprite_frames.get_frame_texture(anim, 0)
+		if tx:
+			spr.offset.y = (tx.get_height() - float(spr.get_meta("h_base"))) * 0.5
 	return true
 
 func _ate_frame(spr: AnimatedSprite3D, anim: String, f: int) -> void:
@@ -1018,6 +1024,145 @@ func _inimigo_ataca(k: int, _id_heroi: String) -> void:
 		"alvo": sh.global_position if sh else spr.global_position + Vector3(6, 0, 0)})
 	# o resto do ataque do inimigo termina sozinho e ele volta para o lugar
 	_volta_inimigo(spr, slot, base)
+
+# --------------------------------------------------------------- CHEFES (Matriarca, Rei Tritao)
+# Acao de chefe: toca a animacao, avisa os efeitos no quadro de impacto (meta "impacto_<acao>" da
+# folha) e aplica o resultado. Chaves em efeitos_batalha.gd: "<NomeDoNo>:inicio" e "<NomeDoNo>:<acao>".
+#   alvo_unico: ataque, ferroada, teia, ...   area: chuva_cristais, maremoto   sem dano: invocar, regeneracao
+const CHEFE_AREA := ["chuva_cristais", "maremoto"]
+const CHEFE_SEM_DANO := ["invocar", "regeneracao", "furia", "entrada"]
+
+# o alvo pode ser um heroi da HUD ou um extra da cena (ex.: Mikalel no teste, sem card)
+func _spr_alvo(id: String) -> AnimatedSprite3D:
+	var s := _spr_heroi(id)
+	if s:
+		return s
+	var raiz := get_tree().current_scene
+	var n := raiz.find_child(id.capitalize().replace(" ", ""), true, false) if raiz else null
+	return n as AnimatedSprite3D
+
+func _idle_chefe(spr: AnimatedSprite3D) -> String:
+	return "idle_furioso" if spr.get_meta("furioso", false) and _tem(spr, "idle_furioso") else "idle"
+
+func chefe_acao(k: int, acao: String, id_heroi: String) -> void:
+	if ocupado:
+		return
+	var spr := _spr_inimigo(k)
+	if spr == null or not _tem(spr, acao):
+		return
+	ocupado = true
+	var nome := String(spr.name)
+	acao_atual = acao
+	id_atual = nome
+	hud._mudar_estado_painel("inimigo")
+	var alvos: Array = []
+	if acao in CHEFE_AREA:
+		for id in ["caesar", "guinaven", "lucratis", "mikalel"]:
+			if _spr_alvo(id):
+				alvos.append(id)
+	elif not acao in CHEFE_SEM_DANO:
+		alvos = [id_heroi]
+	var pes := []
+	for id in alvos:
+		var sa := _spr_alvo(id)
+		pes.append((sa.get_parent() as Node3D).global_position if sa else Vector3(4, 0, 1))
+	_m(nome, "inicio", {"k": k, "spr": spr, "heroi": id_heroi, "acao": acao})
+	_tocar(spr, acao)
+	var imp: int = int(spr.sprite_frames.get_meta("impacto_" + acao, spr.sprite_frames.get_frame_count(acao) / 2))
+	await _ate_frame(spr, acao, imp)
+	var sh := _spr_alvo(id_heroi)
+	_m(nome, acao, {"k": k, "spr": spr, "heroi": id_heroi, "herois": alvos, "pes": pes,
+		"alvo": (sh.get_parent() as Node3D).global_position if sh else spr.global_position + Vector3(6, 0, 0)})
+	for id in alvos:
+		var i: int = hud.indice_heroi(id)
+		if i >= 0:
+			hud.dano_heroi(i, _dano_aleatorio(90 if acao in CHEFE_AREA else 120))
+		var sa := _spr_alvo(id)
+		if sa and _tem(sa, "dano"):
+			_dano_e_volta(sa)
+	if not alvos.is_empty():
+		tremer(4, 12)
+	await _ate_fim(spr, acao)
+	if acao == "furia":
+		spr.set_meta("furioso", true)
+	_tocar(spr, _idle_chefe(spr))
+	_m(nome, "fim_acao", {"k": k, "spr": spr, "acao": acao})
+	ocupado = false
+
+func _dano_e_volta(sa: AnimatedSprite3D) -> void:
+	await _anim(sa, "dano")
+	if is_instance_valid(sa):
+		_tocar(sa, "idle")
+
+# estados de chefe que nao sao golpe: fase (normal <-> furioso), break, derrota, entrada
+func chefe_estado(k: int, estado: String) -> void:
+	if ocupado:
+		return
+	var spr := _spr_inimigo(k)
+	if spr == null:
+		return
+	ocupado = true
+	var nome := String(spr.name)
+	acao_atual = estado
+	id_atual = nome
+	_m(nome, "inicio_" + estado, {"k": k, "spr": spr})
+	match estado:
+		"fase2":   # passa para a fase 2: transicao, rugido de furia e idle furioso
+			if _tem(spr, "normal_para_furioso"):
+				await _anim(spr, "normal_para_furioso")
+			if _tem(spr, "furia"):
+				_tocar(spr, "furia")
+				_m(nome, "furia", {"k": k, "spr": spr})
+				await _ate_fim(spr, "furia")
+			spr.set_meta("furioso", true)
+		"fase1":
+			if spr.get_meta("furioso", false) and _tem(spr, "furioso_para_normal"):
+				await _anim(spr, "furioso_para_normal")
+			spr.set_meta("furioso", false)
+		"break":
+			if _tem(spr, "break_inicio"):
+				_m(nome, "break", {"k": k, "spr": spr})
+				await _anim(spr, "break_inicio")
+			_tocar(spr, "break")
+			spr.set_meta("broken", true)
+			_m(nome, "fim_" + estado, {"k": k, "spr": spr})
+			ocupado = false
+			return
+		"derrota":
+			if _tem(spr, "derrota"):
+				_tocar(spr, "derrota")
+				var imp: int = int(spr.sprite_frames.get_meta("impacto_derrota", 7))
+				await _ate_frame(spr, "derrota", imp)
+				_m(nome, "derrota", {"k": k, "spr": spr})
+				await _ate_fim(spr, "derrota")
+			if _tem(spr, "caido"):
+				_tocar(spr, "caido")
+			_m(nome, "fim_" + estado, {"k": k, "spr": spr})
+			ocupado = false
+			return
+		"libertar":   # Rei Tritao: o pergaminho sai do peito, ele se purifica e volta ao normal (sao)
+			for a in ["purificacao", "transformacao"]:
+				if _tem(spr, a):
+					_tocar(spr, a)
+					_m(nome, a, {"k": k, "spr": spr})
+					await _ate_fim(spr, a)
+			var sao: SpriteFrames = load("res://assets/inimigos/tritao_rei_sao/tritao_rei_sao_frames.tres")
+			if sao:
+				spr.sprite_frames = sao
+				var tx := sao.get_frame_texture("idle", 0)
+				if tx and spr.has_meta("h_base"):
+					spr.set_meta("h_base", tx.get_height())
+				_m(nome, "sao", {"k": k, "spr": spr})
+				await _loop(spr, "confuso", 2.5)
+			spr.set_meta("furioso", false)
+		"entrada":
+			if _tem(spr, "entrada"):
+				_m(nome, "entrada", {"k": k, "spr": spr})
+				await _anim(spr, "entrada")
+	spr.set_meta("broken", false)
+	_tocar(spr, _idle_chefe(spr))
+	_m(nome, "fim_" + estado, {"k": k, "spr": spr})
+	ocupado = false
 
 func _volta_inimigo(spr: AnimatedSprite3D, slot: Node3D, base: Vector3) -> void:
 	await _ate_fim(spr, "ataque")

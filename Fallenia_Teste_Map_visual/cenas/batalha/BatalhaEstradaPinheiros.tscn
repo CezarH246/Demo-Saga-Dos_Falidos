@@ -4383,20 +4383,6 @@ animation = &"idle"
 autoplay = "idle"
 frame_progress = 0.56
 
-[node name="Slot4" type="Marker3D" parent="Combate/Inimigos"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 2.4)
-
-[node name="Lobo_preto" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.768, 0)
-pixel_size = 0.016
-billboard = 2
-alpha_cut = 1
-texture_filter = 0
-sprite_frames = ExtResource("92")
-animation = &"idle"
-autoplay = "idle"
-frame_progress = 0.26
-
 [node name="Slot1" type="Marker3D" parent="Combate/Herois"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2.5)
 

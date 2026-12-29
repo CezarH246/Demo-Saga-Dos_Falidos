@@ -74,14 +74,18 @@ PI_ = '/tmp/pdfimg/'
 
 # ---------------- capa / resumo
 H.append(Paragraph('Fallenia: ataques e efeitos de batalha', s_tit))
-H.append(Paragraph('Acompanhamento do kit de efeitos dos heróis e dos ataques dos inimigos e chefes. Situação em 27/12/2026. '
+H.append(Paragraph('Acompanhamento do kit de efeitos dos heróis e dos ataques dos inimigos e chefes. Situação em 28/12/2026. '
     'Classe, elemento e destaque de cada inimigo vêm do manual de combate; a receita dos efeitos, do guia <b>docs/guia_estilo_efeitos.md</b>.', s_sub))
 H.append(Spacer(1, 8))
 H.append(tabela(['Grupo', 'Total', 'Feito', 'A fazer', 'Onde testar'], [
     ['Heróis (Caesar, Guinaven, Lucratis)', '3 kits completos (15 ações)', '15', '0', 'cenas/batalha/TesteEfeitos.tscn'],
     ['Inimigos comuns', '18', '18 (todos)', '0', 'cenas/batalha/TesteInimigos.tscn (um por vez, Z/X)'],
-    ['Chefes', '4', '2 (Chefe dos Bandidos, Tritão Capitão)', '2', 'cenas/batalha/TesteInimigos.tscn (página 19 em diante)'],
+    ['Chefes', '4', '2 (Chefe dos Bandidos, Tritão Capitão)', '2', 'TesteInimigos.tscn (miniboss) · TesteChefeMatriarca / TesteChefeRei (chefes)'],
 ], [0.25, 0.2, 0.17, 0.15, 0.23]))
+H.append(Spacer(1, 6))
+H.append(Paragraph('<b>Escala (28/12):</b> estilo Final Fantasy, aplicada em todas as batalhas por scripts/escala_batalha.gd. Heróis menores e mais nítidos (pixel 0,0162; efeitos dos heróis acompanham, escala 0,65); '
+    'inimigos por altura: chefes 4,6 m, Capitão 3,4 m, Chefe dos Bandidos 3,0 m, fortes 2,75 m, comuns 1,6 m (herói ~1,05 m). Sempre 3 inimigos; luta de chefe e luta normal com formações sem sobreposição. '
+    'Invocações (jogo completo) 1,6x o herói, atrás do portador. Comparação em cenas/batalha/TesteEscala.tscn.', s_sub))
 H.append(Spacer(1, 10))
 H.append(Paragraph('A receita (vale para heróis e inimigos)', s_h1))
 H.append(tabela(['Camada', 'Onde entra', 'Regra'], [

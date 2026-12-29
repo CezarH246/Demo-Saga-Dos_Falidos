@@ -4,7 +4,7 @@ extends Node
 #   1 ou Espaco = o inimigo ataca o heroi alvo
 #   H          = troca o heroi alvo (Caesar, Guinaven, Lucratis)
 #   (da HUD) D = o inimigo ataca e o heroi da vez defende; S = ataca e o heroi toma o golpe
-#   L          = modo leve (PC sem placa de video)
+#   L          = modo leve (autoload ModoLeve, vale em todas as cenas)
 # Este no precisa vir ANTES do HudBatalha na cena: troca o sprite antes de a HUD montar as barras.
 
 # inimigos comuns, na ordem em que vamos fazer os ataques (os chefes entram depois:
@@ -23,7 +23,6 @@ const HEROIS := ["caesar", "guinaven", "lucratis"]
 static var pagina := 0
 static var heroi := 0
 var rotulo: Label
-var modo_leve := false
 
 func _ready() -> void:
 	_montar_pagina()
@@ -80,7 +79,7 @@ func _hud():
 func _atualizar_rotulo() -> void:
 	var h = _hud()
 	var nome := _nome_no(INIMIGOS[pagina])
-	rotulo.text = ("LEVE  " if modo_leve else "") + "INIMIGO %d/%d: %s [Z/X]   ataque [1 ou Espaco]   alvo: %s [H]   [L] leve" % [
+	rotulo.text = "INIMIGO %d/%d: %s [Z/X]   ataque [1 ou Espaco]   alvo: %s [H]   [L] modo leve" % [
 		pagina + 1, INIMIGOS.size(), h._nome_bonito(nome) if h else nome, String(HEROIS[heroi]).capitalize()]
 
 # na cena de teste e sempre a vez do inimigo: os 3 cards dos herois ficam recolhidos
@@ -113,16 +112,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_atualizar_rotulo()
 		KEY_1, KEY_SPACE:
 			_atacar(0)
-		KEY_L:
-			modo_leve = not modo_leve
-			var vp := get_viewport()
-			vp.scaling_3d_scale = 0.5 if modo_leve else 1.0
-			vp.msaa_3d = Viewport.MSAA_DISABLED if modo_leve else Viewport.MSAA_2X
-			var we := get_parent().find_child("WorldEnvironment", true, false) as WorldEnvironment
-			if we and we.environment:
-				we.environment.ssao_enabled = not modo_leve
-				we.environment.volumetric_fog_enabled = not modo_leve
-			_atualizar_rotulo()
 		_:
 			return
 	get_viewport().set_input_as_handled()

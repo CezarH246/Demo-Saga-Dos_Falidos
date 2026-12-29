@@ -2649,27 +2649,6 @@ transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
 mesh = SubResource("QuadMesh_107")
 cast_shadow = 0
 
-[node name="Slot4" type="Marker3D" parent="Combate/Inimigos"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2.8)
-
-[node name="TritaoCantoraMares" type="AnimatedSprite3D" parent="Combate/Inimigos/Slot4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 0)
-pixel_size = 0.025
-billboard = 2
-shaded = true
-layers = 2
-alpha_cut = 1
-texture_filter = 0
-sprite_frames = ExtResource("53")
-animation = &"idle"
-autoplay = "idle"
-frame_progress = 0.05
-
-[node name="Sombra" type="MeshInstance3D" parent="Combate/Inimigos/Slot4"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, 0)
-mesh = SubResource("QuadMesh_109")
-cast_shadow = 0
-
 [node name="Slot1" type="Marker3D" parent="Combate/Herois"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2.5)
 

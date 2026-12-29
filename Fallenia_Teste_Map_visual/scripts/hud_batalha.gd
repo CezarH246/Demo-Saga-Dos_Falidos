@@ -132,6 +132,8 @@ func _ready() -> void:
 	animador = load("res://scripts/animador_batalha.gd").new()
 	animador.hud = self
 	add_child(animador)
+	# escala e posicionamento das batalhas (estilo Final Fantasy): herois, 3 inimigos, formacoes
+	EscalaBatalha.aplicar(get_parent(), animador)
 	raiz = Control.new()
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
