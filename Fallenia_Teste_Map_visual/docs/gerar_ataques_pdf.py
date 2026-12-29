@@ -85,7 +85,7 @@ H.append(tabela(['Grupo', 'Total', 'Feito', 'A fazer', 'Onde testar'], [
 H.append(Spacer(1, 6))
 H.append(Paragraph('<b>Escala (28/12):</b> estilo Final Fantasy, aplicada em todas as batalhas por scripts/escala_batalha.gd. Heróis menores e mais nítidos (pixel 0,0162; efeitos dos heróis acompanham, escala 0,65); '
     'inimigos por altura: chefes 4,6 m, Capitão 3,4 m, Chefe dos Bandidos 3,0 m, fortes 2,75 m, comuns 1,6 m (herói ~1,05 m). Sempre 3 inimigos; luta de chefe e luta normal com formações sem sobreposição. '
-    'Invocações (jogo completo) 1,6x o herói, atrás do portador. Comparação em cenas/batalha/TesteEscala.tscn.', s_sub))
+    'Invocações (jogo completo) 1,6x o herói, atrás do portador.', s_sub))
 H.append(Spacer(1, 10))
 H.append(Paragraph('A receita (vale para heróis e inimigos)', s_h1))
 H.append(tabela(['Camada', 'Onde entra', 'Regra'], [
@@ -203,7 +203,7 @@ chefes = [
  ('bandido_chefe','Chefe dos Bandidos','Guerreiro','Nenhum','Elite opcional · tem Break','Saca a espada e dá um corte largo em arco (quadro 5).',
   'Miniboss. A HUD e os cards somem durante o ataque. Super corte seco em meia-lua de aço 3D: nasce encaixado no arco do sprite (quadro 5), forma de cima para baixo, cresce até a ponta cair no herói e continua, atravessando o herói até sair da tela; quadro de impacto vermelho, faíscas, lascas de aço, poeira, tremor forte e empurrão.','Feito'),
  ('matriarca_cristalina','Matriarca Cristalina','Guerreiro','Metade cristal: Terra','Chefe da geoda · duas metades (orgânica e cristal)','Ergue a cauda de cristal e varre em arco roxo (quadro 7); ataque de 19 quadros.',
-  'Arco de cristal varrendo a frente dos heróis, cacos roxos e poeira; tremor forte; quadro de impacto roxo no golpe forte.','Depois (chefe)'),
+  'Pinças: meia-lua roxa de cristal 3D encaixada no arco do sprite (quadro 7), cresce até o herói e continua até sair da tela; quadro de impacto roxo, estilhaços de cristal 3D, faíscas e tremor forte. Ferroada: o ferrão de cristal recortado do sprite dispara da cauda até o herói com rastro roxo, crava e paralisa (herói travado tremendo, faíscas lilás). Teia (atraso, sem impacto): a rede de teia sai da boca no formato do leque do sprite, se estica até o herói e ao atingir vira um casulo de teia em volta dele; herói preso e lento (animação desacelera, LENTO), a rede rasga em fiapos. Demais golpes (invocar, chuva de cristais, fúria, derrota): a fazer, na cena TesteChefeMatriarca.','Em teste'),
 ]
 for i, e in enumerate(chefes, 1):
     H.append(ficha(i, *e))

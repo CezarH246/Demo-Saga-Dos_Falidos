@@ -96,6 +96,10 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "BandidoChefe:ataque": _ataque_bandido_chefe(d)
 	elif k == "TritaoCapitao:inicio": _foco_miniboss(true)
 	elif k == "TritaoCapitao:ataque": _ataque_capitao(d)
+	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") in ["ataque", "ferroada"]: _foco_miniboss(true)
+	elif k == "MatriarcaCristalina:ataque": _ataque_matriarca(d)
+	elif k == "MatriarcaCristalina:ferroada": _ferroada_matriarca(d)
+	elif k == "MatriarcaCristalina:teia": _teia_matriarca(d)
 	elif k == "caesar:teleporte": _teleporte(d, acao)
 	elif k == "caesar:golpe": _laminas_gemeas(d)
 	elif k == "caesar:passagem": _passagem(d)
@@ -6501,6 +6505,521 @@ func _impacto_capitao(alvo: Vector3, heroi: String) -> void:
 	_quadro_impacto("tritao_capitao", alvo)
 	_impacto_agua(alvo, heroi, 1.4, false)   # sem pausa propria: o quadro de impacto ja congela
 	_bolhas(alvo, 20, 0.4, 1.2)
+	anim.tremer(8, 12)
+	_recuo_heroi(heroi, 0.45)
+	get_tree().create_timer(1.1).timeout.connect(_foco_miniboss.bind(false))
+
+# ---------------------------------------------------------------- Matriarca Cristalina: Pincas
+# Varrida da cauda de cristal: meia-lua roxa 3D encaixada no arco do sprite (quadro 7), cresce ate a
+# ponta cair no heroi e continua ate sair da tela (mesmo encaixe do Chefe dos Bandidos e do Capitao).
+func _ataque_matriarca(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var heroi: String = d.get("heroi", "")
+	var esc: float = anim.escala
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, 0.6 * esc, 0.4))
+	# borda de fora do arco do sprite: ponta de cima (atras da cauda), meio (a direita) e ponta de baixo
+	_meialua_encaixada(spr, [Vector2(133, 5), Vector2(296, 120), Vector2(304, 222)], 32.0,
+		Vector3(0.85, 0.3, 1.5), alvo, _impacto_matriarca.bind(alvo, heroi))
+
+# meia-lua 3D encaixada no arco do sprite: pts = 3 pontos da borda de fora (pixels do quadro), larg_px =
+# grossura maxima no sprite, cor_dentro = cor do miolo (o fio e branco). Cresce a partir do comeco do arco
+# ate a ponta cair no alvo, chama impacto e continua atravessando ate sair da tela.
+func _meialua_encaixada(spr: AnimatedSprite3D, pts: Array, larg_px: float, cor_dentro: Vector3, alvo: Vector3, impacto: Callable) -> void:
+	var w0: Vector3 = anim._ponto_quadro(spr, pts[0])
+	var w1: Vector3 = anim._ponto_quadro(spr, pts[1])
+	var w2: Vector3 = anim._ponto_quadro(spr, pts[2])
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	var S := Vector2(w0.x, w0.y)
+	var E := Vector2(w2.x, w2.y)
+	var mira := alvo
+	var cam := get_viewport().get_camera_3d()
+	if cam:   # o arco fica no plano do atacante: mira no ponto desse plano que aparece sobre o alvo
+		var orig := cam.global_position
+		var dirr := (mira - orig).normalized()
+		if absf(dirr.z) > 0.0001:
+			mira = orig + dirr * ((w0.z + 0.05 - orig.z) / dirr.z)
+	var H := Vector2(mira.x, mira.y)
+	var c := _circulo_3p(S, Vector2(w1.x, w1.y), E)
+	var cen := Vector2(c.x, c.y)
+	var a0 := atan2(S.y - cen.y, S.x - cen.x)
+	var ae := atan2(E.y - cen.y, E.x - cen.x)
+	while ae > a0:
+		ae -= TAU
+	var k := (H - S).length() / (E - S).length()
+	var giro := (H - S).angle() - (E - S).angle()
+	while giro > PI:
+		giro -= TAU
+	while giro < -PI:
+		giro += TAU
+	var larg := larg_px * ps
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var n := 56
+	for i in n + 1:
+		var t := float(i) / float(n)
+		var ang := lerpf(a0, ae, t)
+		var nor := Vector2(cos(ang), sin(ang))
+		var fora := cen + nor * c.z - S
+		# como o arco do sprite: fino em cima, engrossa e fecha afiado na ponta
+		var w := larg * pow(t, 0.7) * (1.0 - smoothstep(0.85, 1.0, t))
+		var dentro := fora - nor * w
+		st.set_uv(Vector2(t, 0.0))
+		st.add_vertex(Vector3(fora.x, fora.y, 0))
+		st.set_uv(Vector2(t, 1.0))
+		st.add_vertex(Vector3(dentro.x, dentro.y, 0))
+	if sh_meialua_agua == null:
+		sh_meialua_agua = Shader.new()
+		sh_meialua_agua.code = SH_MEIALUA_AGUA
+	var no := MeshInstance3D.new()
+	no.mesh = st.commit()
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_meialua_agua
+	mt.set_shader_parameter("prog", 0.0)
+	mt.set_shader_parameter("fim", 0.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.set_shader_parameter("cor_dentro", cor_dentro)
+	mt.render_priority = 14
+	no.material_override = mt
+	no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(no)
+	no.global_position = Vector3(S.x, S.y, w0.z + 0.05)
+	var tw := no.create_tween()
+	tw.tween_property(mt, "shader_parameter/prog", 1.0, 0.06)
+	tw.tween_property(no, "scale", Vector3(k, k, 1.0), 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(no, "rotation:z", giro, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(impacto)
+	tw.tween_property(no, "scale", Vector3(k * 1.6, k * 1.6, 1.0), 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(no, "rotation:z", giro - 0.12, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(mt, "shader_parameter/fim", 1.0, 0.38).set_delay(0.08).set_ease(Tween.EASE_IN)
+	tw.tween_callback(no.queue_free)
+	_luz(w1 + Vector3(0, 0, 0.5), Color(cor_dentro.x, cor_dentro.y, cor_dentro.z).clamp(), 3.0, 3.0, 0.12)
+
+# ---------------------------------------------------------------- Matriarca Cristalina: Ferroada
+# A cauda chicoteia (quadro 10) e o ferrao de cristal (recortado do sprite) dispara da ponta da cauda
+# ate o heroi deixando um rastro roxo, crava, treme preso e quebra em cristal. Paralisia: o heroi fica
+# travado, tremendo, com faiscas lilas.
+func _ferroada_matriarca(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var heroi: String = d.get("heroi", "")
+	var esc: float = anim.escala
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, 0.6 * esc, 0.4))
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	var de: Vector3 = anim._ponto_quadro(spr, Vector2(298, 112)) + Vector3(0, 0, 0.3)   # ferrao na ponta da cauda
+	var dir := alvo - de
+	var ang := atan2(dir.y, dir.x)
+	# rastro: brilho roxo largo + nucleo branco, da cauda ao heroi
+	var comp := Vector2(dir.x, dir.y).length()
+	var rastro := Node3D.new()
+	cena.add_child(rastro)
+	rastro.global_position = de
+	rastro.rotation.z = ang
+	if _tex_corte == null:
+		_corte_longo(Vector3(0, -50, 0), 1.0)   # so para criar a textura
+	for camada in [[0.5 * esc, Color(1.6, 0.6, 2.4, 0.75)], [0.12 * esc, Color(3.0, 2.6, 3.2, 1.0)]]:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(comp, camada[0])
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mt.no_depth_test = true
+		mt.albedo_texture = _tex_corte
+		mt.albedo_color = camada[1]
+		q.material = mt
+		m.mesh = q
+		m.position.x = comp * 0.5
+		rastro.add_child(m)
+	rastro.scale = Vector3(0.02, 1, 1)
+	var tr := rastro.create_tween()
+	tr.tween_property(rastro, "scale", Vector3.ONE, 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tr.tween_interval(0.12)
+	tr.tween_property(rastro, "scale", Vector3(1, 0.05, 1), 0.2).set_ease(Tween.EASE_IN)
+	tr.tween_callback(rastro.queue_free)
+	# o ferrao (pixel art do sprite, um pouco maior) voa e crava
+	var tam := Vector2(35, 18)
+	var fe := MeshInstance3D.new()
+	var fq := QuadMesh.new()
+	fq.size = tam * ps * 1.5
+	fq.center_offset = Vector3(-fq.size.x * 0.5, fq.size.y * (0.5 - 7.5 / tam.y), 0)   # a ponta na origem
+	fe.mesh = fq
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	fm.albedo_texture = load("res://assets/inimigos/matriarca_cristalina/matriarca_ferrao.png")
+	fm.albedo_color = Color(1.3, 1.1, 1.4)
+	fm.no_depth_test = true
+	fm.render_priority = 16
+	fe.material_override = fm
+	fe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(fe)
+	fe.global_position = de
+	fe.rotation.z = ang
+	var ft := fe.create_tween()
+	ft.tween_property(fe, "global_position", alvo + dir.normalized() * 0.15 * esc, 0.08).set_ease(Tween.EASE_IN)
+	ft.tween_callback(_cravada_matriarca.bind(alvo, heroi))
+	for i in 6:
+		ft.tween_property(fe, "rotation:z", ang + (0.07 if i % 2 == 0 else -0.07), 0.04)
+	ft.tween_interval(0.15)
+	ft.tween_property(fm, "albedo_color:a", 0.0, 0.15)
+	ft.tween_callback(fe.queue_free)
+
+func _cravada_matriarca(alvo: Vector3, heroi: String) -> void:
+	var esc: float = anim.escala
+	_quadro_impacto("matriarca_cristalina", alvo)
+	_estrela_pow(alvo + Vector3(0, 0, 0.15), 2.2 * esc, {
+		"n_pontas": 6.0, "agudo": 8.0,
+		"c0": Vector3(0.17, 0.1, 0.32), "c1": Vector3(0.45, 0.25, 0.7),
+		"c2": Vector3(0.8, 0.5, 0.95), "c3": Vector3(0.98, 0.95, 1.0)})
+	_vidro_3d(alvo + Vector3(0, 0, 0.3), 45, 5.5, Color(0.8, 0.45, 1.0, 0.85), Color(0.5, 0.15, 0.75))
+	_faiscas(alvo + Vector3(0, 0, 0.3), Color(0.9, 0.7, 1.0), 20)
+	_luz(alvo + Vector3(0, 0, 0.8), Color(0.75, 0.45, 1.0), 9.0, 5.0, 0.3)
+	anim.tremer(8, 12)
+	# paralisia: travado, tremendo, com faiscas lilas por um tempo
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh:
+		_tremer_no(sh as Node3D, 0.9, 0.03 * esc)
+	for i in 3:
+		get_tree().create_timer(0.25 + 0.25 * i).timeout.connect(_faiscas.bind(alvo + Vector3(0, 0, 0.2), Color(0.85, 0.6, 1.0), 8))
+	get_tree().create_timer(1.2).timeout.connect(_foco_miniboss.bind(false))
+
+# ---------------------------------------------------------------- Matriarca Cristalina: Teia (rede)
+# Habilidade de atraso (sem impacto). A rede sai da boca no MESMO formato do leque do sprite (quadros 9
+# a 16): um cone de malha de teia preso na boca, que abre como no sprite e se estica ate o heroi; a ponta
+# fecha em volta dele como um saco. O heroi fica preso e lento; depois a rede rasga em fiapos.
+const SH_REDE := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled, fog_disabled;
+uniform float comp = 8.0;       // da boca ate o heroi (m)
+uniform float larg = 1.2;       // abertura maxima do leque (m)
+uniform float k_abre = 1.8;     // quao rapido abre perto da boca (como o leque do sprite)
+uniform float prog = 0.0;       // ate onde a rede ja chegou (0 boca, 1 heroi)
+uniform float fechar = 0.0;     // a ponta fecha em volta do heroi
+uniform float raio = 0.4;
+uniform float opac = 1.0;
+uniform float malhas = 26.0;
+varying float u;
+void vertex(){
+	u = UV.x;
+	float v = UV.y - 0.5;
+	float d = u * comp;
+	float w = larg * (1.0 - exp(-d / k_abre));
+	// ponta: fecha num saco em volta do heroi (os ultimos ~18%)
+	float t = smoothstep(0.82, 1.0, u) * fechar;
+	float ang = v * 6.2;
+	vec3 aberta = vec3(d, v * w, sin(u * 18.0 + TIME * 10.0) * 0.05 * w);
+	vec3 saco = vec3(d, sin(ang) * raio * 0.95, cos(ang) * raio);
+	VERTEX = mix(aberta, saco, t);
+	VERTEX.y += sin(TIME * 16.0 + u * 30.0) * 0.008 * fechar;
+}
+float hash(float n){ return fract(sin(n * 91.345) * 47453.17); }
+void fragment(){
+	if (u > prog) discard;
+	// mesma seda do leque do sprite: fios retos saindo da boca, paleta e sombreado do sprite
+	vec3 c_luz = vec3(0.941, 0.929, 0.965);    // #f0edf6
+	vec3 c_med = vec3(0.875, 0.843, 0.898);    // #dfd7e5
+	vec3 c_esc = vec3(0.788, 0.776, 0.820);    // #c9c6d1
+	vec3 c_som = vec3(0.620, 0.604, 0.698);    // #9e9ab2
+	vec3 c_fun = vec3(0.30, 0.25, 0.42);       // vao escuro entre os fios
+	float px = floor(UV.x * 220.0);
+	float py = floor(UV.y * 34.0);
+	float fio_id = py;
+	float h = hash(fio_id * 7.1 + floor(px / 18.0) * 0.37);
+	vec3 cor = h < 0.45 ? c_luz : (h < 0.75 ? c_med : c_esc);
+	// linhas de sombra entre os fios (como no sprite), mais frequentes para baixo
+	float sombra_fio = step(0.82 - 0.25 * UV.y, hash(fio_id * 3.3 + floor(px / 9.0)));
+	cor = mix(cor, c_som, sombra_fio);
+	// sombreado: luz vindo de cima, metade de baixo mais escura, borda de baixo bem escura
+	float luz = 1.08 - 0.32 * UV.y;
+	cor *= luz;
+	cor = mix(cor, c_som * 0.8, smoothstep(0.86, 0.97, UV.y));
+	// brilho que corre da boca para a ponta, so no lado de cima (reflexo de cristal)
+	float reflexo = smoothstep(0.08, 0.0, abs(fract(u * 2.5 - TIME * 1.6) - 0.5) - 0.02) * (1.0 - UV.y);
+	cor += vec3(0.25, 0.18, 0.35) * reflexo;
+	// longe da boca a folha de seda vira rede: abre buracos em losango (a malha que prende)
+	vec2 uv = floor(UV * vec2(220.0, 34.0)) / vec2(220.0, 34.0);
+	vec2 g = vec2(uv.x * malhas + uv.y * 4.0, uv.x * malhas - uv.y * 4.0);
+	vec2 f = abs(fract(g) - 0.5);
+	float malha = max(step(0.38, max(f.x, f.y)), step(0.46, abs(uv.y - 0.5)));
+	float abre = smoothstep(0.22, 0.45, u);
+	if (malha < 0.5 && hash(px * 0.13 + py * 7.7) < abre) {
+		// buraco: deixa ver o fundo, com um contorno escuro fino na borda do buraco
+		discard;
+	}
+	cor = mix(cor, c_fun, (1.0 - malha) * (1.0 - abre) * 0.15);
+	ALBEDO = pow(max(cor, vec3(0.0)), vec3(2.2));
+	ALPHA = opac;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+}
+"""
+var sh_rede: Shader
+
+func _teia_matriarca(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var heroi: String = d.get("heroi", "")
+	var esc: float = anim.escala
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, 0.6 * esc, 0.4))
+	var boca: Vector3 = anim._ponto_quadro(spr, Vector2(238, 114)) + Vector3(0, 0, 0.3)   # ponta do leque de teia
+	var mira := alvo
+	var cam := get_viewport().get_camera_3d()
+	if cam:   # a rede fica no plano da boca: mira no ponto desse plano que aparece sobre o heroi
+		var dirr := (alvo - cam.global_position).normalized()
+		if absf(dirr.z) > 0.0001:
+			mira = cam.global_position + dirr * ((boca.z - cam.global_position.z) / dirr.z)
+	var dir := mira - boca
+	var comp := Vector2(dir.x, dir.y).length()
+	if sh_rede == null:
+		sh_rede = Shader.new()
+		sh_rede.code = SH_REDE
+	# malha: faixa comprida (u ao longo, v na largura), desenhada pelo shader
+	var pm := PlaneMesh.new()
+	pm.orientation = PlaneMesh.FACE_Z
+	pm.size = Vector2(1, 1)
+	pm.subdivide_width = 64
+	pm.subdivide_depth = 16
+	var rede := MeshInstance3D.new()
+	rede.mesh = pm
+	var rm := ShaderMaterial.new()
+	rm.shader = sh_rede
+	rm.set_shader_parameter("comp", comp)
+	rm.set_shader_parameter("larg", 1.8 * esc)
+	rm.set_shader_parameter("k_abre", 1.8 * esc * 1.6)
+	rm.set_shader_parameter("prog", 0.0)
+	rm.set_shader_parameter("fechar", 0.0)
+	rm.set_shader_parameter("raio", 0.42 * esc)
+	rm.set_shader_parameter("opac", 1.0)
+	rm.render_priority = 15   # por cima do heroi (o saco fecha na frente dele)
+	rede.material_override = rm
+	rede.extra_cull_margin = 16.0
+	rede.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(rede)
+	rede.global_position = boca
+	rede.rotation.z = atan2(dir.y, dir.x)
+	# sombra da rede no chao, acompanhando ela
+	var sombra := _sombra_chao(Vector3(boca.x, 0.02, boca.z), Vector3(alvo.x, 0.02, alvo.z), 1.4 * esc)
+	var ts := sombra.create_tween()
+	ts.tween_method(_sombra_cresce.bind(sombra, Vector3(boca.x, 0.02, boca.z), Vector3(alvo.x, 0.02, alvo.z)), 0.0, 1.0, 0.24)
+	ts.tween_interval(0.4)
+	ts.tween_property(sombra.material_override, "albedo_color:a", 0.0, 0.2)
+	ts.tween_callback(sombra.queue_free)
+	var tr := rede.create_tween()
+	# sai da boca e se estica ate o heroi
+	tr.tween_property(rm, "shader_parameter/prog", 1.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# a ponta fecha em volta dele
+	tr.tween_callback(_teia_gruda.bind(alvo, heroi, rede))
+	tr.tween_property(rm, "shader_parameter/fechar", 1.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# a rede vira casulo: os fios enrolam o heroi de baixo para cima e a rede some
+	tr.tween_callback(_casulo.bind(alvo, esc))
+	tr.tween_interval(0.2)
+	tr.tween_property(rm, "shader_parameter/opac", 0.0, 0.01)
+	tr.tween_callback(rede.queue_free)
+
+# casulo de teia em volta do heroi: elipsoide de seda em pixel art, fios em espiral enrolando de baixo
+# para cima, brilho roxo de cristal correndo; fica enquanto ele esta preso e depois rasga em fiapos
+const SH_CASULO := """
+shader_type spatial;
+render_mode unshaded, cull_back, depth_draw_never, depth_test_disabled, shadows_disabled, fog_disabled;
+uniform float enrola = 0.0;     // 0 = nada, 1 = casulo inteiro (sobe de baixo para cima)
+uniform float opac = 1.0;
+uniform float rasga = 0.0;      // abre rachaduras antes de soltar
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void vertex(){
+	VERTEX.x += sin(VERTEX.y * 18.0 + TIME * 12.0) * 0.006;   // tremendo, com o heroi preso dentro
+}
+void fragment(){
+	vec2 uv = floor(UV * vec2(64.0, 48.0)) / vec2(64.0, 48.0);   // pixel art
+	float altura = 1.0 - uv.y;                                     // 0 embaixo, 1 em cima
+	if (altura > enrola * 1.05) discard;
+	// fios em espiral, dois sentidos, com falhas
+	float s1 = abs(fract(uv.x * 6.0 + uv.y * 11.0) - 0.5);
+	float s2 = abs(fract(uv.x * 5.0 - uv.y * 8.0) - 0.5);
+	float fio = 1.0 - max(step(0.34, s1), step(0.40, s2));   // 0 nas linhas de sombra entre as voltas de fio
+	float seda = 0.55 + 0.45 * hash(floor(uv * vec2(64.0, 48.0)));
+	float a = 1.0;
+	// rachaduras quando rasga
+	if (rasga > 0.0 && hash(floor(uv * vec2(16.0, 12.0))) < rasga) discard;
+	// paleta da seda do sprite; luz de cima/esquerda, sombra embaixo/direita
+	vec3 c_luz = vec3(0.941, 0.929, 0.965);
+	vec3 c_med = vec3(0.875, 0.843, 0.898);
+	vec3 c_esc = vec3(0.788, 0.776, 0.820);
+	vec3 c_som = vec3(0.620, 0.604, 0.698);
+	vec3 cor = fio > 0.5 ? (seda > 0.6 ? c_luz : c_med) : (seda > 0.6 ? c_esc : c_som);
+	vec3 n = normalize(NORMAL);
+	float luz = clamp(0.5 + 0.5 * (-n.x * 0.55 + n.y * 0.85), 0.0, 1.0);
+	// sombreado em degraus (pixel art): 3 tons de luz
+	luz = luz > 0.62 ? 1.0 : (luz > 0.36 ? 0.74 : 0.5);
+	cor *= luz;
+	cor = mix(cor, c_som * 0.75, smoothstep(0.25, 0.0, altura) * 0.8);
+	cor += vec3(0.2, 0.14, 0.3) * fio * (0.5 + 0.5 * sin(uv.y * 20.0 - TIME * 5.0)) * 0.4;
+	cor += vec3(0.25, 0.2, 0.3) * smoothstep(0.9, 1.0, altura / max(enrola, 0.001));
+	// contorno escuro na silhueta (como o contorno do pixel art)
+	float borda = 1.0 - abs(dot(normalize(NORMAL), normalize(VIEW)));
+	cor = mix(cor, vec3(0.30, 0.25, 0.42), step(0.72, borda));
+	ALBEDO = pow(max(cor, vec3(0.0)), vec3(2.2));   // paleta pensada em sRGB: converte para linear (senao estoura em branco)
+	ALPHA = clamp(a * opac, 0.0, 1.0);
+}
+"""
+var sh_casulo: Shader
+
+# sombra macia no chao (faixa de a ate b, com largura), para os efeitos de teia terem peso
+var _tex_sombra: GradientTexture2D
+func _sombra_chao(a: Vector3, b: Vector3, largura: float) -> MeshInstance3D:
+	if _tex_sombra == null:
+		_tex_sombra = GradientTexture2D.new()
+		_tex_sombra.fill = GradientTexture2D.FILL_RADIAL
+		_tex_sombra.fill_from = Vector2(0.5, 0.5)
+		_tex_sombra.fill_to = Vector2(0.5, 0.0)
+		var g := Gradient.new()
+		g.set_color(0, Color(0, 0, 0, 1))
+		g.set_color(1, Color(0, 0, 0, 0))
+		_tex_sombra.gradient = g
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	q.orientation = PlaneMesh.FACE_Y
+	m.mesh = q
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.albedo_texture = _tex_sombra
+	mt.albedo_color = Color(0.08, 0.02, 0.12, 0.45)
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	_sombra_cresce(1.0, m, a, b, largura)
+	return m
+
+func _sombra_cresce(t: float, m: MeshInstance3D, a: Vector3, b: Vector3, largura := -1.0) -> void:
+	if not is_instance_valid(m):
+		return
+	if largura > 0.0:
+		m.set_meta("larg", largura)
+	var l: float = m.get_meta("larg", 1.0)
+	var fim := a.lerp(b, t)
+	var d := fim - a
+	m.global_position = a + d * 0.5
+	m.rotation.y = -atan2(d.z, d.x)
+	m.scale = Vector3(maxf(d.length(), 0.05) + l * 0.5, 1, l)
+
+func _casulo(alvo: Vector3, esc: float) -> void:
+	if sh_casulo == null:
+		sh_casulo = Shader.new()
+		sh_casulo.code = SH_CASULO
+	var m := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.5
+	sm.height = 1.0
+	sm.radial_segments = 24
+	sm.rings = 16
+	m.mesh = sm
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_casulo
+	mt.set_shader_parameter("enrola", 0.0)
+	mt.set_shader_parameter("opac", 0.95)
+	mt.set_shader_parameter("rasga", 0.0)
+	mt.render_priority = 16
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = Vector3(alvo.x - 0.02 * esc, alvo.y - 0.12 * esc, alvo.z + 0.1)
+	m.scale = Vector3(0.8, 1.4, 0.6) * esc
+	var sb := _sombra_chao(Vector3(alvo.x - 0.5 * esc, 0.02, alvo.z), Vector3(alvo.x + 0.5 * esc, 0.02, alvo.z), 0.7 * esc)
+	sb.material_override.albedo_color.a = 0.0
+	var tsb := sb.create_tween()
+	tsb.tween_property(sb.material_override, "albedo_color:a", 0.45, 0.3)
+	tsb.tween_interval(1.0)
+	tsb.tween_property(sb.material_override, "albedo_color:a", 0.0, 0.3)
+	tsb.tween_callback(sb.queue_free)
+	var tw := m.create_tween()
+	tw.tween_property(mt, "shader_parameter/enrola", 1.0, 0.3).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(m, "scale", Vector3(0.72, 1.45, 0.55) * esc, 0.3)
+	tw.tween_interval(1.0)
+	# rasga e solta fiapos
+	tw.tween_property(mt, "shader_parameter/rasga", 0.6, 0.15)
+	tw.tween_callback(_teia_rasga.bind(alvo))
+	tw.tween_property(mt, "shader_parameter/opac", 0.0, 0.15)
+	tw.parallel().tween_property(m, "scale", Vector3(1.0, 1.65, 0.8) * esc, 0.15)
+	tw.tween_callback(m.queue_free)
+
+# sem impacto: a rede so prende. O foco e o atraso: o heroi fica preso, lento, e a HUD continua na tela
+# para a linha do tempo mostrar que ele atrasou.
+func _teia_gruda(alvo: Vector3, heroi: String, _rede: Node3D) -> void:
+	var esc: float = anim.escala
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh:
+		var s3: AnimatedSprite3D = sh
+		s3.speed_scale = 0.25
+		s3.modulate = Color(0.85, 0.82, 0.95)
+		_tremer_no(s3, 1.1, 0.012 * esc)
+		get_tree().create_timer(1.4).timeout.connect(_teia_solta.bind(s3))
+		_texto_status(alvo + Vector3(0, 1.0 * esc, 0.5), "LENTO", Color(0.85, 0.75, 1.0))
+
+func _teia_solta(s3: AnimatedSprite3D) -> void:
+	if is_instance_valid(s3):
+		s3.speed_scale = 1.0
+		s3.modulate = Color.WHITE
+
+# fiapos de teia caindo quando a rede rasga
+func _teia_rasga(alvo: Vector3) -> void:
+	var esc: float = anim.escala
+	var pt := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.03, 0.22) * esc
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.albedo_color = Color(1.2, 1.15, 1.3, 0.85)
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mt.no_depth_test = true
+	q.material = mt
+	pt.mesh = q
+	pt.one_shot = true
+	pt.explosiveness = 0.9
+	pt.amount = 24
+	pt.lifetime = 0.9
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	pt.emission_sphere_radius = 0.6 * esc
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 180.0
+	pt.initial_velocity_min = 0.5
+	pt.initial_velocity_max = 1.6
+	pt.gravity = Vector3(0, -3.0, 0)
+	pt.angular_velocity_min = -200.0
+	pt.angular_velocity_max = 200.0
+	cena.add_child(pt)
+	pt.global_position = alvo
+	pt.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(pt.queue_free)
+
+# texto de status curto subindo em cima do heroi (pixel art: fonte com contorno)
+func _texto_status(pos: Vector3, txt: String, cor: Color) -> void:
+	var l := Label3D.new()
+	l.text = txt
+	l.font_size = 64
+	l.outline_size = 16
+	l.modulate = cor
+	l.outline_modulate = Color(0.1, 0.05, 0.15)
+	l.pixel_size = 0.006
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.render_priority = 20
+	cena.add_child(l)
+	l.global_position = pos
+	var tw := l.create_tween()
+	tw.tween_property(l, "global_position", pos + Vector3(0, 0.5, 0), 0.9).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.6)
+	tw.tween_callback(l.queue_free)
+
+func _impacto_matriarca(alvo: Vector3, heroi: String) -> void:
+	_quadro_impacto("matriarca_cristalina", alvo)
+	# estilhacos de cristal roxo de verdade (3D, girando e brilhando) e faiscas
+	_vidro_3d(alvo + Vector3(0, 0, 0.3), 70, 7.0, Color(0.8, 0.45, 1.0, 0.85), Color(0.5, 0.15, 0.75))
+	_vidro_3d(alvo + Vector3(0, 0.2, 0.4), 30, 3.5, Color(0.95, 0.8, 1.0, 0.9), Color(0.6, 0.3, 0.9))
+	_faiscas(alvo + Vector3(0, 0, 0.3), Color(0.9, 0.7, 1.0), 30)
+	_clarao(Color(0.8, 0.5, 1.0), 0.35, 0.18)
+	_luz(alvo + Vector3(0, 0, 0.8), Color(0.75, 0.45, 1.0), 10.0, 6.0, 0.3)
 	anim.tremer(8, 12)
 	_recuo_heroi(heroi, 0.45)
 	get_tree().create_timer(1.1).timeout.connect(_foco_miniboss.bind(false))

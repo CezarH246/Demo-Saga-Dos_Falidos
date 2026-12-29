@@ -832,7 +832,8 @@ func _ponto_quadro(spr: AnimatedSprite3D, px: Vector2) -> Vector3:
 	var tex := spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
 	var tam := tex.get_size() if tex else Vector2(205, 205)
 	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
-	return spr.global_position + Vector3((px.x - tam.x * 0.5) * ps, (tam.y * 0.5 - px.y) * ps, 0.12)
+	# o offset do sprite (chefes: pes alinhados em folhas de alturas diferentes) desloca o desenho
+	return spr.global_position + Vector3((px.x - tam.x * 0.5 + spr.offset.x) * ps, (tam.y * 0.5 - px.y + spr.offset.y) * ps, 0.12)
 
 func _ponto_guinaven(spr: AnimatedSprite3D, px: Vector2) -> Vector3:
 	return (spr.get_parent() as Node3D).global_position + Vector3(px.x * PX * escala, -px.y * PX * escala, 0.12)
