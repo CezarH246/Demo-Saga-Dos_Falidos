@@ -122,31 +122,49 @@ func _criar_mikalel() -> void:
 			s2.scale = Vector3(0.8, 0.8, 0.8)
 			slot.add_child(s2)
 
-# filhotes da Matriarca: ela so invoca depois que os 2 cristais da arena foram destruidos;
-# as aranhas descem do teto nos slots que eram dos cristais (Slot2 e Slot3)
+# Luta da Matriarca: 6 alvos. A metade cristalina (A, o sprite) e a organica (B, SlotOrganica no mesmo
+# corpo), os 2 cristais da arena (Slot2 e Slot3, um de cada lado dela) e as 2 crias que ela invoca
+# (Cria1 atras, Cria2 na frente). Invocar: na fase 1 chama as 2 crias e faz renascer os cristais que
+# os herois quebraram; na fase 2 so chama as crias. Na furia, se nao houver cristal de pe para ela
+# quebrar, ela chama as crias (animacao de invocar).
 var marcadores_reforco: Array = []
+var cristais_slots: Array = []
 func _marcadores_reforco() -> void:
-	for nome in ["Slot2", "Slot3"]:
+	for nome in ["Cria1", "Cria2"]:
 		var slot := get_parent().get_node_or_null("Combate/Inimigos/" + nome) as Node3D
 		if slot:
 			marcadores_reforco.append(slot)
+	for nome in ["Slot2", "Slot3"]:
+		var slot := get_parent().get_node_or_null("Combate/Inimigos/" + nome) as Node3D
+		if slot:
+			cristais_slots.append(slot)
 
-func _cristais_destruidos() -> void:
-	# simula a regra: os cristais ja cairam antes da invocacao (some o cristal e a barra dele)
-	for slot in marcadores_reforco:
-		for c in (slot as Node).get_children():
-			if c is Node3D and String(c.name).begins_with("Cristal"):
-				c.visible = false
-	_barras_slots(false)
+func _cristal_de_pe(slot: Node3D) -> bool:
+	var cr := slot.get_node_or_null("Cristal") as Node3D
+	return cr != null and cr.visible
+
+func _cristais_de_pe() -> int:
+	var n := 0
+	for s in cristais_slots:
+		if _cristal_de_pe(s):
+			n += 1
+	return n
+
+# [Q] simula os herois quebrando os cristais (para testar o renascer no Invocar e a furia sem cristais)
+func _quebrar_cristais() -> void:
+	var fx := get_parent().get_node_or_null("EfeitosBatalha")
+	var k := 0
+	for s in cristais_slots:
+		if _cristal_de_pe(s) and fx:
+			get_tree().create_timer(0.35 * k).timeout.connect(fx.cristal_quebra.bind(s))
+			k += 1
 
 func _barras_slots(ver: bool) -> void:
-	# barras B e C somem com os cristais e voltam quando os filhotes pousam
-	for h in get_tree().current_scene.find_children("*", "Control", true, false):
-		if "inimigos" in h and h.inimigos is Array:
-			for e in h.inimigos:
-				if e.no3d in marcadores_reforco:
-					e.barra.visible = ver
-			return
+	var h = _hud()
+	if h:
+		for s in marcadores_reforco:
+			h.ativar_inimigo(s, ver)
+
 
 func _atualizar_rotulo() -> void:
 	if rotulo == null:
@@ -158,7 +176,7 @@ func _atualizar_rotulo() -> void:
 		i += 1
 	var c := _chefe()
 	var fase := " · FASE 2" if c and c.get_meta("furioso", false) else ""
-	rotulo.text = "%s%s   [Tab] troca a luta   [0] recomeça   alvo: %s [H]   [L] modo leve\n%s" % [
+	rotulo.text = "%s%s   [Tab] troca a luta   [0] recomeça   alvo: %s [H]   [Q] quebra os cristais   [L] modo leve\n%s" % [
 		"MATRIARCA CRISTALINA" if luta == "matriarca" else "REI TRITÃO", fase,
 		String(ALVOS[alvo]).capitalize(), "   ".join(nomes)]
 
@@ -181,22 +199,39 @@ func _fazer(i: int) -> void:
 				_invocar_filhotes()
 			an.chefe_acao(0, a[2], ALVOS[alvo])
 		"estado":
+			if a[2] == "fase2" and luta == "matriarca":
+				_furia_sem_cristais(an)
 			an.chefe_estado(0, a[2])
 		"balada":
 			_balada()
 
 func _invocar_filhotes() -> void:
-	# no quadro da invocacao, as duas aranhas de reforco descem do teto
 	var c := _chefe()
 	if c == null:
 		return
-	_cristais_destruidos()
 	var imp: int = int(c.sprite_frames.get_meta("impacto_invocar", 13))
 	while c.animation != "invocar":
 		await get_tree().process_frame
 	while c.animation == "invocar" and c.frame < imp:
 		await c.frame_changed
-	# 2 aliados, cada um sorteado: aranhas descem do teto, escorpioes saem do chao (animacao emergir)
+	_chamar_crias(c)
+
+func _chamar_crias(c: AnimatedSprite3D) -> void:
+	var fx := get_parent().get_node_or_null("EfeitosBatalha")
+	# fase 1: os cristais quebrados renascem
+	if not c.get_meta("furioso", false) and fx:
+		for s in cristais_slots:
+			if not _cristal_de_pe(s):
+				fx.cristal_renasce(s, c)
+	# as crias da luta anterior saem (no jogo, o sistema de batalha so preenche slots vazios)
+	for s in marcadores_reforco:
+		for f in (s as Node).get_children():
+			f.queue_free()
+	for r in get_parent().find_children("AranhaReforco*", "", true, false):
+		(r as Node3D).visible = false
+		r.remove_meta("fx_invocar")
+	_barras_slots(false)
+	# 2 crias, cada uma sorteada: aranhas descem do teto, escorpioes saem do chao (animacao emergir)
 	var aranhas := get_parent().find_children("AranhaReforco*", "", true, false)
 	var ia := 0
 	var sorteio: Array = []
@@ -215,11 +250,28 @@ func _invocar_filhotes() -> void:
 			r.altura_teto = 11.0   # vem de fora da tela, pendurada no fio, que fica visivel a descida toda
 			r.duracao = 1.9
 			r.descer(slot)
-			r.chegou.connect(func(_s): _barras_slots(true), CONNECT_ONE_SHOT)
+			r.chegou.connect(_cria_chegou.bind(slot, r.get_node("Aranha"), tipo), CONNECT_ONE_SHOT)
 		else:
 			if tipo.begins_with("aranha"):
 				tipo = "escorpiao"
 			_emergir_escorpiao(tipo, slot, aranhas[0].get_node("Aranha") if aranhas.size() > 0 else null)
+
+# furia sem cristal de pe para quebrar: no fim do grito ela chama as crias (animacao de invocar)
+func _furia_sem_cristais(an) -> void:
+	if _cristais_de_pe() > 0:
+		return
+	await get_tree().process_frame
+	while an.ocupado:
+		await get_tree().process_frame
+	var c := _chefe()
+	if c:
+		_invocar_filhotes()
+		an.chefe_acao(0, "invocar", ALVOS[alvo])
+
+func _cria_chegou(_s, slot: Node3D, spr: AnimatedSprite3D, tipo: String) -> void:
+	var h = _hud()
+	if h:
+		h.ativar_inimigo(slot, true, spr, tipo)
 
 # cada aliado invocado e sorteado entre aranha, aranha de cristal, escorpiao e escorpiao de cristal
 const FILHOTES := ["aranha", "aranha_cristal", "escorpiao", "escorpiao_cristal"]
@@ -263,7 +315,7 @@ func _fator_tela(tipo: String, slot: Node3D) -> float:
 	var hs := cam.unproject_position(p).y - cam.unproject_position(p + Vector3(0, alt, 0)).y
 	if hs <= 0.0 or hc <= 0.0:
 		return 1.0
-	return clampf((alt / CAESAR_REF_M) * hc / hs, 0.3, 1.5)
+	return clampf((alt / CAESAR_REF_M) * hc / hs, 0.3, 1.0)   # so encolhe (no fundo ja fica menor pela distancia)
 
 # altura do corpo (pixels opacos) de um quadro: Rect2i com end.y = base dos pes; size.x guarda a altura do quadro
 func _corpo_quadro(fr: SpriteFrames, anim_nome: String, i: int) -> Rect2i:
@@ -311,7 +363,7 @@ func _emergir_escorpiao(tipo: String, slot: Node3D, modelo: AnimatedSprite3D) ->
 	await em.animation_finished
 	idle.visible = true
 	em.queue_free()
-	_barras_slots(true)
+	_cria_chegou(null, slot, idle, tipo)
 
 # Balada da Perola: Mikalel tira o alaude das costas e toca; a regeneracao do Rei para por alguns turnos
 func _balada() -> void:
@@ -342,10 +394,15 @@ func _unhandled_input(ev: InputEvent) -> void:
 			return
 		KEY_0:
 			get_viewport().set_input_as_handled()
+			# se recarregar no meio de uma congelada (hit-stop), o tempo do jogo nao pode ficar parado
+			Engine.time_scale = 1.0
 			get_tree().call_deferred("reload_current_scene")
 			return
 		KEY_H:
 			alvo = (alvo + 1) % ALVOS.size()
+		KEY_Q:
+			if luta == "matriarca":
+				_quebrar_cristais()
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
 			_fazer(ev.keycode - KEY_1)
 		_:

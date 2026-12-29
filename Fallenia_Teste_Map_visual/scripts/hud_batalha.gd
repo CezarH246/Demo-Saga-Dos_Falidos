@@ -398,7 +398,7 @@ func _montar_linha_tempo() -> void:
 	tl_inimigo.visible = false
 	tl_inimigo.clip_contents = true
 	# fichas: herois em cima da faixa, inimigos embaixo (com letra)
-	var fila := [["guinaven", "h", 0.15], ["B", "e", 0.22], ["A", "e", 0.36], ["lucratis", "h", 0.55], ["C", "e", 0.72], ["D", "e", 0.88]]
+	var fila := [["guinaven", "h", 0.15], ["B", "e", 0.22], ["A", "e", 0.36], ["E", "e", 0.46], ["lucratis", "h", 0.55], ["C", "e", 0.72], ["F", "e", 0.8], ["D", "e", 0.88]]
 	for f in fila:
 		var ficha := Control.new()
 		ficha.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -792,30 +792,21 @@ func _montar_inimigos() -> void:
 		var spr: AnimatedSprite3D = null
 		if slot.get_child_count() > 0:
 			spr = slot.get_child(0) as AnimatedSprite3D
-		if spr and spr.sprite_frames:
-			var t := spr.sprite_frames.get_frame_texture("idle", 0)
-			if t:
-				var at := AtlasTexture.new()
-				var base := Vector2.ZERO
-				var s := t.get_size()
-				if t is AtlasTexture:
-					at.atlas = (t as AtlasTexture).atlas
-					base = (t as AtlasTexture).region.position
-				else:
-					at.atlas = t
-				var rc := _recorte_cabeca(t)
-				at.region = Rect2(base + rc.position, rc.size)
-				for f in linha_tempo:
-					if f.has_meta("retrato") and f.get_meta("retrato").get_meta("letra") == letra:
-						# o shader do retrato usa UV de 0 a 1: copia o recorte para uma textura propria
-						var rr: TextureRect = f.get_meta("retrato")
-						rr.texture = at
-				inimigos[inimigos.size() - 1]["cabeca"] = at
+		_por_retrato(inimigos[inimigos.size() - 1], spr)
+		# Matriarca: a metade organica e um alvo proprio no mesmo corpo (mesmo retrato, sem ficha propria
+		# na linha do tempo); slot sem ninguem (crias que ainda nao chegaram): barra escondida
+		if slot.get_child_count() > 0 and String(slot.get_child(0).name).begins_with("Metade") and inimigos.size() > 1:
+			inimigos[inimigos.size() - 1]["parte"] = true
+			inimigos[inimigos.size() - 1]["cabeca"] = inimigos[0].cabeca
+		if slot.get_child_count() == 0:
+			b.visible = false
+			inimigos[inimigos.size() - 1]["vazio"] = true
 		k += 1
 	# linha do tempo: so ficam as fichas dos inimigos que existem nesta batalha
 	var usadas := []
 	for e in inimigos:
-		usadas.append(e.letra)
+		if not e.get("parte", false) and not e.get("vazio", false):
+			usadas.append(e.letra)
 	for f in linha_tempo:
 		if f.has_meta("retrato"):
 			var r: TextureRect = f.get_meta("retrato")
@@ -828,6 +819,7 @@ func _montar_inimigos() -> void:
 		for e in inimigos:
 			e.info = _criar_info_compacta(e.barra, e.nome, e)
 		nome_alvo.visible = false
+	_painel_chefe()
 	_mudar_alvo(0)
 
 # nome + marcas de fraqueza flutuando sobre um inimigo
@@ -1014,6 +1006,97 @@ func _recorte_cabeca(t: Texture2D) -> Rect2:
 	var y0 := clampf(cab - lado * 0.12, 0.0, h - lado)
 	return Rect2(x0, y0, lado, lado)
 
+# Chefe de duas partes (Matriarca: metade cristalina + metade organica): HUD especial no topo, embaixo
+# da linha do tempo. Moldura com o nome dela e as duas barras lado a lado: A, a cristalina (roxa, com a
+# tira dourada de Break), e B, a organica (cor de carne). Para derrotar ela, as duas tem que zerar.
+var painel_chefe: Control
+func _painel_chefe() -> void:
+	var ka := -1
+	var kb := -1
+	for i in inimigos.size():
+		if inimigos[i].get("parte", false):
+			kb = i
+	if kb < 0:
+		return
+	ka = 0
+	var ea: Dictionary = inimigos[ka]
+	var eb: Dictionary = inimigos[kb]
+	painel_chefe = Control.new()
+	painel_chefe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(painel_chefe)
+	var cx := 640.0
+	painel_chefe.position = Vector2(cx, 172)
+	painel_chefe.scale = Vector2(0.6, 0.6)   # compacta: nao pode competir com a cena
+	# moldura escura inclinada com fio roxo, como as faixas da HUD
+	# moldura pintada a pincel, como a linha do tempo: sombra roxa deslocada + bloco escuro
+	_bloco(painel_chefe, -410, -70, 820, 104, 22, Color(0.62, 0.35, 0.95), 1)
+	_bloco(painel_chefe, -420, -78, 820, 104, 22, Color(PRETO_HUD, 0.92), 1)
+	_contorno(_texto(painel_chefe, "MATRIARCA CRISTALINA", Vector2(-400, -74), f_nome, 30, Color(0.95, 0.88, 1.0), true, HORIZONTAL_ALIGNMENT_CENTER, 810), 7)
+	# divisor entre as metades
+	_para(painel_chefe, 40, -32, 5, 58, 8, Color(0.62, 0.35, 0.95, 0.9))
+	for par in [[ea, Vector2(-215, 0), "Metade Cristalina", Color(0.72, 0.5, 1.25)], [eb, Vector2(240, 0), "Metade Orgânica", Color(1.05, 0.62, 0.55)]]:
+		var e: Dictionary = par[0]
+		var b: Control = e.barra
+		b.get_parent().remove_child(b)
+		painel_chefe.add_child(b)
+		b.position = par[1]
+		b.scale = Vector2(1.35, 1.35)
+		b.visible = true
+		e["fixa"] = true
+		# a tinta da barra na cor da metade
+		for f in b.get_children():
+			if f is TextureRect and (f as TextureRect).size.x >= 139.0 and (f as TextureRect).position.y < 10.0:   # a vida, nao a tira de Break
+				(f as TextureRect).modulate = par[3]
+		e.nome = par[2]
+		if e.get("info") and is_instance_valid(e.info):
+			e.info.queue_free()
+		e.info = _criar_info_compacta(b, e.nome, e)
+	# a marca no chao embaixo dela nao precisa mais de barra solta
+
+# retrato da linha do tempo a partir do primeiro quadro do idle do sprite
+func _por_retrato(e: Dictionary, spr: AnimatedSprite3D) -> void:
+	if spr == null or spr.sprite_frames == null or not spr.sprite_frames.has_animation("idle"):
+		return
+	var t := spr.sprite_frames.get_frame_texture("idle", 0)
+	if t == null:
+		return
+	var at := AtlasTexture.new()
+	var base := Vector2.ZERO
+	if t is AtlasTexture:
+		at.atlas = (t as AtlasTexture).atlas
+		base = (t as AtlasTexture).region.position
+	else:
+		at.atlas = t
+	var rc := _recorte_cabeca(t)
+	at.region = Rect2(base + rc.position, rc.size)
+	for f in linha_tempo:
+		if f.has_meta("retrato") and f.get_meta("retrato").get_meta("letra") == e.letra:
+			var rr: TextureRect = f.get_meta("retrato")
+			rr.texture = at
+	e["cabeca"] = at
+
+## Liga/desliga um alvo que entra ou sai da luta no meio dela (crias da Matriarca chegando, cristal
+## quebrado ou renascendo): barra, ficha na linha do tempo e, se vier, o nome e o retrato novos.
+func ativar_inimigo(no3d: Node3D, ativo: bool, spr: AnimatedSprite3D = null, nome := "") -> void:
+	for e in inimigos:
+		if e.no3d != no3d:
+			continue
+		(e.barra as Control).visible = ativo
+		e["vazio"] = not ativo
+		if nome != "":
+			e.nome = _nome_bonito(nome)
+			if e.get("info") and is_instance_valid(e.info):
+				e.info.queue_free()
+				e.info = _criar_info_compacta(e.barra, e.nome, e)
+		if spr:
+			_por_retrato(e, spr)
+		for f in linha_tempo:
+			if f.has_meta("retrato") and String(f.get_meta("retrato").get_meta("letra")) == e.letra and not e.get("parte", false):
+				f.visible = ativo
+				var r: TextureRect = f.get_meta("retrato")
+				if ativo and r.texture == null:
+					r.texture = _tex("cristal_ficha")
+
 func _nome_bonito(n: String) -> String:
 	# "TritaoMagaProfundezas" / "Bandido_lamina" -> nome legivel com acentos
 	var t := n.replace("_", " ")
@@ -1024,7 +1107,7 @@ func _nome_bonito(n: String) -> String:
 			r += " "
 		r += ch
 	var acentos := {"tritao": "Tritão", "escaramucador": "Escaramuçador", "escorpiao": "Escorpião", "lamina": "Lâmina",
-		"profundezas": "das Profundezas", "mares": "das Marés", "coral": "de Coral"}
+		"profundezas": "das Profundezas", "mares": "das Marés", "coral": "de Coral", "organica": "Orgânica"}
 	var palavras := []
 	for w in r.split(" ", false):
 		var lw := String(w).to_lower()
@@ -1032,12 +1115,19 @@ func _nome_bonito(n: String) -> String:
 	var nome := " ".join(palavras)
 	if nome == "Tritão Rei":
 		nome = "Rei Tritão"
+	if nome.ends_with(" Cristal") and (nome.begins_with("Aranha") or nome.begins_with("Escorpião")):
+		nome = nome.replace(" Cristal", " de Cristal")
 	return nome
 
 func _mudar_alvo(d: int) -> void:
 	if inimigos.is_empty():
 		return
 	alvo = posmod(alvo + d, inimigos.size())
+	# pula quem nao esta na luta (cria que ainda nao chegou, cristal quebrado)
+	for _i in inimigos.size():
+		if (inimigos[alvo].barra as Control).visible or inimigos[alvo].get("fixa", false):
+			break
+		alvo = posmod(alvo + (d if d != 0 else 1), inimigos.size())
 	(nome_alvo.get_child(0) as Label).text = inimigos[alvo].nome
 	for i in inimigos.size():
 		var e: Dictionary = inimigos[i]
@@ -1047,9 +1137,18 @@ func _mudar_alvo(d: int) -> void:
 func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam:
+		# HUD do chefe de duas partes centralizada com o sprite dele (sem sair da tela)
+		if painel_chefe and is_instance_valid(painel_chefe) and not inimigos.is_empty():
+			var px := cam.unproject_position((inimigos[0].no3d as Node3D).global_position).x
+			var meia := 425.0 * painel_chefe.scale.x
+			painel_chefe.position.x = clampf(px, meia + 10.0, get_viewport().get_visible_rect().size.x - meia - 10.0)
 		for e in inimigos:
+			if e.get("fixa", false):
+				continue
 			var p: Vector3 = e.no3d.global_position
 			e.barra.position = cam.unproject_position(p + Vector3(0, -0.15, 0.6))
+			# alvo encostado na borda da tela (cristal da Matriarca): a barra nao sai da tela
+			e.barra.position.x = maxf(e.barra.position.x, 118.0)
 		if not inimigos.is_empty():
 			var pa: Vector3 = inimigos[alvo].no3d.global_position
 			nome_alvo.position = cam.unproject_position(pa + Vector3(0, 3.2, 0))

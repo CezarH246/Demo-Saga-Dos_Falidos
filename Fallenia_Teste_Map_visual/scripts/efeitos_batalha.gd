@@ -104,6 +104,9 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "MatriarcaCristalina:invocar": _invocar_chamado(d)
 	elif k == "MatriarcaCristalina:inicio" and d.get("acao", "") == "chuva_cristais": _chuva_carga(d)
 	elif k == "MatriarcaCristalina:chuva_cristais": _chuva_cristais(d)
+	elif k == "MatriarcaCristalina:inicio_fase2": _furia_inicio(d)
+	elif k == "MatriarcaCristalina:furia": _furia_matriarca(d)
+	elif k == "MatriarcaCristalina:inicio_fase1" or k == "MatriarcaCristalina:inicio_derrota": _aura_furia(d.spr, false)
 	elif k == "caesar:teleporte": _teleporte(d, acao)
 	elif k == "caesar:golpe": _laminas_gemeas(d)
 	elif k == "caesar:passagem": _passagem(d)
@@ -908,11 +911,19 @@ func _hit_stop_no_quadro(atraso: float, dur: float) -> void:
 	_hit_stop(dur)
 
 # congela tudo um instante no impacto (o golpe "trava" antes de estourar)
+# (congeladas que se sobrepoem, ex.: dois cristais quebrando juntos, voltam ao tempo de antes da primeira)
+var _hs_n := 0
+var _hs_base := 1.0
 func _hit_stop(dur: float) -> void:
-	var antes := Engine.time_scale
-	Engine.time_scale = antes * 0.02
+	if _hs_n == 0:
+		_hs_base = Engine.time_scale
+	_hs_n += 1
+	Engine.time_scale = _hs_base * 0.02
 	await get_tree().create_timer(dur, true, false, true).timeout
-	Engine.time_scale = antes
+	_hs_n -= 1
+	if _hs_n <= 0:
+		_hs_n = 0
+		Engine.time_scale = _hs_base
 
 # X: a tela estoura de luz, linhas radiais, aneis e bolhas de veneno voando para fora da tela
 var _tex_disco: GradientTexture2D
@@ -6941,7 +6952,7 @@ func _invocar_carga(d: Dictionary) -> void:
 	_bulbo = {"raiz": raiz, "halo": halo, "nucleo": nucleo, "luz": luz, "pt": pt, "spr": spr, "fase": 0.0, "estouro": 0.0}
 	var imp: int = int(spr.sprite_frames.get_meta("impacto_invocar", 13))
 	var t := 0.0
-	while is_instance_valid(raiz) and spr.animation == "invocar":
+	while is_inside_tree() and is_instance_valid(raiz) and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "invocar":
 		var dt := get_process_delta_time()
 		t += dt
 		var f := spr.frame
@@ -6963,6 +6974,8 @@ func _invocar_carga(d: Dictionary) -> void:
 		pt.emitting = not depois
 		_bulbo.estouro = maxf(0.0, e - dt * 2.5)
 		await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	if is_instance_valid(raiz):
 		var tw := raiz.create_tween()
 		tw.tween_property(raiz, "scale", Vector3.ONE * 0.01, 0.25)
@@ -7222,7 +7235,7 @@ func _chuva_carga(d: Dictionary) -> void:
 		if spr.animation == "chuva_cristais":
 			break
 		await get_tree().process_frame
-	while spr.animation == "chuva_cristais" and spr.frame < imp:
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "chuva_cristais" and spr.frame < imp:
 		_mirar_foco(spr.global_position + Vector3(0, 1.5, 0))
 		if not close_feito and spr.frame >= 6:
 			close_feito = true
@@ -7237,6 +7250,8 @@ func _chuva_carga(d: Dictionary) -> void:
 			ultimo_tremor = spr.frame
 			anim.tremer(1 + int(c * 3), 5)
 		await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	for a in avisos:
 		if a is CPUParticles3D:
 			a.emitting = false
@@ -7388,6 +7403,345 @@ func _cena_chuva_fim() -> void:
 	_grade(0)
 	_foco_miniboss(false)
 	_cam_chuva = {}
+
+# Matriarca Cristalina · Fase 2 (furia, abaixo de 50% de HP): "a cristalizacao avanca; ela quebra os
+# cristais da arena". Cutscene: HUD some, faixas de cinema, cena roxa, a caverna treme e solta poeira e
+# pedrinhas do teto, a camera vai ate ela enquanto ela se transforma. No grito (quadro 8, boca em
+# (195,88)) a camera volta de uma vez ao plano aberto: aneis de grito saindo da boca, linhas radiais,
+# lampejo, tremor longo; os 2 cristais da arena (se ainda estiverem de pe) racham, piscam e explodem, e
+# a energia deles voa em rastros lilas para dentro do corpo dela (ela pisca acesa); cristais caem do teto.
+# Depois ela fica com uma aura de cristal (lascas lilas subindo do corpo) enquanto estiver furiosa.
+const BOCA_FURIA := Vector2(195, 88)
+const PEITO_FURIA := Vector2(190, 140)
+var _auras_furia := {}
+
+func _furia_inicio(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	_foco_miniboss(true)
+	_faixas_cinema(true)
+	_grade_vazio(1)
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		var q0 := cam.quaternion
+		var olhar := cam.global_transform.looking_at(spr.global_position + Vector3(0, 0.4, 0), Vector3.UP)
+		_cam_chuva = {"fov": cam.fov, "q0": q0, "q1": q0.slerp(olhar.basis.get_rotation_quaternion(), 0.85)}
+		var tw := cam.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(cam, "fov", cam.fov * 0.75, 1.0)
+		tw.tween_method(_girar_cam_chuva, 0.0, 1.0, 1.0)
+	# a caverna treme cada vez mais e solta poeira e pedrinhas do teto
+	for i in 6:
+		get_tree().create_timer(0.15 * i).timeout.connect(anim.tremer.bind(1 + i / 2, 6))
+	_poeira_teto(spr.global_position, 2.4)
+
+func _poeira_teto(perto: Vector3, dur: float) -> void:
+	var pt := CPUParticles3D.new()
+	pt.emitting = false
+	pt.amount = 40
+	pt.lifetime = 1.4
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(9.0, 0.2, 3.0)
+	pt.direction = Vector3(0, -1, 0)
+	pt.spread = 5.0
+	pt.initial_velocity_min = 1.0
+	pt.initial_velocity_max = 2.5
+	pt.gravity = Vector3(0, -9.0, 0)
+	var bx := BoxMesh.new()
+	bx.size = Vector3(0.06, 0.06, 0.06)
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = Color("#6a5a6e")
+	bx.material = mt
+	pt.mesh = bx
+	pt.scale_amount_min = 0.5
+	pt.scale_amount_max = 1.8
+	cena.add_child(pt)
+	pt.global_position = Vector3(perto.x + 4.0, 7.5, perto.z + 1.0)
+	pt.emitting = true
+	get_tree().create_timer(dur).timeout.connect(pt.set.bind("emitting", false))
+	get_tree().create_timer(dur + 1.6).timeout.connect(pt.queue_free)
+
+func _furia_matriarca(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "furia" and spr.frame < 6:
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	# quadro 6: as pincas cortam o ar dos dois lados
+	_luz(anim._ponto_quadro(spr, Vector2(170, 120)) + Vector3(0, 0, 0.6), LILAS, 8.0, 6.0, 0.3)
+	anim.tremer(4, 8)
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "furia" and spr.frame < 8:
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	# o grito: corte seco para o plano aberto
+	_escurecer(false)
+	var cam := get_viewport().get_camera_3d()
+	if cam and _cam_chuva.has("q0"):
+		var tw2 := cam.create_tween().set_parallel().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw2.tween_property(cam, "fov", _cam_chuva.fov, 0.18)
+		tw2.tween_method(_girar_cam_chuva, 1.0, 0.0, 0.18)
+	var boca: Vector3 = anim._ponto_quadro(spr, BOCA_FURIA) + Vector3(0, 0, 0.3)
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	_grade_vazio(5)
+	get_tree().create_timer(0.08).timeout.connect(_grade_vazio.bind(3))
+	_clarao(Color(0.8, 0.5, 1.0), 0.3, 0.3)
+	_linhas_radiais(boca, Color(1.0, 0.85, 1.0, 0.9), Color(0.7, 0.25, 1.0, 0.8))
+	_tranco_camera(-1.0)
+	anim.tremer(9, 45)
+	_luz(boca, LILAS, 12.0, 9.0, 1.2)
+	for i in 5:
+		get_tree().create_timer(0.16 * i).timeout.connect(_anel_grito.bind(boca, ps, i))
+	_poeira_teto(spr.global_position, 1.6)
+	for k in 7:
+		var p := Vector3(randf_range(-8.0, 2.0), 0, randf_range(-2.5, 2.5))
+		get_tree().create_timer(0.3 + 0.18 * k).timeout.connect(_cristal_cai.bind(p, randf_range(0.7, 1.1)))
+	# os cristais da arena que ainda estao de pe racham e explodem; a energia voa para ela
+	var cristais: Array = []
+	for slot in ["Slot2", "Slot3"]:
+		var no := cena.get_node_or_null("Combate/Inimigos/%s/Cristal" % slot) as Node3D
+		if no and no.is_visible_in_tree():
+			cristais.append(no)
+	for i in cristais.size():
+		_cristal_arena_quebra(cristais[i], spr, 0.35 + 0.25 * i)
+	# fim do grito: ela acende, ganha a aura de cristal, a cena volta
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "furia" and spr.frame < 15:
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_aura_furia(spr, true)
+	await get_tree().create_timer(0.6).timeout
+	_cena_chuva_fim()
+	_escurecer(false)
+
+func _anel_grito(c: Vector3, ps: float, i: int) -> void:
+	var anel_tex := _textura_radial([[0.0, Color(1, 1, 1, 0)], [0.8, Color(1, 1, 1, 0)], [0.9, Color(1, 1, 1, 1)], [0.95, Color(1, 1, 1, 0.3)], [1.0, Color(1, 1, 1, 0)]])
+	var a := MeshInstance3D.new()
+	var qa := QuadMesh.new()
+	qa.size = Vector2(1, 1) * 420 * ps
+	qa.material = _mat_brilho(Color(1.4, 0.8, 2.2, 0.85) if i % 2 == 0 else Color(2.0, 1.8, 2.4, 0.6), anel_tex)
+	a.mesh = qa
+	cena.add_child(a)
+	a.global_position = c
+	a.scale = Vector3.ONE * 0.05
+	var tw := a.create_tween()
+	tw.tween_property(a, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(qa.material, "albedo_color:a", 0.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(a.queue_free)
+
+func _cristal_arena_quebra(no: Node3D, spr: AnimatedSprite3D, atraso: float) -> void:
+	await get_tree().create_timer(atraso).timeout
+	if not is_instance_valid(no):
+		return
+	var c := no.global_position + Vector3(0, 1.4, 0.3)
+	# racha: treme e pisca lilas
+	_tremer_no(no, 0.4, 0.05)
+	for k in 3:
+		get_tree().create_timer(0.12 * k).timeout.connect(_luz.bind(c, LILAS, 5.0, 4.0, 0.1))
+		get_tree().create_timer(0.12 * k).timeout.connect(_faiscas.bind(c + Vector3(randf_range(-0.4, 0.4), randf_range(-0.6, 0.6), 0.2), Color(1.0, 0.8, 1.0), 6))
+	await get_tree().create_timer(0.42).timeout
+	if not is_instance_valid(no):
+		return
+	cristal_quebra(no.get_parent())
+	# a energia do cristal voa para dentro dela
+	var peito: Vector3 = anim._ponto_quadro(spr, PEITO_FURIA) + Vector3(0, 0, 0.3)
+	for k in 12:
+		get_tree().create_timer(0.05 * k).timeout.connect(_energia_voa.bind(c + Vector3(randf_range(-0.4, 0.4), randf_range(-0.8, 0.8), 0), peito, spr))
+
+## Cristal da arena quebrando (pelos herois ou pela furia dela): explode em cacos, fica o toco quebrado,
+## a luz apaga e a barra dele sai da luta.
+func cristal_quebra(slot: Node3D) -> void:
+	var no := slot.get_node_or_null("Cristal") as Node3D
+	if no == null or not no.visible:
+		return
+	var c := no.global_position + Vector3(0, 1.4 * slot.scale.y, 0.3)
+	_vidro_3d(c, 80, 9.0, Color(0.6, 0.4, 1.0, 0.85), Color(0.4, 0.15, 0.8))
+	_vidro_3d(c + Vector3(0, -0.6, 0), 40, 5.0, Color(0.85, 0.7, 1.0, 0.9), Color(0.6, 0.3, 0.9))
+	_faiscas(c, Color(1.0, 0.85, 1.0), 30)
+	_poeira_terra(slot.global_position + Vector3(0, 0.05, 0.3), 14, 2.6)
+	_luz(c, Color(0.75, 0.5, 1.0), 14.0, 8.0, 0.5)
+	anim.tremer(10, 14)
+	_hit_stop(0.06)
+	no.visible = false
+	var q := slot.get_node_or_null("Quebrado") as Node3D
+	if q:
+		q.visible = true
+	var b := slot.get_node_or_null("Brilho") as Light3D
+	if b:
+		b.visible = false
+	if anim.hud.has_method("ativar_inimigo"):
+		anim.hud.ativar_inimigo(slot, false)
+
+## Invocar na fase 1: a Matriarca faz renascer o cristal quebrado. A energia sai do peito dela em
+## rastros lilas ate o toco, e o cristal cresce do chao de uma vez, com estalo, cacos e brilho.
+func cristal_renasce(slot: Node3D, spr: AnimatedSprite3D) -> void:
+	var no := slot.get_node_or_null("Cristal") as Node3D
+	if no == null or no.visible:
+		return
+	var alvo := slot.global_position + Vector3(0, 0.8 * slot.scale.y, 0.2)
+	var peito: Vector3 = anim._ponto_quadro(spr, PEITO_FURIA) + Vector3(0, 0, 0.3)
+	for k in 10:
+		get_tree().create_timer(0.04 * k).timeout.connect(_energia_voa.bind(peito, alvo + Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.5), 0), null))
+	await get_tree().create_timer(0.75).timeout
+	if not is_instance_valid(no):
+		return
+	var q := slot.get_node_or_null("Quebrado") as Node3D
+	if q:
+		q.visible = false
+	var b := slot.get_node_or_null("Brilho") as Light3D
+	if b:
+		b.visible = true
+	var esc0 := no.scale
+	no.scale = Vector3(esc0.x * 0.6, 0.02, esc0.z * 0.6)
+	no.visible = true
+	var tw := no.create_tween()
+	tw.tween_property(no, "scale", Vector3(esc0.x * 1.08, esc0.y * 1.15, esc0.z * 1.08), 0.22).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(no, "scale", esc0, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_vidro_3d(slot.global_position + Vector3(0, 0.2, 0.2), 24, 5.0, Color(0.75, 0.5, 1.0, 0.8), Color(0.4, 0.12, 0.6))
+	_faiscas(alvo, Color(1.0, 0.85, 1.0), 20)
+	_poeira_terra(slot.global_position + Vector3(0, 0.05, 0.3), 8, 2.0)
+	_luz(alvo + Vector3(0, 0.6, 0.4), LILAS, 10.0, 6.0, 0.6)
+	anim.tremer(4, 8)
+	if anim.hud.has_method("ativar_inimigo"):
+		anim.hud.ativar_inimigo(slot, true)
+
+func _energia_voa(de: Vector3, para: Vector3, spr: AnimatedSprite3D) -> void:
+	var m := MeshInstance3D.new()
+	m.mesh = _quad_brilho(0.55)
+	var mt := (m.mesh as QuadMesh).material as StandardMaterial3D
+	mt.vertex_color_use_as_albedo = false
+	mt.albedo_color = Color(1.6, 0.9, 2.4, 1.0)
+	mt.no_depth_test = true
+	cena.add_child(m)
+	m.global_position = de
+	var meio := (de + para) * 0.5 + Vector3(randf_range(-1.0, 1.0), randf_range(1.0, 2.5), 0)
+	var tw := m.create_tween()
+	tw.tween_method(_bezier_no.bind(m, de, meio, para), 0.0, 1.0, randf_range(0.45, 0.65)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_energia_chega.bind(m, para, spr))
+
+func _bezier_no(t: float, m: Node3D, a: Vector3, b: Vector3, c: Vector3) -> void:
+	if is_instance_valid(m):
+		m.global_position = a.lerp(b, t).lerp(b.lerp(c, t), t)
+
+func _energia_chega(m: Node3D, p: Vector3, spr: AnimatedSprite3D) -> void:
+	m.queue_free()
+	_faiscas(p, Color(1.0, 0.8, 1.0), 4)
+	if spr != null and is_instance_valid(spr):
+		spr.modulate = Color(1.8, 1.3, 2.2)
+		spr.create_tween().tween_property(spr, "modulate", Color.WHITE, 0.25)
+
+# aura da fase 2: lascas lilas subindo da metade de cristal enquanto ela estiver furiosa
+func _aura_furia(spr: AnimatedSprite3D, ligar: bool) -> void:
+	var id := spr.get_instance_id()
+	if _auras_furia.has(id):
+		var velho = _auras_furia[id]
+		if is_instance_valid(velho):
+			velho.emitting = false
+			get_tree().create_timer(1.5).timeout.connect(velho.queue_free)
+		_auras_furia.erase(id)
+	if not ligar:
+		return
+	var pt := CPUParticles3D.new()
+	pt.amount = 36
+	pt.lifetime = 1.4
+	pt.local_coords = false
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(1.6, 0.9, 0.4)
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 15.0
+	pt.initial_velocity_min = 0.4
+	pt.initial_velocity_max = 1.1
+	pt.gravity = Vector3(0, 0.3, 0)
+	pt.mesh = _quad_brilho(0.14)
+	pt.scale_amount_min = 0.5
+	pt.scale_amount_max = 1.2
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0.9, 0.6, 1.0, 0.0))
+	gr.add_point(0.25, Color(0.95, 0.7, 1.0, 0.9))
+	gr.set_color(gr.get_point_count() - 1, Color(0.6, 0.3, 1.0, 0.0))
+	pt.color_ramp = gr
+	spr.get_parent().add_child(pt)
+	pt.global_position = anim._ponto_quadro(spr, Vector2(150, 150)) + Vector3(0, 0, 0.2)
+	pt.emitting = true
+	_auras_furia[id] = pt
+	_brilho_cristais(spr, pt)
+
+# os cristais do corpo dela brilham e pulsam na furia: uma copia do quadro atual por cima do sprite,
+# aditiva, que so deixa passar os pixels de cristal (roxo/lilas claro) e pulsa como um coracao, com
+# piscadas rapidas de vez em quando
+const SH_CRISTAL_PULSO := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D tex : source_color, filter_nearest;
+uniform vec4 regiao = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float pulso = 0.0;
+uniform float flip = 0.0;
+void fragment(){
+	vec2 uv = UV;
+	if (flip > 0.5) uv.x = 1.0 - uv.x;
+	vec4 c = texture(tex, regiao.xy + uv * regiao.zw);
+	// so o cristal: roxo saturado (azul e vermelho bem acima do verde), nao o brilho azulado da carapaca
+	float roxo = step(0.25, c.b - c.g) * step(0.18, c.r - c.g) * step(0.5, c.b);
+	float claro = smoothstep(0.45, 0.9, max(c.r, c.b));
+	float m = roxo * claro * c.a;
+	if (m < 0.01) discard;
+	ALBEDO = vec3(0.75, 0.3, 1.0) * (0.1 + 3.4 * pulso) * m;
+	ALPHA = m;
+}
+"""
+var sh_cristal_pulso: Shader
+
+func _brilho_cristais(spr: AnimatedSprite3D, dono: Node) -> void:
+	if sh_cristal_pulso == null:
+		sh_cristal_pulso = Shader.new()
+		sh_cristal_pulso.code = SH_CRISTAL_PULSO
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_cristal_pulso
+	mt.render_priority = 3
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spr.get_parent().add_child(m)
+	# a luz lilas que os cristais jogam no chao e no corpo dela pulsa junto
+	var luz := OmniLight3D.new()
+	luz.light_color = LILAS
+	luz.omni_range = 5.0
+	spr.get_parent().add_child(luz)
+	luz.global_position = anim._ponto_quadro(spr, Vector2(150, 140)) + Vector3(0, 0, 0.8)
+	var t := 0.0
+	var pisca := 0.0
+	# para sozinho se a cena sair (ex.: tecla 0 recarrega a luta)
+	while is_inside_tree() and is_instance_valid(dono) and dono.is_inside_tree() and dono.emitting and is_instance_valid(spr) and spr.is_inside_tree():
+		var dt := get_process_delta_time()
+		t += dt
+		var tx := spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+		if tx:
+			var at := tx as AtlasTexture
+			var base: Texture2D = at.atlas if at else tx
+			var reg := at.region if at else Rect2(Vector2.ZERO, tx.get_size())
+			var tam_at := base.get_size()
+			mt.set_shader_parameter("tex", base)
+			mt.set_shader_parameter("regiao", Vector4(reg.position.x / tam_at.x, reg.position.y / tam_at.y, reg.size.x / tam_at.x, reg.size.y / tam_at.y))
+			mt.set_shader_parameter("flip", 1.0 if spr.flip_h else 0.0)
+			var ps: float = spr.pixel_size
+			q.size = reg.size * ps
+			m.global_transform = spr.global_transform
+			m.position += Vector3(spr.offset.x * ps * spr.scale.x, spr.offset.y * ps * spr.scale.y, 0.02)
+		# batimento (dois toques) + piscadas rapidas aleatorias
+		var bat := pow(maxf(0.0, sin(t * 3.2)), 8.0) + 0.6 * pow(maxf(0.0, sin(t * 3.2 - 0.55)), 10.0)
+		pisca = maxf(0.0, pisca - dt * 6.0)
+		if randf() < dt * 0.6:
+			pisca = 1.0
+		var pu := clampf(0.1 + 0.9 * bat + 0.9 * pisca, 0.0, 1.8)
+		mt.set_shader_parameter("pulso", pu)
+		luz.light_energy = 0.4 + 3.0 * pu
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	if is_instance_valid(m):
+		m.queue_free()
+	if is_instance_valid(luz):
+		luz.queue_free()
 
 func _rachadura_ate(de: Vector3, para: Vector3, dur: float) -> void:
 	# rachadura lilas acesa correndo pelo chao, com espinhos de cristal pipocando no caminho

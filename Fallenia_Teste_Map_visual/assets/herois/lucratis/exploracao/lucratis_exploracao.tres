@@ -1,9 +1,9 @@
-[gd_resource type="SpriteFrames" load_steps=233 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cg34e1v8tv5yl"]
 
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/exploracao/lucratis_andar_sheet.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/exploracao/lucratis_correr_sheet.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/exploracao/lucratis_idle_sheet.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/herois/lucratis/exploracao/lucratis_assinatura_sheet.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://dilk2yvqxi6nw" path="res://assets/herois/lucratis/exploracao/lucratis_andar_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://bmoicn8uyncpe" path="res://assets/herois/lucratis/exploracao/lucratis_correr_sheet.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://dpraynmx36dtb" path="res://assets/herois/lucratis/exploracao/lucratis_idle_sheet.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://byeb8g0putmv" path="res://assets/herois/lucratis/exploracao/lucratis_assinatura_sheet.png" id="4"]
 
 [sub_resource type="AtlasTexture" id="a0"]
 atlas = ExtResource("1")
@@ -260,6 +260,54 @@ region = Rect2(528, 784, 88, 112)
 [sub_resource type="AtlasTexture" id="a63"]
 atlas = ExtResource("1")
 region = Rect2(616, 784, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a216"]
+atlas = ExtResource("4")
+region = Rect2(0, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a217"]
+atlas = ExtResource("4")
+region = Rect2(88, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a218"]
+atlas = ExtResource("4")
+region = Rect2(176, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a219"]
+atlas = ExtResource("4")
+region = Rect2(264, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a220"]
+atlas = ExtResource("4")
+region = Rect2(352, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a221"]
+atlas = ExtResource("4")
+region = Rect2(440, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a222"]
+atlas = ExtResource("4")
+region = Rect2(528, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a223"]
+atlas = ExtResource("4")
+region = Rect2(616, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a224"]
+atlas = ExtResource("4")
+region = Rect2(704, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a225"]
+atlas = ExtResource("4")
+region = Rect2(792, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a226"]
+atlas = ExtResource("4")
+region = Rect2(880, 0, 88, 112)
+
+[sub_resource type="AtlasTexture" id="a227"]
+atlas = ExtResource("4")
+region = Rect2(968, 0, 88, 112)
 
 [sub_resource type="AtlasTexture" id="a64"]
 atlas = ExtResource("2")
@@ -869,54 +917,6 @@ region = Rect2(968, 784, 88, 112)
 atlas = ExtResource("3")
 region = Rect2(1056, 784, 88, 112)
 
-[sub_resource type="AtlasTexture" id="a216"]
-atlas = ExtResource("4")
-region = Rect2(0, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a217"]
-atlas = ExtResource("4")
-region = Rect2(88, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a218"]
-atlas = ExtResource("4")
-region = Rect2(176, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a219"]
-atlas = ExtResource("4")
-region = Rect2(264, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a220"]
-atlas = ExtResource("4")
-region = Rect2(352, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a221"]
-atlas = ExtResource("4")
-region = Rect2(440, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a222"]
-atlas = ExtResource("4")
-region = Rect2(528, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a223"]
-atlas = ExtResource("4")
-region = Rect2(616, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a224"]
-atlas = ExtResource("4")
-region = Rect2(704, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a225"]
-atlas = ExtResource("4")
-region = Rect2(792, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a226"]
-atlas = ExtResource("4")
-region = Rect2(880, 0, 88, 112)
-
-[sub_resource type="AtlasTexture" id="a227"]
-atlas = ExtResource("4")
-region = Rect2(968, 0, 88, 112)
-
 [resource]
 animations = [{
 "frames": [{
@@ -944,7 +944,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a7")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_0",
 "speed": 10.0
 }, {
@@ -973,7 +973,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a15")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_1",
 "speed": 10.0
 }, {
@@ -1002,7 +1002,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a23")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_2",
 "speed": 10.0
 }, {
@@ -1031,7 +1031,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a31")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_3",
 "speed": 10.0
 }, {
@@ -1060,7 +1060,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a39")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_4",
 "speed": 10.0
 }, {
@@ -1089,7 +1089,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a47")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_5",
 "speed": 10.0
 }, {
@@ -1118,7 +1118,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a55")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_6",
 "speed": 10.0
 }, {
@@ -1147,9 +1147,50 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a63")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_7",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a216")
+}, {
+"duration": 1.0,
+"texture": SubResource("a217")
+}, {
+"duration": 1.0,
+"texture": SubResource("a218")
+}, {
+"duration": 1.0,
+"texture": SubResource("a219")
+}, {
+"duration": 1.0,
+"texture": SubResource("a220")
+}, {
+"duration": 6.0,
+"texture": SubResource("a221")
+}, {
+"duration": 1.0,
+"texture": SubResource("a222")
+}, {
+"duration": 1.0,
+"texture": SubResource("a223")
+}, {
+"duration": 1.0,
+"texture": SubResource("a224")
+}, {
+"duration": 1.0,
+"texture": SubResource("a225")
+}, {
+"duration": 1.0,
+"texture": SubResource("a226")
+}, {
+"duration": 1.0,
+"texture": SubResource("a227")
+}],
+"loop": 0,
+"name": &"assinatura",
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -1170,7 +1211,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a69")
 }],
-"loop": true,
+"loop": 1,
 "name": &"correr_0",
 "speed": 10.0
 }, {
@@ -1193,7 +1234,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a75")
 }],
-"loop": true,
+"loop": 1,
 "name": &"correr_1",
 "speed": 10.0
 }, {
@@ -1216,7 +1257,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a81")
 }],
-"loop": true,
+"loop": 1,
 "name": &"correr_2",
 "speed": 10.0
 }, {
@@ -1239,7 +1280,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a87")
 }],
-"loop": true,
+"loop": 1,
 "name": &"correr_3",
 "speed": 10.0
 }, {
@@ -1262,7 +1303,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a93")
 }],
-"loop": true,
+"loop": 1,
 "name": &"correr_4",
 "speed": 10.0
 }, {
@@ -1285,7 +1326,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a99")
 }],
-"loop": true,
+"loop": 1,
 "name": &"correr_5",
 "speed": 10.0
 }, {
@@ -1308,7 +1349,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a105")
 }],
-"loop": true,
+"loop": 1,
 "name": &"correr_6",
 "speed": 10.0
 }, {
@@ -1331,7 +1372,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a111")
 }],
-"loop": true,
+"loop": 1,
 "name": &"correr_7",
 "speed": 10.0
 }, {
@@ -1375,7 +1416,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a124")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_0",
 "speed": 6.0
 }, {
@@ -1419,7 +1460,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a137")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_1",
 "speed": 6.0
 }, {
@@ -1463,7 +1504,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a150")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_2",
 "speed": 6.0
 }, {
@@ -1507,7 +1548,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a163")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_3",
 "speed": 6.0
 }, {
@@ -1551,7 +1592,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a176")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_4",
 "speed": 6.0
 }, {
@@ -1595,7 +1636,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a189")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_5",
 "speed": 6.0
 }, {
@@ -1639,7 +1680,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a202")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_6",
 "speed": 6.0
 }, {
@@ -1683,48 +1724,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a215")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_7",
 "speed": 6.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a216")
-}, {
-"duration": 1.0,
-"texture": SubResource("a217")
-}, {
-"duration": 1.0,
-"texture": SubResource("a218")
-}, {
-"duration": 1.0,
-"texture": SubResource("a219")
-}, {
-"duration": 1.0,
-"texture": SubResource("a220")
-}, {
-"duration": 6.0,
-"texture": SubResource("a221")
-}, {
-"duration": 1.0,
-"texture": SubResource("a222")
-}, {
-"duration": 1.0,
-"texture": SubResource("a223")
-}, {
-"duration": 1.0,
-"texture": SubResource("a224")
-}, {
-"duration": 1.0,
-"texture": SubResource("a225")
-}, {
-"duration": 1.0,
-"texture": SubResource("a226")
-}, {
-"duration": 1.0,
-"texture": SubResource("a227")
-}],
-"loop": false,
-"name": &"assinatura",
-"speed": 5.0
 }]

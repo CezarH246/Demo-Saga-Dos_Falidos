@@ -1,10 +1,10 @@
-[gd_resource type="SpriteFrames" load_steps=54 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bvxrq82np2ntx"]
 
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha/aranha_ataque_sheet.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha/aranha_caido_sheet.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha/aranha_dano_sheet.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha/aranha_derrota_sheet.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha/aranha_idle_sheet.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://dm8g7wlfn07kk" path="res://assets/inimigos/aranha/aranha_ataque_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://bs8jrqul2oqdf" path="res://assets/inimigos/aranha/aranha_caido_sheet.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://bjwlblf73ym5c" path="res://assets/inimigos/aranha/aranha_dano_sheet.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://ve2dv7hlemmq" path="res://assets/inimigos/aranha/aranha_derrota_sheet.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://c8m8dd4iu7thc" path="res://assets/inimigos/aranha/aranha_idle_sheet.png" id="5"]
 
 [sub_resource type="AtlasTexture" id="ataque_0"]
 atlas = ExtResource("1")
@@ -237,7 +237,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ataque_11")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ataque",
 "speed": 7.69
 }, {
@@ -245,9 +245,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("caido_0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"caido",
-"speed": 1
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -277,7 +277,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dano_8")
 }],
-"loop": false,
+"loop": 0,
 "name": &"dano",
 "speed": 7.69
 }, {
@@ -321,7 +321,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("derrota_12")
 }],
-"loop": false,
+"loop": 0,
 "name": &"derrota",
 "speed": 7.69
 }, {
@@ -365,7 +365,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_12")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 7.69
 }]

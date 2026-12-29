@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=11 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://4rqu2blde475"]
 
-[ext_resource type="Texture2D" path="res://assets/inimigos/escorpiao_cristal/escorpiao_cristal_andar_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://c6od4bsxuxwag" path="res://assets/inimigos/escorpiao_cristal/escorpiao_cristal_andar_sheet.png" id="1"]
 
 [sub_resource type="AtlasTexture" id="f0"]
 atlas = ExtResource("1")
@@ -68,7 +68,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("f8")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar",
 "speed": 9.0
 }]

@@ -1,9 +1,9 @@
-[gd_resource type="SpriteFrames" load_steps=213 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://b7687dqwfiknd"]
 
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/exploracao/guinaven_andar_sheet.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/exploracao/guinaven_correr_sheet.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/exploracao/guinaven_idle_sheet.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/exploracao/guinaven_assinatura_sheet.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://tv2wqpoepxem" path="res://assets/herois/guinaven/exploracao/guinaven_andar_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://bximt4ba2kldd" path="res://assets/herois/guinaven/exploracao/guinaven_correr_sheet.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://yo2rkb4wqqr2" path="res://assets/herois/guinaven/exploracao/guinaven_idle_sheet.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://camgtlumfpy7k" path="res://assets/herois/guinaven/exploracao/guinaven_assinatura_sheet.png" id="4"]
 
 [sub_resource type="AtlasTexture" id="a0"]
 atlas = ExtResource("1")
@@ -260,6 +260,166 @@ region = Rect2(456, 560, 76, 80)
 [sub_resource type="AtlasTexture" id="a63"]
 atlas = ExtResource("1")
 region = Rect2(532, 560, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a168"]
+atlas = ExtResource("4")
+region = Rect2(0, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a169"]
+atlas = ExtResource("4")
+region = Rect2(76, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a170"]
+atlas = ExtResource("4")
+region = Rect2(152, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a171"]
+atlas = ExtResource("4")
+region = Rect2(228, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a172"]
+atlas = ExtResource("4")
+region = Rect2(304, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a173"]
+atlas = ExtResource("4")
+region = Rect2(380, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a174"]
+atlas = ExtResource("4")
+region = Rect2(456, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a175"]
+atlas = ExtResource("4")
+region = Rect2(532, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a176"]
+atlas = ExtResource("4")
+region = Rect2(608, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a177"]
+atlas = ExtResource("4")
+region = Rect2(684, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a178"]
+atlas = ExtResource("4")
+region = Rect2(760, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a179"]
+atlas = ExtResource("4")
+region = Rect2(836, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a180"]
+atlas = ExtResource("4")
+region = Rect2(912, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a181"]
+atlas = ExtResource("4")
+region = Rect2(988, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a182"]
+atlas = ExtResource("4")
+region = Rect2(1064, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a183"]
+atlas = ExtResource("4")
+region = Rect2(1140, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a184"]
+atlas = ExtResource("4")
+region = Rect2(1216, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a185"]
+atlas = ExtResource("4")
+region = Rect2(1292, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a186"]
+atlas = ExtResource("4")
+region = Rect2(1368, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a187"]
+atlas = ExtResource("4")
+region = Rect2(1444, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a188"]
+atlas = ExtResource("4")
+region = Rect2(1520, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a189"]
+atlas = ExtResource("4")
+region = Rect2(1596, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a190"]
+atlas = ExtResource("4")
+region = Rect2(1672, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a191"]
+atlas = ExtResource("4")
+region = Rect2(1748, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a192"]
+atlas = ExtResource("4")
+region = Rect2(1824, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a193"]
+atlas = ExtResource("4")
+region = Rect2(1900, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a194"]
+atlas = ExtResource("4")
+region = Rect2(1976, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a195"]
+atlas = ExtResource("4")
+region = Rect2(2052, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a196"]
+atlas = ExtResource("4")
+region = Rect2(2128, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a197"]
+atlas = ExtResource("4")
+region = Rect2(2204, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a198"]
+atlas = ExtResource("4")
+region = Rect2(2280, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a199"]
+atlas = ExtResource("4")
+region = Rect2(2356, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a200"]
+atlas = ExtResource("4")
+region = Rect2(2432, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a201"]
+atlas = ExtResource("4")
+region = Rect2(2508, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a202"]
+atlas = ExtResource("4")
+region = Rect2(2584, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a203"]
+atlas = ExtResource("4")
+region = Rect2(2660, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a204"]
+atlas = ExtResource("4")
+region = Rect2(2736, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a205"]
+atlas = ExtResource("4")
+region = Rect2(2812, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a206"]
+atlas = ExtResource("4")
+region = Rect2(2888, 0, 76, 80)
+
+[sub_resource type="AtlasTexture" id="a207"]
+atlas = ExtResource("4")
+region = Rect2(2964, 0, 76, 80)
 
 [sub_resource type="AtlasTexture" id="a64"]
 atlas = ExtResource("2")
@@ -677,166 +837,6 @@ region = Rect2(532, 560, 76, 80)
 atlas = ExtResource("3")
 region = Rect2(608, 560, 76, 80)
 
-[sub_resource type="AtlasTexture" id="a168"]
-atlas = ExtResource("4")
-region = Rect2(0, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a169"]
-atlas = ExtResource("4")
-region = Rect2(76, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a170"]
-atlas = ExtResource("4")
-region = Rect2(152, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a171"]
-atlas = ExtResource("4")
-region = Rect2(228, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a172"]
-atlas = ExtResource("4")
-region = Rect2(304, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a173"]
-atlas = ExtResource("4")
-region = Rect2(380, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a174"]
-atlas = ExtResource("4")
-region = Rect2(456, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a175"]
-atlas = ExtResource("4")
-region = Rect2(532, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a176"]
-atlas = ExtResource("4")
-region = Rect2(608, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a177"]
-atlas = ExtResource("4")
-region = Rect2(684, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a178"]
-atlas = ExtResource("4")
-region = Rect2(760, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a179"]
-atlas = ExtResource("4")
-region = Rect2(836, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a180"]
-atlas = ExtResource("4")
-region = Rect2(912, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a181"]
-atlas = ExtResource("4")
-region = Rect2(988, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a182"]
-atlas = ExtResource("4")
-region = Rect2(1064, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a183"]
-atlas = ExtResource("4")
-region = Rect2(1140, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a184"]
-atlas = ExtResource("4")
-region = Rect2(1216, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a185"]
-atlas = ExtResource("4")
-region = Rect2(1292, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a186"]
-atlas = ExtResource("4")
-region = Rect2(1368, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a187"]
-atlas = ExtResource("4")
-region = Rect2(1444, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a188"]
-atlas = ExtResource("4")
-region = Rect2(1520, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a189"]
-atlas = ExtResource("4")
-region = Rect2(1596, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a190"]
-atlas = ExtResource("4")
-region = Rect2(1672, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a191"]
-atlas = ExtResource("4")
-region = Rect2(1748, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a192"]
-atlas = ExtResource("4")
-region = Rect2(1824, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a193"]
-atlas = ExtResource("4")
-region = Rect2(1900, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a194"]
-atlas = ExtResource("4")
-region = Rect2(1976, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a195"]
-atlas = ExtResource("4")
-region = Rect2(2052, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a196"]
-atlas = ExtResource("4")
-region = Rect2(2128, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a197"]
-atlas = ExtResource("4")
-region = Rect2(2204, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a198"]
-atlas = ExtResource("4")
-region = Rect2(2280, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a199"]
-atlas = ExtResource("4")
-region = Rect2(2356, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a200"]
-atlas = ExtResource("4")
-region = Rect2(2432, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a201"]
-atlas = ExtResource("4")
-region = Rect2(2508, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a202"]
-atlas = ExtResource("4")
-region = Rect2(2584, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a203"]
-atlas = ExtResource("4")
-region = Rect2(2660, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a204"]
-atlas = ExtResource("4")
-region = Rect2(2736, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a205"]
-atlas = ExtResource("4")
-region = Rect2(2812, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a206"]
-atlas = ExtResource("4")
-region = Rect2(2888, 0, 76, 80)
-
-[sub_resource type="AtlasTexture" id="a207"]
-atlas = ExtResource("4")
-region = Rect2(2964, 0, 76, 80)
-
 [resource]
 animations = [{
 "frames": [{
@@ -864,7 +864,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a7")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_0",
 "speed": 10.0
 }, {
@@ -893,7 +893,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a15")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_1",
 "speed": 10.0
 }, {
@@ -922,7 +922,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a23")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_2",
 "speed": 10.0
 }, {
@@ -951,7 +951,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a31")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_3",
 "speed": 10.0
 }, {
@@ -980,7 +980,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a39")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_4",
 "speed": 10.0
 }, {
@@ -1009,7 +1009,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a47")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_5",
 "speed": 10.0
 }, {
@@ -1038,7 +1038,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a55")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_6",
 "speed": 10.0
 }, {
@@ -1067,401 +1067,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a63")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_7",
 "speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a64")
-}, {
-"duration": 1.0,
-"texture": SubResource("a65")
-}, {
-"duration": 1.0,
-"texture": SubResource("a66")
-}, {
-"duration": 1.0,
-"texture": SubResource("a67")
-}],
-"loop": true,
-"name": &"correr_0",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a68")
-}, {
-"duration": 1.0,
-"texture": SubResource("a69")
-}, {
-"duration": 1.0,
-"texture": SubResource("a70")
-}, {
-"duration": 1.0,
-"texture": SubResource("a71")
-}],
-"loop": true,
-"name": &"correr_1",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a72")
-}, {
-"duration": 1.0,
-"texture": SubResource("a73")
-}, {
-"duration": 1.0,
-"texture": SubResource("a74")
-}, {
-"duration": 1.0,
-"texture": SubResource("a75")
-}],
-"loop": true,
-"name": &"correr_2",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a76")
-}, {
-"duration": 1.0,
-"texture": SubResource("a77")
-}, {
-"duration": 1.0,
-"texture": SubResource("a78")
-}, {
-"duration": 1.0,
-"texture": SubResource("a79")
-}],
-"loop": true,
-"name": &"correr_3",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a80")
-}, {
-"duration": 1.0,
-"texture": SubResource("a81")
-}, {
-"duration": 1.0,
-"texture": SubResource("a82")
-}, {
-"duration": 1.0,
-"texture": SubResource("a83")
-}],
-"loop": true,
-"name": &"correr_4",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a84")
-}, {
-"duration": 1.0,
-"texture": SubResource("a85")
-}, {
-"duration": 1.0,
-"texture": SubResource("a86")
-}, {
-"duration": 1.0,
-"texture": SubResource("a87")
-}],
-"loop": true,
-"name": &"correr_5",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a88")
-}, {
-"duration": 1.0,
-"texture": SubResource("a89")
-}, {
-"duration": 1.0,
-"texture": SubResource("a90")
-}, {
-"duration": 1.0,
-"texture": SubResource("a91")
-}],
-"loop": true,
-"name": &"correr_6",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a92")
-}, {
-"duration": 1.0,
-"texture": SubResource("a93")
-}, {
-"duration": 1.0,
-"texture": SubResource("a94")
-}, {
-"duration": 1.0,
-"texture": SubResource("a95")
-}],
-"loop": true,
-"name": &"correr_7",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a96")
-}, {
-"duration": 1.0,
-"texture": SubResource("a97")
-}, {
-"duration": 1.0,
-"texture": SubResource("a98")
-}, {
-"duration": 1.0,
-"texture": SubResource("a99")
-}, {
-"duration": 1.0,
-"texture": SubResource("a100")
-}, {
-"duration": 1.0,
-"texture": SubResource("a101")
-}, {
-"duration": 1.0,
-"texture": SubResource("a102")
-}, {
-"duration": 1.0,
-"texture": SubResource("a103")
-}, {
-"duration": 1.0,
-"texture": SubResource("a104")
-}],
-"loop": true,
-"name": &"idle_0",
-"speed": 6.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a105")
-}, {
-"duration": 1.0,
-"texture": SubResource("a106")
-}, {
-"duration": 1.0,
-"texture": SubResource("a107")
-}, {
-"duration": 1.0,
-"texture": SubResource("a108")
-}, {
-"duration": 1.0,
-"texture": SubResource("a109")
-}, {
-"duration": 1.0,
-"texture": SubResource("a110")
-}, {
-"duration": 1.0,
-"texture": SubResource("a111")
-}, {
-"duration": 1.0,
-"texture": SubResource("a112")
-}, {
-"duration": 1.0,
-"texture": SubResource("a113")
-}],
-"loop": true,
-"name": &"idle_1",
-"speed": 6.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a114")
-}, {
-"duration": 1.0,
-"texture": SubResource("a115")
-}, {
-"duration": 1.0,
-"texture": SubResource("a116")
-}, {
-"duration": 1.0,
-"texture": SubResource("a117")
-}, {
-"duration": 1.0,
-"texture": SubResource("a118")
-}, {
-"duration": 1.0,
-"texture": SubResource("a119")
-}, {
-"duration": 1.0,
-"texture": SubResource("a120")
-}, {
-"duration": 1.0,
-"texture": SubResource("a121")
-}, {
-"duration": 1.0,
-"texture": SubResource("a122")
-}],
-"loop": true,
-"name": &"idle_2",
-"speed": 6.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a123")
-}, {
-"duration": 1.0,
-"texture": SubResource("a124")
-}, {
-"duration": 1.0,
-"texture": SubResource("a125")
-}, {
-"duration": 1.0,
-"texture": SubResource("a126")
-}, {
-"duration": 1.0,
-"texture": SubResource("a127")
-}, {
-"duration": 1.0,
-"texture": SubResource("a128")
-}, {
-"duration": 1.0,
-"texture": SubResource("a129")
-}, {
-"duration": 1.0,
-"texture": SubResource("a130")
-}, {
-"duration": 1.0,
-"texture": SubResource("a131")
-}],
-"loop": true,
-"name": &"idle_3",
-"speed": 6.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a132")
-}, {
-"duration": 1.0,
-"texture": SubResource("a133")
-}, {
-"duration": 1.0,
-"texture": SubResource("a134")
-}, {
-"duration": 1.0,
-"texture": SubResource("a135")
-}, {
-"duration": 1.0,
-"texture": SubResource("a136")
-}, {
-"duration": 1.0,
-"texture": SubResource("a137")
-}, {
-"duration": 1.0,
-"texture": SubResource("a138")
-}, {
-"duration": 1.0,
-"texture": SubResource("a139")
-}, {
-"duration": 1.0,
-"texture": SubResource("a140")
-}],
-"loop": true,
-"name": &"idle_4",
-"speed": 6.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a141")
-}, {
-"duration": 1.0,
-"texture": SubResource("a142")
-}, {
-"duration": 1.0,
-"texture": SubResource("a143")
-}, {
-"duration": 1.0,
-"texture": SubResource("a144")
-}, {
-"duration": 1.0,
-"texture": SubResource("a145")
-}, {
-"duration": 1.0,
-"texture": SubResource("a146")
-}, {
-"duration": 1.0,
-"texture": SubResource("a147")
-}, {
-"duration": 1.0,
-"texture": SubResource("a148")
-}, {
-"duration": 1.0,
-"texture": SubResource("a149")
-}],
-"loop": true,
-"name": &"idle_5",
-"speed": 6.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a150")
-}, {
-"duration": 1.0,
-"texture": SubResource("a151")
-}, {
-"duration": 1.0,
-"texture": SubResource("a152")
-}, {
-"duration": 1.0,
-"texture": SubResource("a153")
-}, {
-"duration": 1.0,
-"texture": SubResource("a154")
-}, {
-"duration": 1.0,
-"texture": SubResource("a155")
-}, {
-"duration": 1.0,
-"texture": SubResource("a156")
-}, {
-"duration": 1.0,
-"texture": SubResource("a157")
-}, {
-"duration": 1.0,
-"texture": SubResource("a158")
-}],
-"loop": true,
-"name": &"idle_6",
-"speed": 6.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("a159")
-}, {
-"duration": 1.0,
-"texture": SubResource("a160")
-}, {
-"duration": 1.0,
-"texture": SubResource("a161")
-}, {
-"duration": 1.0,
-"texture": SubResource("a162")
-}, {
-"duration": 1.0,
-"texture": SubResource("a163")
-}, {
-"duration": 1.0,
-"texture": SubResource("a164")
-}, {
-"duration": 1.0,
-"texture": SubResource("a165")
-}, {
-"duration": 1.0,
-"texture": SubResource("a166")
-}, {
-"duration": 1.0,
-"texture": SubResource("a167")
-}],
-"loop": true,
-"name": &"idle_7",
-"speed": 6.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -1584,7 +1192,399 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("a207")
 }],
-"loop": false,
+"loop": 0,
 "name": &"assinatura",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a64")
+}, {
+"duration": 1.0,
+"texture": SubResource("a65")
+}, {
+"duration": 1.0,
+"texture": SubResource("a66")
+}, {
+"duration": 1.0,
+"texture": SubResource("a67")
+}],
+"loop": 1,
+"name": &"correr_0",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a68")
+}, {
+"duration": 1.0,
+"texture": SubResource("a69")
+}, {
+"duration": 1.0,
+"texture": SubResource("a70")
+}, {
+"duration": 1.0,
+"texture": SubResource("a71")
+}],
+"loop": 1,
+"name": &"correr_1",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a72")
+}, {
+"duration": 1.0,
+"texture": SubResource("a73")
+}, {
+"duration": 1.0,
+"texture": SubResource("a74")
+}, {
+"duration": 1.0,
+"texture": SubResource("a75")
+}],
+"loop": 1,
+"name": &"correr_2",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a76")
+}, {
+"duration": 1.0,
+"texture": SubResource("a77")
+}, {
+"duration": 1.0,
+"texture": SubResource("a78")
+}, {
+"duration": 1.0,
+"texture": SubResource("a79")
+}],
+"loop": 1,
+"name": &"correr_3",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a80")
+}, {
+"duration": 1.0,
+"texture": SubResource("a81")
+}, {
+"duration": 1.0,
+"texture": SubResource("a82")
+}, {
+"duration": 1.0,
+"texture": SubResource("a83")
+}],
+"loop": 1,
+"name": &"correr_4",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a84")
+}, {
+"duration": 1.0,
+"texture": SubResource("a85")
+}, {
+"duration": 1.0,
+"texture": SubResource("a86")
+}, {
+"duration": 1.0,
+"texture": SubResource("a87")
+}],
+"loop": 1,
+"name": &"correr_5",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a88")
+}, {
+"duration": 1.0,
+"texture": SubResource("a89")
+}, {
+"duration": 1.0,
+"texture": SubResource("a90")
+}, {
+"duration": 1.0,
+"texture": SubResource("a91")
+}],
+"loop": 1,
+"name": &"correr_6",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a92")
+}, {
+"duration": 1.0,
+"texture": SubResource("a93")
+}, {
+"duration": 1.0,
+"texture": SubResource("a94")
+}, {
+"duration": 1.0,
+"texture": SubResource("a95")
+}],
+"loop": 1,
+"name": &"correr_7",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a96")
+}, {
+"duration": 1.0,
+"texture": SubResource("a97")
+}, {
+"duration": 1.0,
+"texture": SubResource("a98")
+}, {
+"duration": 1.0,
+"texture": SubResource("a99")
+}, {
+"duration": 1.0,
+"texture": SubResource("a100")
+}, {
+"duration": 1.0,
+"texture": SubResource("a101")
+}, {
+"duration": 1.0,
+"texture": SubResource("a102")
+}, {
+"duration": 1.0,
+"texture": SubResource("a103")
+}, {
+"duration": 1.0,
+"texture": SubResource("a104")
+}],
+"loop": 1,
+"name": &"idle_0",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a105")
+}, {
+"duration": 1.0,
+"texture": SubResource("a106")
+}, {
+"duration": 1.0,
+"texture": SubResource("a107")
+}, {
+"duration": 1.0,
+"texture": SubResource("a108")
+}, {
+"duration": 1.0,
+"texture": SubResource("a109")
+}, {
+"duration": 1.0,
+"texture": SubResource("a110")
+}, {
+"duration": 1.0,
+"texture": SubResource("a111")
+}, {
+"duration": 1.0,
+"texture": SubResource("a112")
+}, {
+"duration": 1.0,
+"texture": SubResource("a113")
+}],
+"loop": 1,
+"name": &"idle_1",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a114")
+}, {
+"duration": 1.0,
+"texture": SubResource("a115")
+}, {
+"duration": 1.0,
+"texture": SubResource("a116")
+}, {
+"duration": 1.0,
+"texture": SubResource("a117")
+}, {
+"duration": 1.0,
+"texture": SubResource("a118")
+}, {
+"duration": 1.0,
+"texture": SubResource("a119")
+}, {
+"duration": 1.0,
+"texture": SubResource("a120")
+}, {
+"duration": 1.0,
+"texture": SubResource("a121")
+}, {
+"duration": 1.0,
+"texture": SubResource("a122")
+}],
+"loop": 1,
+"name": &"idle_2",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a123")
+}, {
+"duration": 1.0,
+"texture": SubResource("a124")
+}, {
+"duration": 1.0,
+"texture": SubResource("a125")
+}, {
+"duration": 1.0,
+"texture": SubResource("a126")
+}, {
+"duration": 1.0,
+"texture": SubResource("a127")
+}, {
+"duration": 1.0,
+"texture": SubResource("a128")
+}, {
+"duration": 1.0,
+"texture": SubResource("a129")
+}, {
+"duration": 1.0,
+"texture": SubResource("a130")
+}, {
+"duration": 1.0,
+"texture": SubResource("a131")
+}],
+"loop": 1,
+"name": &"idle_3",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a132")
+}, {
+"duration": 1.0,
+"texture": SubResource("a133")
+}, {
+"duration": 1.0,
+"texture": SubResource("a134")
+}, {
+"duration": 1.0,
+"texture": SubResource("a135")
+}, {
+"duration": 1.0,
+"texture": SubResource("a136")
+}, {
+"duration": 1.0,
+"texture": SubResource("a137")
+}, {
+"duration": 1.0,
+"texture": SubResource("a138")
+}, {
+"duration": 1.0,
+"texture": SubResource("a139")
+}, {
+"duration": 1.0,
+"texture": SubResource("a140")
+}],
+"loop": 1,
+"name": &"idle_4",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a141")
+}, {
+"duration": 1.0,
+"texture": SubResource("a142")
+}, {
+"duration": 1.0,
+"texture": SubResource("a143")
+}, {
+"duration": 1.0,
+"texture": SubResource("a144")
+}, {
+"duration": 1.0,
+"texture": SubResource("a145")
+}, {
+"duration": 1.0,
+"texture": SubResource("a146")
+}, {
+"duration": 1.0,
+"texture": SubResource("a147")
+}, {
+"duration": 1.0,
+"texture": SubResource("a148")
+}, {
+"duration": 1.0,
+"texture": SubResource("a149")
+}],
+"loop": 1,
+"name": &"idle_5",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a150")
+}, {
+"duration": 1.0,
+"texture": SubResource("a151")
+}, {
+"duration": 1.0,
+"texture": SubResource("a152")
+}, {
+"duration": 1.0,
+"texture": SubResource("a153")
+}, {
+"duration": 1.0,
+"texture": SubResource("a154")
+}, {
+"duration": 1.0,
+"texture": SubResource("a155")
+}, {
+"duration": 1.0,
+"texture": SubResource("a156")
+}, {
+"duration": 1.0,
+"texture": SubResource("a157")
+}, {
+"duration": 1.0,
+"texture": SubResource("a158")
+}],
+"loop": 1,
+"name": &"idle_6",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("a159")
+}, {
+"duration": 1.0,
+"texture": SubResource("a160")
+}, {
+"duration": 1.0,
+"texture": SubResource("a161")
+}, {
+"duration": 1.0,
+"texture": SubResource("a162")
+}, {
+"duration": 1.0,
+"texture": SubResource("a163")
+}, {
+"duration": 1.0,
+"texture": SubResource("a164")
+}, {
+"duration": 1.0,
+"texture": SubResource("a165")
+}, {
+"duration": 1.0,
+"texture": SubResource("a166")
+}, {
+"duration": 1.0,
+"texture": SubResource("a167")
+}],
+"loop": 1,
+"name": &"idle_7",
+"speed": 6.0
 }]

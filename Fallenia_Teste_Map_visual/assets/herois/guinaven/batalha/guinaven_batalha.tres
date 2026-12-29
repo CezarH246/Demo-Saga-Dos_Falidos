@@ -1,35 +1,35 @@
-[gd_resource type="SpriteFrames" load_steps=629 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bxdjhsocfnav5"]
 
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_agradecer_sheet.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_agradecer_aceno_sheet.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_ataque_sheet.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_barreira_sheet.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_barreira_fim_sheet.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_barreira_segura_sheet.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_caido_sheet.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_dano_sheet.png" id="8"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_derrota_sheet.png" id="9"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_ferido_sheet.png" id="10"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_ferido_inicio_sheet.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_hab1_carga_sheet.png" id="12"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_hab1_inicio_sheet.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_hab1_lancar_sheet.png" id="14"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_hab2_fim_sheet.png" id="15"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_hab2_inicio_sheet.png" id="16"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_hab2_raio_sheet.png" id="17"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_idle_sheet.png" id="18"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_item_beber_sheet.png" id="19"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_item_fim_sheet.png" id="20"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_item_inicio_sheet.png" id="21"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_provocacao_chama_sheet.png" id="22"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_provocacao_tedio_sheet.png" id="23"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_ult_fim_sheet.png" id="24"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_ult_final_sheet.png" id="25"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_ult_inicio_sheet.png" id="26"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_ult_pulso_sheet.png" id="27"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_ult_vazio_sheet.png" id="28"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_vitoria_sheet.png" id="29"]
-[ext_resource type="Texture2D" path="res://assets/herois/guinaven/batalha/guinaven_vitoria_pose_sheet.png" id="30"]
+[ext_resource type="Texture2D" uid="uid://c3vbkcapokwxl" path="res://assets/herois/guinaven/batalha/guinaven_agradecer_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://cyktyaashyatf" path="res://assets/herois/guinaven/batalha/guinaven_agradecer_aceno_sheet.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://rbccgsdro2j0" path="res://assets/herois/guinaven/batalha/guinaven_ataque_sheet.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://dlgdshf65n60o" path="res://assets/herois/guinaven/batalha/guinaven_barreira_sheet.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://bf7tll83ftyh3" path="res://assets/herois/guinaven/batalha/guinaven_barreira_fim_sheet.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://dl8ohpk2gqr48" path="res://assets/herois/guinaven/batalha/guinaven_barreira_segura_sheet.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://cu3tal83fiecm" path="res://assets/herois/guinaven/batalha/guinaven_caido_sheet.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://dm3q5lqhs6iip" path="res://assets/herois/guinaven/batalha/guinaven_dano_sheet.png" id="8"]
+[ext_resource type="Texture2D" uid="uid://bhpa22oc5gxqi" path="res://assets/herois/guinaven/batalha/guinaven_derrota_sheet.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://dno6qg3qboe7g" path="res://assets/herois/guinaven/batalha/guinaven_ferido_sheet.png" id="10"]
+[ext_resource type="Texture2D" uid="uid://b6hk30vg5gss0" path="res://assets/herois/guinaven/batalha/guinaven_ferido_inicio_sheet.png" id="11"]
+[ext_resource type="Texture2D" uid="uid://b0j4ts5unf2kw" path="res://assets/herois/guinaven/batalha/guinaven_hab1_carga_sheet.png" id="12"]
+[ext_resource type="Texture2D" uid="uid://do6g7kai658i5" path="res://assets/herois/guinaven/batalha/guinaven_hab1_inicio_sheet.png" id="13"]
+[ext_resource type="Texture2D" uid="uid://b1x0gcnr7lvet" path="res://assets/herois/guinaven/batalha/guinaven_hab1_lancar_sheet.png" id="14"]
+[ext_resource type="Texture2D" uid="uid://bqace8f61tthf" path="res://assets/herois/guinaven/batalha/guinaven_hab2_fim_sheet.png" id="15"]
+[ext_resource type="Texture2D" uid="uid://bxcpv4s7p2fv0" path="res://assets/herois/guinaven/batalha/guinaven_hab2_inicio_sheet.png" id="16"]
+[ext_resource type="Texture2D" uid="uid://m41b5ud1ssfl" path="res://assets/herois/guinaven/batalha/guinaven_hab2_raio_sheet.png" id="17"]
+[ext_resource type="Texture2D" uid="uid://cjqxb60jrbt82" path="res://assets/herois/guinaven/batalha/guinaven_idle_sheet.png" id="18"]
+[ext_resource type="Texture2D" uid="uid://xowwgemmc34" path="res://assets/herois/guinaven/batalha/guinaven_item_beber_sheet.png" id="19"]
+[ext_resource type="Texture2D" uid="uid://bg3brreyuy2r7" path="res://assets/herois/guinaven/batalha/guinaven_item_fim_sheet.png" id="20"]
+[ext_resource type="Texture2D" uid="uid://cxkpk6p2im4gf" path="res://assets/herois/guinaven/batalha/guinaven_item_inicio_sheet.png" id="21"]
+[ext_resource type="Texture2D" uid="uid://b71e0aggx7los" path="res://assets/herois/guinaven/batalha/guinaven_provocacao_chama_sheet.png" id="22"]
+[ext_resource type="Texture2D" uid="uid://bv872ek5cpten" path="res://assets/herois/guinaven/batalha/guinaven_provocacao_tedio_sheet.png" id="23"]
+[ext_resource type="Texture2D" uid="uid://wlkoyantn752" path="res://assets/herois/guinaven/batalha/guinaven_ult_fim_sheet.png" id="24"]
+[ext_resource type="Texture2D" uid="uid://dgskilqe7rvf3" path="res://assets/herois/guinaven/batalha/guinaven_ult_final_sheet.png" id="25"]
+[ext_resource type="Texture2D" uid="uid://bb4myngd3vjs6" path="res://assets/herois/guinaven/batalha/guinaven_ult_inicio_sheet.png" id="26"]
+[ext_resource type="Texture2D" uid="uid://dbv2ihu6wen0a" path="res://assets/herois/guinaven/batalha/guinaven_ult_pulso_sheet.png" id="27"]
+[ext_resource type="Texture2D" uid="uid://btkso3v1ofumn" path="res://assets/herois/guinaven/batalha/guinaven_ult_vazio_sheet.png" id="28"]
+[ext_resource type="Texture2D" uid="uid://we225lspxwdc" path="res://assets/herois/guinaven/batalha/guinaven_vitoria_sheet.png" id="29"]
+[ext_resource type="Texture2D" uid="uid://cyajva5mdsmei" path="res://assets/herois/guinaven/batalha/guinaven_vitoria_pose_sheet.png" id="30"]
 
 [sub_resource type="AtlasTexture" id="agradecer_0"]
 atlas = ExtResource("1")
@@ -2525,7 +2525,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("agradecer_32")
 }],
-"loop": false,
+"loop": 0,
 "name": &"agradecer",
 "speed": 10.0
 }, {
@@ -2629,7 +2629,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("agradecer_aceno_32")
 }],
-"loop": false,
+"loop": 0,
 "name": &"agradecer_aceno",
 "speed": 10.0
 }, {
@@ -2721,7 +2721,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ataque_28")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ataque",
 "speed": 12.0
 }, {
@@ -2759,7 +2759,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("barreira_10")
 }],
-"loop": false,
+"loop": 0,
 "name": &"barreira",
 "speed": 12.0
 }, {
@@ -2785,7 +2785,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("barreira_fim_6")
 }],
-"loop": false,
+"loop": 0,
 "name": &"barreira_fim",
 "speed": 10.0
 }, {
@@ -2808,7 +2808,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("barreira_segura_5")
 }],
-"loop": true,
+"loop": 1,
 "name": &"barreira_segura",
 "speed": 10.0
 }, {
@@ -2819,7 +2819,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("caido_1")
 }],
-"loop": true,
+"loop": 1,
 "name": &"caido",
 "speed": 1.0
 }, {
@@ -2875,7 +2875,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dano_16")
 }],
-"loop": false,
+"loop": 0,
 "name": &"dano",
 "speed": 10.0
 }, {
@@ -2925,7 +2925,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("derrota_14")
 }],
-"loop": false,
+"loop": 0,
 "name": &"derrota",
 "speed": 10.0
 }, {
@@ -2972,7 +2972,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ferido_13")
 }],
-"loop": true,
+"loop": 1,
 "name": &"ferido",
 "speed": 8.0
 }, {
@@ -3007,7 +3007,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ferido_inicio_9")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ferido_inicio",
 "speed": 10.0
 }, {
@@ -3075,7 +3075,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("hab1_carga_20")
 }],
-"loop": true,
+"loop": 1,
 "name": &"hab1_carga",
 "speed": 10.0
 }, {
@@ -3146,7 +3146,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("hab1_inicio_21")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hab1_inicio",
 "speed": 10.0
 }, {
@@ -3211,7 +3211,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("hab1_lancar_19")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hab1_lancar",
 "speed": 10.0
 }, {
@@ -3285,7 +3285,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("hab2_fim_22")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hab2_fim",
 "speed": 11.0
 }, {
@@ -3335,7 +3335,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("hab2_inicio_14")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hab2_inicio",
 "speed": 10.0
 }, {
@@ -3412,7 +3412,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("hab2_raio_23")
 }],
-"loop": true,
+"loop": 1,
 "name": &"hab2_raio",
 "speed": 12.0
 }, {
@@ -3495,7 +3495,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_25")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 9.0
 }, {
@@ -3557,7 +3557,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("item_beber_18")
 }],
-"loop": true,
+"loop": 1,
 "name": &"item_beber",
 "speed": 10.0
 }, {
@@ -3601,7 +3601,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("item_fim_12")
 }],
-"loop": false,
+"loop": 0,
 "name": &"item_fim",
 "speed": 10.0
 }, {
@@ -3657,7 +3657,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("item_inicio_16")
 }],
-"loop": false,
+"loop": 0,
 "name": &"item_inicio",
 "speed": 10.0
 }, {
@@ -3785,7 +3785,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("provocacao_chama_40")
 }],
-"loop": false,
+"loop": 0,
 "name": &"provocacao_chama",
 "speed": 10.0
 }, {
@@ -3913,7 +3913,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("provocacao_tedio_40")
 }],
-"loop": false,
+"loop": 0,
 "name": &"provocacao_tedio",
 "speed": 10.0
 }, {
@@ -3960,7 +3960,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_fim_13")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_fim",
 "speed": 10.0
 }, {
@@ -4058,7 +4058,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_final_30")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_final",
 "speed": 10.0
 }, {
@@ -4108,7 +4108,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_inicio_14")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_inicio",
 "speed": 10.0
 }, {
@@ -4215,7 +4215,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_pulso_33")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ult_pulso",
 "speed": 10.0
 }, {
@@ -4244,7 +4244,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ult_vazio_7")
 }],
-"loop": true,
+"loop": 1,
 "name": &"ult_vazio",
 "speed": 10.0
 }, {
@@ -4354,7 +4354,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("vitoria_34")
 }],
-"loop": false,
+"loop": 0,
 "name": &"vitoria",
 "speed": 10.0
 }, {
@@ -4365,7 +4365,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("vitoria_pose_1")
 }],
-"loop": true,
+"loop": 1,
 "name": &"vitoria_pose",
 "speed": 1.0
 }]

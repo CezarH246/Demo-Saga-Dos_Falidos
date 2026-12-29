@@ -1,12 +1,12 @@
-[gd_resource type="SpriteFrames" load_steps=76 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bu7noe0nxlvhy"]
 
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha_cristal/aranha_cristal_ataque_sheet.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha_cristal/aranha_cristal_break_sheet.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha_cristal/aranha_cristal_break_inicio_sheet.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha_cristal/aranha_cristal_caido_sheet.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha_cristal/aranha_cristal_dano_sheet.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha_cristal/aranha_cristal_derrota_sheet.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/aranha_cristal/aranha_cristal_idle_sheet.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://dw7scvfjwi30e" path="res://assets/inimigos/aranha_cristal/aranha_cristal_ataque_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://i6r7y6fx1og0" path="res://assets/inimigos/aranha_cristal/aranha_cristal_break_sheet.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://yjknjltf3kfv" path="res://assets/inimigos/aranha_cristal/aranha_cristal_break_inicio_sheet.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://c5uo87ec06lxk" path="res://assets/inimigos/aranha_cristal/aranha_cristal_caido_sheet.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://cg2xw8yty5pgm" path="res://assets/inimigos/aranha_cristal/aranha_cristal_dano_sheet.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://dxogola6y05wy" path="res://assets/inimigos/aranha_cristal/aranha_cristal_derrota_sheet.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://djdygn37qtpp1" path="res://assets/inimigos/aranha_cristal/aranha_cristal_idle_sheet.png" id="7"]
 
 [sub_resource type="AtlasTexture" id="ataque_0"]
 atlas = ExtResource("1")
@@ -322,7 +322,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ataque_12")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ataque",
 "speed": 7.69
 }, {
@@ -363,7 +363,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("break_11")
 }],
-"loop": true,
+"loop": 1,
 "name": &"break",
 "speed": 7.69
 }, {
@@ -392,7 +392,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("break_inicio_7")
 }],
-"loop": false,
+"loop": 0,
 "name": &"break_inicio",
 "speed": 7.69
 }, {
@@ -400,9 +400,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("caido_0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"caido",
-"speed": 1
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -432,7 +432,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dano_8")
 }],
-"loop": false,
+"loop": 0,
 "name": &"dano",
 "speed": 7.69
 }, {
@@ -476,7 +476,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("derrota_12")
 }],
-"loop": false,
+"loop": 0,
 "name": &"derrota",
 "speed": 7.69
 }, {
@@ -517,7 +517,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_11")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 7.69
 }]

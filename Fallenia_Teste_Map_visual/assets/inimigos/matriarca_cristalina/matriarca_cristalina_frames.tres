@@ -1,21 +1,21 @@
-[gd_resource type="SpriteFrames" load_steps=290 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://c0r3wsbcdg18e"]
 
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_ataque_sheet.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_break_sheet.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_break_inicio_sheet.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_caido_sheet.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_chuva_cristais_sheet.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_dano_sheet.png" id="6"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_derrota_sheet.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_entrada_sheet.png" id="8"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_ferroada_sheet.png" id="9"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_furia_sheet.png" id="10"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_furioso_para_normal_sheet.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_idle_sheet.png" id="12"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_idle_furioso_sheet.png" id="13"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_invocar_sheet.png" id="14"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_normal_para_furioso_sheet.png" id="15"]
-[ext_resource type="Texture2D" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_teia_sheet.png" id="16"]
+[ext_resource type="Texture2D" uid="uid://b1oo7p755ngaf" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_ataque_sheet.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://c1cddqaeltx8i" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_break_sheet.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://d0jq1kjbhx782" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_break_inicio_sheet.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://b4elwvdeegovk" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_caido_sheet.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://bmlltyw5ectac" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_chuva_cristais_sheet.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://by7arpdbu3tdq" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_dano_sheet.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://d0vif6kdnaucs" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_derrota_sheet.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://crkwdknxx3mub" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_entrada_sheet.png" id="8"]
+[ext_resource type="Texture2D" uid="uid://b35lqr37v274b" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_ferroada_sheet.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://wiii3pcthqfu" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_furia_sheet.png" id="10"]
+[ext_resource type="Texture2D" uid="uid://bgj140e8yqaqq" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_furioso_para_normal_sheet.png" id="11"]
+[ext_resource type="Texture2D" uid="uid://dw7xm1gdxy2kg" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_idle_sheet.png" id="12"]
+[ext_resource type="Texture2D" uid="uid://chbrv85uthowp" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_idle_furioso_sheet.png" id="13"]
+[ext_resource type="Texture2D" uid="uid://bxlowv3vljwh0" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_invocar_sheet.png" id="14"]
+[ext_resource type="Texture2D" uid="uid://cvviawutvspc3" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_normal_para_furioso_sheet.png" id="15"]
+[ext_resource type="Texture2D" uid="uid://7iqsga4uxd5c" path="res://assets/inimigos/matriarca_cristalina/matriarca_cristalina_teia_sheet.png" id="16"]
 
 [sub_resource type="AtlasTexture" id="ataque_0"]
 atlas = ExtResource("1")
@@ -1169,7 +1169,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ataque_18")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ataque",
 "speed": 7.69
 }, {
@@ -1237,7 +1237,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("break_20")
 }],
-"loop": true,
+"loop": 1,
 "name": &"break",
 "speed": 7.69
 }, {
@@ -1281,7 +1281,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("break_inicio_12")
 }],
-"loop": false,
+"loop": 0,
 "name": &"break_inicio",
 "speed": 7.69
 }, {
@@ -1289,9 +1289,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("caido_0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"caido",
-"speed": 1
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -1369,7 +1369,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("chuva_cristais_24")
 }],
-"loop": false,
+"loop": 0,
 "name": &"chuva_cristais",
 "speed": 7.69
 }, {
@@ -1404,7 +1404,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("dano_9")
 }],
-"loop": false,
+"loop": 0,
 "name": &"dano",
 "speed": 7.69
 }, {
@@ -1484,7 +1484,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("derrota_24")
 }],
-"loop": false,
+"loop": 0,
 "name": &"derrota",
 "speed": 7.69
 }, {
@@ -1558,7 +1558,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("entrada_22")
 }],
-"loop": false,
+"loop": 0,
 "name": &"entrada",
 "speed": 7.69
 }, {
@@ -1623,7 +1623,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("ferroada_19")
 }],
-"loop": false,
+"loop": 0,
 "name": &"ferroada",
 "speed": 7.69
 }, {
@@ -1685,7 +1685,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("furia_18")
 }],
-"loop": false,
+"loop": 0,
 "name": &"furia",
 "speed": 7.69
 }, {
@@ -1705,7 +1705,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("furioso_para_normal_4")
 }],
-"loop": false,
+"loop": 0,
 "name": &"furioso_para_normal",
 "speed": 7.69
 }, {
@@ -1752,7 +1752,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_13")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 7.69
 }, {
@@ -1832,7 +1832,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("idle_furioso_24")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_furioso",
 "speed": 7.69
 }, {
@@ -1906,7 +1906,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("invocar_22")
 }],
-"loop": false,
+"loop": 0,
 "name": &"invocar",
 "speed": 7.69
 }, {
@@ -1926,7 +1926,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("normal_para_furioso_4")
 }],
-"loop": false,
+"loop": 0,
 "name": &"normal_para_furioso",
 "speed": 7.69
 }, {
@@ -2006,7 +2006,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("teia_24")
 }],
-"loop": false,
+"loop": 0,
 "name": &"teia",
 "speed": 7.69
 }]
