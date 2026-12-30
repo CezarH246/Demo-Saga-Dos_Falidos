@@ -169,7 +169,7 @@ func _golpear(k: int, valor: int, critico := false, cor_flash := Color(2.2, 2.2,
 		_tocar(spr, "dano")
 		await _ate_fim(spr, "dano")
 		if is_instance_valid(spr) and not hud.inimigos[k].get("morto", false) and String(spr.animation) == "dano":
-			_tocar(spr, "idle")
+			_tocar(spr, _idle_chefe(spr))   # chefe volta ao loop certo (furioso / Rei sao confuso)
 
 # ---------------------------------------------------------------- queda no ultimo hit
 # Sem HP, o inimigo fica de pe ate o ULTIMO hit da habilidade; ai todos os que morreram caem
@@ -218,7 +218,7 @@ func _derrubar(k: int) -> void:
 	var tw := create_tween()
 	tw.tween_property(spr, "modulate:a", 0.0, 0.3)
 	await tw.finished
-	_tocar(spr, "idle")
+	_tocar(spr, _idle_chefe(spr))
 	e.hp = 1.0
 	(e.m as ShaderMaterial).set_shader_parameter("preenchido", 1.0)
 	e.morto = false
@@ -1065,6 +1065,9 @@ func _spr_alvo(id: String) -> AnimatedSprite3D:
 	return n as AnimatedSprite3D
 
 func _idle_chefe(spr: AnimatedSprite3D) -> String:
+	# Rei Tritao sao (depois da Libertacao): o loop e ele olhando confuso de um lado para o outro
+	if _tem(spr, "confuso"):
+		return "confuso"
 	return "idle_furioso" if spr.get_meta("furioso", false) and _tem(spr, "idle_furioso") else "idle"
 
 func chefe_acao(k: int, acao: String, id_heroi: String) -> void:
@@ -1212,7 +1215,11 @@ func chefe_estado(k: int, estado: String) -> void:
 				if tx and spr.has_meta("h_base"):
 					spr.set_meta("h_base", tx.get_height())
 				_m(nome, "sao", {"k": k, "spr": spr})
-				await _loop(spr, "confuso", 2.5)
+				# primeiro a animacao parada uma vez inteira, depois o loop olhando confuso (_idle_chefe)
+				if _tocar(spr, "idle"):
+					await get_tree().create_timer(_dur_frames(spr, "idle", 0, sao.get_frame_count("idle") - 1)).timeout
+				if is_instance_valid(spr):
+					_tocar(spr, "confuso")
 			spr.set_meta("furioso", false)
 		"entrada":
 			if _tem(spr, "entrada"):

@@ -133,6 +133,7 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "TritaoRei:inicio_fase2": _furia_rei(d)
 	elif k == "TritaoRei:break": _break_rei(d)
 	elif k == "TritaoRei:inicio_libertar": _libertar_rei(d)
+	elif k == "TritaoRei:entrada": _entrada_rei(d)
 	elif k == "tritao_invocado:some": _tritao_some(d)
 	elif k == "mikalel:balada":
 		_desfazer_campo_cura()
@@ -3295,30 +3296,52 @@ func _retaliacao_carga(d: Dictionary) -> void:
 	tl.tween_property(luz, "light_energy", 3.5, 0.15)
 	tl.tween_property(luz, "light_energy", 8.0, 0.15)
 	carga_nos.append(luz)
-	# cristais sendo sugados para o machado
-	var pt := _particulas_fogo("Brasas")
-	pt.mesh.material.albedo_texture = _tex_gota("gelo", "#e8fbff", "#3be2f8", "#2ec3dc", "#1f6f8a")
-	cena.add_child(pt)
-	pt.global_position = topo
-	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
-	pt.emission_sphere_radius = 1.6 * esc
-	pt.amount = 46
-	pt.lifetime = 0.45
-	pt.explosiveness = 0.0
-	pt.direction = Vector3.ZERO
-	pt.spread = 0.0
-	pt.initial_velocity_min = 0.0
-	pt.initial_velocity_max = 0.0
-	pt.gravity = Vector3.ZERO
-	pt.radial_accel_min = -22.0 * esc
-	pt.radial_accel_max = -16.0 * esc
-	pt.damping_min = 0.0
-	pt.damping_max = 0.0
-	pt.emitting = true
-	carga_nos.append(pt)
+	# cacos de cristal 3D (padrao do casulo) sugados para o machado, girando, em ondas
+	for onda in 6:
+		get_tree().create_timer(0.05 + onda * 0.16).timeout.connect(_cacos_sugados.bind(topo, 6))
+	# faiscas de gelo alongadas convergindo para o machado
+	var fa := _faiscas_gelo_leque(esc)
+	fa.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	fa.emission_sphere_radius = 1.8 * esc
+	fa.direction = Vector3.ZERO
+	fa.spread = 0.0
+	fa.initial_velocity_min = 0.0
+	fa.initial_velocity_max = 0.0
+	fa.gravity = Vector3.ZERO
+	fa.radial_accel_min = -26.0 * esc
+	fa.radial_accel_max = -18.0 * esc
+	fa.explosiveness = 0.0
+	fa.lifetime = 0.4
+	fa.amount = 36
+	cena.add_child(fa)
+	fa.global_position = topo
+	fa.emitting = true
+	carga_nos.append(fa)
 	# aneis de gelo fechando no machado, cada vez mais rapidos
 	for i in 4:
 		get_tree().create_timer(0.1 + i * 0.28 - i * i * 0.03).timeout.connect(_anel_fechando.bind(topo, 3.2 * esc - i * 0.3 * esc))
+
+func _cacos_sugados(topo: Vector3, qtd: int, ult := false, raio := 1.0) -> void:
+	if (aval_nos if ult else carga_nos).is_empty():
+		return
+	var esc: float = anim.escala
+	for k in qtd:
+		var caco := MeshInstance3D.new()
+		caco.mesh = _malha_caco(randf_range(0.05, 0.11) * esc)
+		var mt := _mat_casulo()
+		mt.set_shader_parameter("opac", 0.3)
+		caco.material_override = mt
+		caco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cena.add_child(caco)
+		var dir := Vector3(randf_range(-1, 1), randf_range(-0.8, 1), randf_range(-0.3, 1)).normalized()
+		caco.global_position = topo + dir * randf_range(1.4, 2.1) * esc * raio
+		caco.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+		var dur := randf_range(0.28, 0.42)
+		var tw := caco.create_tween().set_parallel()
+		tw.tween_property(caco, "global_position", topo, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(caco, "rotation", caco.rotation + Vector3(randf_range(-8, 8), randf_range(-8, 8), randf_range(-8, 8)), dur)
+		tw.tween_property(caco, "scale", Vector3.ONE * 0.2, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.chain().tween_callback(caco.queue_free)
 
 func _anel_fechando(c: Vector3, tam: float) -> void:
 	if carga_nos.is_empty():
@@ -3327,25 +3350,16 @@ func _anel_fechando(c: Vector3, tam: float) -> void:
 	var m := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(tam, tam)
+	var ma := ShaderMaterial.new()
+	ma.shader = _sh("anel")
+	ma.set_shader_parameter("vel", 1.6)
+	ma.set_shader_parameter("forca", 1.3)
+	ma.render_priority = 9
+	q.material = ma
 	m.mesh = q
-	var mt := ShaderMaterial.new()
-	if sh_anel_fogo == null:
-		sh_anel_fogo = Shader.new()
-		sh_anel_fogo.code = SH_ANEL_FOGO
-	mt.shader = sh_anel_fogo
-	mt.set_shader_parameter("pixels", tam / (0.025 * anim.escala))
-	mt.set_shader_parameter("deitado", 1.0)
-	mt.set_shader_parameter("a0", Vector3(0.12, 0.43, 0.54))
-	mt.set_shader_parameter("a1", Vector3(0.18, 0.76, 0.86))
-	mt.set_shader_parameter("a2", Vector3(0.23, 0.89, 0.97))
-	mt.set_shader_parameter("a3", Vector3(0.80, 0.97, 1.0))
-	mt.render_priority = 9
-	m.material_override = mt
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cena.add_child(m)
 	m.global_position = c + Vector3(0, 0, 0.3)
-	# o anel nasce grande e encolhe ate o machado (vida do anel parada no meio, escala diminuindo)
-	_vida_explosao(0.35, mt)
 	var tw := m.create_tween()
 	tw.tween_property(m, "scale", Vector3.ONE * 0.08, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(m.queue_free)
@@ -3369,10 +3383,11 @@ func _fim_carga() -> void:
 func _retaliacao_erguer(d: Dictionary) -> void:
 	var topo: Vector3 = d.get("topo", (d.pos as Vector3) + Vector3(0.2, 2.6, 0.3))
 	var pe: Vector3 = d.pos
-	# a estrela no machado: o frio "trava" um instante e estoura de luz
+	# a estrela no machado: o frio "trava" um instante e estoura em cristais transparentes
+	var esc: float = anim.escala
 	_luz(topo + Vector3(0, 0, 0.4), Color(0.85, 0.98, 1.0), 10.0, 4.0, 0.3)
-	_anel_gelo(topo + Vector3(0, 0, 0.3), 3.0 * anim.escala, 1.0, 0.3)
-	_onda(pe + Vector3(0, 0.1, 0.3), 2.4 * anim.escala, 0.3, 0.7, Color(0.18, 0.76, 0.86), Color(0.8, 0.97, 1.0))
+	_estrela_cristal(topo + Vector3(0, 0, 0.3), esc)
+	_anel_chao_gelo(pe + Vector3(0, 0.08, 0.3), 3.0 * esc)
 	_clarao(Color(0.8, 0.95, 1.0), 0.15, 0.1)
 	_hit_stop(0.1)
 	anim.tremer(3, 8)
@@ -3382,51 +3397,21 @@ func _retaliacao_golpe(d: Dictionary) -> void:
 	var esc: float = anim.escala
 	var chao: Vector3 = d.get("chao", d.pos)
 	chao += Vector3(0, 0.05, 0.45)
-	# estouro de gelo em pixel art subindo de onde o machado bate
-	if sh_explosao == null:
-		sh_explosao = Shader.new()
-		sh_explosao.code = SH_EXPLOSAO
-	var m := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(5.6, 5.6) * 0.6 * esc
-	m.mesh = q
-	var mt := ShaderMaterial.new()
-	mt.shader = sh_explosao
-	mt.set_shader_parameter("pixels", 224.0 * 0.6)
-	mt.set_shader_parameter("semente", randf() * 40.0)
-	_paleta_gelo(mt)
-	mt.render_priority = 10
-	m.material_override = mt
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	cena.add_child(m)
-	m.global_position = chao + Vector3(0, 0.9 * esc, 0)
-	var tw := m.create_tween()
-	tw.tween_method(_vida_explosao.bind(mt), 0.0, 1.0, 0.55)
-	tw.tween_callback(m.queue_free)
-	# lascas de gelo em gota voando para cima e para os lados
-	var pt := _particulas_fogo("Brasas")
-	pt.mesh.material.albedo_texture = _tex_gota("gelo", "#e8fbff", "#3be2f8", "#2ec3dc", "#1f6f8a")
-	cena.add_child(pt)
-	pt.global_position = chao + Vector3(0, 0.2, 0)
-	pt.one_shot = true
-	pt.explosiveness = 0.95
-	pt.amount = 34
-	pt.lifetime = 0.9
-	pt.direction = Vector3(0, 1, 0)
-	pt.spread = 75.0
-	pt.initial_velocity_min = 3.5 * esc
-	pt.initial_velocity_max = 7.5 * esc
-	pt.gravity = Vector3(0, -12.0, 0)
-	pt.damping_min = 1.0
-	pt.damping_max = 2.0
-	pt.emission_sphere_radius = 0.3 * esc
-	pt.emitting = true
-	get_tree().create_timer(1.3).timeout.connect(pt.queue_free)
-	# anel de gelo em pixel art deitado no chao
-	_anel_gelo(chao + Vector3(0, 0.15, 0), 7.0 * esc, 3.2, 0.4)
-	# 3D: gelo rachando o chao, onda, luz e clarao
-	_fx3("provocar_gelo", chao, {"scale": 0.9})
-	_onda(chao + Vector3(0, 0.1, 0), 3.0 * esc, 0.3, 0.5, Color(0.18, 0.76, 0.86), Color(0.85, 0.98, 1.0))
+	# o chao congela a partir do golpe e uma coroa de cristais transparentes irrompe sob o alvo
+	# (padrao do gelo do Lucratis: mesmo cristal do casulo); logo estoura em cacos 3D que ficam no chao
+	_chao_congelando(chao)
+	_erupcao_gelo_lucratis(chao, esc)
+	var fa := _faiscas_gelo_leque(esc)
+	cena.add_child(fa)
+	fa.global_position = chao + Vector3(0, 0.4 * esc, 0)
+	fa.one_shot = true
+	fa.amount = 26
+	fa.explosiveness = 0.6
+	fa.emission_sphere_radius = 0.9 * esc
+	fa.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(fa.queue_free)
+	_anel_chao_gelo(chao + Vector3(0, 0.1, 0), 4.5 * esc)
+	_nevoa_gelo(chao + Vector3(0, 0.4 * esc, 0.2), esc)
 	_luz(chao + Vector3(0, 1.0, 0.8), GELO, 10.0, 7.0, 0.35)
 	_clarao(Color(0.8, 0.95, 1.0), 0.35, 0.2)
 	# peso: quadro de impacto (com hit-stop), tranco para o lado do golpe, tremor forte, alvo jogado para tras
@@ -3438,6 +3423,12 @@ func _retaliacao_golpe(d: Dictionary) -> void:
 		var no := anim.hud.inimigos[k].no3d as Node3D
 		if no:
 			var orig := no.global_position
+			var spr_a = anim._spr_inimigo(k)
+			if spr_a:
+				var tws := (spr_a as Node).create_tween()
+				tws.tween_property(spr_a, "modulate", Color(0.62, 0.86, 1.3), 0.06)
+				tws.tween_interval(0.5)
+				tws.tween_property(spr_a, "modulate", Color(1, 1, 1), 0.4)
 			var tr := no.create_tween()
 			tr.tween_interval(0.12)
 			tr.tween_property(no, "global_position", orig + Vector3(-0.5, 0, 0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -3517,27 +3508,24 @@ func _avalanche_carga(d: Dictionary) -> void:
 	_frio_ult(true)
 	_escurecer(true, corpo)
 	_geada_tela(0.45, 2.0)
-	# neve e cristais sendo sugados para ele
-	var pt := _particulas_fogo("Brasas")
-	pt.mesh.material.albedo_texture = _tex_gota("gelo", "#e8fbff", "#3be2f8", "#2ec3dc", "#1f6f8a")
-	cena.add_child(pt)
-	pt.global_position = corpo
-	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
-	pt.emission_sphere_radius = 2.6 * esc
-	pt.amount = 60
-	pt.lifetime = 0.6
-	pt.explosiveness = 0.0
-	pt.direction = Vector3.ZERO
-	pt.spread = 0.0
-	pt.initial_velocity_min = 0.0
-	pt.initial_velocity_max = 0.0
-	pt.gravity = Vector3.ZERO
-	pt.radial_accel_min = -20.0 * esc
-	pt.radial_accel_max = -14.0 * esc
-	pt.damping_min = 0.0
-	pt.damping_max = 0.0
-	pt.emitting = true
-	aval_nos.append(pt)
+	# cacos de cristal 3D (padrao do gelo) sugados para ele em ondas, e faiscas de gelo convergindo
+	var fa := _faiscas_gelo_leque(esc)
+	fa.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE_SURFACE
+	fa.emission_sphere_radius = 2.6 * esc
+	fa.direction = Vector3.ZERO
+	fa.spread = 0.0
+	fa.initial_velocity_min = 0.0
+	fa.initial_velocity_max = 0.0
+	fa.gravity = Vector3.ZERO
+	fa.radial_accel_min = -24.0 * esc
+	fa.radial_accel_max = -16.0 * esc
+	fa.explosiveness = 0.0
+	fa.lifetime = 0.55
+	fa.amount = 50
+	cena.add_child(fa)
+	fa.global_position = corpo
+	fa.emitting = true
+	aval_nos.append(fa)
 	var luz := OmniLight3D.new()
 	luz.light_color = GELO
 	luz.omni_range = 6.0
@@ -3547,6 +3535,10 @@ func _avalanche_carga(d: Dictionary) -> void:
 	var tl := luz.create_tween()
 	tl.tween_property(luz, "light_energy", 3.5, 1.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	aval_nos.append(luz)
+	for onda in 11:
+		get_tree().create_timer(0.05 + onda * 0.17).timeout.connect(_cacos_sugados.bind(corpo, 7, true, 1.4))
+	# o chao congela embaixo dele e fica ate o salto
+	_chao_congelando(pe + Vector3(0, 0, 0.3), 0.8, 1.6)
 	# pulsos no chao no ritmo da aura do sprite (o loop da carga dura 1 s)
 	for i in 2:
 		get_tree().create_timer(0.05 + i * 1.0).timeout.connect(_pulso_carga_ult.bind(pe, corpo, i))
@@ -3555,8 +3547,8 @@ func _pulso_carga_ult(pe: Vector3, corpo: Vector3, i: int) -> void:
 	if aval_nos.is_empty():
 		return
 	var esc: float = anim.escala
-	_onda(pe + Vector3(0, 0.1, 0.3), (3.0 + i * 1.2) * esc, 0.3, 0.6, Color(0.18, 0.76, 0.86), Color(0.8, 0.97, 1.0))
-	_anel_gelo(pe + Vector3(0, 0.12, 0.3), (5.0 + i * 2.0) * esc, 3.2, 0.4)   # deitado no chao, sem cobrir ele
+	_anel_chao_gelo(pe + Vector3(0, 0.1, 0.3), (4.0 + i * 1.6) * esc)
+	_estrela_cristal(corpo + Vector3(0, 0, 0.4), esc * (0.7 + i * 0.3))
 	_luz(corpo + Vector3(0, 0, 0.6), GELO, 5.0 + i * 3.0, 4.0, 0.2)
 	anim.tremer(2 + i * 2, 8)
 
@@ -3574,16 +3566,17 @@ func _avalanche_salto(d: Dictionary) -> void:
 		vin_tw.kill()
 	if vinheta:
 		vinheta.material.set_shader_parameter("forca", 0.0)
-	# estouro de neve nos pes no impulso do salto
-	_gelo_pixel(pe + Vector3(0, 0.05, 0.4), 0.45, 0.5)
-	_lascas_gelo(pe + Vector3(0, 0.2, 0.4), 20, 5.0, 60.0)
-	_onda(pe + Vector3(0, 0.1, 0.4), 2.6 * anim.escala, 0.3, 0.45, Color(0.18, 0.76, 0.86), Color(0.85, 0.98, 1.0))
+	# o gelo dos pes estoura em cacos 3D no impulso do salto
+	var esc: float = anim.escala
+	_cacos_estouro(pe + Vector3(0, 0.1, 0.4), 16, esc)
+	_anel_chao_gelo(pe + Vector3(0, 0.08, 0.4), 3.4 * esc)
+	_nevoa_gelo(pe + Vector3(0, 0.3 * esc, 0.4), esc)
 	anim.tremer(5, 10)
 
 func _avalanche_estrela(d: Dictionary) -> void:
 	var topo: Vector3 = d.topo
 	_luz(topo + Vector3(0, 0, 0.5), Color(0.85, 0.98, 1.0), 14.0, 6.0, 0.35)
-	_anel_gelo(topo + Vector3(0, 0, 0.3), 4.0 * anim.escala, 1.0, 0.35)
+	_estrela_cristal(topo + Vector3(0, 0, 0.3), anim.escala * 1.5)
 	_clarao(Color(0.8, 0.95, 1.0), 0.2, 0.12)
 	_hit_stop(0.12)
 
@@ -3594,14 +3587,13 @@ func _avalanche_impacto(d: Dictionary) -> void:
 	var centro: Vector3 = d.pos
 	# o golpe principal: quadro de impacto
 	_quadro_impacto("lucratis", chao + Vector3(0, 1.0, 0.1))
-	# avalanche: estouro grande de neve e gelo em pixel art, lascas, anel de gelo deitado bem largo
-	_gelo_pixel(chao + Vector3(-0.6, 0, 0), 0.7, 0.6)   # um pouco a frente do machado, sem engolir o Lucratis
-	_lascas_gelo(chao + Vector3(0, 0.2, 0), 50, 9.0, 80.0)
-	_anel_gelo(chao + Vector3(0, 0.15, 0), 14.0 * esc, 3.2, 0.55)
-	get_tree().create_timer(0.1).timeout.connect(_anel_gelo.bind(chao + Vector3(0, 0.15, 0), 20.0 * esc, 3.2, 0.7))
-	# 3D: gelo no chao, onda que corre ate os inimigos, luz forte, clarao
-	_fx3("provocar_gelo", chao, {"scale": 1.6})
-	_onda(chao + Vector3(0, 0.1, 0), 6.0 * esc, 0.3, 0.7, Color(0.18, 0.76, 0.86), Color(0.85, 0.98, 1.0))
+	# o chao congela grande, uma coroa de cristais transparentes irrompe no golpe e estoura em cacos 3D,
+	# aneis de gelo abrindo bem largos (padrao do gelo do Lucratis)
+	_chao_congelando(chao, 1.6, 2.6)
+	_erupcao_gelo_lucratis(chao + Vector3(-0.6, 0, 0), esc, 14, 1.25, 0.65)
+	_cacos_estouro(chao + Vector3(-0.3, 0.2, 0), 22, esc)
+	_anel_chao_gelo(chao + Vector3(0, 0.12, 0), 9.0 * esc)
+	get_tree().create_timer(0.1).timeout.connect(_anel_chao_gelo.bind(chao + Vector3(0, 0.12, 0), 14.0 * esc))
 	_luz(chao + Vector3(0, 1.5, 1.0), GELO, 18.0, 12.0, 0.5)
 	_clarao(Color(0.8, 0.95, 1.0), 0.4, 0.25)
 	_tranco_camera(-1.0)
@@ -3623,63 +3615,110 @@ func _avalanche_impacto(d: Dictionary) -> void:
 	_neve_ult(centro.lerp(chao, 0.4))
 
 func _onda_avalanche(p: Vector3, i: int) -> void:
-	_gelo_pixel(p, 0.55 + i * 0.03, 0.55)
-	_lascas_gelo(p + Vector3(0, 0.2, 0), 10, 6.0, 55.0)
+	var esc: float = anim.escala
+	_chao_congelando(p, 0.55, 2.2)
+	_erupcao_gelo_lucratis(p, esc, 5, 0.7, 0.45 + i * 0.04)
+	_nevoa_gelo(p + Vector3(0, 0.3 * esc, 0.2), esc * 0.8)
 	_luz(p + Vector3(0, 1.0, 0.8), GELO, 6.0, 5.0, 0.25)
 	anim.tremer(4, 4)
 
-# geada em pixel art crescendo das bordas da tela (fica abaixo da HUD)
+# geada organica crescendo das bordas da tela (fica abaixo da HUD), como gelo de verdade no vidro
 const SH_GEADA := """shader_type canvas_item;
-// gelo quebrado nas bordas da tela: cacos facetados (cada um com sua inclinacao, luz e brilho),
-// rachaduras finas e o fundo distorcido por baixo do gelo, como vidro grosso
+// geada realista: contorno irregular avancando das bordas, veios de cristal ramificados (fbm cristado
+// com dominio torcido), o fundo desfocado e distorcido por baixo, a tela inteira esfriando.
+// quebra: rachaduras acendem e a geada se solta (os cacos 2D voam no codigo)
 uniform float gelo = 0.0;
-uniform float quebra = 0.0;   // 0 = inteira; 0 a 1 = os cacos racham, saltam para fora da tela e somem
+uniform float quebra = 0.0;
 uniform float aspecto = 1.777;
-uniform float celulas = 16.0;
 uniform sampler2D tela : hint_screen_texture, filter_linear_mipmap;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 h2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h1(i), h1(i + vec2(1, 0)), u.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm(vec2 p){
+	float v = 0.0; float a = 0.5;
+	for (int k = 0; k < 5; k++) { v += a * ruido(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+	return v;
+}
+// veios: fbm "cristado" (1 - |ruido|) -> linhas finas e ramificadas como cristal de geada
+float veios(vec2 p){
+	float v = 0.0; float a = 0.6;
+	for (int k = 0; k < 5; k++) {
+		float n = 1.0 - abs(ruido(p) * 2.0 - 1.0);
+		v += a * pow(n, 9.0);
+		p = p * 2.17 + vec2(3.1, 1.3); a *= 0.62;
+	}
+	return v;
+}
 float borda_uv(vec2 uv){ return min(min(uv.x, 1.0 - uv.x) * aspecto, min(uv.y, 1.0 - uv.y)); }
 void fragment(){
-	vec2 esc = vec2(aspecto, 1.0) * celulas;
-	// na quebra, cada pedaco e empurrado para fora (na direcao da borda mais perto)
-	vec2 fora = UV - 0.5;
-	fora = abs(fora.x) * aspecto > abs(fora.y) ? vec2(sign(fora.x), 0.0) : vec2(0.0, sign(fora.y));
-	vec2 p = (UV - fora * quebra * quebra * 0.25) * esc;
-	vec2 i = floor(p);
-	float f1 = 9.0; float f2 = 9.0; vec2 id = vec2(0.0); vec2 cen = vec2(0.0);
+	vec2 q = UV * vec2(aspecto, 1.0);
+	// distancia em forma de vinheta: fina no meio das bordas, mais grossa nos cantos (oval)
+	float d_ret = borda_uv(UV);
+	float d_oval = (1.0 - length((UV - 0.5) * vec2(aspecto, 1.0) / vec2(aspecto * 0.5, 0.5) * 0.72)) * 0.55;
+	float d = min(d_ret, max(d_oval, 0.0) + d_ret * 0.35);
+	// dominio torcido: os cristais crescem tortos, como samambaia de gelo
+	vec2 w = q * 3.0 + vec2(fbm(q * 2.5 + TIME * 0.03), fbm(q * 2.5 + 7.3 - TIME * 0.02)) * 1.6;
+	float nv = fbm(q * 4.0);
+	// frente da geada: avanca com gelo, irregular e respirando devagar
+	float alcance = gelo * 0.4;
+	float frente = alcance * (0.55 + 0.75 * fbm(q * 2.2 + vec2(0.0, TIME * 0.04)));
+	float cobre = 1.0 - smoothstep(frente - 0.05, frente + 0.01, d);
+	float denso = 1.0 - smoothstep(0.0, max(frente, 0.001), d);   // mais grosso perto da borda
+	float fios = veios(w);
+	float fios_finos = veios(w * 2.6 + 4.0);
+	// a geada ralinha fora da frente: so os veios mais fortes avancam um pouco alem dela
+	float ponta = (1.0 - smoothstep(frente, frente + 0.08, d)) * smoothstep(0.55, 0.9, fios) * step(0.001, gelo);
+	float m = clamp(cobre * (0.45 + 0.55 * denso) + ponta * 0.25, 0.0, 1.0);
+	// fundo: desfocado e torto por baixo do gelo
+	vec2 tort = (vec2(fbm(w + 2.0), fbm(w + 5.0)) - 0.5) * 0.03 * m;
+	vec3 nitido = texture(tela, SCREEN_UV).rgb;
+	vec3 fosco = textureLod(tela, SCREEN_UV + tort, 3.0 * m).rgb;
+	float cinza = dot(nitido, vec3(0.3, 0.59, 0.11));
+	// a tela toda esfria: menos cor, puxando para azul
+	vec3 frio = mix(nitido, vec3(cinza) * vec3(0.82, 0.95, 1.12), 0.25 * gelo);
+	// cor da geada: branco azulado, leitoso onde e grosso, com veios brilhantes
+	vec3 cor_gelo = mix(vec3(0.55, 0.72, 0.85), vec3(0.88, 0.95, 1.0), clamp(nv * 0.8 + denso * 0.5, 0.0, 1.0));
+	vec3 c = mix(fosco * vec3(0.75, 0.9, 1.05), cor_gelo, clamp(0.35 + denso * 0.45 + nv * 0.2, 0.0, 0.92) * m);
+	// textura granulada de cristal (flocos e escamas finas, como o gelo do video)
+	float grao = fbm(q * 38.0 + w * 0.5);
+	float flocos = smoothstep(0.55, 0.8, fbm(q * 18.0 - w));
+	c = mix(c, vec3(0.92, 0.97, 1.0), (grao * 0.35 + flocos * 0.35) * m * (0.4 + 0.6 * denso));
+	c *= 0.9 + 0.2 * grao;
+	c += vec3(0.85, 0.95, 1.0) * (fios * 0.18 + fios_finos * 0.1) * m * cobre;
+	// rede fina de cristais nitidos (bordas de celulas pequenas, tortas pelo dominio): gelo de verdade
+	vec2 pc = (q + (vec2(fbm(w * 0.7), fbm(w * 0.7 + 3.0)) - 0.5) * 0.08) * 26.0;
+	vec2 ic = floor(pc);
+	float c1 = 9.0; float c2 = 9.0;
 	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-		vec2 g = i + vec2(float(x), float(y));
-		vec2 c = g + h2(g);
-		float dd = length(p - c);
-		if (dd < f1) { f2 = f1; f1 = dd; id = g; cen = c; } else if (dd < f2) { f2 = dd; }
+		vec2 g = ic + vec2(float(x), float(y));
+		float dd = length(pc - g - h2(g));
+		if (dd < c1) { c2 = c1; c1 = dd; } else if (dd < c2) { c2 = dd; }
 	}
-	float larg = gelo * 0.16;                                 // largura maxima da faixa (fracao da altura)
-	float r = h2(id + 3.7).x;
-	float bc = borda_uv(cen / esc);                           // distancia do centro do caco ate a borda
-	// cada caco cresce e recua devagar no seu proprio ritmo: o gelo avanca e estala nas bordas
-	float vivo = 0.88 + 0.18 * sin(TIME * (0.9 + r * 0.8) + r * 12.0);
-	float dentro = step(bc, larg * (0.45 + 0.9 * r) * vivo);  // cacos inteiros: contorno quebrado
-	dentro = max(dentro, step(borda_uv(UV), larg * 0.25));    // colado na borda nunca fica falha
-	dentro *= step(0.001, gelo);
-	// faceta: cada caco inclinado para um lado -> luz e sombra diferentes
-	float giro = TIME * (0.4 + r * 0.6) * (r > 0.5 ? 1.0 : -1.0);
-	vec2 n0 = normalize(h2(id + 9.1) * 2.0 - 1.0);
-	vec2 n = normalize(n0 + 0.35 * vec2(cos(giro), sin(giro)));   // a faceta balanca: a luz corre pelos cacos
-	float luz = 0.5 + 0.5 * dot(n, normalize(vec2(-0.6, -0.8)));
-	float brilho = pow(luz, 10.0);
-	// rachadura entre cacos
-	float racha = 1.0 - smoothstep(0.0, 0.06, f2 - f1);
-	// reflexo varrendo a moldura na diagonal e cintilas pulando de caco em caco
-	float varre = smoothstep(0.0, 0.08, 0.08 - abs(fract(dot(UV * vec2(aspecto, 1.0), vec2(0.5, 0.5)) * 0.6 - TIME * 0.22) - 0.5));
-	float cintila = step(0.93, fract(r * 37.0 + TIME * 0.9)) * (1.0 - smoothstep(0.0, 0.35, f1));
-	// fundo distorcido pela espessura do gelo
-	vec3 fundo = texture(tela, SCREEN_UV + n * (0.006 + 0.002 * sin(TIME * 1.7 + r * 6.0))).rgb;
-	vec3 gelo_c = mix(vec3(0.10, 0.45, 0.60), vec3(0.62, 0.92, 1.0), luz);
-	vec3 c = mix(fundo, gelo_c, 0.55) + vec3(0.9, 0.98, 1.0) * brilho * 0.8;
-	c = mix(c, vec3(0.92, 0.99, 1.0), racha * 0.85);
-	c += vec3(0.8, 0.95, 1.0) * (varre * 0.45 + cintila * 0.9);
-	c += vec3(1.0) * racha * smoothstep(0.0, 0.15, quebra) * (1.0 - quebra) * 1.5;   // rachaduras acendem no estalo
-	float a = dentro * (0.78 + 0.2 * racha) * (1.0 - smoothstep(0.35, 1.0, quebra));
+	float rede = 1.0 - smoothstep(0.0, 0.025, c2 - c1);
+	float mancha = smoothstep(0.5, 0.75, fbm(q * 3.5 + 11.0));
+	c += vec3(0.9, 0.97, 1.0) * rede * m * cobre * mancha * (0.08 + 0.2 * denso);
+	// cintilas redondas e raras, piscando
+	vec2 cp = q * 90.0;
+	vec2 cc = floor(cp);
+	float cint = step(0.975, h1(cc)) * (1.0 - smoothstep(0.0, 0.18, length(fract(cp) - 0.5))) * (0.5 + 0.5 * sin(TIME * 5.0 + h1(cc) * 30.0));
+	c += vec3(1.0) * cint * m * cobre * 0.9;
+	c = mix(frio, c, m);
+	// quebra: rachaduras grandes acendem e a geada se solta
+	vec2 pq = q * 7.0;
+	vec2 ip = floor(pq);
+	float f1 = 9.0; float f2 = 9.0;
+	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+		vec2 g = ip + vec2(float(x), float(y));
+		float dd = length(pq - g - h2(g));
+		if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) { f2 = dd; }
+	}
+	float racha = 1.0 - smoothstep(0.0, 0.05, f2 - f1);
+	c += vec3(0.9, 0.98, 1.0) * racha * cobre * m * smoothstep(0.0, 0.15, quebra) * (1.0 - quebra) * 1.8;
+	float a = max(m * 0.95, 0.35 * gelo) * (1.0 - smoothstep(0.3, 1.0, quebra)) * step(0.001, gelo);
 	COLOR = vec4(c, a);
 }"""
 var geada: ColorRect
@@ -3756,50 +3795,10 @@ func _parar_particulas(pt) -> void:
 # ultimo ciclo: cada inimigo fica preso num bloco de gelo; no grito final os blocos estouram
 var prisoes: Array = []
 func _avalanche_congelar(d: Dictionary) -> void:
-	# casulo de cristais: prismas de gelo pontudos e inclinados crescendo em volta de cada inimigo
-	var esc: float = anim.escala
+	# casulo de gelo (qualidade do video de referencia): chao congelando em celulas que brilham, cristais
+	# facetados com refracao crescendo em volta do inimigo, aneis girando, faiscas em leque, domo e feixe de luz
 	for ip in d.get("inimigos", []):
-		var p: Vector3 = ip
-		var mt := StandardMaterial3D.new()
-		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mt.albedo_color = Color(0.6, 0.9, 1.0, 0.42)
-		mt.roughness = 0.05
-		mt.metallic_specular = 1.0
-		mt.emission_enabled = true
-		mt.emission = Color(0.25, 0.7, 1.0)
-		mt.emission_energy_multiplier = 0.55
-		mt.rim_enabled = true
-		mt.rim = 1.0
-		mt.rim_tint = 0.1
-		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
-		var grupo := Node3D.new()
-		cena.add_child(grupo)
-		grupo.global_position = p + Vector3(0, 0, 0.45)
-		var n := 9
-		for j in n:
-			var cr := MeshInstance3D.new()
-			var cil := CylinderMesh.new()
-			var alto := randf_range(1.3, 2.6) * esc
-			cil.height = alto
-			cil.top_radius = 0.0
-			cil.bottom_radius = randf_range(0.22, 0.42) * esc
-			cil.radial_segments = randi_range(4, 6)
-			cil.rings = 1
-			cr.mesh = cil
-			cr.material_override = mt
-			cr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			grupo.add_child(cr)
-			# espalhados em leque, os de fora mais inclinados e mais baixos
-			var t := (float(j) / float(n - 1)) * 2.0 - 1.0
-			var inclina := t * 0.75 + randf_range(-0.12, 0.12)
-			cr.rotation = Vector3(randf_range(-0.25, 0.25), randf_range(0, TAU), -inclina)
-			cr.position = Vector3(t * 0.55 * esc, alto * 0.5 * cos(inclina) - 0.1, randf_range(-0.25, 0.25))
-			cr.scale = Vector3(1, 0.01, 1)
-			var tw := cr.create_tween()
-			tw.tween_interval(abs(t) * 0.08)
-			tw.tween_property(cr, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		prisoes.append(grupo)
-		_lascas_gelo(p + Vector3(0, 0.3, 0.5), 8, 4.0, 60.0)
+		prisoes.append(_casulo_gelo(ip))
 	_luz(anim._centro_grupo() + Vector3(0, 1.2, 1.0), GELO, 10.0, 8.0, 0.4)
 	_geada_tela(0.55, 0.3)
 
@@ -3879,31 +3878,10 @@ func _zerar_geada() -> void:
 func _avalanche_estilhacar(_d: Dictionary) -> void:
 	_quebrar_geada()
 	for m in prisoes:
-		if not is_instance_valid(m):
-			continue
-		var p: Vector3 = (m as Node3D).global_position
-		var esc: float = anim.escala
-		_gelo_pixel(p + Vector3(0, 0, 0.2), 0.6, 0.5)
-		# muitas lascas: uma rajada rapida para todo lado, outra para cima e po de gelo brilhando
-		_lascas_gelo(p + Vector3(0, 1.0 * esc, 0), 60, 11.0, 180.0)
-		_lascas_gelo(p + Vector3(0, 0.5 * esc, 0), 40, 7.0, 50.0)
-		_po_gelo(p + Vector3(0, 1.0 * esc, 0.2), 50)
-		# cada cristal do casulo voa para longe girando e cai
-		for cr in (m as Node3D).get_children():
-			var c3 := cr as Node3D
-			var lado := signf(c3.position.x) if absf(c3.position.x) > 0.05 else (1.0 if randf() > 0.5 else -1.0)
-			var alvo := c3.position + Vector3(lado * randf_range(1.5, 3.2), randf_range(0.8, 2.2), randf_range(0.3, 1.2)) * esc
-			var tw := c3.create_tween().set_parallel()
-			tw.tween_property(c3, "position", alvo, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			tw.tween_property(c3, "rotation", c3.rotation + Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6)), 0.75)
-			tw.tween_property(c3, "scale", Vector3.ONE * randf_range(0.3, 0.7), 0.75)
-			tw.chain().tween_property(c3, "position:y", alvo.y - 3.0 * esc, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		var tf := (m as Node3D).create_tween()
-		tf.tween_interval(0.8)
-		tf.tween_callback(m.queue_free)
+		if is_instance_valid(m):
+			_estilhacar_casulo(m)
 	prisoes.clear()
-	_clarao(Color(0.85, 0.97, 1.0), 0.45, 0.25)
-	_linhas_radiais(anim._centro_grupo() + Vector3(0, 1.0, 0), Color(0.9, 0.99, 1.0, 0.9), Color(0.23, 0.89, 0.97, 0.8))
+	_clarao(Color(0.85, 0.97, 1.0), 0.3, 0.18)
 	_tranco_camera(1.0)
 	anim.tremer(12, 18)
 	_hit_stop(0.14)
@@ -3973,8 +3951,9 @@ func _avalanche_espinhos(d: Dictionary) -> void:
 		if atras:
 			var larg := get_viewport().get_visible_rect().size.x
 			atras = absf(cam.unproject_position(p).x - cam.unproject_position((luc as Node3D).global_position).x) < larg * 0.14
-		_espinhos_ult(p, 1.5 if ultimo else 1.2, atras)
-		_lascas_gelo(p + Vector3(0, 0.3, 0.4), 14 if ultimo else 9, 6.5 if ultimo else 5.0, 50.0)
+		# coroa de cristais transparentes irrompendo sob o inimigo e estourando em cacos 3D (padrao do gelo)
+		_chao_congelando(p + Vector3(0, 0.05, 0.3), 0.5 if ultimo else 0.4, 0.8)
+		_erupcao_gelo_lucratis(p + Vector3(0, 0.05, 0.3), esc, 9 if ultimo else 7, 1.0 if ultimo else 0.8, 0.55, -40 if atras else 3)
 		_luz(p + Vector3(0, 1.0, 0.8), GELO, 6.0 if ultimo else 4.0, 4.0, 0.25)
 	anim.tremer(6 if ultimo else 3, 10)
 	if ultimo:
@@ -6874,66 +6853,217 @@ void fragment(){
 var sh_rede: Shader
 
 func _teia_matriarca(d: Dictionary) -> void:
+	# teia no nivel do video de referencia: fitas de seda 3D disparadas do leque ate o heroi (algumas
+	# ficam presas no chao), saia de fios presa no chao em volta dele e fitas enrolando ele em espiral de
+	# baixo para cima num casulo translucido (o heroi aparece dentro); depois rasga em fiapos
 	var spr: AnimatedSprite3D = d.spr
 	var heroi: String = d.get("heroi", "")
 	var esc: float = anim.escala
 	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, 0.6 * esc, 0.4))
 	var boca: Vector3 = anim._ponto_quadro(spr, Vector2(238, 114)) + Vector3(0, 0, 0.3)   # ponta do leque de teia
-	var mira := alvo
-	var cam := get_viewport().get_camera_3d()
-	if cam:   # a rede fica no plano da boca: mira no ponto desse plano que aparece sobre o heroi
-		var dirr := (alvo - cam.global_position).normalized()
-		if absf(dirr.z) > 0.0001:
-			mira = cam.global_position + dirr * ((boca.z - cam.global_position.z) / dirr.z)
-	var dir := mira - boca
-	var comp := Vector2(dir.x, dir.y).length()
-	if sh_rede == null:
-		sh_rede = Shader.new()
-		sh_rede.code = SH_REDE
-	# malha: faixa comprida (u ao longo, v na largura), desenhada pelo shader
-	var pm := PlaneMesh.new()
-	pm.orientation = PlaneMesh.FACE_Z
-	pm.size = Vector2(1, 1)
-	pm.subdivide_width = 64
-	pm.subdivide_depth = 16
-	var rede := MeshInstance3D.new()
-	rede.mesh = pm
-	var rm := ShaderMaterial.new()
-	rm.shader = sh_rede
-	rm.set_shader_parameter("comp", comp)
-	rm.set_shader_parameter("larg", 1.8 * esc)
-	rm.set_shader_parameter("k_abre", 1.8 * esc * 1.6)
-	rm.set_shader_parameter("prog", 0.0)
-	rm.set_shader_parameter("fechar", 0.0)
-	rm.set_shader_parameter("raio", 0.42 * esc)
-	rm.set_shader_parameter("opac", 1.0)
-	rm.render_priority = 15   # por cima do heroi (o saco fecha na frente dele)
-	rede.material_override = rm
-	rede.extra_cull_margin = 16.0
-	rede.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	cena.add_child(rede)
-	rede.global_position = boca
-	rede.rotation.z = atan2(dir.y, dir.x)
-	# sombra da rede no chao, acompanhando ela
-	var sombra := _sombra_chao(Vector3(boca.x, 0.02, boca.z), Vector3(alvo.x, 0.02, alvo.z), 1.4 * esc)
+	var pe := Vector3(alvo.x, 0.03, alvo.z)
+	var fitas: Array = []
+	# 1) fitas disparadas: 3 no corpo, 5 cravando no chao em volta dele
+	for k in 8:
+		var no_corpo := k < 3
+		var fim: Vector3
+		if no_corpo:
+			fim = alvo + Vector3(randf_range(-0.25, 0.25), randf_range(-0.3, 0.35), 0.0) * esc
+		else:
+			var a := randf_range(-PI * 0.9, PI * 0.9) + PI   # mais do lado de onde a teia vem
+			fim = pe + Vector3(cos(a) * randf_range(0.6, 1.4), 0.0, sin(a) * randf_range(0.4, 0.9)) * esc
+		var meio := boca.lerp(fim, randf_range(0.35, 0.6)) + Vector3(0, randf_range(-0.4, 1.6) * esc, randf_range(-0.8, 0.8) * esc)
+		var ini := boca + Vector3(randf_range(-0.25, 0.25), randf_range(-0.25, 0.25), 0) * esc
+		var pts := _curva_bezier(ini, meio, fim, 30)
+		var fita := _fita_teia(pts, randf_range(0.02, 0.045) * esc, randf_range(0.04, 0.07) * esc, "camera")
+		var mt: ShaderMaterial = fita.material_override
+		var tw := fita.create_tween()
+		tw.tween_interval(k * 0.025)
+		tw.tween_method(func(v): mt.set_shader_parameter("prog", v), 0.0, 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		# o trecho no ar some da boca para o heroi; o pedaco preso no chao fica mais um pouco
+		tw.tween_interval(0.35 if no_corpo else 0.9)
+		tw.tween_method(func(v): mt.set_shader_parameter("cauda", v), 0.0, 1.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(fita.queue_free)
+	# sombra no chao acompanhando a teia
+	var sombra := _sombra_chao(Vector3(boca.x, 0.02, boca.z), Vector3(alvo.x, 0.02, alvo.z), 1.0 * esc)
 	var ts := sombra.create_tween()
 	ts.tween_method(_sombra_cresce.bind(sombra, Vector3(boca.x, 0.02, boca.z), Vector3(alvo.x, 0.02, alvo.z)), 0.0, 1.0, 0.24)
 	ts.tween_interval(0.4)
 	ts.tween_property(sombra.material_override, "albedo_color:a", 0.0, 0.2)
 	ts.tween_callback(sombra.queue_free)
-	var tr := rede.create_tween()
-	# sai da boca e se estica ate o heroi
-	tr.tween_property(rm, "shader_parameter/prog", 1.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	# a ponta fecha em volta dele
-	tr.tween_callback(_teia_gruda.bind(alvo, heroi, rede))
-	tr.tween_property(rm, "shader_parameter/fechar", 1.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	# a rede vira casulo: os fios enrolam o heroi de baixo para cima e a rede some
-	tr.tween_callback(_casulo.bind(alvo, esc))
+	# 2) quando chega: prende (lento), saia no chao e casulo enrolando
+	var tg := get_tree().create_timer(0.24)
+	tg.timeout.connect(_teia_gruda.bind(alvo, heroi, null))
+	tg.timeout.connect(_saia_teia.bind(pe, esc))
+	tg.timeout.connect(_casulo_fitas.bind(alvo, pe, esc))
 	if _matriarca_furiosa():
-		tr.tween_callback(_casulo_cristal.bind(alvo, esc))
-	tr.tween_interval(0.2)
-	tr.tween_property(rm, "shader_parameter/opac", 0.0, 0.01)
-	tr.tween_callback(rede.queue_free)
+		get_tree().create_timer(0.4).timeout.connect(_casulo_cristal.bind(alvo, esc))
+
+# pontos de uma curva de bezier quadratica
+func _curva_bezier(a: Vector3, c: Vector3, b: Vector3, n: int) -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	for i in n + 1:
+		var t := float(i) / float(n)
+		pts.append(a.lerp(c, t).lerp(c.lerp(b, t), t))
+	return pts
+
+# fita de seda ao longo de pontos. "face": "camera" (de frente para a camera), "chao" (deitada) ou
+# um Vector3 central para fitas de casulo (a fita fica virada para fora do eixo)
+const SH_FITA_TEIA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float prog = 1.0;
+uniform float cauda = 0.0;
+uniform float opac = 1.0;
+uniform float semente = 0.0;
+void fragment(){
+	float u = UV.x;
+	if (u > prog || u < cauda) discard;
+	float v = abs(UV.y * 2.0 - 1.0);
+	// seda: miolo claro, bordas mais escuras, fibras finas ao longo, reflexo lilas correndo
+	float fibra = 0.5 + 0.5 * sin(UV.y * 38.0 + sin(u * 23.0 + semente) * 2.0);
+	float reflexo = pow(max(0.0, sin(u * 18.0 - TIME * 7.0 + semente)), 12.0);
+	vec3 claro = vec3(0.66, 0.63, 0.72);
+	vec3 escuro = vec3(0.30, 0.26, 0.40);
+	vec3 c = mix(claro, escuro, smoothstep(0.25, 1.0, v));
+	c *= 0.82 + 0.18 * fibra;
+	c += vec3(0.45, 0.32, 0.65) * reflexo * (1.0 - v);
+	float ponta = smoothstep(prog, prog - 0.04, u) * smoothstep(cauda, cauda + 0.04, u);
+	ALBEDO = min(c * COLOR.rgb, vec3(0.9));
+	ALPHA = opac * COLOR.a * (0.92 - 0.35 * v) * (0.75 + 0.25 * fibra) * ponta;
+}
+"""
+var sh_fita_teia: Shader
+
+func _fita_teia(pts: PackedVector3Array, larg0: float, larg1: float, face, pr := 15) -> MeshInstance3D:
+	if sh_fita_teia == null:
+		sh_fita_teia = Shader.new()
+		sh_fita_teia.code = SH_FITA_TEIA
+	var cam := get_viewport().get_camera_3d()
+	var tot := 0.0
+	var acum: Array = [0.0]
+	for i in range(1, pts.size()):
+		tot += pts[i].distance_to(pts[i - 1])
+		acum.append(tot)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in pts.size():
+		var p := pts[i]
+		var tg := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var f: Vector3
+		if face is Vector3:
+			f = Vector3(p.x - (face as Vector3).x, 0.0, p.z - (face as Vector3).z).normalized()
+		elif face == "chao":
+			f = Vector3.UP
+		else:
+			f = (cam.global_position - p).normalized() if cam else Vector3.BACK
+		var lado := tg.cross(f).normalized()
+		var t: float = float(acum[i]) / maxf(tot, 0.0001)
+		var l := lerpf(larg0, larg1, t) * 0.5
+		# o lado de tras do casulo fica mais fraco (ve-se o heroi pela frente)
+		var cor := Color(1, 1, 1, 1)
+		if face is Vector3 and cam:
+			var para_cam := (cam.global_position - p)
+			para_cam.y = 0.0
+			cor.a = 0.45 + 0.55 * clampf(f.dot(para_cam.normalized()) * 0.5 + 0.5, 0.0, 1.0)
+		st.set_color(cor)
+		st.set_uv(Vector2(t, 0.0))
+		st.add_vertex(p - lado * l)
+		st.set_color(cor)
+		st.set_uv(Vector2(t, 1.0))
+		st.add_vertex(p + lado * l)
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_fita_teia
+	mt.set_shader_parameter("prog", 0.0)
+	mt.set_shader_parameter("semente", randf() * 10.0)
+	mt.render_priority = pr
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.extra_cull_margin = 8.0
+	cena.add_child(m)
+	m.global_transform = Transform3D.IDENTITY
+	return m
+
+# saia de fios presa no chao em volta do heroi: raios tortos + fios cruzados entre eles (nao e um anel)
+func _saia_teia(pe: Vector3, esc: float) -> void:
+	var n := 11
+	var pontas: Array = []
+	var meios: Array = []
+	for i in n:
+		var a := TAU * float(i) / float(n) + randf_range(-0.2, 0.2)
+		var comp := randf_range(0.55, 1.25) * esc
+		var dirv := Vector3(cos(a), 0, sin(a) * 0.75)
+		var fim := pe + dirv * comp
+		var meio := pe + dirv * comp * 0.5 + Vector3(randf_range(-0.08, 0.08), 0.0, randf_range(-0.08, 0.08)) * esc
+		pontas.append(fim)
+		meios.append(pe + dirv * comp * randf_range(0.45, 0.65))
+		var pts := _curva_bezier(pe + dirv * 0.12 * esc + Vector3(0, 0.25 * esc, 0), meio + Vector3(0, 0.04, 0), fim, 14)
+		var f := _fita_teia(pts, 0.09 * esc, 0.03 * esc, "chao", 12)
+		_anima_fita(f, i * 0.015, 0.2, 1.25, 0.4)
+	for i in n:
+		if randf() < 0.3:
+			continue
+		var a: Vector3 = meios[i]
+		var b: Vector3 = meios[(i + 1) % n]
+		var c := a.lerp(b, 0.5).lerp(pe, 0.15)
+		var f := _fita_teia(_curva_bezier(a, c, b, 8), 0.035 * esc, 0.035 * esc, "chao", 12)
+		_anima_fita(f, 0.15 + i * 0.01, 0.15, 1.15, 0.4)
+
+func _anima_fita(f: MeshInstance3D, atraso: float, cresce: float, fica: float, some: float) -> void:
+	var mt: ShaderMaterial = f.material_override
+	var tw := f.create_tween()
+	tw.tween_interval(atraso)
+	tw.tween_method(func(v): mt.set_shader_parameter("prog", v), 0.0, 1.0, cresce).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(fica)
+	tw.tween_method(func(v): mt.set_shader_parameter("opac", v), 1.0, 0.0, some)
+	tw.tween_callback(f.queue_free)
+
+# casulo: fitas em espiral subindo em volta do heroi (sino: largo embaixo, fecha em cima) + veu de seda
+func _casulo_fitas(alvo: Vector3, pe: Vector3, esc: float) -> void:
+	var topo_y := alvo.y + (alvo.y - pe.y) * 0.95
+	var eixo := Vector3(pe.x, 0.0, pe.z + 0.05)
+	for h in 4:
+		var pts := PackedVector3Array()
+		var voltas := 3.2 + h * 0.3
+		var fase := TAU * float(h) / 4.0 + randf_range(-0.3, 0.3)
+		var n := 90
+		for i in n + 1:
+			var t := float(i) / float(n)
+			var r := esc * (0.30 + 0.55 * pow(1.0 - t, 3.0)) * (1.0 - 0.55 * smoothstep(0.82, 1.0, t))
+			var a := fase + t * voltas * TAU * (1.0 if h % 2 == 0 else -1.0)
+			var y := lerpf(pe.y + 0.02, topo_y, t)
+			pts.append(Vector3(eixo.x + cos(a) * r, y, eixo.z + sin(a) * r * 0.8))
+		var f := _fita_teia(pts, 0.13 * esc, 0.07 * esc, eixo, 16)
+		_anima_fita(f, 0.05 + h * 0.04, 0.38, 0.85, 0.25)
+	# veu translucido por baixo das fitas (o heroi aparece)
+	var veu := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.5
+	sm.height = 1.0
+	veu.mesh = sm
+	var mv := StandardMaterial3D.new()
+	mv.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mv.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mv.albedo_color = Color(0.78, 0.74, 0.86, 0.0)
+	mv.rim_enabled = false
+	mv.render_priority = 15
+	veu.material_override = mv
+	veu.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(veu)
+	veu.global_position = Vector3(eixo.x, (pe.y + topo_y) * 0.5, eixo.z)
+	veu.scale = Vector3(0.75 * esc, 0.05, 0.6 * esc)
+	var tv := veu.create_tween()
+	tv.tween_interval(0.08)
+	tv.tween_property(veu, "scale", Vector3(0.78 * esc, topo_y - pe.y, 0.62 * esc), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tv.parallel().tween_property(mv, "albedo_color:a", 0.22, 0.4)
+	tv.tween_interval(0.7)
+	# rasga: o heroi se solta, fiapos caem
+	tv.tween_callback(_teia_rasga.bind(alvo))
+	tv.tween_property(mv, "albedo_color:a", 0.0, 0.2)
+	tv.parallel().tween_property(veu, "scale", Vector3(1.0 * esc, (topo_y - pe.y) * 1.1, 0.8 * esc), 0.2)
+	tv.tween_callback(veu.queue_free)
 
 # casulo de teia em volta do heroi: elipsoide de seda em pixel art, fios em espiral enrolando de baixo
 # para cima, brilho roxo de cristal correndo; fica enquanto ele esta preso e depois rasga em fiapos
@@ -8247,7 +8377,8 @@ func _cristais_camara_respondem() -> void:
 	_clarao(Color(0.75, 0.45, 1.0), 0.18, 0.5)
 
 # titulo do chefe pintado: faixa de pincel escura com sombra roxa, nome grande e subtitulo
-func _titulo_chefe(nome: String, sub: String, busto := "") -> void:
+# cores (opcional): {"borda", "texto", "contorno", "sub"}; sem cores = lilas da Matriarca
+func _titulo_chefe(nome: String, sub: String, busto := "", cores := {}) -> void:
 	var hud = anim.hud
 	var tam := get_viewport().get_visible_rect().size
 	var camada := CanvasLayer.new()
@@ -8269,15 +8400,15 @@ func _titulo_chefe(nome: String, sub: String, busto := "") -> void:
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.add_child(b)
 	if hud.has_method("_bloco"):
-		hud._bloco(c, -690, -95, 1380, 190, 34, Color(0.62, 0.35, 0.95), 2)
+		hud._bloco(c, -690, -95, 1380, 190, 34, cores.get("borda", Color(0.62, 0.35, 0.95)), 2)
 		hud._bloco(c, -705, -108, 1380, 190, 34, Color(0.06, 0.05, 0.06, 0.94), 2)
 	var l := Label.new()
 	l.text = nome
 	if "f_nome" in hud and hud.f_nome:
 		l.add_theme_font_override("font", hud.f_nome)
 	l.add_theme_font_size_override("font_size", 112)
-	l.add_theme_color_override("font_color", Color(0.97, 0.9, 1.0))
-	l.add_theme_color_override("font_outline_color", Color(0.18, 0.04, 0.28))
+	l.add_theme_color_override("font_color", cores.get("texto", Color(0.97, 0.9, 1.0)))
+	l.add_theme_color_override("font_outline_color", cores.get("contorno", Color(0.18, 0.04, 0.28)))
 	l.add_theme_constant_override("outline_size", 22)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(1380, 130)
@@ -8288,7 +8419,7 @@ func _titulo_chefe(nome: String, sub: String, busto := "") -> void:
 	if "f_italico" in hud and hud.f_italico:
 		s2.add_theme_font_override("font", hud.f_italico)
 	s2.add_theme_font_size_override("font_size", 46)
-	s2.add_theme_color_override("font_color", Color(0.85, 0.7, 1.0))
+	s2.add_theme_color_override("font_color", cores.get("sub", Color(0.85, 0.7, 1.0)))
 	s2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	s2.size = Vector2(1380, 60)
 	s2.position = Vector2(-705, 14)
@@ -11056,7 +11187,7 @@ var sh_coluna_agua: Shader
 
 # Chamado no impacto do invocar (pelo testador ou pelo sistema de batalha) para cada tritao que chega.
 # slot: lugar no chao; spr: o tritao ja criado e escalado (invisivel); atraso: segundos depois da ordem.
-func coluna_tritao(slot: Node3D, spr: AnimatedSprite3D, atraso: float, da_mao := true) -> void:
+func coluna_tritao(slot: Node3D, spr: AnimatedSprite3D, atraso: float, da_mao := true, mais_larga := 1.0) -> void:
 	var pe := slot.global_position
 	var py := spr.position.y
 	var ps: float = spr.pixel_size
@@ -11112,7 +11243,7 @@ func coluna_tritao(slot: Node3D, spr: AnimatedSprite3D, atraso: float, da_mao :=
 		sh_coluna_agua = Shader.new()
 		sh_coluna_agua.code = SH_COLUNA_AGUA
 	var H := alt_corpo * 1.45 + 0.9
-	var W := maxf(2.1, larg_corpo * 1.15)
+	var W := maxf(2.1, larg_corpo * 1.15) * mais_larga
 	var col := MeshInstance3D.new()
 	var qc := QuadMesh.new()
 	qc.size = Vector2(W, H)
@@ -11985,3 +12116,806 @@ func _chao_dourado(pe: Vector3) -> MeshInstance3D:
 	tw.tween_property(m, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(q.material, "albedo_color:a", 0.7, 0.6)
 	return m
+
+
+# ================================================================ REI TRITAO: ENTRADA
+# A arena escurece (HUD some, faixas de cinema); a agua do chao treme em respingos e o ouro corre pelo chao
+# ate o lugar dele; ali sobe uma coluna de agua gigante (a mesma da invocacao) com a silhueta dele dentro e,
+# quando ela desaba, o Rei aparece molhado. Entao a animacao de entrada: ergue o tridente, gira e crava no
+# chao (quadro 4: respingos, onda de choque na agua, tremor), o peito acende (8 e 12: estrela de ouro,
+# anel, luz) e ele ruge (14: linhas radiais, aneis de som, ondas na agua, tremor forte) e o cartao
+# "REI TRITAO - Senhor das Mares" entra com o busto pintado dele.
+const TRIDENTE_ENTRADA_REI := Vector2(280, 232)
+const PEITO_ENTRADA_REI := Vector2(172, 100)
+const BOCA_ENTRADA_REI := Vector2(150, 48)
+
+func _entrada_rei(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var slot := spr.get_parent() as Node3D
+	var pe := slot.global_position
+	_foco_miniboss(true)
+	_faixas_cinema(true)
+	_escurecer(true, pe + Vector3(0, 2.5, 0))
+	# segura o Rei escondido no quadro 0 enquanto a coluna sobe
+	for _i in 30:
+		if spr.animation == "entrada":
+			break
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	spr.pause()
+	spr.frame = 0
+	# ele surge da escuridao (sem coluna): comeca quase preto e clareia enquanto a agua treme
+	var cor0 := spr.modulate
+	spr.modulate = Color(0.02, 0.03, 0.06)
+	spr.create_tween().tween_property(spr, "modulate", cor0, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	# a agua treme e o ouro corre pelo chao ate ele
+	for i in 7:
+		get_tree().create_timer(0.16 * i).timeout.connect(anim.tremer.bind(2 + i, 4))
+	for i in 18:
+		var de := pe + Vector3(randf_range(-7.0, 7.0), 0.1, randf_range(-3.5, 3.5))
+		get_tree().create_timer(randf_range(0.0, 1.0)).timeout.connect(_respingo_agua.bind(de, 0.35, 0.35, 5, 2.5, 30.0))
+	for i in 10:
+		var de2 := pe + Vector3(randf_range(-6.0, 6.0), 0.15, randf_range(-3.0, 3.0))
+		get_tree().create_timer(0.08 * i).timeout.connect(_mote_ouro.bind(de2, pe + Vector3(randf_range(-0.4, 0.4), 0.3, 0.3)))
+	await get_tree().create_timer(1.4).timeout
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	_luz(pe + Vector3(0, 2.0, 0.6), OURO_REI, 4.0, 5.0, 0.6)
+	spr.play("entrada")
+	var feito := {}
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "entrada":
+		var f := spr.frame
+		if f >= 4 and not feito.has(4):
+			feito[4] = true
+			var ponta: Vector3 = anim._ponto_quadro(spr, TRIDENTE_ENTRADA_REI)
+			var chao := Vector3(ponta.x, pe.y + 0.15, ponta.z + 0.3)
+			_respingo_agua(chao, 1.1, 0.6, 32, 7.0, 45.0)
+			_esguicho_agua(chao + Vector3(0, 0.2, 0.1), 2.6, 0.6, 1.0)
+			_esguicho_agua(chao + Vector3(0, 0.2, 0.1), 2.6, 0.6, -1.0)
+			_faiscas(chao + Vector3(0, 0.3, 0), OURO_REI, 24)
+			_luz(chao + Vector3(0, 0.5, 0.4), OURO_REI, 8.0, 6.0, 0.4)
+			_onda_chao_furia(chao, 1)
+			_tranco_camera(1.0)
+			anim.tremer(10, 18)
+		for fp in [8, 12]:
+			if f >= fp and not feito.has(fp):
+				feito[fp] = true
+				var c: Vector3 = anim._ponto_quadro(spr, PEITO_ENTRADA_REI) + Vector3(0, 0, 0.35)
+				_luz(c, OURO_REI, 10.0 if fp == 8 else 6.0, 7.0, 0.5)
+				_faiscas(c, OURO_REI, 30 if fp == 8 else 14)
+				_anel_rugido(c, ps * 0.4, 0)
+				if fp == 8:
+					_clarao(Color(1.0, 0.85, 0.45), 0.15, 0.25)
+		if f >= 14 and not feito.has(14):
+			feito[14] = true
+			var boca: Vector3 = anim._ponto_quadro(spr, BOCA_ENTRADA_REI) + Vector3(0, 0, 0.35)
+			_hit_stop(0.08)
+			_linhas_radiais(boca, Color(1.0, 0.95, 0.75, 0.9), Color(1.0, 0.7, 0.2, 0.8))
+			anim.tremer(16, 60)
+			_tranco_camera(-1.0)
+			_soco_zoom(0.9, 0.5)
+			_luz(boca, OURO_REI, 12.0, 9.0, 1.0)
+			for i in 5:
+				get_tree().create_timer(0.14 * i).timeout.connect(_anel_rugido.bind(boca, ps * 0.45, i))
+			for i in 2:
+				get_tree().create_timer(0.1 + 0.25 * i).timeout.connect(_onda_chao_furia.bind(pe, i))
+		if f >= 16 and not feito.has(16):
+			feito[16] = true
+			_titulo_chefe("REI TRITÃO", "Senhor das Marés", "res://assets/inimigos/tritao_rei/rei_busto.png",
+				{"borda": Color(0.95, 0.72, 0.25), "texto": Color(1.0, 0.95, 0.8), "contorno": Color(0.03, 0.08, 0.2), "sub": Color(0.6, 0.85, 1.0)})
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(1.6).timeout
+	if not is_inside_tree():
+		return
+	_escurecer(false)
+	_faixas_cinema(false)
+	_foco_miniboss(false)
+
+
+# ================================================================ CASULO DE GELO (nivel do video de referencia)
+const SH_CRISTAL_GELO := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled, fog_disabled;
+uniform vec3 cor_fundo = vec3(0.30, 0.62, 0.92);
+uniform vec3 cor_borda = vec3(0.82, 0.96, 1.0);
+uniform float opac = 0.16;
+uniform float brilho = 1.0;
+uniform float semente = 0.0;
+varying vec3 pos_obj;
+void vertex(){ pos_obj = VERTEX; }
+void fragment(){
+	vec3 n = NORMAL;
+	float fr = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 2.0);
+	// cada faceta pega luz diferente (luz fixa de cima/esquerda): da o recorte do cristal
+	float faceta = clamp(dot(n, normalize(vec3(-0.45, 0.75, 0.5))), 0.0, 1.0);
+	// rachaduras internas finas
+	float r1 = abs(sin(dot(pos_obj, vec3(8.0, 3.0, 6.0)) + semente + sin(pos_obj.y * 11.0) * 0.9));
+	float r2 = abs(sin(dot(pos_obj, vec3(-5.0, 7.0, 4.0)) + semente * 1.7));
+	float linhas = smoothstep(0.985, 1.0, r1) + smoothstep(0.99, 1.0, r2) * 0.7;
+	// arestas das facetas (baricentrica da malha): linha fina e clara, como gelo lapidado
+	float e = COLOR.a > 0.5 ? min(min(COLOR.r, COLOR.g), COLOR.b) : min(COLOR.r, COLOR.b);
+	float aresta = 1.0 - smoothstep(0.0, 0.03, e);
+	float aresta_mole = 1.0 - smoothstep(0.0, 0.12, e);
+	// gelo transparente: so um veu azul por faceta; o brilho fica nas arestas, no angulo e no reflexo
+	float reflexo = pow(faceta, 12.0);
+	float faixa = smoothstep(0.55, 0.6, fract(pos_obj.y * 0.9 + pos_obj.x * 0.6 + semente)) * smoothstep(0.75, 0.7, fract(pos_obj.y * 0.9 + pos_obj.x * 0.6 + semente));
+	vec3 c = cor_fundo * (0.6 + 0.6 * faceta);
+	c += cor_borda * (fr * 0.8 + reflexo * 0.9 + linhas * 0.5 + aresta * 1.2 + aresta_mole * 0.25 + faixa * 0.25 * faceta);
+	ALBEDO = min(c * brilho, vec3(1.0));
+	ALPHA = clamp((opac + faceta * 0.08 + fr * 0.4 + reflexo * 0.3 + aresta * 0.75 + aresta_mole * 0.15 + linhas * 0.3 + faixa * 0.12) * brilho, 0.0, 0.95);
+}
+"""
+const SH_GELO_CHAO := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float raio = 0.0;
+uniform float forca = 1.0;
+uniform float semente = 0.0;
+uniform float celulas = 7.0;
+vec2 h2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p + semente) * 43758.5453); }
+void fragment(){
+	vec2 uv = UV * 2.0 - 1.0;
+	float r = length(uv);
+	vec2 p = UV * celulas;
+	vec2 ip = floor(p);
+	vec2 fp = fract(p);
+	float d1 = 8.0;
+	float d2 = 8.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 g = vec2(float(x), float(y));
+			vec2 rr = g + h2(ip + g) - fp;
+			float d = dot(rr, rr);
+			if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
+		}
+	}
+	float borda = sqrt(d2) - sqrt(d1);
+	float linha = 1.0 - smoothstep(0.0, 0.07, borda);
+	float dentro = 1.0 - smoothstep(raio - 0.12, raio, r);
+	float aro = exp(-pow((r - raio) / 0.06, 2.0)) * step(r, raio + 0.1);
+	float queda = 1.0 - smoothstep(0.55, 1.0, r);
+	float miolo = 1.0 - smoothstep(0.0, 0.6, r);
+	vec3 c = vec3(0.35, 0.78, 1.0) * linha * (1.1 + miolo * 1.2) + vec3(0.12, 0.32, 0.6) * (0.25 + miolo * 0.6);
+	c += vec3(0.85, 0.97, 1.0) * aro * (0.4 + linha * 1.6);
+	ALBEDO = c * (dentro + aro * 0.6) * queda * forca;
+}
+"""
+const SH_ANEL_GIRA := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float forca = 1.0;
+uniform float vel = 1.0;
+uniform float raio = 0.86;
+uniform float gros = 0.035;
+void fragment(){
+	vec2 uv = UV * 2.0 - 1.0;
+	float r = length(uv);
+	float ang = atan(uv.y, uv.x) / 6.2831853 + 0.5;
+	float arco = step(0.32, fract(ang * 3.0 + TIME * vel));
+	float fino = exp(-pow((r - raio) / gros, 2.0));
+	float brilho = exp(-pow((r - raio) / (gros * 4.0), 2.0)) * 0.35;
+	float cauda = fract(ang * 3.0 + TIME * vel);
+	float borda_quad = 1.0 - smoothstep(0.93, 1.0, r);
+	ALBEDO = vec3(0.55, 0.9, 1.0) * (fino * 1.8 + brilho) * arco * (0.4 + 0.6 * cauda) * forca * borda_quad;
+}
+"""
+var sh_cristal_gelo: Shader
+var sh_gelo_chao: Shader
+var sh_anel_gira: Shader
+
+func _sh(qual: String) -> Shader:
+	match qual:
+		"cristal":
+			if sh_cristal_gelo == null:
+				sh_cristal_gelo = Shader.new()
+				sh_cristal_gelo.code = SH_CRISTAL_GELO
+			return sh_cristal_gelo
+		"chao":
+			if sh_gelo_chao == null:
+				sh_gelo_chao = Shader.new()
+				sh_gelo_chao.code = SH_GELO_CHAO
+			return sh_gelo_chao
+		_:
+			if sh_anel_gira == null:
+				sh_anel_gira = Shader.new()
+				sh_anel_gira.code = SH_ANEL_GIRA
+			return sh_anel_gira
+
+# prisma de gelo facetado com ponta (faces planas: cada faceta pega uma luz)
+func _malha_casulo(alt: float, r: float, lados := 6, ponta := 0.32, afina := 0.86) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hc := alt * (1.0 - ponta)
+	var b: Array = []
+	var t: Array = []
+	var giro := randf() * TAU
+	for i in lados:
+		var a := giro + TAU * float(i) / float(lados) + randf_range(-0.2, 0.2)
+		var rr := r * randf_range(0.8, 1.15)
+		b.append(Vector3(cos(a) * rr, -0.05, sin(a) * rr))
+		t.append(Vector3(cos(a) * rr * afina, hc * randf_range(0.88, 1.06), sin(a) * rr * afina))
+	var topo := Vector3(randf_range(-0.12, 0.12) * r, alt, randf_range(-0.12, 0.12) * r)
+	if ponta < 0.12:
+		# bloco cortado: o topo e uma tampa quase plana e inclinada (como o bloco do video)
+		topo = Vector3(randf_range(-0.08, 0.08) * r, hc * 1.04, randf_range(-0.08, 0.08) * r)
+	# cor por vertice = coordenada baricentrica: o shader desenha as arestas finas. Nos lados (dois
+	# triangulos) a diagonal fica sempre oposta ao canal verde e e ignorada (alfa 0); na ponta (alfa 1)
+	# as tres arestas contam.
+	var R := Color(1, 0, 0, 0)
+	var G := Color(0, 1, 0, 0)
+	var B := Color(0, 0, 1, 0)
+	for i in lados:
+		var j := (i + 1) % lados
+		var vs: Array = [b[i], t[i], t[j], b[i], t[j], b[j], t[i], topo, t[j]]
+		var cs: Array = [R, G, B, R, B, G, Color(1, 0, 0, 1), Color(0, 1, 0, 1), Color(0, 0, 1, 1)]
+		for k in 9:
+			st.set_color(cs[k])
+			st.add_vertex(vs[k])
+	st.generate_normals()
+	return st.commit()
+
+func _mat_casulo() -> ShaderMaterial:
+	var mt := ShaderMaterial.new()
+	mt.shader = _sh("cristal")
+	mt.set_shader_parameter("semente", randf() * 20.0)
+	mt.render_priority = 3
+	return mt
+
+func _casulo_gelo(p: Vector3) -> Node3D:
+	var esc: float = anim.escala
+	var grupo := Node3D.new()
+	cena.add_child(grupo)
+	grupo.global_position = p
+	var cristais: Array = []
+	# 1) o chao congela: celulas brilhando que se espalham a partir do pe
+	var chao := MeshInstance3D.new()
+	var qc := QuadMesh.new()
+	qc.size = Vector2(4.6, 4.6) * esc
+	var mc := ShaderMaterial.new()
+	mc.shader = _sh("chao")
+	mc.set_shader_parameter("semente", randf() * 50.0)
+	mc.set_shader_parameter("raio", 0.0)
+	mc.render_priority = 1
+	qc.material = mc
+	chao.mesh = qc
+	chao.rotation.x = -PI / 2
+	chao.position = Vector3(0, 0.04, 0.2)
+	grupo.add_child(chao)
+	var twc := chao.create_tween()
+	twc.tween_method(func(v): mc.set_shader_parameter("raio", v), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	# 2) o inimigo congela por dentro (azul e parado) e o bloco cresce do chao em volta dele
+	var k_ini := _inimigo_em(p)
+	var spr: AnimatedSprite3D = anim._spr_inimigo(k_ini) if k_ini >= 0 else null
+	var alt_corpo := 2.4 * esc
+	if spr and spr.sprite_frames:
+		var tx = spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+		if tx:
+			alt_corpo = tx.get_height() * spr.pixel_size * spr.scale.y
+	if spr:
+		grupo.set_meta("spr", spr)
+		grupo.set_meta("spr_vel", spr.speed_scale)
+		var tws := spr.create_tween()
+		tws.tween_interval(0.12)
+		tws.tween_property(spr, "modulate", Color(0.62, 0.86, 1.25), 0.25)
+		tws.tween_callback(func(): spr.speed_scale = 0.0)
+	# os cristais: o bloco grande que prende o inimigo e pontas pequenas na base, inclinadas para fora
+	var n := 12
+	for j in n:
+		var central := j == 0
+		var ang := TAU * float(j) / float(n - 1) + randf_range(-0.25, 0.25)
+		var dist := 0.0 if central else randf_range(0.75, 1.05) * esc
+		var alt := (alt_corpo * 1.18 if central else randf_range(0.6, 1.4) * esc)
+		var cr := MeshInstance3D.new()
+		cr.mesh = _malha_casulo(alt, (1.15 if central else randf_range(0.2, 0.34)) * esc, 5 if central else randi_range(4, 5), 0.06 if central else 0.4, 0.55 if central else 0.86)
+		cr.material_override = _mat_casulo()
+		cr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		grupo.add_child(cr)
+		cr.position = Vector3(cos(ang) * dist, 0, sin(ang) * dist * 0.6 + (0.15 if central else 0.35))
+		var incl := 0.0 if central else randf_range(0.45, 0.9)
+		cr.rotation = Vector3(sin(ang) * incl, randf() * TAU, -cos(ang) * incl)
+		cr.scale = Vector3(0.6, 0.01, 0.6)
+		var tw := cr.create_tween()
+		tw.tween_interval(0.05 + (0.0 if central else randf_range(0.05, 0.22)))
+		tw.tween_property(cr, "scale", Vector3.ONE, 0.32 if central else 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		cristais.append(cr)
+		if not central:
+			get_tree().create_timer(0.1).timeout.connect(_lascas_gelo.bind(p + Vector3(cos(ang) * dist, 0.2, 0.5), 3, 3.0, 50.0))
+	grupo.set_meta("cristais", cristais)
+	grupo.set_meta("chao", chao)
+	# 3) aneis de gelo girando (no chao e na altura do corpo)
+	var aneis: Array = []
+	for k in 2:
+		var an := MeshInstance3D.new()
+		var qa := QuadMesh.new()
+		qa.size = Vector2(3.4, 3.4) * esc * (1.0 if k == 0 else 0.75)
+		var ma := ShaderMaterial.new()
+		ma.shader = _sh("anel")
+		ma.set_shader_parameter("vel", 0.6 if k == 0 else -0.9)
+		ma.set_shader_parameter("forca", 0.0)
+		ma.render_priority = 4
+		qa.material = ma
+		an.mesh = qa
+		an.rotation.x = -PI / 2 + (0.0 if k == 0 else 0.12)
+		an.position = Vector3(0, 0.12 if k == 0 else 1.1 * esc, 0.3)
+		grupo.add_child(an)
+		an.scale = Vector3.ONE * 0.4
+		var twa := an.create_tween()
+		twa.tween_interval(0.1 + 0.08 * k)
+		twa.tween_property(an, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		twa.parallel().tween_method(func(v): ma.set_shader_parameter("forca", v), 0.0, 1.0, 0.2)
+		aneis.append(an)
+	grupo.set_meta("aneis", aneis)
+	# 4) faiscas de gelo saindo em leque (alongadas na direcao do voo)
+	var fa := _faiscas_gelo_leque(esc)
+	grupo.add_child(fa)
+	fa.position = Vector3(0, 0.9 * esc, 0.35)
+	fa.emitting = true
+	# 5) domo de luz pulsando e o feixe de cima
+	var domo := MeshInstance3D.new()
+	var qd := QuadMesh.new()
+	qd.size = Vector2(3.6, 3.6) * esc
+	qd.material = _mat_brilho(Color(0.55, 0.85, 1.4, 0.0), _textura_radial([[0.0, Color(1, 1, 1, 0.85)], [0.55, Color(1, 1, 1, 0.45)], [0.8, Color(1, 1, 1, 0.12)], [1.0, Color(1, 1, 1, 0)]]))
+	domo.mesh = qd
+	grupo.add_child(domo)
+	domo.position = Vector3(0, 1.2 * esc, -0.6)
+	var twd := domo.create_tween()
+	twd.tween_property(qd.material, "albedo_color:a", 0.22, 0.15)
+	twd.tween_property(qd.material, "albedo_color:a", 0.04, 0.5)
+	twd.tween_property(qd.material, "albedo_color:a", 0.08, 0.4)
+	twd.tween_property(qd.material, "albedo_color:a", 0.04, 0.4)
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(0.55, 0.85, 1.0)
+	luz.light_energy = 1.6
+	luz.omni_range = 4.0 * esc
+	grupo.add_child(luz)
+	luz.position = Vector3(0, 1.0 * esc, 0.8)
+	grupo.set_meta("brilhos", [domo, luz])
+	_lascas_gelo(p + Vector3(0, 0.4, 0.5), 10, 4.5, 70.0)
+	_po_gelo(p + Vector3(0, 1.0 * esc, 0.3), 20)
+	return grupo
+
+func _faiscas_gelo_leque(esc: float) -> CPUParticles3D:
+	var pt := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.035, 0.32) * esc
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mt.vertex_color_use_as_albedo = true
+	mt.albedo_color = Color(0.75, 0.95, 1.4)
+	q.material = mt
+	pt.mesh = q
+	pt.amount = 40
+	pt.lifetime = 0.7
+	pt.explosiveness = 0.55
+	pt.particle_flag_align_y = true
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	pt.emission_sphere_radius = 0.4 * esc
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 75.0
+	pt.initial_velocity_min = 3.0 * esc
+	pt.initial_velocity_max = 6.5 * esc
+	pt.gravity = Vector3(0, -5.0, 0)
+	pt.damping_min = 1.0
+	pt.damping_max = 3.0
+	pt.scale_amount_min = 0.6
+	pt.scale_amount_max = 1.3
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1, 1, 1, 1))
+	gr.set_color(gr.get_point_count() - 1, Color(0.5, 0.85, 1.0, 0))
+	pt.color_ramp = gr
+	return pt
+
+func _feixe_gelo(esc: float) -> MeshInstance3D:
+	var lin := GradientTexture2D.new()
+	lin.width = 64
+	lin.height = 4
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.3, 0.5, 0.7, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.3), Color(1, 1, 1, 1), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0)])
+	lin.gradient = g
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.8, 9.0) * esc
+	q.material = _mat_brilho(Color(0.6, 0.85, 1.3, 0.0), lin)
+	m.mesh = q
+	var tw := m.create_tween()
+	tw.tween_property(q.material, "albedo_color:a", 0.12, 0.3)
+	return m
+
+# caco de gelo: poliedro irregular (octaedro deformado), todas as arestas desenhadas
+func _malha_caco(r: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ach := Vector3(randf_range(0.7, 1.4), randf_range(0.5, 1.2), randf_range(0.35, 0.8))
+	var v: Array = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, -1, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]
+	for i in v.size():
+		v[i] = (v[i] + Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3), randf_range(-0.3, 0.3))) * ach * r
+	var faces := [[0, 2, 4], [4, 2, 1], [1, 2, 5], [5, 2, 0], [4, 3, 0], [1, 3, 4], [5, 3, 1], [0, 3, 5]]
+	var cs := [Color(1, 0, 0, 1), Color(0, 1, 0, 1), Color(0, 0, 1, 1)]
+	for f in faces:
+		for k in 3:
+			st.set_color(cs[k])
+			st.add_vertex(v[f[k]])
+	st.generate_normals()
+	return st.commit()
+
+func _caco_voa(caco: Node3D, chao_y: float, vel: Vector3, giro: Vector3, fica: float) -> void:
+	# balistica simples com um quique; depois fica no chao e afunda/derrete
+	var g: float = -16.0 * anim.escala
+	var t := 0.0
+	var quicou := false
+	while is_instance_valid(caco) and caco.is_inside_tree():
+		var dt := get_process_delta_time()
+		t += dt
+		vel.y += g * dt
+		caco.global_position += vel * dt
+		caco.rotation += giro * dt
+		if caco.global_position.y <= chao_y and vel.y < 0.0:
+			caco.global_position.y = chao_y
+			if quicou:
+				break
+			quicou = true
+			vel = Vector3(vel.x * 0.35, -vel.y * 0.28, vel.z * 0.35)
+			giro *= 0.3
+		await get_tree().process_frame
+	if not is_instance_valid(caco):
+		return
+	var tw := caco.create_tween()
+	tw.tween_interval(fica)
+	tw.tween_property(caco, "scale", Vector3.ONE * 0.01, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(caco.queue_free)
+
+func _estilhacar_casulo(m: Node3D) -> void:
+	var esc: float = anim.escala
+	var p := m.global_position
+	var c := p + Vector3(0, 1.1 * esc, 0.4)
+	# o inimigo volta a cor e a se mexer
+	var spr = m.get_meta("spr", null)
+	if is_instance_valid(spr):
+		(spr as AnimatedSprite3D).speed_scale = m.get_meta("spr_vel", 1.0)
+		var tws := (spr as Node).create_tween()
+		(spr as AnimatedSprite3D).modulate = Color(1.8, 2.0, 2.2)
+		tws.tween_property(spr, "modulate", Color(1, 1, 1), 0.4)
+	# estrela de luz curta
+	var bolha := MeshInstance3D.new()
+	var qb := QuadMesh.new()
+	qb.size = Vector2(3.0, 3.0) * esc
+	qb.material = _mat_brilho(Color(1.2, 1.5, 1.9, 0.9), _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.2, Color(1, 1, 1, 0.5)], [1.0, Color(1, 1, 1, 0)]]))
+	(qb.material as StandardMaterial3D).no_depth_test = true
+	(qb.material as StandardMaterial3D).render_priority = 20
+	bolha.mesh = qb
+	cena.add_child(bolha)
+	bolha.global_position = c
+	bolha.scale = Vector3.ONE * 0.3
+	var twb := bolha.create_tween()
+	twb.tween_property(bolha, "scale", Vector3.ONE * 1.2, 0.18).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	twb.parallel().tween_property(qb.material, "albedo_color:a", 0.0, 0.22)
+	twb.tween_callback(bolha.queue_free)
+	_luz(c, Color(0.8, 0.95, 1.0), 8.0, 7.0, 0.35)
+	# o bloco se parte: muitos cacos facetados, de tamanhos variados, voando para fora, quicando e ficando no chao
+	var chao_y := p.y + 0.06
+	var cristais: Array = m.get_meta("cristais", [])
+	for idx in cristais.size():
+		var cr = cristais[idx]
+		if not is_instance_valid(cr):
+			continue
+		var base: Vector3 = (cr as Node3D).global_position
+		var central: bool = idx == 0
+		var qtd := 34 if central else 3
+		for k in qtd:
+			var grande := k % 6 == 0
+			var tam := (randf_range(0.2, 0.32) if grande else randf_range(0.07, 0.15)) * esc
+			var caco := MeshInstance3D.new()
+			caco.mesh = _malha_caco(tam)
+			var mt := _mat_casulo()
+			mt.set_shader_parameter("opac", 0.3)
+			caco.material_override = mt
+			caco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cena.add_child(caco)
+			var alt := randf_range(0.1, 2.6 if central else 0.8) * esc
+			var ang := randf() * TAU
+			var raio_b := randf_range(0.2, 0.8) * esc if central else 0.1
+			caco.global_position = base + Vector3(cos(ang) * raio_b, alt, sin(ang) * raio_b * 0.6)
+			caco.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+			var fora := Vector3(cos(ang), 0, sin(ang) * 0.7 + 0.35).normalized()
+			var forca := randf_range(1.5, 5.5) * esc * (0.7 if grande else 1.0)
+			var vel := fora * forca + Vector3(0, randf_range(1.5, 6.0) * esc, 0)
+			var giro := Vector3(randf_range(-12, 12), randf_range(-12, 12), randf_range(-12, 12)) * (0.5 if grande else 1.0)
+			_caco_voa(caco, chao_y + tam * 0.4, vel, giro, randf_range(0.5, 1.2))
+		(cr as Node3D).queue_free()
+	# os aneis abrem e somem, o chao da um ultimo brilho e apaga devagar
+	for an in m.get_meta("aneis", []):
+		if is_instance_valid(an):
+			var mta: ShaderMaterial = (an as MeshInstance3D).mesh.material
+			var twa := (an as Node3D).create_tween().set_parallel()
+			twa.tween_property(an, "scale", Vector3.ONE * 2.0, 0.4).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			twa.tween_method(func(v): mta.set_shader_parameter("forca", v), 1.4, 0.0, 0.4)
+	var chao = m.get_meta("chao", null)
+	if is_instance_valid(chao):
+		var mc: ShaderMaterial = (chao as MeshInstance3D).mesh.material
+		var twc := (chao as Node3D).create_tween()
+		twc.tween_method(func(v): mc.set_shader_parameter("forca", v), 2.0, 1.0, 0.2)
+		twc.tween_interval(0.8)
+		twc.tween_method(func(v): mc.set_shader_parameter("forca", v), 1.0, 0.0, 0.9)
+	for b in m.get_meta("brilhos", []):
+		if is_instance_valid(b):
+			(b as Node).queue_free()
+	_po_gelo(c, 40)
+	_nevoa_gelo(p + Vector3(0, 0.5 * esc, 0.4), esc)
+	var tf := m.create_tween()
+	tf.tween_interval(2.2)
+	tf.tween_callback(m.queue_free)
+
+# nevoa branca baixa que se abre no estouro
+func _nevoa_gelo(c: Vector3, esc: float) -> void:
+	for i in 3:
+		var n := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(2.6, 1.6) * esc
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mt.albedo_texture = _textura_radial([[0.0, Color(1, 1, 1, 0.7)], [0.5, Color(1, 1, 1, 0.25)], [1.0, Color(1, 1, 1, 0)]])
+		mt.albedo_color = Color(0.85, 0.95, 1.0, 0.6)
+		q.material = mt
+		n.mesh = q
+		cena.add_child(n)
+		n.global_position = c + Vector3(randf_range(-0.6, 0.6), randf_range(-0.2, 0.3), 0.1 * i) * esc
+		var tw := n.create_tween().set_parallel()
+		tw.tween_property(n, "scale", Vector3.ONE * randf_range(1.8, 2.6), 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(mt, "albedo_color:a", 0.0, 1.2)
+		tw.chain().tween_callback(n.queue_free)
+
+
+# ---------------------------------------------------------------- Chao congelando (padrao do gelo do Lucratis)
+# celulas grandes de gelo fosco com bordas brilhando se espalham do ponto do golpe; cacos 3D surgem pelo chao
+# quando a frente passa; flocos sobem devagar; tudo derrete no fim
+const SH_CHAO_CONGELA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float raio = 0.0;
+uniform float forca = 1.0;
+uniform float semente = 0.0;
+uniform float celulas = 5.0;
+float h1(vec2 p){ return fract(sin(dot(p + semente, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 h2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p + semente) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h1(i), h1(i + vec2(1, 0)), u.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm(vec2 p){
+	float v = 0.0; float a = 0.5;
+	for (int k = 0; k < 4; k++) { v += a * ruido(p); p = p * 2.07 + 3.1; a *= 0.5; }
+	return v;
+}
+void fragment(){
+	vec2 uv = UV * 2.0 - 1.0;
+	float r = length(uv);
+	// frente irregular avancando do centro
+	float borda_ruido = (fbm(uv * 3.0) - 0.5) * 0.25;
+	float frente = raio + borda_ruido;
+	float dentro = 1.0 - smoothstep(frente - 0.08, frente, r);
+	float aro = exp(-pow((r - frente) / 0.035, 2.0)) * step(0.02, raio) * (1.0 - smoothstep(0.85, 1.0, raio));
+	float queda = 1.0 - smoothstep(0.6, 1.0, r + borda_ruido);
+	// celulas de gelo (voronoi torto)
+	vec2 p = UV * celulas + (vec2(fbm(UV * 4.0), fbm(UV * 4.0 + 5.0)) - 0.5) * 0.5;
+	vec2 ip = floor(p);
+	float f1 = 9.0; float f2 = 9.0; vec2 id = vec2(0.0);
+	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+		vec2 g = ip + vec2(float(x), float(y));
+		float dd = length(p - g - h2(g));
+		if (dd < f1) { f2 = f1; f1 = dd; id = g; } else if (dd < f2) { f2 = dd; }
+	}
+	float b = f2 - f1;
+	float linha = 1.0 - smoothstep(0.0, 0.035, b);
+	float halo = 1.0 - smoothstep(0.0, 0.22, b);
+	// gelo fosco dentro das celulas: cada celula com um tom, textura de geada, rachaduras finas
+	float tom = h1(id);
+	float n = fbm(UV * 14.0 + tom * 7.0);
+	float fino = 1.0 - abs(ruido(UV * 22.0 + tom * 3.0) * 2.0 - 1.0);
+	fino = pow(fino, 14.0);
+	vec3 fundo = mix(vec3(0.10, 0.24, 0.42), vec3(0.45, 0.68, 0.88), n * 0.8 + tom * 0.3);
+	vec3 c = fundo + vec3(0.6, 0.85, 1.0) * halo * 0.35 + vec3(0.82, 0.96, 1.0) * (linha * 1.1 + fino * 0.35);
+	c += vec3(0.9, 0.98, 1.0) * aro * 1.2;
+	float centro = 1.0 - smoothstep(0.0, 0.45, r);
+	c += vec3(0.35, 0.65, 1.0) * centro * 0.35;
+	ALBEDO = min(c, vec3(1.0));
+	ALPHA = clamp((dentro * (0.32 + n * 0.25 + halo * 0.25 + linha * 0.6 + centro * 0.15) + aro * 0.8) * queda * forca, 0.0, 0.95);
+}
+"""
+var sh_chao_congela: Shader
+
+func _chao_congelando(c: Vector3, k := 1.0, fica := 1.5) -> void:
+	var esc: float = anim.escala
+	if sh_chao_congela == null:
+		sh_chao_congela = Shader.new()
+		sh_chao_congela.code = SH_CHAO_CONGELA
+	var tam := 8.5 * esc * k
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam, tam * 0.8)
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_chao_congela
+	mt.set_shader_parameter("semente", randf() * 40.0)
+	mt.set_shader_parameter("raio", 0.0)
+	mt.render_priority = 1
+	q.material = mt
+	m.mesh = q
+	m.rotation.x = -PI / 2
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = Vector3(c.x, maxf(c.y, 0.0) + 0.06, c.z - 0.3)
+	var tw := m.create_tween()
+	tw.tween_method(func(v): mt.set_shader_parameter("raio", v), 0.0, 1.0, 0.55).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(fica)
+	tw.tween_method(func(v): mt.set_shader_parameter("forca", v), 1.0, 0.0, 0.9)
+	tw.tween_callback(m.queue_free)
+	# cacos de gelo 3D surgindo pelo chao quando a frente passa, e derretendo no fim
+	for kc in 14:
+		var ang := randf() * TAU
+		var dist := sqrt(randf()) * 0.42 * tam
+		var pos := m.global_position + Vector3(cos(ang) * dist, 0.0, sin(ang) * dist * 0.8)
+		var tamc := randf_range(0.07, 0.16) * esc * (1.8 if kc % 5 == 0 else 1.0)
+		var caco := MeshInstance3D.new()
+		caco.mesh = _malha_caco(tamc)
+		var mc := _mat_casulo()
+		mc.set_shader_parameter("opac", 0.3)
+		caco.material_override = mc
+		caco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cena.add_child(caco)
+		caco.global_position = pos + Vector3(0, tamc * 0.3, 0)
+		caco.rotation = Vector3(randf_range(-0.6, 0.6), randf() * TAU, randf_range(-0.6, 0.6))
+		caco.scale = Vector3.ONE * 0.01
+		var chega := 0.55 * pow(dist / (0.42 * tam), 0.7)
+		var twc := caco.create_tween()
+		twc.tween_interval(chega)
+		twc.tween_property(caco, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		twc.tween_interval(fica + 0.1 - chega + randf_range(0.0, 0.4))
+		twc.tween_property(caco, "scale", Vector3.ONE * 0.01, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		twc.tween_callback(caco.queue_free)
+	# flocos subindo devagar sobre o gelo
+	var pt := _particulas_fogo("Brasas")
+	pt.mesh.material.albedo_texture = _tex_gota("neve", "#ffffff", "#e8fbff", "#bff4ff", "#8fd8ea")
+	cena.add_child(pt)
+	pt.global_position = m.global_position + Vector3(0, 0.15, 0)
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(0.35 * tam, 0.1, 0.25 * tam)
+	pt.one_shot = false
+	pt.explosiveness = 0.0
+	pt.amount = 36
+	pt.lifetime = 1.6
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 20.0
+	pt.initial_velocity_min = 0.5 * esc
+	pt.initial_velocity_max = 1.4 * esc
+	pt.gravity = Vector3(0, 0.3, 0)
+	pt.damping_min = 0.2
+	pt.damping_max = 0.6
+	pt.scale_amount_min = 0.35
+	pt.scale_amount_max = 0.75
+	pt.emitting = true
+	get_tree().create_timer(fica + 0.5).timeout.connect(func(): if is_instance_valid(pt): pt.emitting = false)
+	get_tree().create_timer(fica + 2.3).timeout.connect(pt.queue_free)
+
+
+# coroa de cristais transparentes irrompendo do chao (Retaliacao), estoura em cacos 3D
+func _erupcao_gelo_lucratis(c: Vector3, esc: float, n := 11, k := 1.0, quebra := 0.75, pr := 3) -> void:
+	esc *= k
+	var cristais: Array = []
+	for j in n:
+		var central := j < 2
+		var ang := TAU * float(j) / float(n) + randf_range(-0.3, 0.3)
+		var dist := randf_range(0.0, 0.3) * esc if central else randf_range(0.6, 1.4) * esc
+		var alt := randf_range(2.8, 3.4) * esc if central else randf_range(1.3, 2.4) * esc
+		var cr := MeshInstance3D.new()
+		cr.mesh = _malha_casulo(alt, (0.45 if central else randf_range(0.2, 0.34)) * esc, randi_range(4, 6), 0.35)
+		var mcr := _mat_casulo()
+		mcr.render_priority = pr
+		if pr < 0:
+			cr.sorting_offset = -50.0
+		cr.material_override = mcr
+		cr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cena.add_child(cr)
+		cr.global_position = c + Vector3(cos(ang) * dist, -0.05, sin(ang) * dist * 0.6 + 0.2)
+		var incl := randf_range(0.1, 0.3) if central else randf_range(0.4, 0.85)
+		cr.rotation = Vector3(sin(ang) * incl, randf() * TAU, -cos(ang) * incl)
+		cr.scale = Vector3(0.5, 0.01, 0.5)
+		var tw := cr.create_tween()
+		tw.tween_interval(randf_range(0.0, 0.08) + dist * 0.06)
+		tw.tween_property(cr, "scale", Vector3.ONE, 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		cristais.append(cr)
+	var t := get_tree().create_timer(quebra)
+	t.timeout.connect(_quebrar_cristais.bind(cristais, c.y + 0.06))
+
+func _quebrar_cristais(cristais: Array, chao_y: float) -> void:
+	var esc: float = anim.escala
+	for cr in cristais:
+		if not is_instance_valid(cr):
+			continue
+		var base: Vector3 = (cr as Node3D).global_position
+		for k in 5:
+			var grande := k == 0
+			var tam := (randf_range(0.16, 0.24) if grande else randf_range(0.06, 0.12)) * esc
+			var caco := MeshInstance3D.new()
+			caco.mesh = _malha_caco(tam)
+			var mt := _mat_casulo()
+			mt.set_shader_parameter("opac", 0.3)
+			caco.material_override = mt
+			caco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cena.add_child(caco)
+			caco.global_position = base + Vector3(0, randf_range(0.2, 1.4) * esc, 0)
+			caco.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+			var ang := randf() * TAU
+			var vel := Vector3(cos(ang), 0, sin(ang) * 0.7 + 0.3).normalized() * randf_range(1.2, 4.0) * esc + Vector3(0, randf_range(1.5, 4.5) * esc, 0)
+			var giro := Vector3(randf_range(-12, 12), randf_range(-12, 12), randf_range(-12, 12))
+			_caco_voa(caco, chao_y + tam * 0.4, vel, giro, randf_range(0.4, 1.0))
+		(cr as Node3D).queue_free()
+
+# estrela de cristais finos saindo do machado (curta)
+func _estrela_cristal(c: Vector3, esc: float) -> void:
+	for i in 8:
+		var cr := MeshInstance3D.new()
+		cr.mesh = _malha_casulo(randf_range(0.7, 1.1) * esc, 0.06 * esc, 4, 0.4)
+		cr.material_override = _mat_casulo()
+		cr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cena.add_child(cr)
+		cr.global_position = c
+		var a := TAU * float(i) / 8.0 + randf_range(-0.15, 0.15)
+		cr.rotation = Vector3(0, 0, a - PI / 2)
+		cr.scale = Vector3(1, 0.05, 1)
+		var tw := cr.create_tween()
+		tw.tween_property(cr, "scale", Vector3.ONE, 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(0.12)
+		tw.tween_property(cr, "scale", Vector3(0.01, 1.2, 0.01), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(cr.queue_free)
+
+# anel de gelo deitado no chao abrindo (shader do casulo)
+func _anel_chao_gelo(c: Vector3, tam: float) -> void:
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam, tam)
+	var ma := ShaderMaterial.new()
+	ma.shader = _sh("anel")
+	ma.set_shader_parameter("vel", 1.2)
+	ma.set_shader_parameter("forca", 1.6)
+	ma.render_priority = 4
+	q.material = ma
+	m.mesh = q
+	m.rotation.x = -PI / 2
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = c
+	m.scale = Vector3.ONE * 0.3
+	var tw := m.create_tween().set_parallel()
+	tw.tween_property(m, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v): ma.set_shader_parameter("forca", v), 1.6, 0.0, 0.5)
+	tw.chain().tween_callback(m.queue_free)
+
+
+# cacos 3D estourando de um ponto (salto, impacto)
+func _cacos_estouro(c: Vector3, qtd: int, esc: float) -> void:
+	var chao_y := c.y - 0.05
+	for k in qtd:
+		var grande := k % 5 == 0
+		var tam := (randf_range(0.16, 0.26) if grande else randf_range(0.06, 0.13)) * esc
+		var caco := MeshInstance3D.new()
+		caco.mesh = _malha_caco(tam)
+		var mt := _mat_casulo()
+		mt.set_shader_parameter("opac", 0.3)
+		caco.material_override = mt
+		caco.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cena.add_child(caco)
+		caco.global_position = c + Vector3(randf_range(-0.3, 0.3), randf_range(0.0, 0.4), randf_range(-0.2, 0.2)) * esc
+		caco.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+		var ang := randf() * TAU
+		var vel := Vector3(cos(ang), 0, sin(ang) * 0.7 + 0.3).normalized() * randf_range(1.5, 5.0) * esc + Vector3(0, randf_range(2.5, 6.0) * esc, 0)
+		var giro := Vector3(randf_range(-12, 12), randf_range(-12, 12), randf_range(-12, 12))
+		_caco_voa(caco, chao_y + tam * 0.4, vel, giro, randf_range(0.4, 1.0))
