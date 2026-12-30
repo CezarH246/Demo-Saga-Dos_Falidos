@@ -74,6 +74,15 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 		versao = PADRAO.get(id + ":" + acao, "3d")
 	else:
 		versao = modo
+	# Rei Tritao: com o campo de cura ativo, todo comeco de turno dele cura 8% (ate a Balada da Perola cortar);
+	# na propria Regeneracao a cura vem no pico do anel
+	if k == "TritaoRei:inicio":
+		# este turno dele esta com a cura bloqueada pela Balada?
+		_turno_sem_cura = _bloqueio_cura > 0
+		if d.get("acao", "") != "regeneracao":
+			tique_cura_rei(int(d.get("k", 0)))
+	elif k == "TritaoRei:fim_acao" and _turno_sem_cura:
+		_passar_turno_bloqueio(int(d.get("k", 0)))
 	if k == "TritaoEscaramucador:ataque": _ataque_escaramucador(d)
 	elif k == "TritaoSentinelaCoral:ataque": _ataque_sentinela(d)
 	elif k == "TritaoMagaProfundezas:ataque": _ataque_maga(d)
@@ -111,6 +120,23 @@ func _momento(id: String, acao: String, nome: String, d: Dictionary) -> void:
 	elif k == "MatriarcaCristalina:chuva_cristais": _chuva_cristais(d)
 	elif k == "MatriarcaCristalina:inicio_fase2": _furia_inicio(d)
 	elif k == "MatriarcaCristalina:break": _break_matriarca(d)
+	elif k == "TritaoRei:inicio" and d.get("acao", "") == "ataque":
+		_foco_miniboss(true)
+		_carga_tridente(d)
+	elif k == "TritaoRei:ataque": _tridente_rei(d)
+	elif k == "TritaoRei:inicio" and d.get("acao", "") == "maremoto": _maremoto_carga(d)
+	elif k == "TritaoRei:maremoto": _maremoto(d)
+	elif k == "TritaoRei:inicio" and d.get("acao", "") == "regeneracao": _regen_rei(d)
+	elif k == "TritaoRei:inicio" and d.get("acao", "") == "invocar": _invocar_rei_carga(d)
+	elif k == "TritaoRei:invocar": _invocar_rei_ordem(d)
+	elif k == "tritao_invocado:renasce": _renascer_espuma(d)
+	elif k == "TritaoRei:inicio_fase2": _furia_rei(d)
+	elif k == "TritaoRei:break": _break_rei(d)
+	elif k == "TritaoRei:inicio_libertar": _libertar_rei(d)
+	elif k == "tritao_invocado:some": _tritao_some(d)
+	elif k == "mikalel:balada":
+		_desfazer_campo_cura()
+		bloquear_cura_rei(int(d.get("k", 0)), int(d.get("turnos", 2)))   # 3 com Encore
 	elif k == "MatriarcaCristalina:entrada": _entrada_matriarca(d)
 	elif k == "MatriarcaCristalina:inicio_derrota": _derrota_inicio(d)
 	elif k == "MatriarcaCristalina:derrota": _derrota_matriarca(d)
@@ -882,8 +908,11 @@ func _quadro_impacto(heroi: String, pos: Vector3) -> void:
 # cada quadro do jogo pula ~0,2 s e a janela do quadro (0,16 s) passava inteira entre dois quadros;
 # por isso, ate ele aparecer, o tempo do jogo anda no maximo ~0,04 s por quadro (uma camera lenta
 # curtinha antes do golpe, que tambem ajuda a sentir o peso).
+var _qi_orig := -1.0   # tempo normal enquanto a camera lenta do quadro de impacto esta ativa
 func _hit_stop_quando_quadro(n, dur: float) -> void:
-	var orig := Engine.time_scale
+	# o tempo normal de verdade (se ja houver uma congelada ou outra camera lenta, nao pega o tempo dela)
+	var orig := _hs_base if _hs_n > 0 else (_qi_orig if _qi_orig > 0.0 else Engine.time_scale)
+	_qi_orig = orig
 	var t0 := Time.get_ticks_msec()
 	var antes := t0
 	var tempo_fx := 0.0   # quanto o efeito ja andou (tempo do jogo)
@@ -897,7 +926,9 @@ func _hit_stop_quando_quadro(n, dur: float) -> void:
 				var r := c.get_child(0) as ColorRect
 				var amt = r.material.get_shader_parameter("u_amount") if r and r.material else null
 				if amt != null and float(amt) > 0.3:
-					Engine.time_scale = orig
+					_qi_orig = -1.0
+					if _hs_n == 0:
+						Engine.time_scale = orig
 					await _hit_stop(dur)
 					# o quadro sai junto com o fim do congelamento; se ficasse, a cena voltava a andar
 					# por baixo e o recorte por brilho mostrava so as linhas brancas
@@ -909,8 +940,11 @@ func _hit_stop_quando_quadro(n, dur: float) -> void:
 		var passo := maxf((agora - antes) / 1000.0, 0.001)
 		antes = agora
 		tempo_fx += passo * Engine.time_scale
-		Engine.time_scale = clampf(0.035 / passo, 0.05, orig) if orig > 0.1 else orig
-	Engine.time_scale = orig
+		if _hs_n == 0:
+			Engine.time_scale = clampf(0.035 / passo, 0.05, orig) if orig > 0.1 else orig
+	_qi_orig = -1.0
+	if _hs_n == 0:
+		Engine.time_scale = orig
 	_hit_stop(dur)
 
 # o quadro de impacto dos efeitos 3D dura 1-2 quadros (~0,085 s depois do efeito nascer); com o jogo
@@ -925,7 +959,8 @@ var _hs_n := 0
 var _hs_base := 1.0
 func _hit_stop(dur: float) -> void:
 	if _hs_n == 0:
-		_hs_base = Engine.time_scale
+		# durante a camera lenta do quadro de impacto, o tempo normal e o de antes dela
+		_hs_base = _qi_orig if _qi_orig > 0.0 else Engine.time_scale
 	_hs_n += 1
 	Engine.time_scale = _hs_base * 0.02
 	await get_tree().create_timer(dur, true, false, true).timeout
@@ -4883,6 +4918,57 @@ void fragment(){
 	ALPHA = opac * mix(0.85, 1.0, max(espuma, bolhas));
 }
 """
+const SH_MAREMOTO := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled;
+uniform sampler2D tela : hint_screen_texture, filter_linear_mipmap;
+uniform float opac = 1.0;
+uniform float desfaz = 0.0;   // 0 = onda inteira, 1 = toda desfeita em respingos (da crista para a cauda)
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
+}
+void vertex(){
+	// ondulacao correndo da base para a crista
+	VERTEX.y += sin(UV.x * 16.0 - TIME * 14.0) * 0.04 * UV.x * (1.0 - UV.y * 0.5);
+}
+void fragment(){
+	float t = floor(TIME * 12.0) / 12.0;                  // 12 fps, como os sprites
+	float s = UV.x;                                       // 0 na cauda, 1 na ponta do labio
+	vec2 g = floor(vec2(s * 90.0, UV.y * 26.0));          // grade de pixels grandes
+	vec2 q = (g + 0.5) / vec2(90.0, 26.0);
+	float prof = q.y;                                      // 0 na superficie, 1 no fundo
+	// corpo: transparente e claro perto da superficie, azul fundo dentro
+	vec3 c = mix(vec3(0.06, 0.3, 0.55), vec3(0.0, 0.025, 0.08), smoothstep(0.0, 0.6, prof));
+	c = mix(c, vec3(0.08, 0.36, 0.55), smoothstep(0.6, 0.95, q.x) * (1.0 - prof));   // verde-agua no labio
+	// faixas de corrente subindo pela onda (em pixels)
+	float caus = ruido(vec2(q.x * 7.0 - t * 2.2, q.y * 5.0)) * 0.6 + ruido(vec2(q.x * 15.0 - t * 3.0, q.y * 11.0)) * 0.4;
+	float faixa = step(0.6, caus) - step(0.67, caus);
+	c = mix(c, vec3(0.3, 0.65, 0.9), faixa * 0.8 * (1.0 - prof * 0.6));
+	// veios dourados do poder do Rei correndo dentro da agua
+	float veio = ruido(vec2(q.x * 11.0 + t * 1.5, q.y * 7.0 - t * 0.7));
+	float ouro = (step(0.5, veio) - step(0.53, veio)) * smoothstep(0.15, 0.6, prof);
+	c = mix(c, vec3(1.3, 0.9, 0.3), ouro * 0.9);
+	// espuma: faixa branca na superficie, mais grossa na crista, quebrada em pixels
+	float larg = mix(0.07, 0.42, smoothstep(0.4, 0.9, q.x));
+	float n = h2(g + vec2(0.0, floor(TIME * 12.0) * 13.0));
+	float espuma = step(prof, larg * (0.6 + 0.6 * n));
+	float bolhas = step(0.93, n) * step(prof, larg * 2.2);   // bolinhas soltas abaixo da espuma
+	vec3 branco = mix(vec3(0.62, 0.84, 0.95), vec3(0.9, 0.97, 1.0), step(prof, larg * 0.5));
+	c = mix(c, branco, max(espuma, bolhas));
+	// um pouco do fundo atras aparece pela agua
+	vec3 atras = texture(tela, SCREEN_UV + vec2(sin(q.y * 30.0 + t * 6.0) * 0.004, 0.0)).rgb;
+	c = mix(c, atras * vec3(0.5, 0.8, 1.0), 0.06 * (1.0 - max(espuma, bolhas)));
+	// desfazendo: some em blocos de pixel, comecando pela crista (onde bateu) e correndo para a cauda
+	vec2 gd = floor(vec2(s * 45.0, UV.y * 13.0));
+	if (h2(gd * 1.7 + 5.0) < desfaz * 1.8 - (1.0 - q.x) * 0.8) discard;
+	ALBEDO = c;
+	ALPHA = opac;
+}
+"""
+var sh_maremoto: Shader
+
 var sh_onda_agua: Shader
 
 func _ataque_gigante(d: Dictionary) -> void:
@@ -8291,6 +8377,1778 @@ func _casulo_cristal(alvo: Vector3, esc: float) -> void:
 	_vidro_3d(g.global_position, 40, 6.0, Color(0.8, 0.55, 1.0, 0.85), Color(0.5, 0.2, 0.85))
 	g.queue_free()
 
+# ================================================================ REI TRITAO
+# Chefe principal da historia: cada golpe dele em camadas (sprite, agua, ouro do pergaminho, camera).
+# Cores dele: agua do mar (paleta de agua) + o dourado doentio do pergaminho preso no peito.
+const OURO_REI := Color(1.0, 0.78, 0.25)
+const PEITO_REI := Vector2(151, 118)
+const PONTA_TRIDENTE := Vector2(300, 128)
+# topo do tridente erguido (quadros 3 a 8 do ataque)
+const TOPO_TRIDENTE := {3: Vector2(140, 10), 4: Vector2(120, 9), 5: Vector2(99, 9), 6: Vector2(94, 8), 7: Vector2(89, 8), 8: Vector2(85, 8)}
+
+# Veias de ouro: copia o quadro atual do sprite e acende so os pixels dourados (veias, pergaminho,
+# olhos e o tridente), somando luz por cima. "pulso" de 0 a ~3.
+const SH_VEIAS_REI := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D tex : source_color, filter_nearest;
+uniform vec4 regiao = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float pulso = 0.0;
+uniform float flip = 0.0;
+uniform float onda = 0.0;   // frente de luz que sobe do peito para as pontas das veias
+void fragment(){
+	vec2 uv = UV;
+	if (flip > 0.5) uv.x = 1.0 - uv.x;
+	vec4 c = texture(tex, regiao.xy + uv * regiao.zw);
+	float ouro = step(0.28, c.r - c.b) * step(0.55, c.r) * step(0.4, c.g) * c.a;
+	if (ouro < 0.01) discard;
+	// as veias acendem do peito para fora, em ondas
+	float d = distance(UV, vec2(0.466, 0.47));
+	float frente = smoothstep(0.08, 0.0, abs(fract(d * 3.0 - onda) - 0.5) - 0.32);
+	float k = pulso * (0.55 + 0.9 * frente);
+	ALBEDO = vec3(1.0, 0.7, 0.2) * k;
+	ALPHA = ouro;
+}
+"""
+var sh_veias_rei: Shader
+
+func _veias_rei(spr: AnimatedSprite3D) -> Dictionary:
+	if sh_veias_rei == null:
+		sh_veias_rei = Shader.new()
+		sh_veias_rei.code = SH_VEIAS_REI
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_veias_rei
+	mt.render_priority = 3
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spr.get_parent().add_child(m)
+	return {"m": m, "q": q, "mt": mt}
+
+func _veias_seguir(v: Dictionary, spr: AnimatedSprite3D, pulso: float, onda: float) -> void:
+	var tx := spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+	if tx == null:
+		return
+	var at := tx as AtlasTexture
+	var base: Texture2D = at.atlas if at else tx
+	var reg := at.region if at else Rect2(Vector2.ZERO, tx.get_size())
+	var tam_at := base.get_size()
+	var mt: ShaderMaterial = v.mt
+	mt.set_shader_parameter("tex", base)
+	mt.set_shader_parameter("regiao", Vector4(reg.position.x / tam_at.x, reg.position.y / tam_at.y, reg.size.x / tam_at.x, reg.size.y / tam_at.y))
+	mt.set_shader_parameter("flip", 1.0 if spr.flip_h else 0.0)
+	mt.set_shader_parameter("pulso", pulso)
+	mt.set_shader_parameter("onda", onda)
+	var ps: float = spr.pixel_size
+	(v.q as QuadMesh).size = reg.size * ps
+	var m: MeshInstance3D = v.m
+	m.global_transform = spr.global_transform
+	m.position += Vector3(spr.offset.x * ps * spr.scale.x, spr.offset.y * ps * spr.scale.y, 0.02)
+
+# gota de agua solta (quad billboard em pixel art)
+var _mat_gota_rei: StandardMaterial3D
+func _gota_rei(tam: float) -> MeshInstance3D:
+	if _mat_gota_rei == null:
+		_mat_gota_rei = StandardMaterial3D.new()
+		_mat_gota_rei.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_mat_gota_rei.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mat_gota_rei.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		_mat_gota_rei.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		_mat_gota_rei.albedo_texture = _tex_gota("agua", "#e8fbff", "#5fb8f0", "#2f7fd0", "#1d4d8f")
+		_mat_gota_rei.albedo_color = Color(1.3, 1.3, 1.4)
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam, tam) * anim.escala
+	q.material = _mat_gota_rei
+	m.mesh = q
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return m
+
+# Tridente (ataque basico do chefe principal; HUD some).
+# CARGA (do "TritaoRei:inicio" ate o quadro 9), seguindo o roteiro ("o rei ergueu o tridente, e a agua
+# da arena subiu com ele"):
+#  - as veias de ouro do sprite (pergaminho, veias, olhos e o proprio tridente) acendem em ondas que
+#    saem do peito, cada vez mais fortes e rapidas; halo e luz dourada no pergaminho, faiscas nas veias;
+#  - a agua do chao da arena sobe: esguichos brotam no chao em volta dele e fios de gotas voam em curva
+#    ate o topo do tridente erguido, onde uma esfera de agua com miolo dourado cresce;
+#  - a cena escurece em volta dele e a camera fecha devagar;
+#  - no quadro 8, um brilho em estrela nas pontas do tridente (o "ping" antes do golpe).
+# ESTOCADA (quadro 9): congelada curta, linhas radiais douradas e azuis, soco de zoom e tranco; a
+# esfera estoura e tres lancas de agua (uma por dente) com um fio dourado no meio voam ate o heroi,
+# deixando agua caindo pelo caminho.
+# IMPACTO: quadro de impacto dourado; a marca do tridente (tres riscos dourados) pisca no heroi; impacto
+# de agua forte, um jorro atravessando o heroi para tras, faiscas douradas, a agua chove de volta sobre
+# ele, tremor forte e recuo. As veias do rei apagam devagar.
+var _rei_carga := {}
+func _carga_tridente(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	for _i in 30:
+		if spr.animation == "ataque":
+			break
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	var veias := _veias_rei(spr)
+	var raiz := Node3D.new()
+	cena.add_child(raiz)
+	var tex := _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.2, Color(1, 0.95, 0.7, 0.9)], [0.55, Color(1, 1, 1, 0.2)], [1.0, Color(1, 1, 1, 0)]])
+	var halo := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	q.size = Vector2(56, 56) * ps
+	q.material = _mat_brilho(Color(OURO_REI, 0.0), tex)
+	halo.mesh = q
+	raiz.add_child(halo)
+	var luz := OmniLight3D.new()
+	luz.light_color = OURO_REI
+	luz.omni_range = 5.0
+	raiz.add_child(luz)
+	# esfera de agua no topo do tridente
+	var esfera := _criar_bola_fogo(anim._ponto_quadro(spr, TOPO_TRIDENTE[5]), 1.5)
+	var mte: ShaderMaterial = esfera.get_node("Chama").material_override
+	_paleta_agua(mte)
+	mte.set_shader_parameter("raio", 0.24)
+	mte.set_shader_parameter("comp_cauda", 0.15)
+	mte.set_shader_parameter("vel", 1.6)
+	(esfera.get_node("Luz") as OmniLight3D).light_color = Color(0.45, 0.8, 1.0)
+	(esfera.get_node("Luz") as OmniLight3D).omni_range = 1.6   # sem clarear as estalactites do fundo
+	(esfera.get_node("Fumaca") as CPUParticles3D).emitting = false
+	(esfera.get_node("Brasas") as CPUParticles3D).emitting = false
+	var miolo := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.8, 0.8) * esc
+	qm.material = _mat_brilho(Color(2.0, 1.5, 0.5, 0.0), tex)
+	miolo.mesh = qm
+	esfera.add_child(miolo)
+	miolo.position = Vector3(0, 0, 0.05)
+	# casca de agua 3D (a mesma da bolha da Maga) envolvendo a esfera
+	_casca_agua(esfera, 0.34 * esc)
+	var pe := (spr.get_parent() as Node3D).global_position
+	var pf := pe
+	_escurecer(true, anim._ponto_quadro(spr, PEITO_REI))
+	var cam := get_viewport().get_camera_3d()
+	var fov0: float = cam.fov if cam else 0.0
+	_rei_carga = {"veias": veias, "esfera": esfera, "fov0": fov0, "cam": cam}
+	var imp: int = int(spr.sprite_frames.get_meta("impacto_ataque", 9))
+	var t := 0.0
+	var prox_gota := 0.0
+	var prox_jorro := 0.0
+	var pingou := false
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "ataque" and spr.frame < imp:
+		var dt := get_process_delta_time()
+		t += dt
+		var c := clampf(float(spr.frame) / float(imp - 1), 0.0, 1.0)
+		var bat := pow(maxf(0.0, sin(t * lerpf(5.0, 18.0, c))), 4.0)
+		_veias_seguir(veias, spr, 0.3 + 1.7 * c + 0.9 * bat, t * lerpf(0.8, 2.6, c))
+		raiz.global_position = anim._ponto_quadro(spr, PEITO_REI) + Vector3(0, 0, 0.25)
+		(q.material as StandardMaterial3D).albedo_color.a = clampf(0.1 + 0.35 * c + 0.2 * bat, 0.0, 0.6)
+		halo.scale = Vector3.ONE * (0.6 + 0.5 * c + 0.25 * bat)
+		luz.light_energy = 0.6 + 3.0 * c * (0.6 + 0.4 * bat)
+		if cam:
+			cam.fov = lerpf(fov0, fov0 * 0.93, c)
+		var topo: Vector3 = anim._ponto_quadro(spr, TOPO_TRIDENTE.get(spr.frame, TOPO_TRIDENTE[3])) + Vector3(0, 0, 0.2)
+		esfera.global_position = topo + Vector3(0.05, -0.02, 0.05) * esc
+		var r := lerpf(0.15, 1.0, c) + 0.08 * bat
+		esfera.scale = Vector3.ONE * r
+		(qm.material as StandardMaterial3D).albedo_color.a = clampf(c * 0.9 + 0.3 * bat, 0.0, 1.0)
+		# fios de gotas subindo do chao ate o tridente
+		prox_gota -= dt
+		if prox_gota <= 0.0 and spr.frame >= 3:
+			prox_gota = lerpf(0.05, 0.015, c)
+			var ang := randf() * TAU
+			var chao := pf + Vector3(cos(ang) * randf_range(1.0, 3.2), 0.06, sin(ang) * randf_range(0.5, 1.6) + 0.4) * esc
+			var g := _gota_rei(randf_range(0.3, 0.46))
+			cena.add_child(g)
+			g.global_position = chao
+			var meio := (chao + topo) * 0.5 + Vector3(randf_range(-1.2, 1.2), randf_range(-0.3, 0.9), 0.3) * esc
+			var tw := g.create_tween()
+			tw.tween_method(_bezier_no.bind(g, chao, meio, esfera.global_position), 0.0, 1.0, randf_range(0.35, 0.6)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_callback(g.queue_free)
+		# esguichos brotando do chao
+		prox_jorro -= dt
+		if prox_jorro <= 0.0 and spr.frame >= 3:
+			prox_jorro = lerpf(0.3, 0.12, c)
+			var a2 := randf() * TAU
+			var jp := pf + Vector3(cos(a2) * randf_range(1.2, 3.0), 0.05, sin(a2) * 0.8 + 0.5) * esc
+			_respingo_agua(jp, randf_range(0.2, 0.32), 0.4, 12, 5.5, 18.0)
+		if randf() < dt * 12.0 * c:
+			_faiscas(raiz.global_position + Vector3(randf_range(-0.6, 0.6), randf_range(-0.8, 0.6), 0.1), OURO_REI, 3)
+		if spr.frame == imp - 1 and not pingou:
+			pingou = true
+			_ping_tridente(topo)
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	if is_instance_valid(raiz):
+		var tw2 := raiz.create_tween()
+		tw2.tween_property(raiz, "scale", Vector3.ONE * 0.01, 0.2)
+		tw2.tween_callback(raiz.queue_free)
+
+# brilho em estrela nas pontas do tridente antes do golpe
+func _ping_tridente(p: Vector3) -> void:
+	var tex := _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.15, Color(1, 1, 1, 0.8)], [1.0, Color(1, 1, 1, 0)]])
+	for k in 2:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(1.6, 0.09) * anim.escala
+		q.material = _mat_brilho(Color(2.4, 2.0, 1.0, 1.0), tex)
+		m.mesh = q
+		cena.add_child(m)
+		m.global_position = p + Vector3(0, 0, 0.1)
+		m.rotation.z = PI * 0.5 * k + 0.2
+		m.scale = Vector3(0.1, 1, 1)
+		var tw := m.create_tween()
+		tw.tween_property(m, "scale", Vector3(1, 1, 1), 0.08).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(m, "scale", Vector3(0.01, 1, 1), 0.2)
+		tw.tween_callback(m.queue_free)
+	_luz(p, OURO_REI, 6.0, 3.0, 0.2)
+
+func _tridente_rei(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var heroi: String = d.get("heroi", "")
+	var esc: float = anim.escala
+	var ponta: Vector3 = anim._ponto_quadro(spr, PONTA_TRIDENTE) + Vector3(0, 0, 0.3)
+	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, -0.2, 0.3))
+	var carga: Dictionary = _rei_carga
+	_rei_carga = {}
+	# a esfera do topo estoura em gotas (o tridente ja desceu para a estocada)
+	if carga.has("esfera") and is_instance_valid(carga.esfera):
+		var e: Node3D = carga.esfera
+		_respingo_agua(e.global_position, 0.3, 0.3, 18, 5.0, 180.0)
+		e.queue_free()
+	_hit_stop(0.07)
+	_clarao(Color(1.0, 0.9, 0.6), 0.3, 0.15)
+	var cam: Camera3D = carga.get("cam", null)
+	if cam and is_instance_valid(cam):
+		cam.fov = carga.fov0
+	_soco_zoom(0.92, 0.45)
+	_tranco_camera(1.0)
+	_respingo_agua(ponta, 0.3, 0.35, 16, 5.0, 60.0)
+	_luz(ponta, OURO_REI, 9.0, 5.0, 0.25)
+	anim.tremer(6, 6)
+	# tres lancas de agua, uma por dente do tridente, abrindo de leve e fechando no heroi
+	for k in 3:
+		var off := Vector3(0, (float(k) - 1.0) * 0.22 * esc, 0)
+		_lanca_agua(ponta + off, alvo + off * 0.3, 0.17 + 0.02 * absf(float(k) - 1.0), k == 1, heroi)
+	# o fio dourado (a forca do pergaminho) no meio das lancas
+	_fio_dourado(ponta, alvo)
+	# agua caindo pelo caminho
+	for i in 5:
+		var f := (float(i) + 0.5) / 5.0
+		get_tree().create_timer(0.17 * f).timeout.connect(_respingo_agua.bind(ponta.lerp(alvo, f) + Vector3(0, -0.1, 0), 0.12, 0.3, 7, 2.0, 40.0))
+	# as veias do rei apagam devagar depois do golpe
+	if carga.has("veias"):
+		_veias_apagar(carga.veias, spr)
+
+func _veias_apagar(v: Dictionary, spr: AnimatedSprite3D) -> void:
+	var t := 0.0
+	while t < 0.9 and is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and is_instance_valid(v.m):
+		t += get_process_delta_time()
+		_veias_seguir(v, spr, lerpf(2.4, 0.0, t / 0.9), t * 2.0)
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	if is_instance_valid(v.m):
+		(v.m as Node).queue_free()
+
+func _lanca_agua(de: Vector3, para: Vector3, dur: float, principal: bool, heroi: String) -> void:
+	var jato := _criar_bola_fogo(de, 0.5)
+	var mt: ShaderMaterial = jato.get_node("Chama").material_override
+	_paleta_agua(mt)
+	(jato.get_node("Luz") as OmniLight3D).light_color = Color(0.4, 0.75, 1.0)
+	(jato.get_node("Fumaca") as CPUParticles3D).emitting = false
+	var gotas := jato.get_node("Brasas") as CPUParticles3D
+	gotas.mesh.material.albedo_texture = _tex_gota("agua", "#e8fbff", "#5fb8f0", "#2f7fd0", "#1d4d8f")
+	gotas.emitting = true
+	gotas.amount = 24
+	var dir := Vector2(de.x - para.x, de.y - para.y).normalized()
+	mt.set_shader_parameter("raio", 0.18)
+	mt.set_shader_parameter("cauda", dir)
+	mt.set_shader_parameter("comp_cauda", 1.1)
+	mt.set_shader_parameter("vel", 2.8)
+	gotas.direction = Vector3(dir.x, dir.y + 0.2, 0)
+	var casca := _casca_agua(jato, 0.3 * anim.escala)
+	casca.position = Vector3(dir.x, dir.y, 0) * 0.5 * anim.escala
+	casca.rotation.z = atan2(-dir.y, -dir.x)
+	casca.scale = Vector3(0.5, 0.28, 0.28)
+	casca.create_tween().tween_property(casca, "scale", Vector3(3.4, 0.38, 0.38), 0.06).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var tw := jato.create_tween()
+	tw.tween_property(jato, "global_position", para, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_estourar_casca.bind(casca))
+	tw.tween_callback(_bola_fogo_chegou.bind(jato))
+	if principal:
+		tw.tween_callback(_impacto_tridente.bind(para, heroi))
+
+func _fio_dourado(de: Vector3, para: Vector3) -> void:
+	var lin := GradientTexture2D.new()
+	lin.width = 4
+	lin.height = 32
+	lin.fill_from = Vector2(0, 0)
+	lin.fill_to = Vector2(0, 1)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	lin.gradient = g
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	var comp := de.distance_to(para)
+	q.size = Vector2(comp, 0.14 * anim.escala)
+	q.material = _mat_brilho(Color(2.2, 1.6, 0.5, 1.0), lin)
+	m.mesh = q
+	cena.add_child(m)
+	m.global_position = (de + para) * 0.5
+	m.rotation.z = atan2(para.y - de.y, para.x - de.x)
+	m.scale = Vector3(0.05, 1, 1)
+	var tw := m.create_tween()
+	tw.tween_property(m, "scale", Vector3(1, 1, 1), 0.12).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "scale", Vector3(1, 0.05, 1), 0.3).set_delay(0.1)
+	tw.parallel().tween_property(q.material, "albedo_color:a", 0.0, 0.3)
+	tw.tween_callback(m.queue_free)
+
+# a marca do tridente: tres riscos dourados paralelos que piscam sobre o heroi
+func _marca_tridente(c: Vector3) -> void:
+	var tex := _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.3, Color(1, 1, 1, 0.7)], [1.0, Color(1, 1, 1, 0)]])
+	for k in 3:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(1.5, 0.08) * anim.escala
+		q.material = _mat_brilho(Color(2.6, 1.9, 0.6, 1.0), tex)
+		m.mesh = q
+		cena.add_child(m)
+		m.global_position = c + Vector3(0.1, (float(k) - 1.0) * 0.2 * anim.escala, 0.4)
+		m.rotation.z = -0.12
+		m.scale = Vector3(0.05, 1, 1)
+		var tw := m.create_tween()
+		tw.tween_interval(0.025 * k)
+		tw.tween_property(m, "scale", Vector3(1, 1.4, 1), 0.07).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.tween_property(m, "scale", Vector3(1.2, 0.05, 1), 0.35)
+		tw.parallel().tween_property(q.material, "albedo_color:a", 0.0, 0.35)
+		tw.tween_callback(m.queue_free)
+
+# a agua que o golpe levantou chove de volta sobre o heroi
+func _chuva_volta(c: Vector3) -> void:
+	var pt := CPUParticles3D.new()
+	var g := _gota_rei(0.1)
+	pt.mesh = g.mesh
+	g.queue_free()
+	pt.amount = 46
+	pt.lifetime = 0.9
+	pt.one_shot = true
+	pt.explosiveness = 0.3
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(1.4, 0.1, 0.5) * anim.escala
+	pt.direction = Vector3(0, -1, 0)
+	pt.spread = 5.0
+	pt.initial_velocity_min = 0.5
+	pt.initial_velocity_max = 1.5
+	pt.gravity = Vector3(0, -12.0, 0)
+	pt.scale_amount_min = 0.7
+	pt.scale_amount_max = 1.4
+	cena.add_child(pt)
+	pt.global_position = c + Vector3(0.3, 2.2 * anim.escala, 0.2)
+	pt.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(pt.queue_free)
+
+func _impacto_tridente(alvo: Vector3, heroi: String) -> void:
+	_quadro_impacto("tritao_rei", alvo)
+	_marca_tridente(alvo)
+	_impacto_agua(alvo, heroi, 1.8, false)
+	# jorro atravessando o heroi para tras (para longe do rei)
+	_esguicho_agua(alvo + Vector3(0.6, 0.1, 0.3), 4.2, 0.7, 1.0)
+	_faiscas(alvo + Vector3(0, 0, 0.3), OURO_REI, 28)
+	_luz(alvo + Vector3(0, 0, 0.7), OURO_REI, 9.0, 5.0, 0.35)
+	anim.tremer(12, 16)
+	_recuo_heroi(heroi, 0.35)
+	get_tree().create_timer(0.35).timeout.connect(_chuva_volta.bind(alvo))
+	get_tree().create_timer(0.6).timeout.connect(_escurecer.bind(false))
+	get_tree().create_timer(1.3).timeout.connect(_foco_miniboss.bind(false))
+
+# ================================================================ REI TRITAO · MAREMOTO (ultimate)
+# A ultimate do chefe principal: cutscene com o mesmo peso das ultimates dos herois.
+# CARGA (do "inicio" ate o quadro 9): faixas de cinema, cena em azul de mar fundo, a camera gira e fecha
+# nele. A agua da arena sobe de verdade (um lencol de agua cobre o chao e os pes de todos), esguichos
+# brotam pela arena inteira, gotas e fios de agua voam ate a ponta do tridente erguido, onde cresce uma
+# esfera de agua com miolo dourado; as veias de ouro do sprite pulsam e a caverna treme cada vez mais.
+# No quadro 6 (o corpo todo dourado) ele congela: close do rosto dele atravessa a tela com a frase.
+# PANCADA (quadro 9, o tridente crava no chao): congelada, lampejo, linhas radiais douradas e azuis, a
+# esfera estoura, um geiser sobe onde o tridente crava e dali nasce o MAREMOTO: uma parede de agua 3D
+# da largura da arena que cresce, corre pelo chao e quebra sobre os herois um por um (quadro de
+# impacto dourado no primeiro, impacto de agua pesado em cada um), segue e se desfaz em espuma; a agua
+# chove de volta, o lencol da arena escoa e a cena volta ao normal.
+const TOPO_MARE := {2: Vector2(292, 84), 3: Vector2(305, 57), 4: Vector2(305, 57), 5: Vector2(313, 52), 6: Vector2(313, 52), 7: Vector2(305, 57), 8: Vector2(305, 56)}
+const CRAVA_MARE := Vector2(282, 248)
+const FRASE_MARE := "— O mar não perdoa."
+
+# cor da cena no maremoto: mar fundo (azul escuro), 3 = close, 5 = estouro claro
+func _grade_mar(fase: int) -> void:
+	if tinta == null:
+		_grade(0)
+	var tab := {
+		1: [Color(0.0, 0.03, 0.07, 1), 0.88, 0.85, 1.1, 0.5],
+		3: [Color(0.0, 0.03, 0.08, 1), 0.62, 0.55, 1.2, 0.3],
+		5: [Color(0.35, 0.5, 0.65, 1), 1.9, 0.6, 1.1, 0.05],
+	}
+	var v: Array = tab[fase]
+	if grade_tw:
+		grade_tw.kill()
+	grade_tw = create_tween().set_parallel()
+	grade_tw.tween_property(tinta, "color", v[0], v[4])
+	if env:
+		env.adjustment_enabled = true
+		grade_tw.tween_property(env, "adjustment_brightness", v[1], v[4])
+		grade_tw.tween_property(env, "adjustment_saturation", v[2], v[4])
+		grade_tw.tween_property(env, "adjustment_contrast", v[3], v[4])
+
+# lencol de agua que sobe pela arena (os pes de todos ficam dentro d'agua)
+const SH_MAR_SOBE := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform float opac = 0.0;
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
+}
+void fragment(){
+	float t = floor(TIME * 12.0) / 12.0;
+	vec2 g = floor(UV * vec2(640.0, 300.0));          // pixels do tamanho dos do sprite
+	vec2 q = (g + 0.5) / vec2(640.0, 300.0);
+	float borda = smoothstep(0.0, 0.18, q.x) * smoothstep(1.0, 0.82, q.x) * smoothstep(0.0, 0.25, q.y) * smoothstep(1.0, 0.75, q.y);
+	float c1 = ruido(q * vec2(40.0, 18.0) + vec2(t * 0.8, t * 0.5));
+	float c2 = ruido(q * vec2(70.0, 32.0) - vec2(t * 1.1, t * 0.3));
+	float caus = c1 * 0.6 + c2 * 0.4;
+	float linha = step(0.64, caus) - step(0.665, caus);
+	vec3 c = mix(vec3(0.03, 0.14, 0.26), vec3(0.08, 0.32, 0.5), caus);
+	c = mix(c, vec3(0.45, 0.78, 0.95), linha * 0.7);
+	ALBEDO = c;
+	ALPHA = opac * borda * (0.26 + 0.2 * linha);
+}
+"""
+var sh_mar_sobe: Shader
+
+func _mar_sobe(centro: Vector3) -> MeshInstance3D:
+	if sh_mar_sobe == null:
+		sh_mar_sobe = Shader.new()
+		sh_mar_sobe.code = SH_MAR_SOBE
+	var m := MeshInstance3D.new()
+	var pl := PlaneMesh.new()
+	pl.size = Vector2(26.0, 12.0)
+	m.mesh = pl
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_mar_sobe
+	mt.set_shader_parameter("opac", 0.0)
+	mt.render_priority = 1
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = Vector3(centro.x, -0.02, centro.z)
+	var tw := m.create_tween().set_parallel()
+	tw.tween_property(m, "global_position:y", 0.13, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mt, "shader_parameter/opac", 1.0, 0.8)
+	return m
+
+func _mar_escoa(m: MeshInstance3D) -> void:
+	if not is_instance_valid(m):
+		return
+	var mt := m.material_override as ShaderMaterial
+	var tw := m.create_tween().set_parallel()
+	tw.tween_property(m, "global_position:y", -0.03, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_property(mt, "shader_parameter/opac", 0.0, 1.4)
+	tw.chain().tween_callback(m.queue_free)
+
+var _mare := {}
+func _maremoto_carga(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	_foco_miniboss(true)
+	for _i in 30:
+		if spr.animation == "maremoto":
+			break
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	_cena_mare_inicio(spr)
+	var pe := (spr.get_parent() as Node3D).global_position
+	# a arena inteira entre ele e os herois
+	var pes_h: Array = []
+	for id in ["caesar", "guinaven", "lucratis", "mikalel"]:
+		var sh = anim._spr_alvo(id)
+		if sh:
+			pes_h.append((sh.get_parent() as Node3D).global_position)
+	var meio := pe
+	for p in pes_h:
+		meio += p
+	meio /= float(pes_h.size() + 1)
+	var mar := _mar_sobe(meio)
+	var veias := _veias_rei(spr)
+	var tex := _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.2, Color(1, 0.95, 0.7, 0.9)], [0.55, Color(1, 1, 1, 0.2)], [1.0, Color(1, 1, 1, 0)]])
+	var esfera := _criar_bola_fogo(anim._ponto_quadro(spr, TOPO_MARE[3]), 1.8)
+	var mte: ShaderMaterial = esfera.get_node("Chama").material_override
+	_paleta_agua(mte)
+	mte.set_shader_parameter("raio", 0.26)
+	mte.set_shader_parameter("comp_cauda", 0.15)
+	mte.set_shader_parameter("vel", 1.8)
+	(esfera.get_node("Luz") as OmniLight3D).light_color = Color(0.45, 0.8, 1.0)
+	(esfera.get_node("Luz") as OmniLight3D).omni_range = 2.0
+	(esfera.get_node("Fumaca") as CPUParticles3D).emitting = false
+	(esfera.get_node("Brasas") as CPUParticles3D).emitting = false
+	var miolo := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.9, 0.9) * esc
+	qm.material = _mat_brilho(Color(2.0, 1.5, 0.5, 0.0), tex)
+	miolo.mesh = qm
+	esfera.add_child(miolo)
+	miolo.position = Vector3(0, 0, 0.05)
+	_casca_agua(esfera, 0.36 * esc)
+	esfera.scale = Vector3.ONE * 0.1
+	var luz := OmniLight3D.new()
+	luz.light_color = OURO_REI
+	luz.omni_range = 4.5
+	cena.add_child(luz)
+	_mare = {"veias": veias, "esfera": esfera, "mar": mar, "luz": luz}
+	var imp: int = int(spr.sprite_frames.get_meta("impacto_maremoto", 9))
+	var t := 0.0
+	var prox_gota := 0.0
+	var prox_jorro := 0.0
+	var ultimo_tremor := -1
+	var close_feito := false
+	var pingou := false
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "maremoto" and spr.frame < imp:
+		var dt := get_process_delta_time()
+		t += dt
+		var c := clampf(float(spr.frame) / float(imp - 1), 0.0, 1.0)
+		var bat := pow(maxf(0.0, sin(t * lerpf(4.0, 16.0, c))), 4.0)
+		var dourado := spr.frame in [5, 6, 8]
+		# nos quadros em que o sprite ja fica todo dourado, o brilho por cima recua (senao estoura em branco)
+		_veias_seguir(veias, spr, (0.3 + 1.5 * c + 0.8 * bat) * (0.3 if dourado else 1.0), t * lerpf(0.8, 2.8, c))
+		luz.global_position = anim._ponto_quadro(spr, Vector2(170, 130)) + Vector3(0, 0, 0.8)
+		luz.light_energy = (0.5 + 2.6 * c * (0.6 + 0.4 * bat)) * (0.6 if dourado else 1.0)
+		var topo: Vector3 = anim._ponto_quadro(spr, TOPO_MARE.get(spr.frame, TOPO_MARE[3])) + Vector3(0, 0, 0.25)
+		esfera.global_position = topo + Vector3(0.1, 0.05, 0.0) * esc
+		esfera.scale = Vector3.ONE * (lerpf(0.15, 1.25, c) + 0.1 * bat)
+		(qm.material as StandardMaterial3D).albedo_color.a = clampf(c * 0.9 + 0.3 * bat, 0.0, 1.0)
+		# gotas e fios de agua subindo da arena inteira ate o tridente
+		prox_gota -= dt
+		if prox_gota <= 0.0 and spr.frame >= 2:
+			prox_gota = lerpf(0.035, 0.008, c)
+			var de := Vector3(randf_range(pe.x - 1.5, meio.x + 4.0), 0.12, randf_range(pe.z - 1.0, meio.z + 2.0))
+			var g := _gota_rei(randf_range(0.3, 0.5))
+			cena.add_child(g)
+			g.global_position = de
+			var alvo_g: Vector3 = esfera.global_position
+			var curva := (de + alvo_g) * 0.5 + Vector3(randf_range(-1.5, 1.5), randf_range(0.5, 2.0), 0.4)
+			var tw := g.create_tween()
+			tw.tween_method(_bezier_no.bind(g, de, curva, alvo_g), 0.0, 1.0, randf_range(0.45, 0.8)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_callback(g.queue_free)
+		# esguichos brotando pela arena (perto dele e entre os herois)
+		prox_jorro -= dt
+		if prox_jorro <= 0.0 and spr.frame >= 2:
+			prox_jorro = lerpf(0.22, 0.07, c)
+			var jp := Vector3(randf_range(pe.x - 1.0, meio.x + 5.0), 0.14, randf_range(pe.z - 0.5, meio.z + 2.0))
+			_respingo_agua(jp, randf_range(0.22, 0.38), 0.45, 12, randf_range(5.0, 7.5), 15.0)
+		if spr.frame >= 2 and spr.frame != ultimo_tremor:
+			ultimo_tremor = spr.frame
+			anim.tremer(2 + int(c * 4), 6)
+		if not close_feito and spr.frame >= 6:
+			close_feito = true
+			await _cena_mare_close(spr)
+			if not is_inside_tree():
+				return
+		if spr.frame == imp - 1 and not pingou:
+			pingou = true
+			_ping_tridente(topo)
+		await get_tree().process_frame
+
+func _cena_mare_inicio(spr: AnimatedSprite3D) -> void:
+	_faixas_cinema(true)
+	_grade_mar(1)
+	var centro := spr.global_position
+	_escurecer(true, centro)
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var q0 := cam.quaternion
+	var olhar := cam.global_transform.looking_at(centro + Vector3(0, 0.6, 0), Vector3.UP)
+	var q1 := q0.slerp(olhar.basis.get_rotation_quaternion(), 0.8)
+	_cam_chuva = {"fov": cam.fov, "q0": q0, "q1": q1}
+	var tw := cam.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(cam, "fov", cam.fov * 0.74, 0.8)
+	tw.tween_method(_girar_cam_chuva, 0.0, 1.0, 0.8)
+
+func _cena_mare_close(spr: AnimatedSprite3D) -> void:
+	spr.pause()
+	_grade_mar(3)
+	var hud = anim.hud
+	var tam := get_viewport().get_visible_rect().size
+	_camada_tela()
+	_fechar_close()
+	var camada := CanvasLayer.new()
+	camada.layer = 20
+	add_child(camada)
+	close_no = Control.new()
+	close_no.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	close_no.size = tam
+	camada.add_child(close_no)
+	var alt := tam.y * 0.42
+	var faixa := Control.new()
+	faixa.clip_contents = true
+	faixa.position = Vector2(0, tam.y * 0.5 - alt * 0.5)
+	faixa.size = Vector2(tam.x, alt)
+	close_no.add_child(faixa)
+	var fundo := ColorRect.new()
+	fundo.color = Color(0.01, 0.04, 0.09, 0.97)
+	fundo.size = faixa.size
+	faixa.add_child(fundo)
+	var rosto := TextureRect.new()
+	# rosto pintado (arte de referencia do Rei), mesmo estilo do close da Matriarca
+	rosto.texture = load("res://assets/inimigos/tritao_rei/corte_rei_tritao.png")
+	rosto.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	rosto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rosto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	rosto.size = Vector2(tam.x * 1.15, alt * 1.15)
+	rosto.position = Vector2(-tam.x * 0.075, -alt * 0.075)
+	rosto.pivot_offset = rosto.size * 0.5
+	faixa.add_child(rosto)
+	# filetes de agua escorrendo pela faixa
+	for y in [0.0, alt - 6.0]:
+		var b := ColorRect.new()
+		b.color = Color(1.0, 0.8, 0.3)
+		b.position = Vector2(0, y)
+		b.size = Vector2(tam.x, 6)
+		faixa.add_child(b)
+	var frase := Label.new()
+	frase.text = FRASE_MARE
+	frase.add_theme_font_override("font", hud.f_italico)
+	frase.add_theme_font_size_override("font_size", 50)
+	frase.add_theme_color_override("font_color", Color(1.0, 0.93, 0.75))
+	frase.add_theme_color_override("font_outline_color", Color(0.0, 0.04, 0.09))
+	frase.add_theme_constant_override("outline_size", 10)
+	frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	frase.size = Vector2(tam.x, 64)
+	frase.position = Vector2(0, tam.y * 0.5 + alt * 0.5 + 24)
+	frase.modulate.a = 0.0
+	close_no.add_child(frase)
+	# entra da esquerda (o lado dele), aproxima devagar, os olhos acendem, uma onda de luz varre o rosto
+	faixa.position.x = -tam.x
+	var tw := close_no.create_tween()
+	tw.tween_property(faixa, "position:x", 0.0, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(rosto, "scale", Vector2(1.12, 1.12), 1.7)
+	tw.parallel().tween_property(frase, "modulate:a", 1.0, 0.3).set_delay(0.25)
+	rosto.modulate = Color(0.8, 0.85, 0.95)
+	tw.parallel().tween_property(rosto, "modulate", Color(1.15, 1.05, 0.95), 0.5).set_delay(0.6)
+	var risco := ColorRect.new()
+	risco.material = mat_add
+	risco.color = Color(0.4, 0.75, 1.0, 0.6)
+	risco.size = Vector2(tam.x * 0.1, alt)
+	risco.position = Vector2(-tam.x * 0.12, 0)
+	faixa.add_child(risco)
+	tw.parallel().tween_property(risco, "position:x", tam.x * 1.05, 0.4).set_delay(1.0)
+	anim.tremer(2, 30)
+	await get_tree().create_timer(1.6).timeout
+	if not is_inside_tree():
+		return
+	if close_no and is_instance_valid(close_no):
+		var tf := close_no.create_tween()
+		tf.tween_property(close_no, "modulate:a", 0.0, 0.12)
+		tf.tween_callback(_fechar_close)
+	_escurecer(false)
+	_grade_mar(1)
+	var cam := get_viewport().get_camera_3d()
+	if cam and not _cam_chuva.is_empty():
+		var tw2 := cam.create_tween().set_parallel().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw2.tween_property(cam, "fov", _cam_chuva.fov, 0.22)
+		tw2.tween_method(_girar_cam_chuva, 1.0, 0.0, 0.22)
+	if is_instance_valid(spr):
+		spr.play()
+
+func _maremoto(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	var carga: Dictionary = _mare
+	_mare = {}
+	var crava: Vector3 = anim._ponto_quadro(spr, CRAVA_MARE)
+	crava.y = 0.1
+	if carga.has("esfera") and is_instance_valid(carga.esfera):
+		var e: Node3D = carga.esfera
+		_respingo_agua(e.global_position, 0.45, 0.4, 30, 7.0, 180.0)
+		e.queue_free()
+	if carga.has("luz") and is_instance_valid(carga.luz):
+		(carga.luz as Node).queue_free()
+	if carga.has("veias"):
+		_veias_apagar(carga.veias, spr)
+	# a pancada
+	_hit_stop(0.12)
+	_grade_mar(5)
+	get_tree().create_timer(0.08).timeout.connect(_grade_mar.bind(1))
+	_linhas_radiais(crava + Vector3(0, 0.6, 0), Color(1.0, 0.9, 0.6, 0.9), Color(0.3, 0.65, 1.0, 0.8))
+	_clarao(Color(0.8, 0.9, 1.0), 0.35, 0.25)
+	_tranco_camera(1.0)
+	_soco_zoom(0.9, 0.6)
+	anim.tremer(14, 22)
+	# geiser onde o tridente crava
+	_esguicho_agua(crava + Vector3(0.2, 0.9, 0.3), 4.5, 0.7, 1.0)
+	_esguicho_agua(crava + Vector3(-0.2, 0.7, 0.3), 3.6, 0.6, -1.0)
+	_respingo_agua(crava + Vector3(0, 0.3, 0.3), 0.5, 0.5, 40, 9.0, 40.0)
+	_faiscas(crava + Vector3(0, 0.4, 0.3), OURO_REI, 30)
+	_luz(crava + Vector3(0, 0.8, 0.8), OURO_REI, 10.0, 7.0, 0.4)
+	# o MAREMOTO
+	var herois: Array = d.get("herois", [])
+	var pes: Array = d.get("pes", [])
+	var zmin := crava.z
+	var zmax := crava.z
+	var xmax := crava.x + 6.0
+	for p in pes:
+		zmin = minf(zmin, (p as Vector3).z)
+		zmax = maxf(zmax, (p as Vector3).z)
+		xmax = maxf(xmax, (p as Vector3).x)
+	var zc := (zmin + zmax) * 0.5
+	var zs := ((zmax - zmin) * 0.5 + 1.8) / 0.45
+	var ini := Vector3(crava.x + 0.4, 0.05, zc)
+	var fim := Vector3(xmax + 3.0, 0.05, zc)
+	var subir := 0.35
+	var correr := 1.0
+	# a MARE: cobre a tela inteira, da esquerda para a direita (a frente dela e a onda)
+	var mare_ini := 0.25
+	var mare_dur := 2.2
+	_mare_3d(mare_ini, mare_dur)
+	# borrifos deixados pelo caminho
+	for i in 9:
+		var f := float(i + 1) / 10.0
+		var pp := ini.lerp(fim, f) + Vector3(-1.6, 0.3, zmax - zc + 1.2)
+		get_tree().create_timer(subir + correr * f).timeout.connect(_respingo_agua.bind(pp, 0.4, 0.45, 18, 7.0, 50.0))
+	# cada heroi e atingido quando a frente da mare passa por ele na tela
+	var cam := get_viewport().get_camera_3d()
+	var larg := get_viewport().get_visible_rect().size.x
+	var primeiro := true
+	var ordem: Array = []
+	for i in pes.size():
+		ordem.append(i)
+	ordem.sort_custom(func(a, b): return (pes[a] as Vector3).x < (pes[b] as Vector3).x)
+	for i in ordem:
+		var p: Vector3 = pes[i]
+		var id: String = herois[i] if i < herois.size() else ""
+		var sx_h := 0.55
+		if cam:
+			sx_h = cam.unproject_position(p + Vector3(0, 1.0, 0)).x / larg
+		var f := clampf((sx_h + MARE_DE - MARE_LIDER) / (MARE_ATE - MARE_DE), 0.0, 1.0)
+		get_tree().create_timer(mare_ini + mare_dur * f).timeout.connect(_mare_atinge.bind(p, id, primeiro))
+		primeiro = false
+	var fim_t := mare_ini + mare_dur + 0.5
+	for p in pes:
+		get_tree().create_timer(fim_t - 0.2).timeout.connect(_chuva_volta.bind((p as Vector3) + Vector3(0, 1.0 * esc, 0.3)))
+	if carga.has("mar"):
+		get_tree().create_timer(fim_t + 1.4).timeout.connect(_mar_escoa.bind(carga.mar))
+	get_tree().create_timer(fim_t + 2.4).timeout.connect(_cena_mare_fim)
+	# ele fica cravado com o tridente no chao (pose de impacto) ate a mare baixar
+	_segurar_pose_mare(spr, mare_ini + mare_dur + 1.4 + 1.0)
+
+# A MARE na tela: uma parede de agua que cobre a tela inteira, da esquerda para a direita. A frente
+# vem ondulada e enrolada (o alto adiantado, como a crista), com espuma branca grossa; atras dela tudo
+# fica debaixo d'agua: a cena aparece distorcida e azulada, com faixas de luz, veios dourados e bolhas.
+# Depois de um instante o nivel da agua baixa (de cima para baixo) e a cena volta.
+const MARE_DE := -0.2      # frente comeca fora da tela, a esquerda
+const MARE_ATE := 1.3      # e termina fora, a direita
+const MARE_LIDER := 0.06   # quanto o alto da frente vai adiantado
+# MARE 3D: a parede de agua 3D presa a camera, com a textura da bolha de agua (a mesma casca do jato do
+# Escaramucador e da esfera da Maga: transparente, borda brilhante, reflexos correndo, o fundo refratado).
+# A face da frente sobe do chao e enrola uma crista; ela recua em perspectiva ate o fundo da cena, entao
+# se ve o volume da onda passando. A face virada para a camera e o "debaixo d'agua" (a cena distorcida
+# atras). Espuma branca na frente, veios dourados do poder do Rei. A forma e feita em unidades de tela
+# (altura da tela = 2) e o shader a coloca na profundidade certa, entao ela cobre a tela inteira.
+const SH_MAREMOTO_3D := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D tela : hint_screen_texture, filter_linear_mipmap;
+uniform float tg = 0.4;        // tan(fov/2)
+uniform float d0 = 3.0;
+uniform float d1 = 40.0;
+uniform float U = 0.0;          // deslocamento da onda, em unidades de tela
+uniform float D = 0.0;          // quanto o nivel ja desceu (escoando)
+uniform float lag = 1.8;        // o fundo da onda vem atrasado: a face da frente fica inclinada e mostra o volume
+uniform float opac = 1.0;
+uniform vec3 cor_borda = vec3(0.65, 0.9, 1.0);
+uniform vec3 cor_agua = vec3(0.03, 0.18, 0.42);
+varying float espuma_v;
+varying float corpo_v;
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
+}
+void vertex(){
+	float d = -VERTEX.z;
+	float k = clamp((d - d0) / (d1 - d0), 0.0, 1.0);
+	float sc = d * tg * mix(1.0, 0.6, k);
+	VERTEX.x = (VERTEX.x + U - lag * k) * sc;
+	VERTEX.y = (VERTEX.y - D) * sc;
+	// balanca como gelatina (a mesma bolha), mais forte na crista
+	float w = sin(TIME * 7.0 + VERTEX.y * 2.0) * 0.05 + sin(TIME * 5.0 + VERTEX.z * 0.8) * 0.05;
+	VERTEX += NORMAL * w * (0.4 + COLOR.r);
+	espuma_v = COLOR.r;
+	corpo_v = COLOR.g;
+}
+void fragment(){
+	// a face de dentro ganha ondulacao na normal (refracao de agua de verdade)
+	vec2 uvs = UV * vec2(6.0, 3.0) * (1.0 + 3.0 * corpo_v) + vec2(-TIME * mix(0.6, 2.2, corpo_v), TIME * 0.25);
+	vec3 nn = NORMAL + vec3(ruido(uvs * 2.0) - 0.5, ruido(uvs * 2.0 + 7.3) - 0.5, 0.0) * (0.25 - 0.13 * corpo_v);
+	vec3 n = normalize(nn);
+	float fres = pow(1.0 - clamp(abs(dot(n, VIEW)), 0.0, 1.0), 2.2) * (1.0 - 0.75 * corpo_v);
+	float caus = ruido(uvs * 3.0) * 0.6 + ruido(uvs * 7.0 + 3.1) * 0.4;
+	float linhas = smoothstep(0.55, 0.62, caus) - smoothstep(0.62, 0.72, caus);
+	vec2 desvio = n.xy * 0.045 * (0.5 + fres) + (vec2(ruido(uvs), ruido(uvs + 4.0)) - 0.5) * 0.02 * corpo_v;
+	vec3 atras = texture(tela, SCREEN_UV - desvio).rgb;
+	float mistura = mix(0.42, 0.76, corpo_v);
+	vec3 c = mix(atras, cor_agua, mistura + fres * 0.3);
+	c += cor_borda * (fres * 0.9 + linhas * mix(0.6, 0.3, corpo_v));
+	// veios dourados do poder do Rei correndo dentro da agua
+	float veio = ruido(UV * vec2(9.0, 5.0) + vec2(TIME * 0.9, -TIME * 0.4));
+	c = mix(c, vec3(1.3, 0.9, 0.3), (smoothstep(0.49, 0.5, veio) - smoothstep(0.51, 0.52, veio)) * 0.85);
+	float brilho = pow(max(dot(n, normalize(vec3(-0.4, 0.6, 0.7))), 0.0), 24.0);
+	c += vec3(1.0) * brilho * 0.9 * (1.0 - corpo_v);
+	// espuma: branca e quebrada na frente e na crista
+	float ne = ruido(UV * vec2(60.0, 30.0) + vec2(TIME * 4.0, 0.0));
+	float esp = smoothstep(0.62, 0.7, espuma_v * (0.35 + 0.75 * ne)) * 0.9;
+	c = mix(c, vec3(0.92, 0.98, 1.0), esp);
+	// correnteza: faixas finas de agua clara correndo para a direita (o sentido da mare)
+	vec2 gc = vec2(UV.x * 90.0 - TIME * 55.0, floor(UV.y * 260.0));
+	float corr = step(0.95, h2(vec2(floor(gc.x / 14.0), gc.y))) * step(0.35, fract(gc.x / 14.0)) * corpo_v;
+	c = mix(c, vec3(0.7, 0.9, 1.0), corr * 0.18);
+	ALBEDO = c;
+	ALPHA = clamp(mix(0.7 + fres * 0.3, 0.92, corpo_v) + esp, 0.0, 1.0) * opac;
+}
+"""
+var sh_maremoto_3d: Shader
+
+# perfil da frente (unidades de tela, x para a direita, y para cima): sobe do chao e enrola a crista
+const PERFIL_MARE := [Vector2(0.0, -1.4), Vector2(0.05, -0.95), Vector2(0.12, -0.5), Vector2(0.2, -0.1),
+	Vector2(0.3, 0.25), Vector2(0.44, 0.52), Vector2(0.6, 0.7), Vector2(0.76, 0.76), Vector2(0.88, 0.68),
+	Vector2(0.92, 0.55), Vector2(0.86, 0.45), Vector2(0.74, 0.44)]
+const RABO_MARE := -6.0      # o corpo da agua vai ate bem atras (cobre a tela depois da frente)
+const TOPO_MARE_Y := 1.6
+
+func _malha_mare_3d(d0: float, d1: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var perfil: Array = PERFIL_MARE
+	var np := perfil.size()
+	var nd := 8
+	var prof: Array = []
+	for i in nd:
+		prof.append(lerpf(d0, d1, pow(float(i) / float(nd - 1), 1.6)))
+	# face da frente (a crista), ao longo da profundidade
+	var pos := []
+	var nor := []
+	for i in nd:
+		var linha := []
+		for j in np:
+			var pt: Vector2 = perfil[j]
+			linha.append(Vector3(pt.x, pt.y, -prof[i]))
+		pos.append(linha)
+	for i in nd:
+		var ln := []
+		for j in np:
+			var a: Vector2 = perfil[max(j - 1, 0)]
+			var b: Vector2 = perfil[min(j + 1, np - 1)]
+			var tg2 := (b - a).normalized()
+			var n := Vector3(tg2.y, -tg2.x, 0.25).normalized()   # para a frente (+x) e um pouco para a camera
+			ln.append(n)
+		nor.append(ln)
+	for i in nd - 1:
+		for j in np - 1:
+			var quad := [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]]
+			for t in [0, 1, 2, 0, 2, 3]:
+				var ii: int = quad[t][0]
+				var jj: int = quad[t][1]
+				var crista := smoothstep(0.45, 0.8, float(jj) / float(np - 1))
+				st.set_color(Color(0.1 + 0.85 * crista, 0.0, 0.0))
+				st.set_normal(nor[ii][jj])
+				st.set_uv(Vector2(float(jj) / float(np - 1), float(ii) / float(nd - 1)))
+				st.add_vertex(pos[ii][jj])
+	# face virada para a camera (o corpo da agua): o perfil fechado ate o rabo e o topo
+	# so ate o alto da crista (o resto do perfil enrola para dentro e cruzaria o contorno)
+	var poly := PackedVector2Array()
+	for j in 8:
+		poly.append(perfil[j])
+	poly.append(Vector2(-0.9, TOPO_MARE_Y))   # atras da crista o corpo sobe ate passar do alto da tela
+	poly.append(Vector2(RABO_MARE, TOPO_MARE_Y))
+	poly.append(Vector2(RABO_MARE, -1.4))
+	var tri := Geometry2D.triangulate_polygon(poly)
+	for k in tri:
+		var pt: Vector2 = poly[k]
+		st.set_color(Color(0.0, 1.0, 0.0))   # corpo: sem espuma (ela fica so na crista)
+		st.set_normal(Vector3(0, 0, 1))
+		st.set_uv(Vector2((pt.x - RABO_MARE) / (1.0 - RABO_MARE), (pt.y + 1.4) / 3.0))
+		st.add_vertex(Vector3(pt.x, pt.y, -d0))
+	return st.commit()
+
+func _mare_3d(atraso: float, dur: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	if sh_maremoto_3d == null:
+		sh_maremoto_3d = Shader.new()
+		sh_maremoto_3d.code = SH_MAREMOTO_3D
+	var tam := get_viewport().get_visible_rect().size
+	var asp := tam.x / tam.y
+	var d0 := 3.0
+	var d1 := 40.0
+	# o fov de verdade (o soco de zoom da pancada mexe nele por um instante)
+	var fov: float = _cam_chuva.get("fov", cam.fov)
+	var raiz := Node3D.new()
+	cam.add_child(raiz)
+	var m := MeshInstance3D.new()
+	m.mesh = _malha_mare_3d(d0, d1)
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_maremoto_3d
+	mt.set_shader_parameter("tg", tan(deg_to_rad(fov) * 0.5))
+	mt.set_shader_parameter("d0", d0)
+	mt.set_shader_parameter("d1", d1)
+	var u0 := (2.0 * MARE_DE - 1.0) * asp - 0.3
+	var u1 := (2.0 * MARE_ATE - 1.0) * asp - 0.3
+	mt.set_shader_parameter("U", u0)
+	mt.set_shader_parameter("D", 0.0)
+	mt.set_shader_parameter("opac", 1.0)
+	mt.render_priority = 20
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.extra_cull_margin = 100.0
+	raiz.add_child(m)
+	# espuma e borrifos 3D saindo da crista, acompanhando a frente
+	var espuma := _particulas_fogo("Brasas")
+	espuma.mesh.material.albedo_texture = _tex_gota("espuma", "#ffffff", "#e8fbff", "#9fd6f5", "#4f9fdc")
+	espuma.mesh.material.render_priority = 21
+	espuma.mesh.material.no_depth_test = true
+	raiz.add_child(espuma)
+	espuma.local_coords = false
+	espuma.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	espuma.amount = 260
+	espuma.lifetime = 0.6
+	espuma.direction = Vector3(1, 0.6, 0)
+	espuma.spread = 35.0
+	espuma.initial_velocity_min = 2.0
+	espuma.initial_velocity_max = 6.0
+	espuma.gravity = Vector3(0, -9.0, 0)
+	espuma.scale_amount_min = 0.8
+	espuma.scale_amount_max = 1.8
+	espuma.emitting = false
+	await get_tree().create_timer(atraso).timeout
+	if not is_inside_tree() or not is_instance_valid(raiz):
+		return
+	espuma.emitting = true
+	var t := 0.0
+	var molhou := false
+	var tg := tan(deg_to_rad(fov) * 0.5)
+	while t < dur and is_inside_tree() and is_instance_valid(raiz):
+		t += get_process_delta_time()
+		var f := clampf(t / dur, 0.0, 1.0)
+		var u := lerpf(u0, u1, f)
+		mt.set_shader_parameter("U", u)
+		mt.set_shader_parameter("tg", tan(deg_to_rad(cam.fov) * 0.5))
+		# a espuma sai da crista, a uns 6 m da camera
+		var dz := 6.0
+		var sc := dz * tg * lerpf(1.0, 0.6, (dz - d0) / (d1 - d0))
+		espuma.position = Vector3((u + 0.8 - 1.8 * (dz - d0) / (d1 - d0)) * sc, 0.72 * sc, -dz)
+		espuma.emission_box_extents = Vector3(0.3, 0.6 * sc, 2.5)
+		if randf() < get_process_delta_time() * 6.0:
+			anim.tremer(4, 4)
+		if not molhou and f > 0.45:
+			molhou = true
+			_gotas_na_tela()
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(raiz):
+		return
+	espuma.emitting = false
+	# debaixo d'agua por um instante, depois o nivel desce e a agua escoa
+	var tw := raiz.create_tween()
+	tw.tween_interval(1.4)
+	tw.tween_property(mt, "shader_parameter/D", 3.2, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(mt, "shader_parameter/opac", 0.0, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(raiz.queue_free)
+	# a agua pesando: tremor continuo enquanto eles estao debaixo d'agua
+	for k in 12:
+		get_tree().create_timer(0.12 * float(k)).timeout.connect(anim.tremer.bind(5, 6))
+
+# uma onda do maremoto: nasce no tridente, cresce, corre ate passar dos herois e se desfaz
+func _onda_mare(ini: Vector3, fim: Vector3, zs: float, sx: float, sy: float, subir: float, correr: float, atraso: float, grande: bool) -> Node3D:
+	if sh_maremoto == null:
+		sh_maremoto = Shader.new()
+		sh_maremoto.code = SH_MAREMOTO
+	var raiz := Node3D.new()
+	cena.add_child(raiz)
+	var onda := MeshInstance3D.new()
+	onda.mesh = _malha_onda_3d()
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_maremoto
+	mt.set_shader_parameter("opac", 1.0)
+	mt.set_shader_parameter("desfaz", 0.0)
+	mt.render_priority = 5 if grande else 4
+	onda.material_override = mt
+	onda.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	raiz.add_child(onda)
+	onda.scale = Vector3(sx, sy, zs)
+	var espuma := _particulas_fogo("Brasas")
+	espuma.mesh.material.albedo_texture = _tex_gota("espuma", "#ffffff", "#e8fbff", "#9fd6f5", "#4f9fdc")
+	espuma.mesh.material.render_priority = 13
+	raiz.add_child(espuma)
+	espuma.position = Vector3(0.5 * sx, 1.5 * sy, 0.0)
+	espuma.local_coords = false
+	espuma.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	espuma.emission_box_extents = Vector3(0.4, 0.15, 0.45 * zs)
+	espuma.amount = 500 if grande else 220
+	espuma.lifetime = 0.8
+	espuma.direction = Vector3(0.6, 1, 0)
+	espuma.spread = 40.0
+	espuma.initial_velocity_min = 3.0
+	espuma.initial_velocity_max = 7.5
+	espuma.gravity = Vector3(0, -11.0, 0)
+	espuma.scale_amount_min = 1.0
+	espuma.scale_amount_max = 2.2
+	espuma.emitting = false
+	if grande:
+		var luz_o := OmniLight3D.new()
+		luz_o.light_color = Color(0.4, 0.75, 1.0)
+		luz_o.light_energy = 4.0
+		luz_o.omni_range = 9.0
+		raiz.add_child(luz_o)
+		luz_o.position = Vector3(0.5 * sx, 1.0 * sy, 0.45 * zs + 0.8)
+	raiz.global_position = ini
+	raiz.scale = Vector3(0.6, 0.02, 1.0)
+	raiz.visible = atraso <= 0.0
+	var tw := raiz.create_tween()
+	if atraso > 0.0:
+		tw.tween_interval(atraso)
+		tw.tween_callback(raiz.show)
+	tw.tween_callback(espuma.set.bind("emitting", true))
+	tw.tween_property(raiz, "scale", Vector3.ONE, subir).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(raiz, "global_position", fim, correr).set_trans(Tween.TRANS_LINEAR)
+	tw.tween_property(raiz, "scale", Vector3(1.1, 0.35, 1.0), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(mt, "shader_parameter/desfaz", 1.0, 0.55)
+	tw.tween_callback(_parar_particulas.bind(espuma))
+	tw.tween_interval(0.8)
+	tw.tween_callback(raiz.queue_free)
+	# esguichos estourando pela crista enquanto ela corre
+	var n := 14 if grande else 6
+	for k in n:
+		var tt := atraso + subir + correr * float(k) / float(n)
+		get_tree().create_timer(tt).timeout.connect(_crista_estoura.bind(raiz, Vector3(0.5 * sx, 1.45 * sy, randf_range(-0.4, 0.4) * zs), 1.4 if grande else 0.8))
+	return raiz
+
+func _crista_estoura(raiz: Node3D, local: Vector3, forca: float) -> void:
+	if not is_instance_valid(raiz):
+		return
+	var p := raiz.global_position + Vector3(local.x * raiz.scale.x, local.y * raiz.scale.y, local.z)
+	_esguicho_agua(p + Vector3(0, 0, 0.3), 3.0 * forca, 0.55, 1.0)
+	_respingo_agua(p, 0.3 * forca, 0.4, int(14 * forca), 6.0 * forca, 60.0)
+
+# a camera vira acompanhando a crista da onda ate os herois e volta
+func _seguir_onda(onda: Node3D, dur: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var q0 := cam.quaternion
+	var fov0 := cam.fov
+	var t := 0.0
+	while t < dur and is_inside_tree() and is_instance_valid(onda) and is_instance_valid(cam):
+		t += get_process_delta_time()
+		var alvo := onda.global_position + Vector3(0, 2.0, 0)
+		var olhar := cam.global_transform.looking_at(alvo, Vector3.UP)
+		var k := clampf(t / 0.3, 0.0, 1.0) * 0.35
+		cam.quaternion = q0.slerp(olhar.basis.get_rotation_quaternion(), k)
+		cam.fov = lerpf(fov0, fov0 * 1.06, clampf(t / dur, 0.0, 1.0))
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(cam):
+		return
+	var tw := cam.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(cam, "quaternion", q0, 0.5)
+	tw.tween_property(cam, "fov", fov0, 0.5)
+
+# gotas de agua escorrendo na tela (a onda molhou a camera)
+func _gotas_na_tela() -> void:
+	var tam := get_viewport().get_visible_rect().size
+	var camada := CanvasLayer.new()
+	camada.layer = 15
+	add_child(camada)
+	var tex := _textura_radial([[0.0, Color(1, 1, 1, 0.9)], [0.35, Color(0.85, 0.95, 1.0, 0.5)], [0.8, Color(0.5, 0.75, 1.0, 0.25)], [1.0, Color(1, 1, 1, 0)]])
+	for i in 34:
+		var g := TextureRect.new()
+		g.texture = tex
+		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		var r := randf_range(18.0, 80.0)
+		g.size = Vector2(r, r * randf_range(1.0, 1.5))
+		g.position = Vector2(randf_range(0, tam.x), randf_range(-0.1, 0.8) * tam.y)
+		g.modulate = Color(1, 1, 1, 0.0)
+		camada.add_child(g)
+		var tw := g.create_tween()
+		tw.tween_interval(randf_range(0.0, 0.25))
+		tw.tween_property(g, "modulate:a", randf_range(0.5, 0.9), 0.05)
+		tw.tween_property(g, "position:y", g.position.y + randf_range(60.0, 220.0), randf_range(0.9, 1.6)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(g, "modulate:a", 0.0, randf_range(0.9, 1.6)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	get_tree().create_timer(2.2).timeout.connect(camada.queue_free)
+
+# bolhas subindo do heroi engolido pela agua
+func _bolhas_heroi(pe: Vector3) -> void:
+	var pt := CPUParticles3D.new()
+	var g := _gota_rei(0.16)
+	pt.mesh = g.mesh
+	g.queue_free()
+	pt.amount = 24
+	pt.lifetime = 1.0
+	pt.one_shot = true
+	pt.explosiveness = 0.5
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(0.4, 0.6, 0.3)
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 15.0
+	pt.initial_velocity_min = 0.8
+	pt.initial_velocity_max = 2.0
+	pt.gravity = Vector3(0, 1.5, 0)
+	cena.add_child(pt)
+	pt.global_position = pe + Vector3(0, 0.8, 0.3)
+	pt.emitting = true
+	get_tree().create_timer(1.6).timeout.connect(pt.queue_free)
+
+const POSE_MARE := 15   # quadro da pose cravada (tridente no chao)
+const TRIDENTE_CRAVADO := [Vector2(250, 70), Vector2(272, 240)]   # topo da haste e dentes no chao, no quadro 15
+func _segurar_pose_mare(spr: AnimatedSprite3D, ate: float) -> void:
+	var passou := 0.0   # tempo de jogo (as congeladas contam como o resto do golpe)
+	# espera chegar na pose cravada
+	while is_inside_tree() and is_instance_valid(spr) and spr.animation == "maremoto" and spr.frame < POSE_MARE:
+		passou += get_process_delta_time()
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr) or spr.animation != "maremoto":
+		return
+	spr.pause()
+	# segurando: o tridente cravado brilha em dourado ate o fim da mare (haste acesa pulsando, halo e luz
+	# onde os dentes cravam, faiscas subindo pela haste); o pergaminho pulsa e a agua gira nos pes dele
+	var veias := _veias_rei(spr)
+	var topo: Vector3 = anim._ponto_quadro(spr, TRIDENTE_CRAVADO[0]) + Vector3(0, 0, 0.2)
+	var dentes: Vector3 = anim._ponto_quadro(spr, TRIDENTE_CRAVADO[1]) + Vector3(0, 0, 0.2)
+	var tex := _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.25, Color(1, 0.95, 0.75, 0.8)], [0.6, Color(1, 1, 1, 0.2)], [1.0, Color(1, 1, 1, 0)]])
+	var raiz := Node3D.new()
+	cena.add_child(raiz)
+	var haste := MeshInstance3D.new()
+	var qh := QuadMesh.new()
+	qh.size = Vector2(topo.distance_to(dentes) * 1.08, 0.45 * anim.escala)
+	qh.material = _mat_brilho(Color(2.2, 1.6, 0.5, 0.0), tex)
+	haste.mesh = qh
+	raiz.add_child(haste)
+	haste.global_position = (topo + dentes) * 0.5
+	haste.rotation.z = atan2(topo.y - dentes.y, topo.x - dentes.x)
+	var halo := MeshInstance3D.new()
+	var qa := QuadMesh.new()
+	qa.size = Vector2(2.2, 2.2) * anim.escala
+	qa.material = _mat_brilho(Color(2.0, 1.5, 0.5, 0.0), tex)
+	halo.mesh = qa
+	raiz.add_child(halo)
+	halo.global_position = dentes + Vector3(0, 0.05, 0.05)
+	var luz := OmniLight3D.new()
+	luz.light_color = OURO_REI
+	luz.omni_range = 4.0
+	raiz.add_child(luz)
+	luz.global_position = dentes + Vector3(0, 0.4, 0.6)
+	# o brilho aparece por cima da mare (a agua e desenhada sobre a cena inteira)
+	for mm in [qh.material, qa.material]:
+		(mm as StandardMaterial3D).no_depth_test = true
+		(mm as StandardMaterial3D).render_priority = 25
+	var t := 0.0
+	var prox := 0.0
+	var resta := ate - passou
+	while t < resta and is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree():
+		var dt := get_process_delta_time()
+		t += dt
+		var bat := pow(maxf(0.0, sin(t * 6.0)), 3.0)
+		var some := clampf((resta - t) / 0.4, 0.0, 1.0)   # apaga junto com a mare
+		_veias_seguir(veias, spr, (0.8 + 0.8 * bat) * some, t * 1.5)
+		(qh.material as StandardMaterial3D).albedo_color.a = (0.55 + 0.4 * bat) * some
+		(qa.material as StandardMaterial3D).albedo_color.a = (0.6 + 0.4 * bat) * some
+		halo.scale = Vector3.ONE * (0.85 + 0.3 * bat)
+		luz.light_energy = (2.5 + 3.0 * bat) * some
+		prox -= dt
+		if prox <= 0.0:
+			prox = 0.25
+			_respingo_agua(Vector3(dentes.x, 0.15, dentes.z + 0.3), 0.15, 0.35, 6, 3.0, 30.0)
+			_faiscas(dentes.lerp(topo, randf()), OURO_REI, 3)
+		await get_tree().process_frame
+	if is_instance_valid(raiz):
+		raiz.queue_free()
+	if is_instance_valid(veias.m):
+		_veias_apagar(veias, spr)
+	if is_instance_valid(spr) and spr.animation == "maremoto":
+		spr.play()
+
+func _mare_atinge(pe: Vector3, heroi: String, primeiro: bool) -> void:
+	var esc: float = anim.escala
+	var c: Vector3 = _centro_heroi(heroi, pe + Vector3(0, 0.9 * esc, 0.35))
+	if primeiro:
+		# a onda quebra em cima deles: quadro de impacto dourado, clarao, gotas na tela
+		_quadro_impacto("tritao_rei", c)   # ja congela sozinho
+		_clarao(Color(0.75, 0.9, 1.0), 0.5, 0.5)
+		anim.tremer(20, 40)
+		_soco_zoom(0.9, 0.8)
+	else:
+		_hit_stop(0.12)
+		anim.tremer(12, 20)
+	_impacto_agua(c, heroi, 2.0, false)
+	_esguicho_agua(pe + Vector3(0.2 * esc, 1.6 * esc, 0.45), 6.0, 0.8, 1.0)
+	get_tree().create_timer(0.06).timeout.connect(_esguicho_agua.bind(pe + Vector3(-0.3 * esc, 1.0 * esc, 0.5), 4.5, 0.7, -1.0))
+	_respingo_agua(pe + Vector3(0, 1.4 * esc, 0.4), 0.5, 0.55, 50, 10.0, 75.0)
+	get_tree().create_timer(0.08).timeout.connect(_fx3.bind("agua_respingo_chao", pe + Vector3(0, 0.05, 0.4), {"scale": 3.2}))
+	_bolhas_heroi(pe)
+	_faiscas(c + Vector3(0, 0, 0.3), OURO_REI, 14)
+	_recuo_heroi(heroi, 0.7)
+	for k in 5:
+		get_tree().create_timer(0.3 + 0.3 * float(k)).timeout.connect(_correnteza_heroi.bind(pe, heroi, 1.0 - 0.15 * float(k)))
+
+# a correnteza segue batendo e arrastando o heroi debaixo d'agua
+func _correnteza_heroi(pe: Vector3, heroi: String, forca: float) -> void:
+	if not is_inside_tree():
+		return
+	var esc: float = anim.escala
+	_recuo_heroi(heroi, 0.3 * forca)
+	_respingo_agua(pe + Vector3(0.2, randf_range(0.5, 1.6) * esc, 0.4), 0.2 * forca, 0.35, int(10 * forca), 4.0, 40.0)
+	_bolhas_heroi(pe)
+	var sh = anim.hud._sprite_heroi(heroi) if heroi != "" else null
+	if sh:
+		_escorrer_agua(sh as Node3D, 0.4)
+
+func _cena_mare_fim() -> void:
+	# garantia: nenhuma camera lenta fica presa depois da cutscene
+	if _hs_n == 0:
+		_qi_orig = -1.0
+		Engine.time_scale = 1.0
+	var cam := get_viewport().get_camera_3d()
+	if cam and _cam_chuva.has("q0"):
+		cam.quaternion = _cam_chuva.q0
+		cam.fov = _cam_chuva.fov
+	_faixas_cinema(false)
+	_escurecer(false)
+	_grade(0)
+	_foco_miniboss(false)
+	_cam_chuva = {}
+
+# ================================================================ REI TRITAO · REGENERACAO (todo turno na fase 1)
+# O pergaminho preso no peito bombeia ouro pelas veias e o rei se refaz. Segue o sprite:
+#  0-4   a mao vai ao peito: particulas de ouro se juntam ali, luz dourada nasce no pergaminho;
+#  5-11  o corpo fica dourado e a agua do mar sobe do chao para dentro dele; o anel dourado que o sprite
+#        abre ganha faiscas e luz; as gotas que ele solta pingam aos pes;
+#  9     no auge do anel ele absorve o poder do pergaminho e SE CURA (+HP em verde, a barra sobe);
+#  14-20 o pergaminho se esgotou e as veias ficam escuras e vazias: ele recarrega, o ouro volta por elas
+#        do peito para fora, em batidas (como um coracao) (mascara das veias escuras, `SH_VEIAS_REGEN`);
+#  21    o pergaminho se REATIVA: o peito estoura em luz (lampejo, faiscas);
+#  24-28 no rugido as veias ficam acesas (mascara dourada) e apagam devagar.
+const PEITO_REGEN := Vector2(125, 81)
+var _pico_veias := 0.0   # brilho das veias logo depois da reativacao
+const SH_VEIAS_REGEN := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D tex : source_color, filter_nearest;
+uniform vec4 regiao = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float flip = 0.0;
+uniform vec2 peito = vec2(0.54, 0.38);
+uniform float frente = 0.0;    // quanto o ouro ja correu (0 = so o peito, 1 = o corpo todo)
+uniform float pulso = 1.0;
+void fragment(){
+	vec2 uv = UV;
+	if (flip > 0.5) uv.x = 1.0 - uv.x;
+	vec4 c = texture(tex, regiao.xy + uv * regiao.zw);
+	// veias escuras e vazias: vermelho escuro com verde e azul parecidos (o cobre da armadura tem verde > azul)
+	float veia = step(0.16, c.r) * step(c.r, 0.47) * step(c.g, c.r * 0.6) * step(c.b, c.r * 0.62) * step(abs(c.g - c.b), 0.065) * c.a;
+	if (veia < 0.01) discard;
+	float d = distance(UV, peito) / 0.6;
+	float cheio = step(d, frente);
+	float cabeca = smoothstep(0.08, 0.0, abs(d - frente)) * step(0.02, frente);   // a ponta do ouro correndo
+	float k = cheio * (0.25 + 0.2 * pulso) + cabeca * 0.8;
+	if (k < 0.01) discard;
+	ALBEDO = vec3(1.0, 0.72, 0.22) * k;
+	ALPHA = veia;
+}
+"""
+var sh_veias_regen: Shader
+
+func _regen_rei(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var esc: float = anim.escala
+	for _i in 30:
+		if spr.animation == "regeneracao":
+			break
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr) or spr.animation != "regeneracao":
+		return
+	var peito := func() -> Vector3: return anim._ponto_quadro(spr, PEITO_REGEN) + Vector3(0, 0, 0.25)
+	var pe := (spr.get_parent() as Node3D).global_position
+	# luz do pergaminho
+	var luz := OmniLight3D.new()
+	luz.light_color = OURO_REI
+	luz.omni_range = 4.5
+	luz.light_energy = 0.0
+	cena.add_child(luz)
+	# camada das veias escuras enchendo de ouro (mesma copia do quadro do sprite das veias do Rei)
+	if sh_veias_regen == null:
+		sh_veias_regen = Shader.new()
+		sh_veias_regen.code = SH_VEIAS_REGEN
+	var vr := _veias_rei(spr)
+	var mt_r := ShaderMaterial.new()
+	mt_r.shader = sh_veias_regen
+	mt_r.render_priority = 3
+	mt_r.set_shader_parameter("peito", Vector2(PEITO_REGEN.x / 230.0, PEITO_REGEN.y / 212.0))
+	var m_ouro: ShaderMaterial = vr.mt
+	var t := 0.0
+	var prox := 0.0
+	var ult := -1
+	var estourou := false
+	var curou := false
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "regeneracao":
+		var dt := get_process_delta_time()
+		t += dt
+		var f := spr.frame
+		var pc: Vector3 = peito.call()
+		luz.global_position = pc + Vector3(0, 0, 0.6)
+		prox -= dt
+		if f <= 4:
+			# particulas de ouro se juntando no peito
+			luz.light_energy = lerpf(luz.light_energy, 0.6, dt * 3.0)
+			if prox <= 0.0:
+				prox = 0.018
+				var a0 := randf() * TAU
+				var de := pc + Vector3(cos(a0) * randf_range(1.4, 2.8), sin(a0) * randf_range(1.0, 2.2), 0.3) * esc
+				_mote_ouro(de, pc)
+			vr.m.material_override = m_ouro
+			_veias_seguir(vr, spr, 0.12 + 0.04 * float(f), t)
+		elif f <= 11:
+			# o corpo dourado puxa a agua do mar do chao para dentro dele
+			luz.light_energy = lerpf(luz.light_energy, 0.7, dt * 4.0)
+			if randf() < dt * 30.0:
+				var a1 := randf() * TAU
+				_mote_ouro(pc + Vector3(cos(a1) * randf_range(1.4, 2.6), sin(a1) * randf_range(1.0, 2.0), 0.3) * esc, pc)
+			if prox <= 0.0:
+				prox = 0.03
+				var a := randf() * TAU
+				var chao := pe + Vector3(cos(a) * randf_range(0.8, 2.2), 0.08, sin(a) * 0.8 + 0.3) * esc
+				var g := _gota_rei(randf_range(0.25, 0.4))
+				cena.add_child(g)
+				g.global_position = chao
+				var meio := (chao + pc) * 0.5 + Vector3(randf_range(-0.6, 0.6), 0.6, 0.3)
+				var tw := g.create_tween()
+				tw.tween_method(_bezier_no.bind(g, chao, meio, pc), 0.0, 1.0, randf_range(0.35, 0.55)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+				tw.tween_callback(g.queue_free)
+			if f >= 9 and not curou:
+				# absorveu o poder do pergaminho: e aqui que ele se cura
+				curou = true
+				_cura_regen(d, pc)
+			if f >= 8 and f != ult:
+				# o anel dourado do sprite: faiscas na borda e um pulso de luz
+				_faiscas(pc + Vector3(randf_range(-0.8, 0.8), randf_range(-0.8, 0.8), 0.2) * esc, OURO_REI, 8)
+				_luz(pc + Vector3(0, 0, 0.8), OURO_REI, 2.0, 3.0, 0.15)
+			if f >= 11 and f != ult:
+				_respingo_agua(Vector3(pc.x, 0.12, pe.z + 0.3), 0.18, 0.35, 10, 3.0, 40.0)
+			vr.m.material_override = m_ouro
+			# o sprite ja fica todo dourado nesses quadros: so um toque por cima
+			_veias_seguir(vr, spr, 0.0, t)
+		elif f <= 20:
+			# veias vazias enchendo de ouro do peito para fora, em batidas
+			luz.light_energy = lerpf(luz.light_energy, 0.4 + 0.6 * float(f - 14) / 6.0, dt * 4.0)
+			vr.m.material_override = mt_r
+			_veias_seguir(vr, spr, 0.0, 0.0)
+			var fr := clampf((float(f - 14) + fposmod(t * 7.69, 1.0)) / 7.0, 0.0, 1.0)
+			var bat := pow(maxf(0.0, sin(t * 7.0)), 6.0)
+			mt_r.set_shader_parameter("frente", fr * 1.05)
+			mt_r.set_shader_parameter("pulso", bat)
+			if f != ult:
+				anim.tremer(1, 4)
+				_faiscas(pc, OURO_REI, 3)
+		else:
+			if not estourou and f >= 21:
+				estourou = true
+				_estouro_regen(d, pc)
+			vr.m.material_override = m_ouro
+			var fim := clampf(float(28 - f) / 5.0, 0.0, 1.0)
+			_pico_veias = maxf(0.0, _pico_veias - dt * 1.4)
+			_veias_seguir(vr, spr, (0.3 + 0.25 * pow(maxf(0.0, sin(t * 6.0)), 3.0)) * fim + 2.2 * _pico_veias, t * 2.0)
+			luz.light_energy = lerpf(luz.light_energy, 1.0 * fim, dt * 5.0)
+		# a copia do quadro do sprite vale para as duas mascaras
+		if vr.m.material_override == mt_r:
+			var tx := spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+			var at := tx as AtlasTexture
+			if at:
+				var tam := at.atlas.get_size()
+				mt_r.set_shader_parameter("tex", at.atlas)
+				mt_r.set_shader_parameter("regiao", Vector4(at.region.position.x / tam.x, at.region.position.y / tam.y, at.region.size.x / tam.x, at.region.size.y / tam.y))
+				mt_r.set_shader_parameter("flip", 1.0 if spr.flip_h else 0.0)
+		ult = f
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	if is_instance_valid(luz):
+		var tw2 := luz.create_tween()
+		tw2.tween_property(luz, "light_energy", 0.0, 0.4)
+		tw2.tween_callback(luz.queue_free)
+	if is_instance_valid(vr.m):
+		(vr.m as Node).queue_free()
+
+# particula de ouro voando em curva ate o peito
+func _mote_ouro(de: Vector3, para: Vector3) -> void:
+	var meio := (de + para) * 0.5 + Vector3(randf_range(-0.7, 0.7), randf_range(-0.4, 0.8), 0.2)
+	var dur := randf_range(0.45, 0.75)
+	# cabeca brilhante e um rastro de 3 pontos menores seguindo o mesmo caminho logo atras
+	for k in 4:
+		var m := MeshInstance3D.new()
+		var tam: float = (0.26 if k == 0 else 0.2 - 0.04 * float(k)) * anim.escala
+		m.mesh = _quad_brilho(tam)
+		var mt := (m.mesh as QuadMesh).material as StandardMaterial3D
+		mt.vertex_color_use_as_albedo = false
+		mt.albedo_color = Color(2.6, 1.9, 0.6, 1.0 - 0.22 * float(k))
+		m.visible = k == 0
+		cena.add_child(m)
+		m.global_position = de
+		var tw := m.create_tween()
+		if k > 0:
+			tw.tween_interval(0.035 * float(k))
+			tw.tween_callback(m.show)
+		tw.tween_method(_bezier_no.bind(m, de, meio, para), 0.0, 1.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		if k == 0:
+			tw.tween_callback(_mote_chega.bind(para))
+		tw.tween_callback(m.queue_free)
+
+# cada particula que chega faz o pergaminho piscar (ele esta sugando o ouro)
+func _mote_chega(p: Vector3) -> void:
+	_luz(p + Vector3(0, 0, 0.4), OURO_REI, 1.6, 2.2, 0.08)
+	if randf() < 0.35:
+		_faiscas(p, OURO_REI, 2)
+
+# campo de cura (como a referencia): no chao, aos pes dele, um disco verde-agua brilhando suave com dois
+# aneis concentricos (o de dentro pulsando), cruzes "+" verde-agua subindo devagar e estrelinhas de 4 pontas
+# cintilando e subindo. Dura a cura e some suave.
+const COR_CURA := Color(0.25, 1.0, 0.75)
+const SH_CAMPO_CURA := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float forca = 0.0;
+uniform vec3 cor = vec3(0.25, 1.0, 0.75);
+void fragment(){
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float disco = smoothstep(1.0, 0.1, r) * 0.32;
+	float anel1 = smoothstep(0.035, 0.0, abs(r - 0.9));
+	float r2 = 0.56 + 0.04 * sin(TIME * 3.0);
+	float anel2 = smoothstep(0.03, 0.0, abs(r - r2));
+	float k = (disco + anel1 * 1.1 + anel2 * 1.0) * forca;
+	if (k < 0.005) discard;
+	ALBEDO = cor * k;
+	ALPHA = 1.0;
+}
+"""
+var sh_campo_cura: Shader
+var _tex_cruz_cura: ImageTexture
+var _tex_estrela_cura: ImageTexture
+
+func _texturas_cura() -> void:
+	if _tex_cruz_cura == null:
+		# cruz "+" em pixel art: miolo claro, borda verde-agua
+		var im := Image.create(13, 13, false, Image.FORMAT_RGBA8)
+		im.fill(Color(0, 0, 0, 0))
+		for x in 13:
+			for y in 13:
+				var bx := absi(x - 6) <= 2 and y >= 1 and y <= 11
+				var by := absi(y - 5) <= 2 and x >= 1 and x <= 11
+				if bx or by:
+					var dentro := (absi(x - 6) <= 1 and y >= 2 and y <= 10) or (absi(y - 5) <= 1 and x >= 2 and x <= 10)
+					im.set_pixel(x, y, Color(0.85, 1.0, 0.95, 1.0) if dentro else Color(0.3, 0.95, 0.75, 0.9))
+		_tex_cruz_cura = ImageTexture.create_from_image(im)
+	if _tex_estrela_cura == null:
+		# estrelinha de 4 pontas
+		var im2 := Image.create(15, 15, false, Image.FORMAT_RGBA8)
+		im2.fill(Color(0, 0, 0, 0))
+		for i in 15:
+			var d := absi(i - 7)
+			var a := clampf(1.0 - float(d) / 7.5, 0.0, 1.0)
+			im2.set_pixel(i, 7, Color(1, 1, 1, a))
+			im2.set_pixel(7, i, Color(1, 1, 1, a))
+		im2.set_pixel(6, 6, Color(1, 1, 1, 0.5)); im2.set_pixel(8, 8, Color(1, 1, 1, 0.5))
+		im2.set_pixel(6, 8, Color(1, 1, 1, 0.5)); im2.set_pixel(8, 6, Color(1, 1, 1, 0.5))
+		_tex_estrela_cura = ImageTexture.create_from_image(im2)
+
+# O campo e um ESTADO do rei: depois da Regeneracao ele fica aceso aos pes dele (mais calmo: aneis pulsando,
+# cruzes e estrelinhas subindo de vez em quando) ate a Balada da Perola do Mikalel bloquear a cura
+# ("mikalel:balada" -> _desfazer_campo_cura). Uma nova Regeneracao com o campo ativo so da um pulso nele.
+var _campo_rei := {}
+func _campo_cura(spr: AnimatedSprite3D, dur: float) -> void:
+	if sh_campo_cura == null:
+		sh_campo_cura = Shader.new()
+		sh_campo_cura.code = SH_CAMPO_CURA
+	_texturas_cura()
+	var pe := (spr.get_parent() as Node3D).global_position
+	var tx := spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+	var alt: float = (tx.get_size().y if tx else 212.0) * spr.pixel_size * spr.global_transform.basis.get_scale().y
+	var diam := alt * 1.25
+	# ja ativo: so um pulso de reforco (forte por um instante, cruzes subindo, e volta ao calmo)
+	if not _campo_rei.is_empty() and is_instance_valid(_campo_rei.get("chao")):
+		_campo_rei.forte = dur
+		for i in 9:
+			get_tree().create_timer(randf_range(0.0, dur * 0.6)).timeout.connect(_cruz_cura.bind(pe, diam, alt))
+		return
+	# o disco no chao
+	var chao := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(diam, diam)
+	chao.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_campo_cura
+	mt.set_shader_parameter("cor", Vector3(COR_CURA.r, COR_CURA.g, COR_CURA.b))
+	mt.set_shader_parameter("forca", 0.0)
+	mt.render_priority = 1
+	chao.material_override = mt
+	chao.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(chao)
+	chao.global_position = Vector3(pe.x, pe.y + 0.04, pe.z + 0.1)
+	chao.rotation.x = -PI * 0.5
+	chao.scale = Vector3.ONE * 0.7
+	chao.create_tween().tween_property(chao, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var luz := OmniLight3D.new()
+	luz.light_color = COR_CURA
+	luz.light_energy = 0.0
+	luz.omni_range = diam * 0.7
+	cena.add_child(luz)
+	luz.global_position = pe + Vector3(0, 0.5, 0.4)
+	# estrelinhas cintilando (sempre, mais fortes na hora da cura)
+	var pt := CPUParticles3D.new()
+	var qe := QuadMesh.new()
+	qe.size = Vector2(0.22, 0.22) * anim.escala
+	var me := StandardMaterial3D.new()
+	me.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	me.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	me.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	me.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	me.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	me.albedo_texture = _tex_estrela_cura
+	me.vertex_color_use_as_albedo = true
+	qe.material = me
+	pt.mesh = qe
+	pt.amount = 24
+	pt.lifetime = 1.4
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(diam * 0.45, alt * 0.4, diam * 0.25)
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 8.0
+	pt.initial_velocity_min = 0.3
+	pt.initial_velocity_max = 0.9
+	pt.gravity = Vector3.ZERO
+	pt.scale_amount_min = 0.5
+	pt.scale_amount_max = 1.3
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0.5, 1.4, 1.1, 0.0))
+	gr.add_point(0.25, Color(0.6, 1.6, 1.2, 1.0))
+	gr.add_point(0.5, Color(0.4, 1.0, 0.8, 0.3))
+	gr.add_point(0.7, Color(0.6, 1.6, 1.2, 1.0))
+	gr.set_color(gr.get_point_count() - 1, Color(0.4, 1.0, 0.8, 0.0))
+	pt.color_ramp = gr
+	cena.add_child(pt)
+	pt.global_position = pe + Vector3(0, alt * 0.45, 0.2)
+	pt.emitting = true
+	_campo_rei = {"chao": chao, "mt": mt, "luz": luz, "pt": pt, "pe": pe, "diam": diam, "alt": alt, "forte": dur, "k": _k_rei(spr)}
+	# icone de regeneracao na HUD enquanto a cura estiver ativa (sem numero: dura ate a Balada)
+	var hud = anim.hud
+	if hud and hud.has_method("status_inimigo"):
+		hud.status_inimigo(_campo_rei.k, "regeneracao", 1)
+	for i in 9:
+		get_tree().create_timer(randf_range(0.0, dur * 0.6)).timeout.connect(_cruz_cura.bind(pe, diam, alt))
+	_campo_vivo(_campo_rei)
+
+# indice do inimigo na HUD a partir do sprite (o Rei)
+func _k_rei(spr: AnimatedSprite3D) -> int:
+	var hud = anim.hud
+	for k in hud.inimigos.size():
+		if spr.get_parent() == hud.inimigos[k].no3d or spr.get_parent().get_parent() == hud.inimigos[k].no3d:
+			return k
+	return 0
+
+# mantem o campo aceso: forte logo depois da cura, depois calmo (aneis pulsando, uma cruz de vez em quando)
+func _campo_vivo(c: Dictionary) -> void:
+	var f := 0.0
+	var prox := 0.0
+	while is_inside_tree() and is_instance_valid(c.get("chao")) and not c.get("desfazendo", false):
+		var dt := get_process_delta_time()
+		c.forte = maxf(0.0, float(c.forte) - dt)
+		var alvo := 1.0 if float(c.forte) > 0.0 else 0.45
+		f = lerpf(f, alvo, dt * 4.0)
+		(c.mt as ShaderMaterial).set_shader_parameter("forca", f * (0.92 + 0.08 * sin(Time.get_ticks_msec() / 400.0)))
+		(c.luz as OmniLight3D).light_energy = 1.2 * f
+		prox -= dt
+		if prox <= 0.0 and float(c.forte) <= 0.0:
+			prox = randf_range(0.6, 1.1)
+			_cruz_cura(c.pe, c.diam, c.alt)
+		await get_tree().process_frame
+
+# comeco do turno do Rei com o campo ativo: o campo pulsa, cruzes sobem e ele cura 8% (numero verde).
+# Publico: o sistema de batalha chama no comeco de cada turno dele (no testador, quando uma acao dele comeca).
+const CURA_REI := 0.08
+func tique_cura_rei(k: int) -> void:
+	if _campo_rei.is_empty() or not is_instance_valid(_campo_rei.get("chao")):
+		return
+	var c := _campo_rei
+	c.forte = 0.9
+	for i in 5:
+		get_tree().create_timer(randf_range(0.0, 0.5)).timeout.connect(_cruz_cura.bind(c.pe, c.diam, c.alt))
+	var hud = anim.hud
+	if hud and hud.has_method("cura_inimigo"):
+		hud.cura_inimigo(k, int(400.0 * CURA_REI))
+
+# Balada da Perola: corta a cura do Rei por 2 turnos dele (3 com Encore). Icone "cura bloqueada" com os turnos
+# na HUD; o contador desce no fim de cada turno dele; ao zerar a cura volta e ele pode usar a Regeneracao de novo.
+var _bloqueio_cura := 0
+var _turno_sem_cura := false
+func bloquear_cura_rei(k: int, turnos: int) -> void:
+	_bloqueio_cura = maxi(_bloqueio_cura, turnos)
+	_turno_sem_cura = false
+	var hud = anim.hud
+	if hud and hud.has_method("status_inimigo"):
+		hud.status_inimigo(k, "cura_bloqueada", _bloqueio_cura)
+	_texto_status(anim._pos_inimigo(k) + Vector3(0, 2.8, 0.3), "Cura bloqueada", Color(0.92, 0.9, 1.0))
+
+func _passar_turno_bloqueio(k: int) -> void:
+	_turno_sem_cura = false
+	_bloqueio_cura = maxi(0, _bloqueio_cura - 1)
+	var hud = anim.hud
+	if hud and hud.has_method("status_inimigo"):
+		hud.status_inimigo(k, "cura_bloqueada", _bloqueio_cura)
+	if _bloqueio_cura == 0:
+		_texto_status(anim._pos_inimigo(k) + Vector3(0, 2.8, 0.3), "Cura liberada", Color(0.55, 1.0, 0.75))
+
+# a Balada da Perola bloqueia a cura: o campo se desfaz (os aneis abrem e apagam, cruzes se dissolvem)
+func _desfazer_campo_cura() -> void:
+	var c := _campo_rei
+	_campo_rei = {}
+	if c.is_empty() or not is_instance_valid(c.get("chao")):
+		return
+	c.desfazendo = true
+	var hud = anim.hud
+	if hud and hud.has_method("status_inimigo"):
+		hud.status_inimigo(int(c.get("k", 0)), "regeneracao", 0)
+	var chao: MeshInstance3D = c.chao
+	var tw := chao.create_tween().set_parallel()
+	tw.tween_property(chao, "scale", Vector3.ONE * 1.25, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c.mt, "shader_parameter/forca", 0.0, 0.6)
+	tw.chain().tween_callback(chao.queue_free)
+	if is_instance_valid(c.luz):
+		var tl := (c.luz as Node).create_tween()
+		tl.tween_property(c.luz, "light_energy", 0.0, 0.5)
+		tl.tween_callback((c.luz as Node).queue_free)
+	if is_instance_valid(c.pt):
+		(c.pt as CPUParticles3D).emitting = false
+		get_tree().create_timer(1.5).timeout.connect((c.pt as Node).queue_free)
+
+func _cruz_cura(pe: Vector3, diam: float, alt: float) -> void:
+	if not is_inside_tree():
+		return
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	var t: float = randf_range(0.5, 0.8) * anim.escala
+	q.size = Vector2(t, t)
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mt.albedo_texture = _tex_cruz_cura
+	mt.albedo_color = Color(0.45, 1.25, 1.0, 0.0)   # verde-agua
+	q.material = mt
+	m.mesh = q
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	var a := randf() * TAU
+	var p := pe + Vector3(cos(a) * diam * randf_range(0.25, 0.45), alt * randf_range(0.1, 0.5), sin(a) * diam * 0.2 + 0.3)
+	m.global_position = p
+	var tw := m.create_tween()
+	tw.tween_property(mt, "albedo_color:a", 0.95, 0.2)
+	tw.parallel().tween_property(m, "global_position:y", p.y + alt * 0.35, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mt, "albedo_color:a", 0.0, 0.35)
+	tw.tween_callback(m.queue_free)
+
+# quadro 9 (o anel dourado no auge): ele absorve o poder do pergaminho e se cura
+func _cura_regen(d: Dictionary, pc: Vector3) -> void:
+	if _turno_sem_cura:
+		# a Balada esta segurando a cura: um brilho perolado corta o poder e nada cura
+		_luz(pc + Vector3(0, 0, 0.8), Color(0.9, 0.88, 1.0), 4.0, 4.0, 0.3)
+		_faiscas(pc, Color(0.95, 0.92, 1.0), 20)
+		_onda_perola(pc)
+		_texto_status(pc + Vector3(0, 1.6, 0.3), "Cura bloqueada", Color(0.92, 0.9, 1.0))
+		return
+	_campo_cura(d.spr, 1.8)
+	_luz(pc + Vector3(0, 0, 0.8), Color(0.6, 1.0, 0.6), 1.8, 4.0, 0.4)
+	_faiscas(pc, Color(0.7, 1.0, 0.6), 8)
+	# numero verde e a barra sobe (so visual; a regra da cura fica no sistema de batalha)
+	var hud = anim.hud
+	if hud and hud.has_method("cura_inimigo"):
+		hud.cura_inimigo(int(d.get("k", 0)), int(400.0 * CURA_REI))   # 8% da vida
+
+# quadro 21: o pergaminho se reativa (estoura no peito e o ouro volta a correr pelas veias)
+func _estouro_regen(d: Dictionary, pc: Vector3) -> void:
+	_foco_miniboss(true)
+	_quadro_impacto("tritao_rei", pc)   # quadro de impacto dourado (ja congela sozinho)
+	_luz(pc + Vector3(0, 0, 0.8), OURO_REI, 12.0, 8.0, 0.45)
+	_clarao(Color(1.0, 0.82, 0.4), 0.3, 0.4)
+	_linhas_radiais(pc, Color(1.0, 0.95, 0.7, 0.85), Color(1.0, 0.68, 0.2, 0.75))
+	_faiscas(pc, OURO_REI, 60)
+	_soco_zoom(0.9, 0.6)
+	_tranco_camera(-1.0)
+	anim.tremer(14, 22)
+	_onda_reativa(pc)
+	_pico_veias = 1.0
+	get_tree().create_timer(1.2).timeout.connect(_foco_miniboss.bind(false))
+
+# anel perolado que corta a cura (a Balada segurando o poder do pergaminho)
+func _onda_perola(pc: Vector3) -> void:
+	var tex := GradientTexture2D.new()
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.8, 0.9, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	tex.gradient = g
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.0, 1.0)
+	q.material = _mat_brilho(Color(1.6, 1.55, 1.9, 1.0), tex)
+	m.mesh = q
+	cena.add_child(m)
+	m.global_position = pc + Vector3(0, 0, 0.3)
+	m.scale = Vector3.ONE * 2.6 * anim.escala
+	var tw := m.create_tween()
+	tw.tween_property(m, "scale", Vector3.ONE * 0.4, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(q.material, "albedo_color:a", 0.0, 0.35)
+	tw.tween_callback(m.queue_free)
+
+# onda de choque dourada saindo do peito: anel de luz que abre rapido e apaga
+func _onda_reativa(pc: Vector3) -> void:
+	var tex := GradientTexture2D.new()
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.78, 0.88, 0.95, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0)])
+	tex.gradient = g
+	for k in 2:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(1.0, 1.0)
+		q.material = _mat_brilho(Color(2.4, 1.7, 0.6, 1.0), tex)
+		m.mesh = q
+		cena.add_child(m)
+		m.global_position = pc + Vector3(0, 0, 0.3)
+		m.scale = Vector3.ONE * 0.3
+		var tw := m.create_tween()
+		tw.tween_interval(0.08 * k)
+		tw.tween_property(m, "scale", Vector3.ONE * (6.0 - 1.5 * k) * anim.escala, 0.45).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(q.material, "albedo_color:a", 0.0, 0.45)
+		tw.tween_callback(m.queue_free)
+
 func _rachadura_ate(de: Vector3, para: Vector3, dur: float) -> void:
 	# rachadura lilas acesa correndo pelo chao, com espinhos de cristal pipocando no caminho
 	var pts: Array = [de]
@@ -9040,3 +10898,1090 @@ func _bolhas_x(c: Vector3) -> void:
 		_bolhas_corte(Vector3(c.x - 1.3, c.y + 2.5, z), Vector3(c.x + 1.3, c.y + 0.3, z), 16, 1.0)
 		_bolhas_corte(Vector3(c.x - 1.3, c.y + 0.3, z), Vector3(c.x + 1.3, c.y + 2.5, z), 16, 1.0)
 		await get_tree().create_timer(0.35).timeout
+
+
+# ================================================================ REI TRITAO: INVOCAR TRITOES
+# Ele ruge e aponta: as veias de ouro do peito acendem, a luz junta na mao que aponta e, na ordem
+# (quadro de impacto), um pulso dourado sai da mao e o chao treme. Particulas de ouro correm ate os 2
+# lugares de invocacao; ali o chao borbulha com um anel dourado e sobe uma coluna de agua com a silhueta
+# do tritao dentro. A coluna desaba em respingos e o tritao aparece molhado (escuro), clareando ate a cor
+# normal, pingando. Quem chama as colunas e quem cria os tritoes e o testador/sistema de batalha
+# (coluna_tritao), na ordem do Rei.
+# mao que aponta (quadros 1 a 10 da animacao invocar, folha 230x212)
+const MAO_INVOCAR := {1: Vector2(195, 75), 2: Vector2(222, 73), 3: Vector2(222, 73), 4: Vector2(220, 73), 5: Vector2(220, 74),
+	6: Vector2(220, 75), 7: Vector2(222, 75), 8: Vector2(220, 75), 9: Vector2(220, 76), 10: Vector2(215, 85)}
+var _mao_rei := Vector3.ZERO
+
+func _invocar_rei_carga(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	while is_inside_tree() and is_instance_valid(spr) and spr.animation != "invocar":
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	var imp: int = int(spr.sprite_frames.get_meta("impacto_invocar", 3))
+	var veias := _veias_rei(spr)
+	var tex := _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.2, Color(1, 0.9, 0.6, 0.85)], [0.55, Color(1, 1, 1, 0.2)], [1.0, Color(1, 1, 1, 0)]])
+	var halo := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.1, 1.1) * anim.escala
+	q.material = _mat_brilho(Color(2.2, 1.6, 0.5, 0.0), tex)
+	(q.material as StandardMaterial3D).no_depth_test = true
+	(q.material as StandardMaterial3D).render_priority = 21
+	halo.mesh = q
+	cena.add_child(halo)
+	var luz := OmniLight3D.new()
+	luz.light_color = OURO_REI
+	luz.omni_range = 4.0
+	cena.add_child(luz)
+	var t := 0.0
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "invocar" and spr.frame <= 10:
+		var dt := get_process_delta_time()
+		t += dt
+		var f := spr.frame
+		var carga := clampf(float(f) / float(imp), 0.0, 1.0)
+		var bat := pow(maxf(0.0, sin(t * TAU * 3.0)), 4.0)
+		var pulso := lerpf(0.4, 1.6, carga) + 0.5 * bat if f < imp else 1.3 + 0.4 * bat
+		_veias_seguir(veias, spr, pulso, t * 1.6)
+		if MAO_INVOCAR.has(f):
+			_mao_rei = anim._ponto_quadro(spr, MAO_INVOCAR[f]) + Vector3(0, 0, 0.3)
+			halo.global_position = _mao_rei
+			luz.global_position = _mao_rei + Vector3(0, 0, 0.4)
+			var a := (0.35 + 0.5 * carga + 0.2 * bat) if f < imp else (0.75 + 0.25 * bat) * clampf(1.0 - float(f - 8) / 3.0, 0.0, 1.0)
+			(q.material as StandardMaterial3D).albedo_color.a = a
+			halo.scale = Vector3.ONE * (0.6 + 0.5 * a)
+			luz.light_energy = 3.5 * a
+		await get_tree().process_frame
+	if is_instance_valid(halo):
+		var tw := halo.create_tween()
+		tw.tween_property(halo, "scale", Vector3.ONE * 0.01, 0.2)
+		tw.tween_callback(halo.queue_free)
+	if is_instance_valid(luz):
+		luz.queue_free()
+	if is_inside_tree() and is_instance_valid(spr):
+		_veias_apagar(veias, spr)
+	elif is_instance_valid(veias.m):
+		(veias.m as Node).queue_free()
+
+# a ordem: pulso dourado sai da mao (aneis de frente para a camera), faiscas, luz, tremor curto
+func _invocar_rei_ordem(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var c: Vector3 = anim._ponto_quadro(spr, MAO_INVOCAR[3]) + Vector3(0, 0, 0.3)
+	_mao_rei = c
+	var anel_tex := _textura_radial([[0.0, Color(1, 1, 1, 0)], [0.74, Color(1, 1, 1, 0)], [0.86, Color(1, 1, 1, 1)], [0.93, Color(1, 1, 1, 0.3)], [1.0, Color(1, 1, 1, 0)]])
+	for i in 3:
+		var a := MeshInstance3D.new()
+		var qa := QuadMesh.new()
+		qa.size = Vector2(1, 1) * 1.9 * anim.escala
+		qa.material = _mat_brilho(Color(2.4, 1.7, 0.5, 0.95) if i != 1 else Color(0.8, 1.6, 2.2, 0.7), anel_tex)
+		(qa.material as StandardMaterial3D).no_depth_test = true
+		(qa.material as StandardMaterial3D).render_priority = 21
+		a.mesh = qa
+		cena.add_child(a)
+		a.global_position = c
+		a.scale = Vector3.ONE * 0.08
+		var tw := a.create_tween()
+		tw.tween_interval(0.08 * i)
+		tw.tween_property(a, "scale", Vector3.ONE * (1.0 - 0.22 * i), 0.42).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(qa.material, "albedo_color:a", 0.0, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(a.queue_free)
+	_faiscas(c, OURO_REI, 22)
+	_luz(c + Vector3(0, 0, 0.4), OURO_REI, 5.0, 4.5, 0.4)
+	_clarao(Color(1.0, 0.8, 0.35), 0.08, 0.25)
+	_soco_zoom(0.94, 0.3)
+	anim.tremer(8, 14)
+
+# --- coluna de agua (pixel art, de frente para a camera, so gira em volta do eixo vertical)
+const SH_COLUNA_AGUA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float topo = 0.0;     // altura alcancada (0..1)
+uniform float larg = 1.0;
+uniform float queda = 0.0;    // 0..1 a coluna desaba
+uniform float px_x = 64.0;
+uniform float px_y = 128.0;
+uniform float semente = 0.0;
+uniform float brilho = 1.0;
+uniform vec3 fundo = vec3(0.05, 0.16, 0.36);
+uniform vec3 agua = vec3(0.13, 0.40, 0.72);
+uniform vec3 claro = vec3(0.32, 0.65, 0.90);
+uniform vec3 espuma = vec3(0.80, 0.94, 1.0);
+uniform vec3 ouro = vec3(1.0, 0.78, 0.3);
+float h(float x){ return fract(sin(x * 78.233 + semente) * 43758.5453); }
+float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + semente) * 43758.5453); }
+float ruido(float x){ float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h(i), h(i + 1.0), f); }
+void vertex(){
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+		vec4(normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz)), 0.0),
+		vec4(0.0, 1.0, 0.0, 0.0),
+		vec4(normalize(cross(INV_VIEW_MATRIX[0].xyz, vec3(0.0, 1.0, 0.0))), 0.0),
+		MODEL_MATRIX[3]);
+}
+void fragment(){
+	float tq = floor(TIME * 12.0) / 12.0;                       // 12 fps em degraus, como os sprites
+	vec2 cel = floor(UV * vec2(px_x, px_y));
+	vec2 c = (cel + 0.5) / vec2(px_x, px_y);
+	float x = (c.x - 0.5) * 2.0;
+	float y = 1.0 - c.y;                                        // 0 no chao, 1 no alto
+	float alto = topo * (1.0 - queda * queda);
+	float borda_topo = alto + 0.035 * (ruido(x * 7.0 + tq * 11.0) - 0.5) * 2.0;
+	// corpo: pe largo, ondulando enquanto sobe; coroa de espuma no topo
+	float w = 0.30 + 0.24 * smoothstep(0.16, 0.0, y) + 0.06 * (ruido(y * 10.0 - tq * 16.0) - 0.5) * 2.0;
+	w += 0.2 * exp(-pow((y - alto + 0.03) / 0.045, 2.0)) * (1.0 - queda);
+	w *= larg * (1.0 + queda * 0.8);
+	float dentro = step(abs(x), w) * step(y, borda_topo);
+	// desabando: o corpo se parte em fios que caem
+	float fios = step(queda * 0.85, fract(y * 9.0 + h(floor(x * 8.0)) * 3.0 + tq * 5.0));
+	dentro *= mix(1.0, fios, smoothstep(0.05, 0.4, queda));
+	// spray acima do topo
+	float spray = step(0.94, h2(cel + floor(tq * 12.0))) * step(alto, y) * step(y, alto + 0.12) * step(abs(x), w + 0.15) * (1.0 - queda);
+	float a = max(dentro, spray);
+	if (a < 0.5) discard;
+	float bx = abs(x) / max(w, 0.001);
+	vec3 col = agua;
+	float faixa = step(fract(y * 5.0 - tq * 3.2 + ruido(x * 4.0 + 1.7) * 2.0), 0.26);
+	col = mix(col, claro, faixa);
+	col = mix(col, espuma, step(abs(x - 0.25 * sin(y * 7.0 - tq * 9.0)), 0.05));      // fio de espuma no meio
+	col = mix(col, espuma, step(alto - 0.09, y));                                      // coroa
+	col = mix(col, espuma, step(y, 0.05) * step(0.4, h2(cel + tq)));                   // espuma no pe
+	col = mix(col, fundo, step(0.82, bx));                                             // borda funda
+	col = mix(col, espuma, spray);
+	float ouro_k = step(0.985, h2(cel * 0.5 + floor(tq * 6.0))) * dentro;              // brilhos de ouro do rei
+	col = mix(col, ouro * 1.7, ouro_k);
+	ALBEDO = col * brilho;
+	// translucida por dentro (deixa ver a silhueta), solida na borda, espuma e ouro
+	ALPHA = max(mix(0.62, 1.0, step(0.82, bx)), max(spray, max(ouro_k, step(alto - 0.09, y))));
+}
+"""
+var sh_coluna_agua: Shader
+
+# Chamado no impacto do invocar (pelo testador ou pelo sistema de batalha) para cada tritao que chega.
+# slot: lugar no chao; spr: o tritao ja criado e escalado (invisivel); atraso: segundos depois da ordem.
+func coluna_tritao(slot: Node3D, spr: AnimatedSprite3D, atraso: float, da_mao := true) -> void:
+	var pe := slot.global_position
+	var py := spr.position.y
+	var ps: float = spr.pixel_size
+	var corpo := EscalaBatalha._corpo(spr)
+	var alt_corpo := float(corpo.size.y) * ps if corpo.size.y > 0 else 1.6
+	var larg_corpo := alt_corpo * 0.8   # _corpo guarda a altura do quadro em size.x: a largura sai da altura
+	spr.visible = false
+	# o ouro da ordem corre da mao do Rei ate o lugar
+	if da_mao and _mao_rei != Vector3.ZERO:
+		for i in 5:
+			get_tree().create_timer(0.03 * i).timeout.connect(_mote_ouro.bind(_mao_rei, pe + Vector3(randf_range(-0.3, 0.3), 0.3, 0.2)))
+	await get_tree().create_timer(atraso).timeout
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	# 1) o chao borbulha e acende: anel dourado deitado no chao + bolhas
+	var anel_tex := _textura_radial([[0.0, Color(1, 1, 1, 0)], [0.62, Color(1, 1, 1, 0.12)], [0.8, Color(1, 1, 1, 1)], [0.9, Color(1, 1, 1, 0.35)], [1.0, Color(1, 1, 1, 0)]])
+	var anel := MeshInstance3D.new()
+	var qa := QuadMesh.new()
+	qa.size = Vector2(1.9, 1.9) * maxf(1.0, alt_corpo / 1.8)
+	qa.material = _mat_brilho(Color(1.8, 1.3, 0.45, 0.0), anel_tex)
+	anel.mesh = qa
+	cena.add_child(anel)
+	anel.global_position = pe + Vector3(0, 0.05, 0)
+	anel.rotation.x = -PI / 2
+	anel.scale = Vector3.ONE * 0.3
+	var twa := anel.create_tween()
+	twa.tween_property(anel, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	twa.parallel().tween_property(qa.material, "albedo_color:a", 0.75, 0.15)
+	var borbulha := CPUParticles3D.new()
+	var g := _gota_rei(0.14)
+	borbulha.mesh = g.mesh
+	g.queue_free()
+	borbulha.amount = 26
+	borbulha.lifetime = 0.45
+	borbulha.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	borbulha.emission_sphere_radius = 0.7 * maxf(1.0, alt_corpo / 1.8)
+	borbulha.direction = Vector3(0, 1, 0)
+	borbulha.spread = 20.0
+	borbulha.initial_velocity_min = 1.2
+	borbulha.initial_velocity_max = 2.6
+	borbulha.gravity = Vector3(0, -9.0, 0)
+	cena.add_child(borbulha)
+	borbulha.global_position = pe + Vector3(0, 0.1, 0.2)
+	borbulha.emitting = true
+	_luz(pe + Vector3(0, 0.4, 0.5), OURO_REI, 3.0, 3.5, 0.45)
+	await get_tree().create_timer(0.42).timeout
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	borbulha.emitting = false
+	get_tree().create_timer(0.6).timeout.connect(borbulha.queue_free)
+	# 2) a coluna sobe
+	if sh_coluna_agua == null:
+		sh_coluna_agua = Shader.new()
+		sh_coluna_agua.code = SH_COLUNA_AGUA
+	var H := alt_corpo * 1.45 + 0.9
+	var W := maxf(2.1, larg_corpo * 1.15)
+	var col := MeshInstance3D.new()
+	var qc := QuadMesh.new()
+	qc.size = Vector2(W, H)
+	col.mesh = qc
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_coluna_agua
+	mt.set_shader_parameter("px_x", W / 0.03)
+	mt.set_shader_parameter("px_y", H / 0.03)
+	mt.set_shader_parameter("semente", randf() * 40.0)
+	mt.set_shader_parameter("topo", 0.0)
+	mt.set_shader_parameter("larg", 0.5)
+	mt.set_shader_parameter("queda", 0.0)
+	mt.set_shader_parameter("brilho", 0.95)
+	mt.render_priority = 11
+	col.material_override = mt
+	col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(col)
+	col.global_position = pe + Vector3(0, H * 0.5, 0.35)
+	var tw := col.create_tween()
+	tw.tween_method(func(v): mt.set_shader_parameter("topo", v), 0.0, 1.0, 0.3).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_method(func(v): mt.set_shader_parameter("larg", v), 0.5, 1.0, 0.3)
+	_respingo_agua(pe + Vector3(0, 0.3, 0.4), 0.9, 0.55, 30, 7.0, 40.0)
+	_esguicho_agua(pe + Vector3(0, 0.4, 0.4), 2.2, 0.55, 1.0)
+	_esguicho_agua(pe + Vector3(0, 0.4, 0.4), 2.2, 0.55, -1.0)
+	_luz(pe + Vector3(0, H * 0.5, 0.8), Color(0.35, 0.7, 1.0), 3.5, 4.0, 1.2)
+	anim.tremer(5, 10)
+	get_tree().create_timer(0.28).timeout.connect(_respingo_agua.bind(pe + Vector3(0, H * 0.95, 0.4), 0.8, 0.5, 20, 5.0, 60.0))
+	# a silhueta do tritao sobe dentro da coluna, escura
+	spr.position.y = py - alt_corpo * 0.7
+	spr.modulate = Color(0.12, 0.26, 0.5)
+	spr.visible = true
+	var tws := spr.create_tween()
+	tws.tween_interval(0.08)
+	tws.tween_property(spr, "position:y", py, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(0.95).timeout
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	# 3) a coluna desaba: cai em fios, respingo grande no chao, o tritao aparece molhado e clareia
+	var twq := col.create_tween()
+	twq.tween_method(func(v): mt.set_shader_parameter("queda", v), 0.0, 1.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	twq.tween_callback(col.queue_free)
+	get_tree().create_timer(0.3).timeout.connect(_respingo_agua.bind(pe + Vector3(0, 0.25, 0.45), 1.1, 0.6, 36, 6.0, 70.0))
+	get_tree().create_timer(0.3).timeout.connect(_esguicho_agua.bind(pe + Vector3(0, 0.3, 0.45), 2.6, 0.6, 1.0))
+	get_tree().create_timer(0.3).timeout.connect(_esguicho_agua.bind(pe + Vector3(0, 0.3, 0.45), 2.6, 0.6, -1.0))
+	var twm := spr.create_tween()
+	twm.tween_property(spr, "modulate", Color(0.45, 0.62, 0.85), 0.35)
+	twm.tween_property(spr, "modulate", Color(1.5, 1.35, 1.0), 0.12)   # lampejo do ouro do rei
+	twm.tween_property(spr, "modulate", Color.WHITE, 0.45)
+	twa.kill()
+	var twa2 := anel.create_tween()
+	twa2.tween_property(qa.material, "albedo_color:a", 0.0, 0.6)
+	twa2.tween_callback(anel.queue_free)
+	# pingando: gotas escorrem do corpo e caem
+	var pinga := CPUParticles3D.new()
+	var g2 := _gota_rei(0.1)
+	pinga.mesh = g2.mesh
+	g2.queue_free()
+	pinga.amount = 22
+	pinga.lifetime = 0.55
+	pinga.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pinga.emission_box_extents = Vector3(alt_corpo * 0.22, alt_corpo * 0.4, 0.1)
+	pinga.direction = Vector3(0, -1, 0)
+	pinga.spread = 8.0
+	pinga.initial_velocity_min = 0.2
+	pinga.initial_velocity_max = 0.6
+	pinga.gravity = Vector3(0, -7.0, 0)
+	cena.add_child(pinga)
+	pinga.global_position = pe + Vector3(0, alt_corpo * 0.5, 0.3)
+	pinga.emitting = true
+	get_tree().create_timer(1.3).timeout.connect(func(): if is_instance_valid(pinga): pinga.emitting = false)
+	get_tree().create_timer(2.0).timeout.connect(pinga.queue_free)
+	await get_tree().create_timer(0.9).timeout
+
+
+# Renascer da espuma (tritao invocado, uma vez, 30% do HP): o corpo caido afunda numa poca de espuma que
+# borbulha; o ouro do Rei corre do peito dele ate a poca; o tritao volta subindo numa coluna de agua
+# (a mesma da invocacao), aparece "Renasce!" e a barra volta a 30%.
+func _poca_espuma(pe: Vector3, raio: float) -> Node3D:
+	var raiz := Node3D.new()
+	cena.add_child(raiz)
+	raiz.global_position = pe + Vector3(0, 0.04, 0)
+	for camada in [[1.0, Color(0.25, 0.55, 0.9, 0.75), [[0.0, Color(1, 1, 1, 0.9)], [0.6, Color(1, 1, 1, 0.75)], [0.85, Color(1, 1, 1, 0.3)], [1.0, Color(1, 1, 1, 0)]]],
+			[0.72, Color(1.4, 1.6, 1.8, 0.95), [[0.0, Color(1, 1, 1, 1)], [0.45, Color(1, 1, 1, 0.85)], [0.7, Color(1, 1, 1, 0.2)], [1.0, Color(1, 1, 1, 0)]]]]:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(2.0, 1.0) * raio * 2.0 * camada[0]
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.albedo_texture = _textura_radial(camada[2])
+		mt.albedo_color = camada[1]
+		mt.render_priority = 2
+		q.material = mt
+		m.mesh = q
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.rotation.x = -PI / 2
+		raiz.add_child(m)
+	# bolhas estourando na espuma
+	var pt := CPUParticles3D.new()
+	var g := _gota_rei(0.12)
+	pt.mesh = g.mesh
+	g.queue_free()
+	pt.amount = 30
+	pt.lifetime = 0.4
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(raio * 1.6, 0.02, raio * 0.6)
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 25.0
+	pt.initial_velocity_min = 0.5
+	pt.initial_velocity_max = 1.4
+	pt.gravity = Vector3(0, -4.0, 0)
+	pt.scale_amount_min = 0.5
+	pt.scale_amount_max = 1.2
+	raiz.add_child(pt)
+	pt.position = Vector3(0, 0.05, 0.1)
+	pt.emitting = true
+	raiz.scale = Vector3.ONE * 0.1
+	var tw := raiz.create_tween()
+	tw.tween_property(raiz, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return raiz
+
+func _renascer_espuma(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var slot: Node3D = d.slot
+	var k: int = int(d.k)
+	if not is_instance_valid(spr):
+		return
+	var pe := slot.global_position
+	var corpo := EscalaBatalha._corpo(spr)
+	var alt := float(corpo.size.y) * spr.pixel_size if corpo.size.y > 0 else 1.6
+	await get_tree().create_timer(0.35).timeout
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	# a espuma brota em volta do corpo caido
+	var poca := _poca_espuma(pe, maxf(0.7, alt * 0.45))
+	_respingo_agua(pe + Vector3(0, 0.2, 0.3), 0.6, 0.45, 14, 3.5, 50.0)
+	_luz(pe + Vector3(0, 0.4, 0.5), Color(0.5, 0.85, 1.0), 2.5, 3.0, 1.4)
+	# o ouro do Rei corre do peito dele ate a espuma
+	var rei := cena.get_tree().current_scene.find_child("TritaoRei", true, false) as AnimatedSprite3D
+	if rei:
+		var peito: Vector3 = anim._ponto_quadro(rei, PEITO_REI)
+		_luz(peito + Vector3(0, 0, 0.4), OURO_REI, 3.0, 3.0, 0.4)
+		for i in 7:
+			get_tree().create_timer(0.06 * i).timeout.connect(_mote_ouro.bind(peito, pe + Vector3(randf_range(-0.4, 0.4), 0.15, 0.2)))
+	# o corpo afunda na espuma (o chao esconde o que desce)
+	var y0 := spr.position.y
+	var tw := spr.create_tween()
+	tw.tween_property(spr, "modulate", Color(0.55, 0.75, 1.0), 0.4)
+	tw.parallel().tween_property(spr, "position:y", y0 - alt * 0.9, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tw.finished
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	_respingo_agua(pe + Vector3(0, 0.15, 0.3), 0.7, 0.5, 18, 4.0, 45.0)
+	spr.visible = false
+	spr.position.y = y0
+	spr.modulate = Color.WHITE
+	spr.play("idle")
+	await get_tree().create_timer(0.25).timeout
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	var twp := poca.create_tween()
+	twp.tween_interval(0.5)
+	twp.tween_property(poca, "scale", Vector3.ONE * 0.01, 0.5)
+	twp.tween_callback(poca.queue_free)
+	# volta numa coluna de agua (a mesma da invocacao)
+	await coluna_tritao(slot, spr, 0.0, false)
+	if not is_instance_valid(spr):
+		return
+	var h = anim.hud
+	if h and k < h.inimigos.size():
+		var e: Dictionary = h.inimigos[k]
+		e.morto = false
+		e.hp = 0.0
+		h.cura_inimigo(k, 120)   # 30% de 400
+	_texto_status(pe + Vector3(0, alt + 0.6, 0.3), "Renasce!", Color(0.55, 0.9, 1.0))
+
+# segunda queda: o tritao se desfaz em agua e a barra sai
+func _tritao_some(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	var slot: Node3D = d.slot
+	var pe := slot.global_position
+	_respingo_agua(pe + Vector3(0, 0.3, 0.3), 0.9, 0.55, 26, 5.0, 60.0)
+	_esguicho_agua(pe + Vector3(0, 0.3, 0.4), 2.0, 0.5, 1.0)
+	_esguicho_agua(pe + Vector3(0, 0.3, 0.4), 2.0, 0.5, -1.0)
+	if is_instance_valid(spr):
+		spr.visible = false
+	for f in slot.get_children():
+		if f is MeshInstance3D:
+			(f as Node3D).visible = false
+	var h = anim.hud
+	if h:
+		h.ativar_inimigo(slot, false)
+
+
+# ================================================================ REI TRITAO: FURIA (fase 1 -> 2)
+# Transicao (normal_para_furioso + furia 0-7): HUD some, cena escurece, camera fecha; as veias pulsam cada
+# vez mais rapido, a agua do chao treme em respingos e o ouro sobe em volta dele. Rugido (furia 9): congelada,
+# quadro de impacto dourado, linhas radiais, aneis de som saindo da boca, ondas de choque na agua do chao,
+# tremor forte e longo. Raios (11-15): arcos dourados estalando no corpo. Quadros 16-17 (circulo amarelo
+# chapado da folha): cobertos por um clarao dourado. Depois: aura dourada leve contornando a silhueta
+# (brilho subindo como chama) e motas de ouro subindo, enquanto ele estiver furioso.
+const BOCA_FURIA_REI := Vector2(125, 40)
+const PEITO_FURIA_REI := Vector2(125, 72)
+
+func _quadro_de(spr: AnimatedSprite3D, anim_nome: String, f: int) -> bool:
+	# espera ate a animacao chegar no quadro f (false se trocou de animacao ou saiu da cena)
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree():
+		if spr.animation == anim_nome and spr.frame >= f:
+			return true
+		if spr.animation != anim_nome and spr.animation != "normal_para_furioso" and spr.animation != "furia":
+			return false
+		await get_tree().process_frame
+	return false
+
+func _furia_rei(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	_foco_miniboss(true)
+	_escurecer(true, spr.global_position + Vector3(0, 2.5, 0))
+	var cam := get_viewport().get_camera_3d()
+	var fov0 := cam.fov if cam else 0.0
+	if cam:
+		cam.create_tween().tween_property(cam, "fov", fov0 * 0.93, 1.4).set_trans(Tween.TRANS_SINE)
+	var veias := _veias_rei(spr)
+	var t := 0.0
+	var pe: Vector3 = (spr.get_parent() as Node3D).global_position
+	# carga: ate o quadro 8 da furia
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and not (spr.animation == "furia" and spr.frame >= 9):
+		var dt := get_process_delta_time()
+		t += dt
+		var carga := clampf(t / 1.9, 0.0, 1.0)
+		var bat := pow(maxf(0.0, sin(t * TAU * lerpf(1.2, 4.5, carga))), 4.0)
+		_veias_seguir(veias, spr, 0.5 + 1.6 * carga + 0.9 * bat, t * 2.0)
+		if randf() < dt * lerpf(3.0, 14.0, carga):
+			_respingo_agua(pe + Vector3(randf_range(-2.4, 2.4), 0.1, randf_range(-1.2, 1.2)), 0.35, 0.35, 4, 2.5, 30.0)
+		if randf() < dt * lerpf(4.0, 18.0, carga):
+			var de: Vector3 = pe + Vector3(randf_range(-2.2, 2.2), randf_range(0.1, 0.6), randf_range(-0.8, 0.8))
+			_mote_ouro(de, de + Vector3(randf_range(-0.3, 0.3), randf_range(1.6, 3.2), 0.2))
+		if spr.animation == "furia" and spr.frame >= 4:
+			anim.tremer(1.5 + 2.0 * carga, 1)
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	# RUGIDO
+	var boca: Vector3 = anim._ponto_quadro(spr, BOCA_FURIA_REI) + Vector3(0, 0, 0.35)
+	var peito: Vector3 = anim._ponto_quadro(spr, PEITO_FURIA_REI) + Vector3(0, 0, 0.35)
+	_quadro_impacto("tritao_rei", peito)   # ja congela sozinho
+	_clarao(Color(1.0, 0.82, 0.35), 0.35, 0.3)
+	_linhas_radiais(boca, Color(1.0, 0.95, 0.7, 0.9), Color(1.0, 0.7, 0.2, 0.8))
+	_soco_zoom(0.9, 0.35)
+	_tranco_camera(-1.0)
+	anim.tremer(16, 60)
+	_luz(peito, OURO_REI, 14.0, 10.0, 1.3)
+	_faiscas(peito, OURO_REI, 50)
+	var ps: float = spr.pixel_size * spr.global_transform.basis.get_scale().x
+	for i in 6:
+		get_tree().create_timer(0.14 * i).timeout.connect(_anel_rugido.bind(boca, ps, i))
+	for i in 3:
+		get_tree().create_timer(0.1 + 0.22 * i).timeout.connect(_onda_chao_furia.bind(pe, i))
+	# raios no corpo (quadros 11-15) e o ouro todo aceso
+	var t2 := 0.0
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "furia" and spr.frame < 16:
+		var dt := get_process_delta_time()
+		t2 += dt
+		_veias_seguir(veias, spr, 2.6 + 0.8 * sin(t2 * 30.0), t2 * 3.0)
+		if spr.frame >= 11 and randf() < dt * 16.0:
+			var c := peito + Vector3(randf_range(-1.3, 1.3), randf_range(-1.6, 1.2), 0.2)
+			_faiscas(c, Color(1.0, 0.9, 0.5), 5)
+			_luz(c, OURO_REI, 3.0, 2.5, 0.06)
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	# quadros 16-17 (circulo amarelo da folha): clarao dourado por cima
+	if spr.animation == "furia":
+		_clarao(Color(1.0, 0.85, 0.45), 0.5, 0.3)
+		_luz(peito, OURO_REI, 10.0, 9.0, 0.5)
+		anim.tremer(8, 14)
+	if cam:
+		cam.create_tween().tween_property(cam, "fov", fov0, 0.6).set_trans(Tween.TRANS_SINE)
+	_escurecer(false)
+	_veias_apagar(veias, spr)
+	_aura_furia_rei(spr)
+	get_tree().create_timer(1.0).timeout.connect(_foco_miniboss.bind(false))
+
+func _anel_rugido(c: Vector3, ps: float, i: int) -> void:
+	var anel_tex := _textura_radial([[0.0, Color(1, 1, 1, 0)], [0.8, Color(1, 1, 1, 0)], [0.9, Color(1, 1, 1, 1)], [0.95, Color(1, 1, 1, 0.3)], [1.0, Color(1, 1, 1, 0)]])
+	var a := MeshInstance3D.new()
+	var qa := QuadMesh.new()
+	qa.size = Vector2(1, 1) * 380 * ps
+	qa.material = _mat_brilho(Color(2.2, 1.6, 0.5, 0.85) if i % 2 == 0 else Color(1.0, 1.7, 2.2, 0.55), anel_tex)
+	(qa.material as StandardMaterial3D).no_depth_test = true
+	(qa.material as StandardMaterial3D).render_priority = 21
+	a.mesh = qa
+	cena.add_child(a)
+	a.global_position = c
+	a.scale = Vector3.ONE * 0.05
+	var tw := a.create_tween()
+	tw.tween_property(a, "scale", Vector3.ONE, 0.55).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(qa.material, "albedo_color:a", 0.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(a.queue_free)
+
+# onda de choque na agua do chao: anel deitado que corre para fora levantando respingos
+func _onda_chao_furia(pe: Vector3, i: int) -> void:
+	var anel_tex := _textura_radial([[0.0, Color(1, 1, 1, 0)], [0.7, Color(1, 1, 1, 0)], [0.86, Color(1, 1, 1, 0.9)], [0.94, Color(1, 1, 1, 0.3)], [1.0, Color(1, 1, 1, 0)]])
+	var a := MeshInstance3D.new()
+	var qa := QuadMesh.new()
+	qa.size = Vector2(1, 1) * 18.0
+	qa.material = _mat_brilho(Color(0.9, 1.5, 2.0, 0.8) if i != 1 else Color(2.0, 1.5, 0.5, 0.7), anel_tex)
+	a.mesh = qa
+	cena.add_child(a)
+	a.global_position = pe + Vector3(0, 0.06, 0)
+	a.rotation.x = -PI / 2
+	a.scale = Vector3.ONE * 0.05
+	var tw := a.create_tween()
+	tw.tween_property(a, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(qa.material, "albedo_color:a", 0.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(a.queue_free)
+	for k in 10:
+		var ang := randf() * TAU
+		var r := randf_range(2.0, 7.0)
+		get_tree().create_timer(r / 9.0).timeout.connect(_respingo_agua.bind(pe + Vector3(cos(ang) * r, 0.1, sin(ang) * r * 0.5), 0.4, 0.4, 5, 3.0, 35.0))
+
+# --- aura da furia: contorno dourado da silhueta (copia o quadro atual), brilho subindo como chama
+const SH_AURA_FURIA := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform sampler2D tex : source_color, filter_nearest;
+uniform vec4 regiao = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec2 px = vec2(230.0, 212.0);   // tamanho do quadro em pixels
+uniform float pad = 0.08;               // margem do quad em volta do quadro (fracao)
+uniform float flip = 0.0;
+uniform float forca = 1.0;
+float a_em(vec2 f){
+	if (f.x < 0.0 || f.y < 0.0 || f.x > 1.0 || f.y > 1.0) return 0.0;
+	return texture(tex, regiao.xy + f * regiao.zw).a;
+}
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void fragment(){
+	float tq = floor(TIME * 10.0) / 10.0;
+	vec2 cel = floor(UV * px * (1.0 + 2.0 * pad));
+	vec2 f = (cel + 0.5) / (px * (1.0 + 2.0 * pad)) * (1.0 + 2.0 * pad) - pad;
+	if (flip > 0.5) f.x = 1.0 - f.x;
+	float dentro = a_em(f);
+	if (dentro > 0.5) discard;
+	vec2 d = 1.0 / px;
+	float g = 0.0;
+	// contorno: vizinhos a 2-4 px; chama: amostra abaixo (o brilho sobe)
+	for (int i = 0; i < 8; i++) {
+		float ang = float(i) * 0.785398;
+		vec2 dir = vec2(cos(ang), sin(ang));
+		g = max(g, a_em(f + dir * d * 1.5) * 0.8);
+		g = max(g, a_em(f + dir * d * 3.0) * 0.3);
+	}
+	// linguas de chama subindo (poucas, finas)
+	float sobe = 3.0 + 7.0 * h(vec2(cel.x, floor(tq * 3.0)));
+	g = max(g, a_em(f + vec2(0.0, d.y * sobe)) * 0.35 * step(0.7, h(vec2(cel.x * 0.5, floor(cel.y / 3.0) + tq * 7.0))));
+	if (g < 0.05) discard;
+	vec3 cor = mix(vec3(0.85, 0.45, 0.08), vec3(1.0, 0.8, 0.3), g);
+	ALBEDO = cor * forca * g;
+	ALPHA = 1.0;
+}
+"""
+var sh_aura_furia: Shader
+var _aura_rei := {}
+
+func _aura_furia_rei(spr: AnimatedSprite3D) -> void:
+	if not _aura_rei.is_empty() and is_instance_valid(_aura_rei.get("m")):
+		return
+	if sh_aura_furia == null:
+		sh_aura_furia = Shader.new()
+		sh_aura_furia.code = SH_AURA_FURIA
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	m.mesh = q
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_aura_furia
+	mt.render_priority = 2
+	m.material_override = mt
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spr.get_parent().add_child(m)
+	var luz := OmniLight3D.new()
+	luz.light_color = OURO_REI
+	luz.omni_range = 4.5
+	spr.get_parent().add_child(luz)
+	var motas := CPUParticles3D.new()
+	motas.mesh = _quad_brilho(0.12)
+	var mm := (motas.mesh as QuadMesh).material as StandardMaterial3D
+	mm.vertex_color_use_as_albedo = false
+	mm.albedo_color = Color(2.2, 1.6, 0.5, 0.9)
+	motas.amount = 18
+	motas.lifetime = 1.8
+	motas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motas.emission_box_extents = Vector3(1.6, 1.8, 0.4)
+	motas.direction = Vector3(0, 1, 0)
+	motas.spread = 10.0
+	motas.initial_velocity_min = 0.4
+	motas.initial_velocity_max = 0.9
+	motas.gravity = Vector3.ZERO
+	motas.scale_amount_min = 0.5
+	motas.scale_amount_max = 1.0
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1, 1, 1, 0))
+	gr.add_point(0.3, Color(1, 1, 1, 1))
+	gr.set_color(gr.get_point_count() - 1, Color(1, 1, 1, 0))
+	motas.color_ramp = gr
+	spr.get_parent().add_child(motas)
+	motas.position = Vector3(0, 2.0, 0.3)
+	motas.emitting = true
+	_aura_rei = {"m": m, "q": q, "mt": mt, "luz": luz, "motas": motas, "spr": spr}
+	var t := 0.0
+	var forca := 0.0
+	var pad := 0.08
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and is_instance_valid(m):
+		var dt := get_process_delta_time()
+		t += dt
+		var ligado: bool = (spr.get_meta("furioso", false) or spr.animation == "furia") and not spr.get_meta("broken", false) and not spr.animation in ["break_inicio", "break", "purificacao", "transformacao", "confuso"]
+		forca = move_toward(forca, 1.0 if ligado else 0.0, dt * (1.5 if ligado else 2.0))
+		if forca <= 0.0 and not ligado:
+			break
+		var tx := spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+		if tx:
+			var at := tx as AtlasTexture
+			var base: Texture2D = at.atlas if at else tx
+			var reg := at.region if at else Rect2(Vector2.ZERO, tx.get_size())
+			var tam := base.get_size()
+			mt.set_shader_parameter("tex", base)
+			mt.set_shader_parameter("regiao", Vector4(reg.position.x / tam.x, reg.position.y / tam.y, reg.size.x / tam.x, reg.size.y / tam.y))
+			mt.set_shader_parameter("px", reg.size)
+			mt.set_shader_parameter("pad", pad)
+			mt.set_shader_parameter("flip", 1.0 if spr.flip_h else 0.0)
+			var pulso := 0.45 + 0.15 * sin(t * 3.2) + 0.06 * sin(t * 11.0)
+			mt.set_shader_parameter("forca", forca * pulso)
+			var ps: float = spr.pixel_size
+			q.size = reg.size * ps * (1.0 + 2.0 * pad)
+			m.global_transform = spr.global_transform
+			m.position += Vector3(spr.offset.x * ps * spr.scale.x, spr.offset.y * ps * spr.scale.y, -0.03)
+		luz.position = spr.position + Vector3(0, 0, 0.6)
+		luz.light_energy = 1.6 * forca * (0.8 + 0.2 * sin(t * 3.2))
+		motas.emitting = forca > 0.3
+		await get_tree().process_frame
+	for n in [m, luz, motas]:
+		if is_instance_valid(n):
+			(n as Node).queue_free()
+	_aura_rei = {}
+
+
+# ================================================================ REI TRITAO: BREAK
+# break_inicio 0-3: as veias de ouro sobrecarregam e falham (piscam, faiscas espirram do peito).
+# Quadro 4 (cai de joelho, tridente cravado): quadro de impacto dourado, clarao, o poder do pergaminho se
+# estilhaca em cacos de luz dourada, "BREAK!" e a moldura do painel pisca; a agua espirra no joelho e no pe
+# do tridente, onda de choque no chao, tremor; as veias apagam. Ajoelhado (break): as veias falham de vez
+# em quando, o ouro escorre do peito pingando ate o chao, o corpo goteja agua. A aura da furia some.
+const PEITO_BREAK_REI := Vector2(138, 118)
+const JOELHO_BREAK_REI := Vector2(100, 196)
+const TRIDENTE_BREAK_REI := Vector2(182, 205)
+
+func _break_rei(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	while is_inside_tree() and is_instance_valid(spr) and spr.animation != "break_inicio":
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	_foco_miniboss(true)
+	var veias := _veias_rei(spr)
+	var t := 0.0
+	# sobrecarga e falha
+	while is_inside_tree() and is_instance_valid(spr) and spr.animation == "break_inicio" and spr.frame < 4:
+		var dt := get_process_delta_time()
+		t += dt
+		var pisca := 2.8 if randf() < 0.55 else 0.15
+		_veias_seguir(veias, spr, pisca, t * 4.0)
+		if randf() < dt * 14.0:
+			var c: Vector3 = anim._ponto_quadro(spr, PEITO_REI) + Vector3(0, 0, 0.3)
+			_faiscas(c, OURO_REI, 4)
+			_luz(c, OURO_REI, 3.0, 2.5, 0.05)
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	# JOELHO NO CHAO
+	var peito: Vector3 = anim._ponto_quadro(spr, PEITO_BREAK_REI) + Vector3(0, 0, 0.35)
+	var joelho: Vector3 = anim._ponto_quadro(spr, JOELHO_BREAK_REI)
+	var ponta: Vector3 = anim._ponto_quadro(spr, TRIDENTE_BREAK_REI)
+	var pe: Vector3 = (spr.get_parent() as Node3D).global_position
+	_quadro_impacto("tritao_rei", peito)
+	_tranco_camera(1.0)
+	anim.tremer(14, 26)
+	_clarao(Color(1.0, 0.92, 0.7), 0.4, 0.3)
+	_linhas_radiais(peito, Color(1.0, 0.95, 0.75, 0.9), Color(1.0, 0.7, 0.2, 0.8))
+	_vidro_3d(peito, 90, 9.0, Color(1.0, 0.85, 0.4, 0.85), Color(0.75, 0.45, 0.1))
+	_vidro_3d(peito + Vector3(0, 0.2, 0.2), 40, 5.0, Color(1.0, 0.97, 0.8, 0.9), Color(1.0, 0.7, 0.2))
+	_faiscas(peito, OURO_REI, 40)
+	_luz(peito + Vector3(0, 0.3, 0.6), OURO_REI, 14.0, 9.0, 0.6)
+	_respingo_agua(Vector3(joelho.x, pe.y + 0.2, joelho.z + 0.3), 1.2, 0.6, 36, 6.0, 55.0)
+	_respingo_agua(Vector3(ponta.x, pe.y + 0.2, ponta.z + 0.3), 0.9, 0.55, 24, 7.0, 35.0)
+	_esguicho_agua(Vector3(ponta.x, pe.y + 0.3, ponta.z + 0.4), 2.4, 0.55, 1.0)
+	_esguicho_agua(Vector3(ponta.x, pe.y + 0.3, ponta.z + 0.4), 2.4, 0.55, -1.0)
+	_onda_chao_furia(pe, 0)
+	_texto_break(anim._ponto_quadro(spr, Vector2(125, 40)) + Vector3(0, 1.0, 0.5))
+	var hud = anim.hud
+	if "painel_chefe" in hud and hud.painel_chefe and is_instance_valid(hud.painel_chefe):
+		var pc: Control = hud.painel_chefe
+		var tw := pc.create_tween()
+		for k in 3:
+			tw.tween_property(pc, "modulate", Color(2.2, 1.9, 1.2), 0.06)
+			tw.tween_property(pc, "modulate", Color.WHITE, 0.1)
+	get_tree().create_timer(1.5).timeout.connect(_foco_miniboss.bind(false))
+	# as veias apagam
+	var t2 := 0.0
+	while t2 < 0.7 and is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree():
+		t2 += get_process_delta_time()
+		_veias_seguir(veias, spr, lerpf(3.0, 0.0, t2 / 0.7), t2 * 2.0)
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		if is_instance_valid(veias.m):
+			(veias.m as Node).queue_free()
+		return
+	# ajoelhado: falhas, ouro escorrendo, agua pingando
+	var pinga := CPUParticles3D.new()
+	var g := _gota_rei(0.1)
+	pinga.mesh = g.mesh
+	g.queue_free()
+	pinga.amount = 16
+	pinga.lifetime = 0.6
+	pinga.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pinga.emission_box_extents = Vector3(1.3, 1.2, 0.2)
+	pinga.direction = Vector3(0, -1, 0)
+	pinga.spread = 5.0
+	pinga.initial_velocity_min = 0.2
+	pinga.initial_velocity_max = 0.5
+	pinga.gravity = Vector3(0, -7.0, 0)
+	cena.add_child(pinga)
+	pinga.global_position = pe + Vector3(0, 1.8, 0.3)
+	pinga.emitting = true
+	var prox := 0.4
+	var prox_ouro := 0.2
+	var t3 := 0.0
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation in ["break_inicio", "break"]:
+		var dt := get_process_delta_time()
+		t3 += dt
+		prox -= dt
+		prox_ouro -= dt
+		var c: Vector3 = anim._ponto_quadro(spr, PEITO_BREAK_REI) + Vector3(0, 0, 0.3)
+		var falha := 0.0
+		if prox <= 0.0:
+			prox = randf_range(0.6, 1.4)
+			_faiscas(c, OURO_REI, 3)
+			_luz(c, OURO_REI, 1.5, 2.0, 0.08)
+		if prox > 0.0 and prox < 0.12:
+			falha = 1.1
+		_veias_seguir(veias, spr, falha + 0.12 + 0.08 * sin(t3 * 2.0), t3)
+		if prox_ouro <= 0.0:
+			prox_ouro = randf_range(0.25, 0.5)
+			_ouro_escorre(c + Vector3(randf_range(-0.4, 0.4), randf_range(-0.3, 0.2), 0.05), pe.y)
+		await get_tree().process_frame
+	if is_instance_valid(pinga):
+		if is_inside_tree():
+			pinga.emitting = false
+			get_tree().create_timer(0.8).timeout.connect(pinga.queue_free)
+		else:
+			pinga.queue_free()
+	if is_instance_valid(veias.m):
+		(veias.m as Node).queue_free()
+
+# gota de ouro que escorre do peito e cai ate o chao, onde se apaga num brilho
+func _ouro_escorre(de: Vector3, chao_y: float) -> void:
+	var m := MeshInstance3D.new()
+	m.mesh = _quad_brilho(0.16 * anim.escala)
+	var mt := (m.mesh as QuadMesh).material as StandardMaterial3D
+	mt.vertex_color_use_as_albedo = false
+	mt.albedo_color = Color(2.2, 1.6, 0.5, 0.95)
+	cena.add_child(m)
+	m.global_position = de
+	var dur := randf_range(0.7, 1.1)
+	var tw := m.create_tween()
+	tw.tween_property(m, "global_position:y", de.y - 0.25, 0.3).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(m, "global_position:y", chao_y + 0.05, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_luz.bind(Vector3(de.x, chao_y + 0.15, de.z + 0.2), OURO_REI, 1.2, 1.4, 0.12))
+	tw.tween_property(mt, "albedo_color:a", 0.0, 0.2)
+	tw.tween_callback(m.queue_free)
+
+
+# ================================================================ REI TRITAO: LIBERTAR (cena final)
+# 1) HUD some, faixas de cinema, camera fecha no Rei, cena escurece; raios roxos do Nihil estalam em volta
+#    do pergaminho no peito (a corrupcao resistindo).
+# 2) Purificacao 1-6 (a mao crava no peito e puxa): os raios ficam mais fortes e pulam do peito para os
+#    bracos, fumaca roxa escapa, o ouro das veias briga com o roxo, o tremor cresce.
+# 3) Quadro 7 (o pergaminho solta): quadro de impacto roxo, clarao branco, linhas radiais; o pergaminho voa
+#    do peito e fica flutuando preso por raios roxos que se rompem, estala e se desfaz em po roxo; aneis
+#    dourados e onda na agua do chao.
+# 4) Purificacao 10-16 (sem as veias): a fumaca roxa que sobra sai do corpo e some.
+# 5) Transformacao: no sol amarelo da folha (4-5) um clarao branco forte; um feixe de luz desce do alto
+#    sobre ele, brilhos dourados sobem e a agua em volta fica dourada enquanto a cura desce pelo corpo.
+# 6) Fim (Rei sao, confuso): a camera volta, as faixas saem e a HUD retorna.
+const PEITO_LIBERTAR := Vector2(108, 70)
+const NIHIL_ROXO := Color(0.6, 0.2, 1.0)
+
+func _libertar_rei(d: Dictionary) -> void:
+	var spr: AnimatedSprite3D = d.spr
+	_foco_miniboss(true)
+	_faixas_cinema(true)
+	_escurecer(true, spr.global_position + Vector3(0, 2.5, 0))
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		var q0 := cam.quaternion
+		var olhar := cam.global_transform.looking_at(spr.global_position + Vector3(0, 0.8, 0), Vector3.UP)
+		_cam_chuva = {"fov": cam.fov, "q0": q0, "q1": q0.slerp(olhar.basis.get_rotation_quaternion(), 0.95)}
+		var tw := cam.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(cam, "fov", cam.fov * 0.85, 1.4)
+		tw.tween_method(_girar_cam_chuva, 0.0, 1.0, 1.4)
+	var pe: Vector3 = (spr.get_parent() as Node3D).global_position
+	var veias := _veias_rei(spr)
+	var fumaca := _fumaca_nihil(spr)
+	var t := 0.0
+	var prox_raio := 0.0
+	# --- 1-2: puxando o pergaminho
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and not (spr.animation == "purificacao" and spr.frame >= 7):
+		var dt := get_process_delta_time()
+		t += dt
+		var f := spr.frame if spr.animation == "purificacao" else 0
+		var forca := clampf(float(f) / 6.0, 0.15, 1.0)
+		var peito: Vector3 = anim._ponto_quadro(spr, PEITO_LIBERTAR) + Vector3(0, 0, 0.3)
+		# ouro x roxo: as veias pulsam forte e falham quando o roxo estala
+		prox_raio -= dt
+		var roxo := prox_raio > lerpf(0.12, 0.05, forca)
+		_veias_seguir(veias, spr, (0.6 if roxo else 2.2) + 0.6 * sin(t * 18.0) * forca, t * 3.0)
+		if prox_raio <= 0.0:
+			prox_raio = lerpf(0.3, 0.09, forca) * randf_range(0.7, 1.3)
+			_raio_nihil(peito, lerpf(1.2, 2.6, forca), 0.7 + 0.6 * forca)
+			_luz(peito, NIHIL_ROXO, 3.0 + 5.0 * forca, 4.0, 0.08)
+			_faiscas(peito, Color(0.85, 0.6, 1.0), int(3 + 6 * forca))
+		anim.tremer(1.0 + 5.0 * forca * forca, 1)
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	# --- 3: o pergaminho solta
+	var peito: Vector3 = anim._ponto_quadro(spr, PEITO_LIBERTAR) + Vector3(0, 0, 0.35)
+	_quadro_impacto("matriarca_cristalina", peito)   # quadro de impacto roxo (Nihil)
+	_clarao(Color(1, 1, 1), 0.6, 0.35)
+	_linhas_radiais(peito, Color(1.0, 0.95, 1.0, 0.9), Color(0.6, 0.2, 1.0, 0.8))
+	_soco_zoom(0.9, 0.35)
+	_tranco_camera(-1.0)
+	anim.tremer(16, 40)
+	_luz(peito, Color(1, 0.95, 1), 14.0, 10.0, 0.6)
+	_faiscas(peito, Color(0.85, 0.6, 1.0), 50)
+	for i in 4:
+		get_tree().create_timer(0.12 * i).timeout.connect(_anel_rugido.bind(peito, spr.pixel_size * 0.45, i))
+	_onda_chao_furia(pe, 1)
+	_pergaminho_solta(peito, spr)
+	# --- 4: sem as veias, a fumaca roxa que sobra sai do corpo
+	_veias_apagar(veias, spr)
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "purificacao":
+		await get_tree().process_frame
+	if is_instance_valid(fumaca):
+		(fumaca as CPUParticles3D).emitting = false
+		get_tree().create_timer(2.0).timeout.connect(fumaca.queue_free)
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	# --- 5: transformacao
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "transformacao" and spr.frame < 3:
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr) or spr.animation != "transformacao":
+		_libertar_fim(spr)
+		return
+	var c: Vector3 = anim._ponto_quadro(spr, PEITO_LIBERTAR) + Vector3(0, 0, 0.35)
+	_luz(c, Color(1, 1, 0.9), 6.0, 4.0, 0.3)
+	_faiscas(c, Color(1, 1, 0.9), 12)
+	while is_inside_tree() and is_instance_valid(spr) and spr.animation == "transformacao" and spr.frame < 4:
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
+	# o sol amarelo da folha: clarao branco forte por cima
+	_clarao(Color(1, 1, 1), 0.95, 0.5)
+	anim.tremer(10, 16)
+	_luz(c, Color(1, 1, 0.95), 16.0, 12.0, 0.8)
+	var feixe := _feixe_ceu(pe)
+	var chao := _chao_dourado(pe)
+	# brilhos dourados subindo enquanto a cura desce pelo corpo
+	while is_inside_tree() and is_instance_valid(spr) and spr.is_inside_tree() and spr.animation == "transformacao":
+		var dt := get_process_delta_time()
+		if randf() < dt * 22.0:
+			var de: Vector3 = pe + Vector3(randf_range(-1.8, 1.8), randf_range(0.0, 3.5), 0.3)
+			_mote_ouro(de, de + Vector3(randf_range(-0.2, 0.2), randf_range(1.5, 3.0), 0.0))
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	for n in [feixe, chao]:
+		if is_instance_valid(n):
+			var tw2 := (n as Node3D).create_tween()
+			tw2.tween_property(n, "scale:x", 0.01 if n == feixe else 1.3, 1.2).set_trans(Tween.TRANS_SINE)
+			tw2.parallel().tween_property((n as MeshInstance3D).mesh.material, "albedo_color:a", 0.0, 1.2)
+			tw2.tween_callback(n.queue_free)
+	if is_instance_valid(spr):
+		_anel_rugido(anim._ponto_quadro(spr, PEITO_LIBERTAR) + Vector3(0, 0, 0.35), spr.pixel_size * 0.45, 0)
+	_libertar_fim(spr)
+
+func _libertar_fim(spr: AnimatedSprite3D) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam and _cam_chuva.has("q0"):
+		var tw := cam.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(cam, "fov", _cam_chuva.fov, 1.2)
+		tw.tween_method(_girar_cam_chuva, 1.0, 0.0, 1.2)
+	_escurecer(false)
+	get_tree().create_timer(1.0).timeout.connect(_faixas_cinema.bind(false))
+	get_tree().create_timer(1.6).timeout.connect(_foco_miniboss.bind(false))
+
+# raio roxo do Nihil saindo do peito para um ponto em volta do corpo (galhos tortos)
+func _raio_nihil(de: Vector3, alcance: float, largura: float) -> void:
+	var ang := randf() * TAU
+	var fim := de + Vector3(cos(ang) * alcance, sin(ang) * alcance * 0.8, 0.05)
+	var pts: Array = [de]
+	var n := 5
+	for i in range(1, n):
+		var k := float(i) / float(n)
+		pts.append(de.lerp(fim, k) + Vector3(randf_range(-0.25, 0.25), randf_range(-0.25, 0.25), 0) * alcance * 0.4)
+	pts.append(fim)
+	_desenhar_raio(pts, 0.22, largura, true, true)
+
+# fumaca roxa escapando do corpo (preso ao Rei, sobe e some)
+func _fumaca_nihil(spr: AnimatedSprite3D) -> Node3D:
+	var pt := CPUParticles3D.new()
+	var tex := _textura_radial([[0.0, Color(1, 1, 1, 0.8)], [0.5, Color(1, 1, 1, 0.35)], [1.0, Color(1, 1, 1, 0)]])
+	var q := QuadMesh.new()
+	q.size = Vector2(0.6, 0.6)
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mt.vertex_color_use_as_albedo = true
+	mt.albedo_texture = tex
+	q.material = mt
+	pt.mesh = q
+	pt.amount = 26
+	pt.lifetime = 1.6
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(1.0, 1.4, 0.3)
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 20.0
+	pt.initial_velocity_min = 0.4
+	pt.initial_velocity_max = 1.0
+	pt.gravity = Vector3(0, 0.6, 0)
+	pt.scale_amount_min = 0.6
+	pt.scale_amount_max = 1.6
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0.6, 0.25, 0.95, 0.0))
+	gr.add_point(0.25, Color(0.7, 0.3, 1.0, 0.45))
+	gr.set_color(gr.get_point_count() - 1, Color(0.35, 0.1, 0.6, 0.0))
+	pt.color_ramp = gr
+	spr.get_parent().add_child(pt)
+	pt.position = Vector3(0, 2.4, 0.4)
+	pt.emitting = true
+	return pt
+
+# o pergaminho arrancado: voa do peito, fica flutuando preso por raios roxos que se rompem, estala e
+# se desfaz em po roxo
+func _pergaminho_solta(peito: Vector3, spr: AnimatedSprite3D) -> void:
+	var tex: Texture2D = load("res://assets/floresta/cards/pergaminho_rolo.png")   # o mesmo do cristal da camara da Matriarca
+	var p := Sprite3D.new()
+	p.texture = tex
+	p.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	p.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	p.no_depth_test = true
+	p.render_priority = 22
+	p.pixel_size = 1.6 / float(tex.get_height()) if tex else 0.01   # ~1,1 m de altura (rolo em pe)
+	p.shaded = false
+	cena.add_child(p)
+	p.global_position = peito
+	p.scale = Vector3.ONE * 0.2
+	var alto := peito + Vector3(0.6, 1.0, 1.0)
+	var tw := p.create_tween()
+	tw.tween_property(p, "global_position", alto, 0.45).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(p, "scale", Vector3.ONE * 1.4, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(p, "rotation:z", TAU * 1.5, 0.45)
+	var halo := MeshInstance3D.new()
+	var qh := QuadMesh.new()
+	qh.size = Vector2(2.6, 2.6)
+	qh.material = _mat_brilho(Color(0.9, 0.4, 1.6, 0.7), _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.4, Color(1, 1, 1, 0.35)], [1.0, Color(1, 1, 1, 0)]]))
+	(qh.material as StandardMaterial3D).no_depth_test = true
+	(qh.material as StandardMaterial3D).render_priority = 21
+	halo.mesh = qh
+	p.add_child(halo)
+	# flutua estalando: raios ate o peito (que se rompem) e em volta dele
+	var t := 0.0
+	while t < 1.6 and is_inside_tree() and is_instance_valid(p):
+		var dt := get_process_delta_time()
+		t += dt
+		if t > 0.45:
+			p.global_position = alto + Vector3(0, sin(t * 4.0) * 0.08, 0)
+			p.rotation.z = sin(t * 9.0) * 0.15
+		halo.scale = Vector3.ONE * (0.9 + 0.2 * sin(t * 20.0))
+		if randf() < dt * 10.0:
+			if t < 0.9 and is_instance_valid(spr):
+				var c: Vector3 = anim._ponto_quadro(spr, PEITO_LIBERTAR) + Vector3(0, 0, 0.3)
+				var pts: Array = [p.global_position]
+				for i in range(1, 4):
+					pts.append(p.global_position.lerp(c, float(i) / 4.0) + Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3), 0))
+				pts.append(c)
+				_desenhar_raio(pts, 0.18, 0.9, false, true)
+			else:
+				_raio_nihil(p.global_position, 1.0, 0.6)
+			_luz(p.global_position, NIHIL_ROXO, 4.0, 3.5, 0.06)
+		await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(p):
+		return
+	# se desfaz em po roxo
+	var c2 := p.global_position
+	_clarao(Color(0.75, 0.4, 1.0), 0.3, 0.3)
+	_luz(c2, NIHIL_ROXO, 10.0, 8.0, 0.5)
+	_faiscas(c2, Color(0.85, 0.6, 1.0), 40)
+	_vidro_3d(c2, 50, 5.0, Color(0.55, 0.2, 0.9, 0.85), Color(0.35, 0.05, 0.6))
+	_anel_grito(c2, 0.02, 0)
+	anim.tremer(6, 12)
+	var po := CPUParticles3D.new()
+	po.mesh = _quad_brilho(0.1)
+	var mp := (po.mesh as QuadMesh).material as StandardMaterial3D
+	mp.vertex_color_use_as_albedo = false
+	mp.albedo_color = Color(0.8, 0.45, 1.4, 0.9)
+	po.amount = 60
+	po.lifetime = 1.4
+	po.one_shot = true
+	po.explosiveness = 0.9
+	po.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	po.emission_sphere_radius = 0.4
+	po.direction = Vector3(0, 1, 0)
+	po.spread = 180.0
+	po.initial_velocity_min = 0.5
+	po.initial_velocity_max = 2.2
+	po.gravity = Vector3(0, -0.8, 0)
+	po.damping_min = 1.0
+	po.damping_max = 2.0
+	cena.add_child(po)
+	po.global_position = c2
+	po.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(po.queue_free)
+	p.queue_free()
+
+# feixe de luz que desce do alto sobre ele (transformacao)
+func _feixe_ceu(pe: Vector3) -> MeshInstance3D:
+	var lin := GradientTexture2D.new()
+	lin.width = 64
+	lin.height = 4
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.3, 0.5, 0.7, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.35), Color(1, 1, 1, 1), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0)])
+	lin.gradient = g
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(3.0, 16.0)
+	q.material = _mat_brilho(Color(1.6, 1.4, 0.9, 0.0), lin)
+	m.mesh = q
+	cena.add_child(m)
+	m.global_position = pe + Vector3(0, 8.0, -0.6)   # atras dele: ele aparece dentro da luz
+	m.scale = Vector3(0.1, 1, 1)
+	var tw := m.create_tween()
+	tw.tween_property(m, "scale:x", 1.0, 0.35).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(q.material, "albedo_color:a", 0.4, 0.25)
+	return m
+
+# a agua em volta fica dourada (disco de luz deitado no chao)
+func _chao_dourado(pe: Vector3) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(9.0, 9.0)
+	q.material = _mat_brilho(Color(1.6, 1.2, 0.4, 0.0), _textura_radial([[0.0, Color(1, 1, 1, 0.9)], [0.45, Color(1, 1, 1, 0.45)], [0.8, Color(1, 1, 1, 0.12)], [1.0, Color(1, 1, 1, 0)]]))
+	m.mesh = q
+	cena.add_child(m)
+	m.global_position = pe + Vector3(0, 0.05, 0)
+	m.rotation.x = -PI / 2
+	m.scale = Vector3.ONE * 0.2
+	var tw := m.create_tween()
+	tw.tween_property(m, "scale", Vector3.ONE, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(q.material, "albedo_color:a", 0.7, 0.6)
+	return m

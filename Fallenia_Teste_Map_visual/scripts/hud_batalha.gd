@@ -617,7 +617,12 @@ func _trocar_modo(novo: String) -> void:
 # confirmar: so um carimbo visual na linha (as regras ficam no sistema de batalha)
 func _carimbo_linha() -> void:
 	var n := _lista_atual().size()
-	var l: Label = itens_menu[sel - rolagem] if sel < n else itens_sec[sel - n]
+	# menu recolhido (turno do inimigo) ou ainda montando: nada para carimbar
+	var i := sel - rolagem if sel < n else sel - n
+	var lista: Array = itens_menu if sel < n else itens_sec
+	if i < 0 or i >= lista.size():
+		return
+	var l: Label = lista[i]
 	l.pivot_offset = l.size * 0.5
 	l.scale = Vector2(1.12, 1.12)
 	create_tween().tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK)
@@ -820,6 +825,7 @@ func _montar_inimigos() -> void:
 			e.info = _criar_info_compacta(e.barra, e.nome, e)
 		nome_alvo.visible = false
 	_painel_chefe()
+	_painel_rei()
 	_mudar_alvo(0)
 
 # nome + marcas de fraqueza flutuando sobre um inimigo
@@ -854,6 +860,8 @@ func _criar_info_compacta(barra: Control, nome: String, e := {}) -> Control:
 # com o mesmo nome). Classe e fraqueza: "?" ate serem descobertas (manual de combate, 26/12).
 const TAM_SLOT := 30.0
 const TAM_STATUS := 38.0
+# status que duram ate algo tirar (nao tem contagem de turnos): so o icone
+const STATUS_SEM_NUMERO := ["regeneracao"]
 func _icone(pasta: String, id: String) -> Texture2D:
 	var cam := H + pasta + "/" + id + ".png"
 	return load(cam) if ResourceLoader.exists(cam) else null
@@ -929,7 +937,8 @@ func _montar_status(k: int, destaque := "") -> void:
 		var ic := _img(linha, tex if tex else _tex("barra_dourada"), Vector2(x, 0), Vector2(TAM_STATUS, TAM_STATUS))
 		var n: int = e.status[id]
 		var cor := Color(0.62, 1.0, 0.4) if id == "veneno" else Color(0.98, 0.94, 0.86)
-		_rotulo(linha, str(n), Vector2(x + TAM_STATUS - 12, TAM_STATUS - 20), f_negrito, 20, cor, 5)
+		if not id in STATUS_SEM_NUMERO:
+			_rotulo(linha, str(n), Vector2(x + TAM_STATUS - 12, TAM_STATUS - 20), f_negrito, 20, cor, 5)
 		if id == destaque:
 			# status novo: entra grande e assenta
 			ic.pivot_offset = Vector2(TAM_STATUS, TAM_STATUS) * 0.5
@@ -1029,7 +1038,7 @@ func _painel_chefe() -> void:
 	painel_chefe.scale = Vector2(0.6, 0.6)   # compacta: nao pode competir com a cena
 	# moldura escura inclinada com fio roxo, como as faixas da HUD
 	# moldura pintada a pincel, como a linha do tempo: sombra roxa deslocada + bloco escuro
-	_bloco(painel_chefe, -410, -70, 820, 104, 22, Color(0.62, 0.35, 0.95), 1)
+	painel_sombra = _bloco(painel_chefe, -410, -70, 820, 104, 22, Color(0.62, 0.35, 0.95), 1)
 	_bloco(painel_chefe, -420, -78, 820, 104, 22, Color(PRETO_HUD, 0.92), 1)
 	_contorno(_texto(painel_chefe, "MATRIARCA CRISTALINA", Vector2(-400, -74), f_nome, 30, Color(0.95, 0.88, 1.0), true, HORIZONTAL_ALIGNMENT_CENTER, 810), 7)
 	# divisor entre as metades
@@ -1052,6 +1061,148 @@ func _painel_chefe() -> void:
 			e.info.queue_free()
 		e.info = _criar_info_compacta(b, e.nome, e)
 	# a marca no chao embaixo dela nao precisa mais de barra solta
+
+# FURIA (fase 2) nos paineis de chefe (Matriarca e Rei): a sombra pintada da moldura fica mais agressiva,
+# pulsa forte e "respira" maior, puxando para a cor quente da furia; volta ao normal fora da furia.
+var painel_sombra: Control
+var _furia_t := 0.0
+func _furia_painel(delta: float) -> void:
+	if painel_sombra == null or not is_instance_valid(painel_sombra) or inimigos.is_empty():
+		return
+	var spr: AnimatedSprite3D = null
+	for f in (inimigos[painel_k].no3d as Node3D).get_children():
+		if f is AnimatedSprite3D:
+			spr = f
+	var furioso: bool = spr != null and spr.get_meta("furioso", false)
+	if furioso:
+		_furia_t += delta
+		var b := pow(maxf(0.0, sin(_furia_t * 5.0)), 2.0)
+		painel_sombra.modulate = Color(1.2 + 0.8 * b, 0.9 + 0.2 * b, 0.85, 1.0)
+		painel_sombra.scale = Vector2.ONE * (1.0 + 0.025 * b)
+		painel_sombra.pivot_offset = Vector2(0, -20)
+	else:
+		_furia_t = 0.0
+		painel_sombra.modulate = painel_sombra.modulate.lerp(Color.WHITE, delta * 5.0)
+		painel_sombra.scale = painel_sombra.scale.lerp(Vector2.ONE, delta * 5.0)
+
+# Rei Tritao: HUD especial de chefe no topo, centralizada com ele (como a da Matriarca), pintada em dourado e
+# azul-mar. A coroa (da arte dele) sobre o nome, o subtitulo, o emblema do pergaminho cravado no peito (da
+# arte dele: pulsa com a cura ativa, apaga com a cura bloqueada), a barra de vida larga e a de Break embaixo
+# com CORRENTES e um CADEADO dourados por cima: o Break so desce enquanto a Balada da Perola bloqueia a cura;
+# com a Balada as correntes quebram e a barra fica livre; quando a cura volta, elas se fecham de novo.
+var painel_k := 0
+var rei_ui := {}
+func _painel_rei() -> void:
+	var k := -1
+	for i in inimigos.size():
+		if String(inimigos[i].nome) == "Rei Tritão":
+			k = i
+	if k < 0 or (painel_chefe and is_instance_valid(painel_chefe)):
+		return
+	var e: Dictionary = inimigos[k]
+	painel_k = k
+	painel_chefe = Control.new()
+	painel_chefe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(painel_chefe)
+	painel_chefe.position = Vector2(640, 190)
+	painel_chefe.scale = Vector2(0.6, 0.6)
+	# moldura pintada a pincel: sombra dourada deslocada, fio azul-mar e o bloco escuro
+	painel_sombra = _bloco(painel_chefe, -410, -70, 820, 150, 22, Color(0.95, 0.72, 0.25), 1)
+	_bloco(painel_chefe, -416, -75, 820, 150, 22, Color(0.2, 0.55, 0.8, 0.9), 1)
+	_bloco(painel_chefe, -420, -78, 820, 150, 22, Color(PRETO_HUD, 0.93), 1)
+	# a coroa dele sobre o nome
+	var coroa := _img(painel_chefe, _tex("rei_coroa"), Vector2(-62, -132), Vector2(124, 74))
+	_contorno(_texto(painel_chefe, "REI TRITÃO", Vector2(-380, -70), f_nome, 32, Color(1.0, 0.9, 0.62), true, HORIZONTAL_ALIGNMENT_CENTER, 810), 7)
+	_contorno(_texto(painel_chefe, "Senhor das Marés", Vector2(-380, -36), f_italico, 20, Color(0.62, 0.86, 1.0), true, HORIZONTAL_ALIGNMENT_CENTER, 810), 5)
+	# emblema: o pergaminho cravado no peito, a esquerda
+	var emb := _img(painel_chefe, _tex("rei_pergaminho"), Vector2(-418, -86), Vector2(132, 132))
+	emb.pivot_offset = Vector2(66, 66)
+	# a barra dele vai para o painel, maior
+	var b: Control = e.barra
+	b.get_parent().remove_child(b)
+	painel_chefe.add_child(b)
+	b.position = Vector2(40, 14)
+	b.scale = Vector2(2.3, 2.3)
+	b.visible = true
+	e["fixa"] = true
+	if e.get("info") and is_instance_valid(e.info):
+		e.info.queue_free()
+		e.erase("info")
+	# correntes e cadeado por cima da tira de Break (na barra: Break em (-70,18) 140x9)
+	var corr := Control.new()
+	corr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(corr)
+	# a corrente inteira atravessando a tira de Break, o cadeado no meio (artes pintadas)
+	var cadeia := _img(corr, _tex("rei_corrente"), Vector2(-78, 15), Vector2(156, 15))
+	cadeia.pivot_offset = Vector2(78, 7.5)
+	var cad := _img(corr, _tex("rei_cadeado"), Vector2(-9, 7), Vector2(18, 25))
+	cad.pivot_offset = Vector2(9, 12.5)
+	rei_ui = {"k": k, "emb": emb, "corr": corr, "cadeia": cadeia, "cad": cad, "travado": true, "t": 0.0}
+
+func _atualizar_painel_rei(delta: float) -> void:
+	var u := rei_ui
+	var e: Dictionary = inimigos[u.k]
+	u.t = float(u.t) + delta
+	var st: Dictionary = e.get("status", {})
+	var bloqueada := st.has("cura_bloqueada")
+	var curando := st.has("regeneracao")
+	var emb: TextureRect = u.emb
+	if bloqueada:
+		emb.modulate = emb.modulate.lerp(Color(0.42, 0.42, 0.5, 0.9), delta * 6.0)
+		emb.scale = Vector2.ONE
+	elif curando:
+		var p := 0.5 + 0.5 * sin(float(u.t) * 4.0)
+		emb.modulate = Color(1.0 + 0.35 * p, 1.0 + 0.22 * p, 0.9 + 0.1 * p)
+		emb.scale = Vector2.ONE * (1.0 + 0.04 * p)
+	else:
+		emb.modulate = emb.modulate.lerp(Color.WHITE, delta * 6.0)
+		emb.scale = Vector2.ONE
+	var deve_travar := not bloqueada
+	if deve_travar != bool(u.travado):
+		u.travado = deve_travar
+		if deve_travar:
+			_correntes_fecham()
+		else:
+			_correntes_quebram()
+
+func _correntes_quebram() -> void:
+	var u := rei_ui
+	var corr: Control = u.corr
+	var cadeia: TextureRect = u.cadeia
+	var cad: TextureRect = u.cad
+	# a corrente some num estalo e no lugar dela os elos quebrados voam para os lados, girando
+	var tw := create_tween().set_parallel()
+	tw.tween_property(cadeia, "scale", Vector2(1.08, 1.3), 0.06)
+	tw.tween_property(cadeia, "modulate:a", 0.0, 0.12).set_delay(0.04)
+	for i in 4:
+		var e := _img(corr, _tex("rei_elo_quebrado_%d" % (i + 1)), Vector2(-66 + i * 36.0, 12), Vector2(22, 19))
+		e.pivot_offset = Vector2(11, 9.5)
+		var lado := -1.0 if i < 2 else 1.0
+		var alvo := e.position + Vector2(lado * randf_range(10, 26), randf_range(-18, 10))
+		tw.tween_property(e, "position", alvo, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(e, "rotation", lado * randf_range(0.8, 2.2), 0.5)
+		tw.tween_property(e, "modulate:a", 0.0, 0.35).set_delay(0.25)
+		tw.chain().tween_callback(e.queue_free)
+	tw.tween_property(cad, "scale", Vector2(1.7, 1.7), 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(cad, "rotation", 0.4, 0.3)
+	tw.tween_property(cad, "modulate:a", 0.0, 0.3).set_delay(0.12)
+	var b: Control = inimigos[u.k].barra
+	_numero(b.get_global_transform_with_canvas() * Vector2(0, -12), "Break liberado", Color(1.0, 0.85, 0.4), false, 26)
+
+func _correntes_fecham() -> void:
+	var u := rei_ui
+	var cadeia: TextureRect = u.cadeia
+	var cad: TextureRect = u.cad
+	cadeia.scale = Vector2(0.6, 1.0)
+	cadeia.modulate.a = 0.0
+	cad.modulate.a = 0.0
+	cad.rotation = 0.0
+	cad.scale = Vector2(1.8, 1.8)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(cadeia, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(cadeia, "modulate:a", 1.0, 0.2)
+	tw.tween_property(cad, "modulate:a", 1.0, 0.2).set_delay(0.22)
+	tw.tween_property(cad, "scale", Vector2.ONE, 0.3).set_delay(0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 # retrato da linha do tempo a partir do primeiro quadro do idle do sprite
 func _por_retrato(e: Dictionary, spr: AnimatedSprite3D) -> void:
@@ -1139,9 +1290,12 @@ func _process(delta: float) -> void:
 	if cam:
 		# HUD do chefe de duas partes centralizada com o sprite dele (sem sair da tela)
 		if painel_chefe and is_instance_valid(painel_chefe) and not inimigos.is_empty():
-			var px := cam.unproject_position((inimigos[0].no3d as Node3D).global_position).x
+			var px := cam.unproject_position((inimigos[painel_k].no3d as Node3D).global_position).x
 			var meia := 425.0 * painel_chefe.scale.x
 			painel_chefe.position.x = clampf(px, meia + 10.0, get_viewport().get_visible_rect().size.x - meia - 10.0)
+			_furia_painel(delta)
+			if not rei_ui.is_empty():
+				_atualizar_painel_rei(delta)
 		for e in inimigos:
 			if e.get("fixa", false):
 				continue
@@ -1284,6 +1438,24 @@ func dano_inimigo(k: int, valor: int, critico := false, fraco := false, imune :=
 	if fraco:
 		_numero(p + Vector2(0, -52), "Fraco!", Color(0.95, 0.75, 0.25), false, 30)
 
+# inimigo se cura (ex.: a Regeneracao do Rei Tritao): numero verde "+" e a barra sobe
+func cura_inimigo(k: int, valor: int) -> void:
+	if k >= inimigos.size() or valor <= 0:
+		return
+	var e: Dictionary = inimigos[k]
+	var cam := get_viewport().get_camera_3d()
+	var p := Vector2(400, 400)
+	if cam:
+		p = cam.unproject_position(e.no3d.global_position + Vector3(0, 2.0, 0))
+	for filho in e.no3d.get_children():
+		if filho is AnimatedSprite3D:
+			p = _sobre_personagem(caminho_inimigos, String(filho.name), p)
+			break
+	var antes: float = e.hp
+	e.hp = minf(1.0, e.hp + valor / 400.0)
+	create_tween().tween_method(func(v): e.m.set_shader_parameter("preenchido", v), antes, e.hp, 0.8).set_trans(Tween.TRANS_SINE)
+	_numero(p, "+" + str(valor), Color(0.45, 0.85, 0.3), false)
+
 # golpe sem efeito: "Imune" em tinta azul-acinzentada e um anel que "rebate" o golpe
 func _imune(p: Vector2) -> void:
 	var anel := Line2D.new()
@@ -1413,6 +1585,35 @@ func mostrar_total(k: int, total: int) -> void:
 	rot.add_theme_constant_override("outline_size", 6)
 	var l := _texto(n, _milhar(total), Vector2(-160, -44), f_nome, 64, Color(1, 0.97, 0.88), true, HORIZONTAL_ALIGNMENT_CENTER, 320)
 	l.add_theme_color_override("font_outline_color", Color(0.3, 0.16, 0.02))
+	l.add_theme_constant_override("outline_size", 10)
+	n.scale = Vector2(0.3, 0.3)
+	var tw := create_tween()
+	tw.tween_property(n, "scale", Vector2(1.1, 1.1), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(n, "scale", Vector2.ONE, 0.1)
+	tw.tween_interval(1.4)
+	tw.tween_property(n, "position:y", p.y - 30, 0.6)
+	tw.parallel().tween_property(n, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(n.queue_free)
+
+# dano total que um heroi levou de um golpe em varios hits (ex.: o Maremoto), sobre ele, depois do ultimo hit
+func mostrar_total_heroi(i: int, total: int) -> void:
+	if i < 0 or i >= herois.size():
+		return
+	var hd: Dictionary = herois[i]
+	var c: Dictionary = cartoes[i]
+	var p := _sobre_personagem(caminho_herois, hd.id, c.no.global_position + Vector2(90, -20))
+	p.y -= 70
+	var n := Control.new()
+	n.position = p
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(n)
+	var mancha := _img(n, _tex("mancha_tinta_1"), Vector2(-110, -50), Vector2(220, 96))
+	mancha.modulate = Color(0.55, 0.06, 0.04, 0.9)
+	var rot := _texto(n, "TOTAL", Vector2(-120, -62), f_negrito, 22, Color(1, 0.85, 0.8), true, HORIZONTAL_ALIGNMENT_CENTER, 240)
+	rot.add_theme_color_override("font_outline_color", Color(0.25, 0.03, 0.02))
+	rot.add_theme_constant_override("outline_size", 6)
+	var l := _texto(n, _milhar(total), Vector2(-160, -44), f_nome, 60, Color(1, 0.9, 0.86), true, HORIZONTAL_ALIGNMENT_CENTER, 320)
+	l.add_theme_color_override("font_outline_color", Color(0.35, 0.03, 0.02))
 	l.add_theme_constant_override("outline_size", 10)
 	n.scale = Vector2(0.3, 0.3)
 	var tw := create_tween()

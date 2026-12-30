@@ -85,8 +85,11 @@ func _ate_frame(spr: AnimatedSprite3D, anim: String, f: int) -> void:
 func _ate_fim(spr: AnimatedSprite3D, anim: String) -> void:
 	if not _tem(spr, anim) or spr.sprite_frames.get_animation_loop(anim):
 		return
-	while is_instance_valid(spr) and spr.animation == anim and spr.is_playing():
-		await spr.animation_finished
+	# uma animacao pausada no meio (um efeito segurando a pose, ex.: o Rei cravado no Maremoto) ainda nao acabou
+	var ultimo := spr.sprite_frames.get_frame_count(anim) - 1
+	# is_inside_tree: ao recomecar a cena (tecla 0) o animador sai da arvore no meio da espera
+	while is_inside_tree() and is_instance_valid(spr) and spr.animation == anim and (spr.is_playing() or spr.frame < ultimo):
+		await get_tree().process_frame
 
 # toca inteira e espera acabar
 func _anim(spr: AnimatedSprite3D, anim: String, velocidade := 1.0) -> void:
@@ -192,7 +195,23 @@ func _derrubar(k: int) -> void:
 	e.morto = true
 	var spr := _spr_inimigo(k)
 	await _anim(spr, "derrota")
+	if not is_inside_tree() or not is_instance_valid(spr):
+		return
 	_tocar(spr, "caido")
+	# tritao invocado pelo Rei Tritao: renasce da espuma uma unica vez (30% do HP); na segunda queda some
+	var slot := e.no3d as Node3D
+	if slot.has_meta("renasce"):
+		if slot.get_meta("renasce"):
+			slot.set_meta("renasce", false)
+			_m("tritao_invocado", "renasce", {"k": k, "spr": spr, "slot": slot})
+		else:
+			await get_tree().create_timer(0.6).timeout
+			if is_instance_valid(spr):
+				var tw2 := create_tween()
+				tw2.tween_property(spr, "modulate", Color(0.4, 0.6, 0.9, 1.0), 0.5)
+				await tw2.finished
+			_m("tritao_invocado", "some", {"k": k, "spr": spr, "slot": slot})
+		return
 	await get_tree().create_timer(2.5).timeout
 	if not is_instance_valid(spr):
 		return
@@ -1031,6 +1050,9 @@ func _inimigo_ataca(k: int, _id_heroi: String) -> void:
 # folha) e aplica o resultado. Chaves em efeitos_batalha.gd: "<NomeDoNo>:inicio" e "<NomeDoNo>:<acao>".
 #   alvo_unico: ataque, ferroada, teia, ...   area: chuva_cristais, maremoto   sem dano: invocar, regeneracao
 const CHEFE_AREA := ["chuva_cristais", "maremoto"]
+const CHEFE_ATRASO_DANO := {"maremoto": 1.1}
+const CHEFE_HITS := {"maremoto": 6}   # dano em varios hits (a correnteza arrastando)
+const CHEFE_HIT_INTERVALO := 0.28
 const CHEFE_SEM_DANO := ["invocar", "regeneracao", "furia", "entrada"]
 
 # o alvo pode ser um heroi da HUD ou um extra da cena (ex.: Mikalel no teste, sem card)
@@ -1074,13 +1096,26 @@ func chefe_acao(k: int, acao: String, id_heroi: String) -> void:
 	var sh := _spr_alvo(id_heroi)
 	_m(nome, acao, {"k": k, "spr": spr, "heroi": id_heroi, "herois": alvos, "pes": pes,
 		"alvo": (sh.get_parent() as Node3D).global_position if sh else spr.global_position + Vector3(6, 0, 0)})
-	for id in alvos:
-		var i: int = hud.indice_heroi(id)
-		if i >= 0:
-			hud.dano_heroi(i, _dano_aleatorio(90 if acao in CHEFE_AREA else 120))
-		var sa := _spr_alvo(id)
-		if sa and _tem(sa, "dano"):
-			_dano_e_volta(sa)
+	# golpes que viajam ate os herois (ex.: a onda do Maremoto): o dano espera o efeito chegar
+	var atraso: float = CHEFE_ATRASO_DANO.get(acao, 0.0)
+	if atraso > 0.0:
+		await get_tree().create_timer(atraso).timeout
+	var hits: int = CHEFE_HITS.get(acao, 1)
+	if hits > 1:
+		# varios hits: a correnteza segue batendo; quem esta mais longe do chefe e pego um pouco depois
+		var xmin := INF
+		for p in pes:
+			xmin = minf(xmin, (p as Vector3).x)
+		for n in alvos.size():
+			_hits_heroi(alvos[n], ((pes[n] as Vector3).x - xmin) * 0.1, hits, 90 if acao in CHEFE_AREA else 120)
+	else:
+		for id in alvos:
+			var i: int = hud.indice_heroi(id)
+			if i >= 0:
+				hud.dano_heroi(i, _dano_aleatorio(90 if acao in CHEFE_AREA else 120))
+			var sa := _spr_alvo(id)
+			if sa and _tem(sa, "dano"):
+				_dano_e_volta(sa)
 	if not alvos.is_empty():
 		tremer(4, 12)
 	await _ate_fim(spr, acao)
@@ -1089,6 +1124,29 @@ func chefe_acao(k: int, acao: String, id_heroi: String) -> void:
 	_tocar(spr, _idle_chefe(spr))
 	_m(nome, "fim_acao", {"k": k, "spr": spr, "acao": acao})
 	ocupado = false
+
+# dano em varios hits num heroi (o total fica perto do de um golpe so)
+func _hits_heroi(id: String, atraso: float, hits: int, base: int) -> void:
+	if atraso > 0.0:
+		await get_tree().create_timer(atraso).timeout
+	var total := 0
+	for h in hits:
+		var i: int = hud.indice_heroi(id)
+		if i >= 0:
+			var v := maxi(1, _dano_aleatorio(base) / hits)
+			total += v
+			hud.dano_heroi(i, v)
+		if h == 0:
+			var sa := _spr_alvo(id)
+			if sa and _tem(sa, "dano"):
+				_dano_e_volta(sa)
+		if h < hits - 1:
+			await get_tree().create_timer(CHEFE_HIT_INTERVALO).timeout
+	# o dano total sai no final, depois do ultimo hit
+	await get_tree().create_timer(0.35).timeout
+	var j: int = hud.indice_heroi(id)
+	if j >= 0 and total > 0 and hud.has_method("mostrar_total_heroi"):
+		hud.mostrar_total_heroi(j, total)
 
 func _dano_e_volta(sa: AnimatedSprite3D) -> void:
 	await _anim(sa, "dano")

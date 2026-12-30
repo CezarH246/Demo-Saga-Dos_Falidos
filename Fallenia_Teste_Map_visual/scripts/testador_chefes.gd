@@ -55,8 +55,7 @@ func _ready() -> void:
 	luta = "rei" if get_parent().find_child("TritaoRei", true, false) else "matriarca"
 	_criar_mikalel()
 	_preparar_chefe()
-	if luta == "matriarca":
-		_marcadores_reforco()
+	_marcadores_reforco()
 	var camada := CanvasLayer.new()
 	camada.layer = 40
 	add_child(camada)
@@ -176,7 +175,7 @@ func _atualizar_rotulo() -> void:
 		i += 1
 	var c := _chefe()
 	var fase := " · FASE 2" if c and c.get_meta("furioso", false) else ""
-	rotulo.text = "%s%s   [Tab] troca a luta   [0] recomeça   alvo: %s [H]   [Q] quebra os cristais   [L] modo leve\n%s" % [
+	rotulo.text = "%s%s   [Tab] troca a luta   [0] recomeça   alvo: %s [H]   [Q] quebra os cristais   [K] derruba tritão   [L] modo leve\n%s" % [
 		"MATRIARCA CRISTALINA" if luta == "matriarca" else "REI TRITÃO", fase,
 		String(ALVOS[alvo]).capitalize(), "   ".join(nomes)]
 
@@ -197,6 +196,8 @@ func _fazer(i: int) -> void:
 		"acao":
 			if a[2] == "invocar" and luta == "matriarca":
 				_invocar_filhotes()
+			elif a[2] == "invocar":
+				_invocar_tritoes()
 			an.chefe_acao(0, a[2], ALVOS[alvo])
 		"estado":
 			if a[2] == "fase2" and luta == "matriarca":
@@ -284,7 +285,8 @@ func _sortear_filhote(r: Node, tipo: String) -> void:
 		return
 	spr.sprite_frames = fr
 	spr.play("idle")
-	var ps := EscalaBatalha.ps_inimigo(tipo, spr) * _fator_tela(tipo, r.get_meta("slot") if r.has_meta("slot") else r)
+	var sl: Node3D = r.get_meta("slot") if r.has_meta("slot") else r
+	var ps := EscalaBatalha.ps_na_tela(tipo, spr, sl, maxi(0, marcadores_reforco.find(sl)))
 	spr.pixel_size = ps
 	spr.scale = Vector3.ONE
 	# pes no chao: o reforco apoia a base do quadro no chao; desce o desenho o vazio abaixo dos pes
@@ -293,29 +295,7 @@ func _sortear_filhote(r: Node, tipo: String) -> void:
 		spr.offset.y = -(float(corpo.size.x) - float(corpo.end.y))
 	r.set_meta("tipo", tipo)
 
-# tamanho na tela igual ao padrao: na cena de teste dos inimigos (luta normal) a aranha de cristal
-# (1,7 m) fica com o corpo 1,09x a altura do corpo do Caesar na tela => o Caesar "vale" 1,56 m.
-# O aliado invocado fica com a mesma proporcao em relacao ao Caesar, em qualquer slot (a camera da
-# arena do chefe e outra e o slot da frente fica perto dela).
-const CAESAR_REF_M := 1.56
-func _fator_tela(tipo: String, slot: Node3D) -> float:
-	# os comuns ficam na frente tambem na luta normal: escala padrao, sem ajuste
-	if not tipo in EscalaBatalha.FORTES:
-		return 1.0
-	var cam := get_viewport().get_camera_3d()
-	var caesar := get_parent().find_child("Caesar", true, false) as AnimatedSprite3D
-	if cam == null or caesar == null or not EscalaBatalha.ALTURA.has(tipo):
-		return 1.0
-	var r := EscalaBatalha._corpo(caesar)
-	var tx := caesar.sprite_frames.get_frame_texture("idle", 0)
-	var b := caesar.global_position + Vector3(0, (tx.get_height() * 0.5 - r.end.y) * caesar.pixel_size, 0)
-	var hc := cam.unproject_position(b).y - cam.unproject_position(b + Vector3(0, r.size.y * caesar.pixel_size, 0)).y
-	var alt: float = EscalaBatalha.ALTURA[tipo]
-	var p := slot.global_position
-	var hs := cam.unproject_position(p).y - cam.unproject_position(p + Vector3(0, alt, 0)).y
-	if hs <= 0.0 or hc <= 0.0:
-		return 1.0
-	return clampf((alt / CAESAR_REF_M) * hc / hs, 0.3, 1.0)   # so encolhe (no fundo ja fica menor pela distancia)
+# tamanho na tela dos invocados: tabela EscalaBatalha.ESCALA_TELA (EscalaBatalha.ps_na_tela)
 
 # altura do corpo (pixels opacos) de um quadro: Rect2i com end.y = base dos pes; size.x guarda a altura do quadro
 func _corpo_quadro(fr: SpriteFrames, anim_nome: String, i: int) -> Rect2i:
@@ -342,7 +322,7 @@ func _emergir_escorpiao(tipo: String, slot: Node3D, modelo: AnimatedSprite3D) ->
 	slot.add_child(idle)
 	filhotes_chao.append(idle)
 	idle.play("idle")
-	var ps := EscalaBatalha.ps_inimigo(tipo, idle) * _fator_tela(tipo, slot)
+	var ps := EscalaBatalha.ps_na_tela(tipo, idle, slot, maxi(0, marcadores_reforco.find(slot)))
 	EscalaBatalha.ajustar_sprite(idle, ps)
 	idle.visible = false
 	# a animacao emergir tem quadro maior: escala para o corpo do ultimo quadro casar com o idle
@@ -364,6 +344,86 @@ func _emergir_escorpiao(tipo: String, slot: Node3D, modelo: AnimatedSprite3D) ->
 	idle.visible = true
 	em.queue_free()
 	_cria_chegou(null, slot, idle, tipo)
+
+# Luta do Rei: ele invoca 2 tritoes (qualquer um, menos o Capitao, que e minichefe) nos lugares Cria1
+# (atras) e Cria2 (frente). Na ordem dele, cada um sobe numa coluna de agua (efeito coluna_tritao).
+const TRITOES := ["tritao_escaramucador", "tritao_maga_profundezas", "tritao_cantora_mares",
+	"tritao_bruxo_abissal", "tritao_sentinela_coral", "tritao_gigante_mares"]
+var sorteio_fixo: Array = []
+func _invocar_tritoes() -> void:
+	var c := _chefe()
+	if c == null:
+		return
+	var imp: int = int(c.sprite_frames.get_meta("impacto_invocar", 3))
+	while c.animation != "invocar":
+		await get_tree().process_frame
+	while c.animation == "invocar" and c.frame < imp:
+		await c.frame_changed
+	# os da invocacao anterior saem (no jogo, o sistema de batalha so preenche slots vazios)
+	for s in marcadores_reforco:
+		for f in (s as Node).get_children():
+			f.queue_free()
+	_barras_slots(false)
+	var sorteio: Array = []
+	for k in marcadores_reforco.size():
+		sorteio.append(TRITOES[randi() % TRITOES.size()])
+	if sorteio_fixo.size() == marcadores_reforco.size():   # para testes: escolhe quem vem
+		sorteio = sorteio_fixo.duplicate()
+	# o forte fica no lugar de tras, o comum na frente
+	sorteio.sort_custom(func(a, b): return (a in EscalaBatalha.FORTES) and not (b in EscalaBatalha.FORTES))
+	var fx := get_parent().get_node_or_null("EfeitosBatalha")
+	for k in marcadores_reforco.size():
+		var tipo: String = sorteio[k]
+		var slot: Node3D = marcadores_reforco[k]
+		var fr := load("res://assets/inimigos/%s/%s_frames.tres" % [tipo, tipo]) as SpriteFrames
+		if fr == null:
+			continue
+		var spr := AnimatedSprite3D.new()
+		spr.name = tipo.to_pascal_case()
+		spr.sprite_frames = fr
+		spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		spr.shaded = true
+		spr.layers = 2
+		spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		spr.visible = false
+		slot.add_child(spr)
+		slot.set_meta("renasce", true)   # renasce da espuma uma vez (30% do HP)
+		var heroi := get_parent().find_child("Caesar", true, false)
+		if heroi and heroi.get_parent().get_node_or_null("Sombra"):
+			var sombra: Node3D = heroi.get_parent().get_node("Sombra").duplicate()
+			sombra.visible = false
+			slot.add_child(sombra)
+		spr.play("idle")
+		EscalaBatalha.ajustar_sprite(spr, EscalaBatalha.ps_na_tela(tipo, spr, slot, k))
+		if fx and fx.has_method("coluna_tritao"):
+			_tritao_chega(fx, slot, spr, tipo, 0.15 + 0.3 * k)
+		else:
+			spr.visible = true
+			_cria_chegou(null, slot, spr, tipo)
+
+func _tritao_chega(fx, slot: Node3D, spr: AnimatedSprite3D, tipo: String, atraso: float) -> void:
+	await fx.coluna_tritao(slot, spr, atraso)
+	for f in slot.get_children():
+		if f is MeshInstance3D:
+			(f as Node3D).visible = true
+	if is_instance_valid(spr):
+		_cria_chegou(null, slot, spr, tipo)
+
+# [K] derruba um tritao invocado (o primeiro de pe): na primeira queda ele renasce da espuma com 30%,
+# na segunda some
+func _derrubar_tritao() -> void:
+	var h = _hud()
+	var an = _anim()
+	if h == null or an == null:
+		return
+	for k in h.inimigos.size():
+		var e: Dictionary = h.inimigos[k]
+		var slot: Node3D = e.no3d
+		if marcadores_reforco.has(slot) and not e.get("vazio", false) and not e.get("morto", false):
+			an._golpear(k, int(ceil(e.hp * 400.0)) + 1, true)
+			an._queda_final(0.3)
+			return
 
 # Balada da Perola: Mikalel tira o alaude das costas e toca; a regeneracao do Rei para por alguns turnos
 func _balada() -> void:
@@ -390,19 +450,21 @@ func _unhandled_input(ev: InputEvent) -> void:
 	match ev.keycode:
 		KEY_TAB:
 			get_viewport().set_input_as_handled()
-			get_tree().call_deferred("change_scene_to_file", CENAS["rei" if luta == "matriarca" else "matriarca"])
+			EscalaBatalha.trocar_cena.call_deferred(get_tree(), CENAS["rei" if luta == "matriarca" else "matriarca"])
 			return
 		KEY_0:
 			get_viewport().set_input_as_handled()
 			# se recarregar no meio de uma congelada (hit-stop), o tempo do jogo nao pode ficar parado
 			Engine.time_scale = 1.0
-			get_tree().call_deferred("reload_current_scene")
+			EscalaBatalha.trocar_cena.call_deferred(get_tree(), get_tree().current_scene.scene_file_path)
 			return
 		KEY_H:
 			alvo = (alvo + 1) % ALVOS.size()
 		KEY_Q:
 			if luta == "matriarca":
 				_quebrar_cristais()
+		KEY_K:
+			_derrubar_tritao()
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
 			_fazer(ev.keycode - KEY_1)
 		_:
