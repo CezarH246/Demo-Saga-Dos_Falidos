@@ -305,12 +305,12 @@ func _corte_x(d: Dictionary) -> void:
 		_fx3("corte_veneno", c + Vector3(0, 1.4, 0.6), {"scale": 4.0}, 0.0, Vector3(0, 0, 0.8))
 		_fx3("corte_veneno", c + Vector3(0, 1.4, 0.6), {"scale": 4.0, "seed": 3}, 0.0, Vector3(0, 0, -0.8))
 		_x_tela(c + Vector3(0, 1.3, 0))
-		_fx3_tempo("nuvem_veneno", c + Vector3(0, 0, 0.3), {"scale": 0.9}, 2.2)
+		_estouro_veneno(Vector3(c.x, 0.04, c.z + 0.3), 1.2, 4, 0.05)
 		_bolhas_x(c)
 	else:
 		_px("fallenia/corte_x_veneno", c + Vector3(0, 0, 0.5), 2.0, false)
 		_fx3("x_veneno", c + Vector3(0, 1.4, 0.6), {"scale": 1.6})
-		_fx3_tempo("nuvem_veneno", c + Vector3(0, 0, 0.3), {"scale": 0.8}, 2.2)
+		_estouro_veneno(Vector3(c.x, 0.04, c.z + 0.3), 1.2, 4, 0.05)
 		_bolhas_x(c)
 	if _usa_3d():
 		_luz(c + Vector3(0, 1.4, 1.0), VERDE, 14.0, 8.0, 0.5)
@@ -2149,7 +2149,8 @@ var _tex_espiral: ImageTexture
 func _furacao_inicio(d: Dictionary) -> void:
 	var c: Vector3 = d.pos
 	furacao_tornado = _tornado(c + Vector3(0, 0, 0.3))
-	furacao_nuvem = await _fx3("nuvem_veneno", c + Vector3(0, 0.2, 0.3), {"scale": 1.3, "_fica": true})
+	furacao_nuvem = _fumaca_veneno(Vector3(c.x, 0.1, c.z + 0.3), 1.3, true)
+	_poca_veneno(Vector3(c.x, 0.04, c.z + 0.3), 1.6, 3.5)
 	_luz(c + Vector3(0, 1.2, 1.0), VERDE, 5.0, 6.0, 0.4)
 
 func _espiral() -> ImageTexture:
@@ -2239,8 +2240,11 @@ func _furacao_giro(d: Dictionary) -> void:
 		_fx3("x_veneno", c + Vector3(0, 1.1, 0.5), {"scale": 1.4})
 		_clarao(Color(0.7, 1.0, 0.5), 0.3, 0.2)
 		_fechar_tornado()
-		if furacao_nuvem:
-			get_tree().create_timer(0.8).timeout.connect(_encerrar.bind(furacao_nuvem))
+		_estouro_veneno(Vector3(c.x, 0.04, c.z + 0.3), 1.4, 5, 0.0)
+		if furacao_nuvem and is_instance_valid(furacao_nuvem):
+			var nv := furacao_nuvem
+			get_tree().create_timer(0.8).timeout.connect(func(): if is_instance_valid(nv): (nv as CPUParticles3D).emitting = false)
+			get_tree().create_timer(3.5).timeout.connect(func(): if is_instance_valid(nv): nv.queue_free())
 			furacao_nuvem = null
 	else:
 		_clarao(Color(0.7, 1.0, 0.5), 0.06, 0.08)
@@ -12935,3 +12939,409 @@ func _cacos_estouro(c: Vector3, qtd: int, esc: float) -> void:
 		var vel := Vector3(cos(ang), 0, sin(ang) * 0.7 + 0.3).normalized() * randf_range(1.5, 5.0) * esc + Vector3(0, randf_range(2.5, 6.0) * esc, 0)
 		var giro := Vector3(randf_range(-12, 12), randf_range(-12, 12), randf_range(-12, 12))
 		_caco_voa(caco, chao_y + tam * 0.4, vel, giro, randf_range(0.4, 1.0))
+
+
+# ---------------------------------------------------------------- Estouro de veneno (padrao do video, verde do Caesar)
+# bulbos venenosos brotam do chao em volta do ponto, incham pulsando e estouram: nuvem densa de fumaca
+# verde, pocas de veneno espirradas no chao, brilhos subindo, cascas voando
+const SH_BULBO := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_always, cull_back, shadows_disabled, fog_disabled;
+uniform float pulso = 0.0;
+uniform float semente = 0.0;
+varying vec3 pl;
+vec2 h2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p + semente) * 43758.5453); }
+void vertex(){
+	pl = VERTEX;
+	// a casca ondula enquanto incha
+	VERTEX += NORMAL * (sin(VERTEX.y * 14.0 + TIME * 9.0 + semente) * 0.015 + pulso * 0.04);
+}
+void fragment(){
+	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+	float luz = clamp(dot(NORMAL, normalize(vec3(-0.4, 0.8, 0.5))), 0.0, 1.0);
+	// veias: bordas de celulas na casca
+	vec2 p = vec2(atan(pl.x, pl.z) * 1.6, pl.y * 5.0);
+	vec2 ip = floor(p); float f1 = 9.0; float f2 = 9.0;
+	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+		vec2 g = ip + vec2(float(x), float(y));
+		float dd = length(p - g - h2(g));
+		if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) { f2 = dd; }
+	}
+	float veia = 1.0 - smoothstep(0.0, 0.09, f2 - f1);
+	vec3 escuro = vec3(0.05, 0.16, 0.06);
+	vec3 meio = vec3(0.22, 0.55, 0.14);
+	vec3 c = mix(escuro, meio, luz * 0.8 + 0.2);
+	// miolo brilhando por dentro, mais forte perto de estourar
+	c += vec3(0.45, 0.95, 0.25) * (veia * (0.5 + pulso * 1.2) + fr * 0.6 + pulso * 0.25);
+	c += vec3(0.85, 1.0, 0.7) * pow(luz, 18.0) * 0.6;
+	ALBEDO = min(c, vec3(1.0));
+	ALPHA = 0.92;
+}
+"""
+const SH_POCA := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float abre = 0.0;
+uniform float some = 0.0;
+uniform float semente = 0.0;
+float h1(vec2 p){ return fract(sin(dot(p + semente, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p){
+	vec2 i = floor(p); vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h1(i), h1(i + vec2(1, 0)), u.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), u.x), u.y);
+}
+void fragment(){
+	vec2 uv = UV * 2.0 - 1.0;
+	float r = length(uv);
+	float a = atan(uv.y, uv.x);
+	// mancha central torta + raios de respingo + gotas soltas
+	float borda = 0.34 + 0.12 * ruido(vec2(a * 3.0, semente)) + 0.06 * ruido(vec2(a * 9.0, 2.0));
+	float mancha = 1.0 - smoothstep(borda * abre - 0.02, borda * abre, r);
+	float raio_a = pow(ruido(vec2(a * 7.0, 5.0 + semente)), 3.0);
+	float raios = (1.0 - smoothstep(0.0, 0.07 * (1.0 - r), abs(fract(a * 2.2 + semente) - 0.5) * r)) * step(r, (0.45 + raio_a * 0.5) * abre) * step(borda * abre * 0.8, r);
+	vec2 cel = floor(uv * 9.0);
+	vec2 fc = fract(uv * 9.0) - 0.5;
+	float gota = step(0.88, h1(cel)) * (1.0 - smoothstep(0.12, 0.22, length(fc))) * step(r, 0.95 * abre) * step(0.35 * abre, r);
+	float forma = clamp(mancha + raios + gota, 0.0, 1.0);
+	// liquido: escuro por dentro, borda viva, reflexo
+	float dentro = smoothstep(0.0, 0.25, borda * abre - r);
+	vec3 c = mix(vec3(0.42, 1.0, 0.22), vec3(0.12, 0.48, 0.08), dentro * 0.75);
+	// borda viva da mancha, brilho de liquido
+	float aro = smoothstep(0.08, 0.0, abs(r - borda * abre)) * mancha;
+	c += vec3(0.6, 1.0, 0.4) * aro * 0.5;
+	c += vec3(0.85, 1.0, 0.7) * smoothstep(0.7, 0.95, ruido(uv * 6.0 + 3.0)) * 0.45 * mancha;
+	ALBEDO = c;
+	ALPHA = forma * 0.88 * (1.0 - some);
+}
+"""
+var sh_bulbo: Shader
+var sh_poca: Shader
+var _tex_fumaca_v: ImageTexture
+
+func _tex_fumaca_veneno() -> ImageTexture:
+	if _tex_fumaca_v:
+		return _tex_fumaca_v
+	var tam := 160
+	var img := Image.create(tam, tam, false, Image.FORMAT_RGBA8)
+	var ns := FastNoiseLite.new()
+	ns.frequency = 0.06
+	ns.fractal_octaves = 5
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var bolas: Array = []
+	for b in 9:
+		var a := rng.randf() * TAU
+		var d := rng.randf_range(0.0, 0.42)
+		bolas.append(Vector3(cos(a) * d, sin(a) * d * 0.8, rng.randf_range(0.28, 0.45)))
+	for y in tam:
+		for x in tam:
+			var u := (x - tam * 0.5) / (tam * 0.5)
+			var v := (y - tam * 0.5) / (tam * 0.5)
+			var dens := 0.0
+			var topo := 0.0
+			for bb in bolas:
+				var bv: Vector3 = bb
+				var dd := Vector2(u - bv.x, v - bv.y).length() / bv.z
+				if dd < 1.0:
+					var k := 1.0 - dd * dd
+					dens = maxf(dens, k)
+					# luz de cima em cada volume
+					topo = maxf(topo, k * clampf(0.5 - (v - bv.y) / bv.z * 0.5, 0.0, 1.0))
+			var n := ns.get_noise_2d(x, y) * 0.5 + 0.5
+			dens = clampf(dens * (0.65 + 0.7 * n) - 0.05, 0.0, 1.0)
+			var a := smoothstep(0.0, 0.55, dens)
+			var l := clampf(0.35 + 0.45 * topo + 0.3 * n, 0.0, 1.0)
+			img.set_pixel(x, y, Color(l, l, l, a))
+	_tex_fumaca_v = ImageTexture.create_from_image(img)
+	return _tex_fumaca_v
+
+# nuvem densa de fumaca verde (alpha, nao aditiva) com um miolo brilhando; fica=true continua soltando
+func _fumaca_veneno(c: Vector3, k := 1.0, fica := false) -> CPUParticles3D:
+	var esc: float = anim.escala * k
+	var pt := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.7, 1.7) * esc
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mt.vertex_color_use_as_albedo = true
+	mt.albedo_texture = _tex_fumaca_veneno()
+	mt.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	mt.render_priority = 6
+	q.material = mt
+	pt.mesh = q
+	pt.amount = 40 if fica else 60
+	pt.lifetime = 2.2
+	pt.one_shot = not fica
+	pt.explosiveness = 0.0 if fica else 0.85
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	pt.emission_box_extents = Vector3(0.7, 0.15, 0.4) * esc
+	pt.direction = Vector3(0, 0.6, 0.1).normalized()
+	pt.spread = 70.0
+	pt.initial_velocity_min = 0.6 * esc
+	pt.initial_velocity_max = (1.4 if fica else 3.0) * esc
+	pt.gravity = Vector3(0, 0.3, 0)
+	pt.damping_min = 1.6
+	pt.damping_max = 2.8
+	pt.angle_min = -180.0
+	pt.angle_max = 180.0
+	pt.angular_velocity_min = -30.0
+	pt.angular_velocity_max = 30.0
+	pt.scale_amount_min = 0.7
+	pt.scale_amount_max = 1.5
+	var sc := Curve.new()
+	sc.add_point(Vector2(0.0, 0.35))
+	sc.add_point(Vector2(0.3, 1.0))
+	sc.add_point(Vector2(1.0, 1.6))
+	pt.scale_amount_curve = sc
+	var gr := Gradient.new()
+	gr.offsets = PackedFloat32Array([0.0, 0.12, 0.5, 1.0])
+	gr.colors = PackedColorArray([Color(0.6, 1.0, 0.32, 0.0), Color(0.3, 0.78, 0.12, 0.95), Color(0.1, 0.36, 0.06, 0.85), Color(0.03, 0.12, 0.03, 0.0)])
+	pt.color_ramp = gr
+	cena.add_child(pt)
+	pt.global_position = c + Vector3(0, 0.75 * esc, 0)
+	pt.emitting = true
+	# miolo brilhando dentro da nuvem (aditivo, menor, some antes)
+	var gl := pt.duplicate() as CPUParticles3D
+	var mg := mt.duplicate() as StandardMaterial3D
+	mg.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mg.render_priority = 7
+	var qg := q.duplicate() as QuadMesh
+	qg.material = mg
+	qg.size = Vector2(1.2, 1.2) * esc
+	gl.mesh = qg
+	gl.amount = 18 if fica else 22
+	gl.lifetime = 1.3
+	gl.emission_box_extents = Vector3(0.4, 0.1, 0.25) * esc
+	var gg := Gradient.new()
+	gg.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
+	gg.colors = PackedColorArray([Color(0.5, 1.1, 0.25, 0.0), Color(0.35, 0.9, 0.15, 0.28), Color(0.15, 0.4, 0.06, 0.0)])
+	gl.color_ramp = gg
+	pt.add_child(gl)
+	gl.position = Vector3.ZERO
+	gl.emitting = true
+	if not fica:
+		get_tree().create_timer(3.0).timeout.connect(pt.queue_free)
+	return pt
+
+# poca de veneno espirrada no chao, abre rapido e some devagar
+func _poca_veneno(c: Vector3, k := 1.0, fica := 2.5) -> void:
+	var esc: float = anim.escala * k
+	if sh_poca == null:
+		sh_poca = Shader.new()
+		sh_poca.code = SH_POCA
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(3.4, 2.6) * esc
+	var mt := ShaderMaterial.new()
+	mt.shader = sh_poca
+	mt.set_shader_parameter("semente", randf() * 30.0)
+	mt.render_priority = 1
+	q.material = mt
+	m.mesh = q
+	m.rotation.x = -PI / 2
+	m.rotation.y = randf() * TAU
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(m)
+	m.global_position = Vector3(c.x, maxf(c.y, 0.0) + 0.045, c.z)
+	var tw := m.create_tween()
+	tw.tween_method(func(v): mt.set_shader_parameter("abre", v), 0.0, 1.0, 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(fica)
+	tw.tween_method(func(v): mt.set_shader_parameter("some", v), 0.0, 1.0, 1.0)
+	tw.tween_callback(m.queue_free)
+
+# brilhos verdes subindo devagar, balancando
+func _brilhos_veneno(c: Vector3, k := 1.0) -> void:
+	var esc: float = anim.escala * k
+	var pt := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.11, 0.11) * esc
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mt.vertex_color_use_as_albedo = true
+	mt.albedo_texture = _textura_radial([[0.0, Color(1, 1, 1, 1)], [0.35, Color(1, 1, 1, 0.6)], [1.0, Color(1, 1, 1, 0)]])
+	q.material = mt
+	pt.mesh = q
+	pt.amount = 55
+	pt.lifetime = 2.4
+	pt.one_shot = true
+	pt.explosiveness = 0.7
+	mt.render_priority = 8
+	pt.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	pt.emission_sphere_radius = 1.4 * esc
+	pt.direction = Vector3(0, 1, 0)
+	pt.spread = 70.0
+	pt.initial_velocity_min = 0.8 * esc
+	pt.initial_velocity_max = 3.2 * esc
+	pt.gravity = Vector3(0, 0.4, 0)
+	pt.damping_min = 0.6
+	pt.damping_max = 1.4
+	pt.tangential_accel_min = -1.0
+	pt.tangential_accel_max = 1.0
+	pt.scale_amount_min = 0.5
+	pt.scale_amount_max = 1.6
+	var gr := Gradient.new()
+	gr.offsets = PackedFloat32Array([0.0, 0.2, 1.0])
+	gr.colors = PackedColorArray([Color(1.2, 1.8, 0.8, 1.0), Color(0.6, 1.6, 0.3, 1.0), Color(0.3, 0.9, 0.15, 0.0)])
+	pt.color_ramp = gr
+	cena.add_child(pt)
+	pt.global_position = c + Vector3(0, 0.5 * esc, 0)
+	pt.emitting = true
+	get_tree().create_timer(2.8).timeout.connect(pt.queue_free)
+
+func _estouro_veneno(c: Vector3, k := 1.0, n := 3, atraso := 0.0) -> void:
+	# sem bulbos: o veneno estoura direto do chao em alguns pontos em volta, um logo apos o outro
+	if atraso > 0.0:
+		await get_tree().create_timer(atraso).timeout
+	if not is_inside_tree():
+		return
+	var esc: float = anim.escala * k
+	for i in n:
+		var a := TAU * float(i) / float(n) + randf_range(-0.4, 0.4)
+		var d := (0.0 if i == 0 else randf_range(0.3, 0.6)) * esc
+		var p := c + Vector3(cos(a) * d, 0.0, sin(a) * d * 0.4)
+		get_tree().create_timer(0.001 + i * 0.07).timeout.connect(_veneno_estoura.bind(p, esc * (1.0 if i == 0 else randf_range(0.6, 0.85)), i == 0))
+
+func _veneno_estoura(p: Vector3, esc: float, principal := true) -> void:
+	if not is_inside_tree():
+		return
+	var k := esc / maxf(anim.escala, 0.001)
+	if principal:
+		_fumaca_veneno(p, k * 1.1)
+	_poca_veneno(p, k * 0.75, 2.2)
+	_brilhos_veneno(p, k * 0.7)
+	_bolhas_veneno(p, k * 0.8)
+	_arcos_liquido(p, esc)
+	_luz(p + Vector3(0, 0.6 * esc, 0.5), VERDE, 6.0, 4.0, 0.25)
+	# gotas de veneno voando em arco; onde caem espirra uma poca pequena
+	for j in 10:
+		var gota := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		var rg := randf_range(0.03, 0.07) * esc
+		sm.radius = rg
+		sm.height = rg * 2.0
+		sm.radial_segments = 8
+		sm.rings = 4
+		gota.mesh = sm
+		var gm := StandardMaterial3D.new()
+		gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		gm.albedo_color = Color(0.4, 0.95, 0.22)
+		gm.emission_enabled = true
+		gm.emission = Color(0.25, 0.7, 0.1)
+		gota.material_override = gm
+		cena.add_child(gota)
+		gota.global_position = p + Vector3(0, 0.25 * esc, 0)
+		var ang := randf() * TAU
+		var vel := Vector3(cos(ang), 0, sin(ang) * 0.7 + 0.15).normalized() * randf_range(1.2, 3.6) * esc + Vector3(0, randf_range(2.0, 5.0) * esc, 0)
+		_gota_voa(gota, p.y + 0.03, vel)
+	anim.tremer(3, 6)
+
+func _gota_voa(g: MeshInstance3D, chao_y: float, vel: Vector3) -> void:
+	var grav: float = -14.0 * anim.escala
+	while is_instance_valid(g) and g.is_inside_tree():
+		var dt := get_process_delta_time()
+		vel.y += grav * dt
+		g.global_position += vel * dt
+		# estica na direcao do voo
+		g.scale = Vector3(1.0, 1.0 + clampf(vel.length() * 0.12, 0.0, 1.2), 1.0)
+		if vel.length() > 0.01:
+			g.look_at(g.global_position + vel, Vector3.FORWARD if absf(vel.normalized().y) > 0.99 else Vector3.UP)
+			g.rotate_object_local(Vector3.RIGHT, PI / 2)
+		if g.global_position.y <= chao_y and vel.y < 0.0:
+			var pos := g.global_position
+			g.queue_free()
+			_poca_veneno(Vector3(pos.x, 0.0, pos.z), 0.18, 1.6)
+			return
+		await get_tree().process_frame
+
+# bolhas de veneno subindo da poca e estourando (anel e pinguinhos)
+func _bolhas_veneno(c: Vector3, k := 1.0) -> void:
+	var esc: float = anim.escala * k
+	for j in 7:
+		var b := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		var rb := randf_range(0.05, 0.12) * esc
+		sm.radius = rb
+		sm.height = rb * 2.0
+		b.mesh = sm
+		var bm := StandardMaterial3D.new()
+		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		bm.albedo_color = Color(0.45, 0.95, 0.3, 0.45)
+		bm.rim_enabled = false
+		b.material_override = bm
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cena.add_child(b)
+		var ang := randf() * TAU
+		var d := randf_range(0.0, 0.6) * esc
+		b.global_position = c + Vector3(cos(ang) * d, 0.05, sin(ang) * d * 0.7)
+		b.scale = Vector3.ONE * 0.1
+		var sobe := randf_range(0.4, 1.4) * esc
+		var tw := b.create_tween()
+		tw.tween_interval(randf_range(0.05, 0.9))
+		tw.tween_property(b, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(b, "global_position:y", c.y + sobe, randf_range(0.5, 0.9)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(b, "scale", Vector3.ONE * 1.5, 0.05)
+		tw.tween_callback(func():
+			if is_instance_valid(b):
+				_faiscas(b.global_position, VERDE, 4)
+				b.queue_free())
+
+
+
+# lencois de liquido de veneno espirrando em arco para fora (brilho molhado), estilo do video
+const SH_FITA_LIQ := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform float prog = 1.0;
+uniform float cauda = 0.0;
+uniform float opac = 1.0;
+uniform float semente = 0.0;
+uniform float brilho = 1.0;
+void fragment(){
+	float u = UV.x;
+	if (u > prog || u < cauda) discard;
+	float v = abs(UV.y * 2.0 - 1.0);
+	// liquido: borda saturada, miolo mais claro, risco de reflexo correndo ao longo
+	vec3 c = mix(vec3(0.5, 1.0, 0.28), vec3(0.12, 0.5, 0.08), smoothstep(0.1, 1.0, v));
+	float risco = smoothstep(0.18, 0.0, abs(UV.y - 0.35)) * (0.6 + 0.4 * sin(u * 20.0 + semente));
+	c += vec3(0.9, 1.0, 0.8) * risco * 0.55;
+	float bordas = smoothstep(0.7, 1.0, v);
+	float ponta = smoothstep(prog, prog - 0.06, u) * smoothstep(cauda, cauda + 0.08, u);
+	// a lamina se rasga em gotas nas pontas
+	float rasga = step(0.35, fract(sin(floor(u * 30.0) * 12.9898 + semente) * 43758.5)) ;
+	ALBEDO = min(c * brilho, vec3(1.0));
+	ALPHA = opac * ponta * (0.82 - 0.35 * bordas) * mix(1.0, rasga, smoothstep(0.75, 1.0, u));
+}
+"""
+var sh_fita_liq: Shader
+
+func _arcos_liquido(p: Vector3, esc: float) -> void:
+	if sh_fita_liq == null:
+		sh_fita_liq = Shader.new()
+		sh_fita_liq.code = SH_FITA_LIQ
+	for j in 6:
+		var ang := TAU * float(j) / 6.0 + randf_range(-0.4, 0.4)
+		var dirh := Vector3(cos(ang), 0, sin(ang) * 0.7)
+		var ini := p + Vector3(0, 0.15 * esc, 0)
+		var alc := randf_range(0.9, 1.8) * esc
+		var alto := randf_range(0.7, 1.6) * esc
+		var fim := p + dirh * alc
+		var meio := p + dirh * alc * 0.45 + Vector3(0, alto, 0)
+		var f := _fita_teia(_curva_bezier(ini, meio, fim, 22), 0.05 * esc, randf_range(0.14, 0.26) * esc, "camera", 9)
+		var mt: ShaderMaterial = f.material_override
+		mt.shader = sh_fita_liq
+		mt.set_shader_parameter("prog", 0.0)
+		mt.set_shader_parameter("semente", randf() * 10.0)
+		var tw := f.create_tween()
+		tw.tween_method(func(v): mt.set_shader_parameter("prog", v), 0.0, 1.0, randf_range(0.22, 0.34)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_method(func(v): mt.set_shader_parameter("cauda", v), 0.0, 0.85, 0.45).set_delay(0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_method(func(v): mt.set_shader_parameter("opac", v), 1.0, 0.0, 0.15)
+		tw.tween_callback(f.queue_free)
+		# onde o arco cai, espirra
+		get_tree().create_timer(0.3).timeout.connect(_poca_veneno.bind(Vector3(fim.x, 0.0, fim.z), 0.35, 1.8))
