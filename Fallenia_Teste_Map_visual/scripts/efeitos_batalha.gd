@@ -6861,8 +6861,8 @@ func _teia_matriarca(d: Dictionary) -> void:
 	var esc: float = anim.escala
 	var alvo: Vector3 = _centro_heroi(heroi, d.alvo + Vector3(0, 0.6 * esc, 0.4))
 	var boca: Vector3 = anim._ponto_quadro(spr, Vector2(238, 114)) + Vector3(0, 0, 0.3)   # ponta do leque de teia
-	var pe := Vector3(alvo.x, 0.03, alvo.z)
-	var fitas: Array = []
+	var pe := Vector3(alvo.x, 0.05, alvo.z)
+	var cam0 := get_viewport().get_camera_3d()
 	# 1) fitas disparadas: 3 no corpo, 5 cravando no chao em volta dele
 	for k in 8:
 		var no_corpo := k < 3
@@ -6872,7 +6872,12 @@ func _teia_matriarca(d: Dictionary) -> void:
 		else:
 			var a := randf_range(-PI * 0.9, PI * 0.9) + PI   # mais do lado de onde a teia vem
 			fim = pe + Vector3(cos(a) * randf_range(0.6, 1.4), 0.0, sin(a) * randf_range(0.4, 0.9)) * esc
-		var meio := boca.lerp(fim, randf_range(0.35, 0.6)) + Vector3(0, randf_range(-0.4, 1.6) * esc, randf_range(-0.8, 0.8) * esc)
+		# curva aberta: o meio sai para o lado da linha (no plano da tela) e para cima, cada fita para um lado
+		var linha := (fim - boca).normalized()
+		var para_cam := (cam0.global_position - boca.lerp(fim, 0.5)).normalized() if cam0 else Vector3.BACK
+		var perp := linha.cross(para_cam).normalized()
+		var lado_k := (1.0 if k % 2 == 0 else -1.0) * randf_range(0.5, 1.5)
+		var meio := boca.lerp(fim, randf_range(0.35, 0.6)) + perp * lado_k * esc + Vector3(0, randf_range(0.2, 1.2) * esc, 0)
 		var ini := boca + Vector3(randf_range(-0.25, 0.25), randf_range(-0.25, 0.25), 0) * esc
 		var pts := _curva_bezier(ini, meio, fim, 30)
 		var fita := _fita_teia(pts, randf_range(0.02, 0.045) * esc, randf_range(0.04, 0.07) * esc, "camera")
@@ -6916,6 +6921,7 @@ uniform float prog = 1.0;
 uniform float cauda = 0.0;
 uniform float opac = 1.0;
 uniform float semente = 0.0;
+uniform float brilho = 1.0;
 void fragment(){
 	float u = UV.x;
 	if (u > prog || u < cauda) discard;
@@ -6929,7 +6935,7 @@ void fragment(){
 	c *= 0.82 + 0.18 * fibra;
 	c += vec3(0.45, 0.32, 0.65) * reflexo * (1.0 - v);
 	float ponta = smoothstep(prog, prog - 0.04, u) * smoothstep(cauda, cauda + 0.04, u);
-	ALBEDO = min(c * COLOR.rgb, vec3(0.9));
+	ALBEDO = min(c * COLOR.rgb * brilho, vec3(0.9));
 	ALPHA = opac * COLOR.a * (0.92 - 0.35 * v) * (0.75 + 0.25 * fibra) * ponta;
 }
 """
@@ -6993,22 +6999,32 @@ func _saia_teia(pe: Vector3, esc: float) -> void:
 	var meios: Array = []
 	for i in n:
 		var a := TAU * float(i) / float(n) + randf_range(-0.2, 0.2)
-		var comp := randf_range(0.55, 1.25) * esc
+		var comp := randf_range(0.9, 1.9) * esc
 		var dirv := Vector3(cos(a), 0, sin(a) * 0.75)
 		var fim := pe + dirv * comp
 		var meio := pe + dirv * comp * 0.5 + Vector3(randf_range(-0.08, 0.08), 0.0, randf_range(-0.08, 0.08)) * esc
 		pontas.append(fim)
 		meios.append(pe + dirv * comp * randf_range(0.45, 0.65))
-		var pts := _curva_bezier(pe + dirv * 0.12 * esc + Vector3(0, 0.25 * esc, 0), meio + Vector3(0, 0.04, 0), fim, 14)
-		var f := _fita_teia(pts, 0.09 * esc, 0.03 * esc, "chao", 12)
+		var pts := _curva_bezier(pe + dirv * 0.12 * esc + Vector3(0, 0.35 * esc, 0), meio + Vector3(0, 0.03, 0), fim, 16)
+		var f := _fita_teia(pts, 0.16 * esc, 0.05 * esc, "camera", 12)
+		(f.material_override as ShaderMaterial).set_shader_parameter("brilho", 1.25)
 		_anima_fita(f, i * 0.015, 0.2, 1.25, 0.4)
+	for i in n:
+		if randf() < 0.35:
+			continue
+		var a2: Vector3 = (pontas[i] as Vector3).lerp(pe, 0.18)
+		var b2: Vector3 = (pontas[(i + 1) % n] as Vector3).lerp(pe, 0.18)
+		var f2 := _fita_teia(_curva_bezier(a2, a2.lerp(b2, 0.5).lerp(pe, 0.12), b2, 8), 0.05 * esc, 0.05 * esc, "camera", 12)
+		(f2.material_override as ShaderMaterial).set_shader_parameter("brilho", 1.2)
+		_anima_fita(f2, 0.2 + i * 0.01, 0.15, 1.1, 0.4)
 	for i in n:
 		if randf() < 0.3:
 			continue
 		var a: Vector3 = meios[i]
 		var b: Vector3 = meios[(i + 1) % n]
 		var c := a.lerp(b, 0.5).lerp(pe, 0.15)
-		var f := _fita_teia(_curva_bezier(a, c, b, 8), 0.035 * esc, 0.035 * esc, "chao", 12)
+		var f := _fita_teia(_curva_bezier(a, c, b, 8), 0.06 * esc, 0.06 * esc, "camera", 12)
+		(f.material_override as ShaderMaterial).set_shader_parameter("brilho", 1.25)
 		_anima_fita(f, 0.15 + i * 0.01, 0.15, 1.15, 0.4)
 
 func _anima_fita(f: MeshInstance3D, atraso: float, cresce: float, fica: float, some: float) -> void:
